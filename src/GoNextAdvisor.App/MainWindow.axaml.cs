@@ -13,6 +13,9 @@ public sealed partial class MainWindow : Window
     private void OnSurprise(object? sender, RoutedEventArgs e) => Model.SurpriseMe();
     private void OnClearPlan(object? sender, RoutedEventArgs e) => Model.ClearPlan();
     private void OnPlanCharacter(object? sender, RoutedEventArgs e) => Model.PlanCharacter();
+    private void OnPlanBuild(object? sender, RoutedEventArgs e) => Model.PlanBuild(Row<BuildRow>(sender));
+    private void OnBuildWorked(object? sender, RoutedEventArgs e) => Model.Judge(Row<BuildRow>(sender).Key, true);
+    private void OnBuildFailed(object? sender, RoutedEventArgs e) => Model.Judge(Row<BuildRow>(sender).Key, false);
     private void OnWorked(object? sender, RoutedEventArgs e) => Model.Judge(Row<IdeaRow>(sender).Key, true);
     private void OnFailed(object? sender, RoutedEventArgs e) => Model.Judge(Row<IdeaRow>(sender).Key, false);
     private void OnPlan(object? sender, RoutedEventArgs e) => Model.TogglePlanned(Row<LibraryRow>(sender).Thing);

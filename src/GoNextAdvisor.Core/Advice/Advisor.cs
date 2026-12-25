@@ -49,7 +49,7 @@ public sealed partial class Advisor(Knowledge knowledge, SynergyEngine engine)
     /// <summary>What a stat card gives, so that a Thorns card can feed Personal Space.</summary>
     private static readonly Dictionary<string, string> StatTags = new()
     {
-        ["damage"] = "bighit", ["attackspeed"] = "hits", ["projectiles"] = "hits", ["critchance"] = "crit", ["critdamage"] = "critdmg",
+        ["damage"] = "bighit", ["attackspeed"] = "hits", ["projectiles"] = "projectiles", ["critchance"] = "crit", ["critdamage"] = "critdmg",
         ["projsize"] = "size", ["range"] = "range", ["knockback"] = "knockback", ["maxhp"] = "maxhp", ["regen"] = "heal", ["armor"] = "armor",
         ["evasion"] = "evasion", ["lifesteal"] = "heal", ["thorns"] = "thorns", ["movespeed"] = "speed", ["jumps"] = "airtime",
         ["xp"] = "xp", ["gold"] = "gold", ["luck"] = "luck", ["chestdrop"] = "chests", ["poweruppower"] = "powerups", ["powerupchance"] = "powerups",
@@ -69,10 +69,10 @@ public sealed partial class Advisor(Knowledge knowledge, SynergyEngine engine)
     public PickAdvice AdviseItems(IEnumerable<Thing> items, IReadOnlyCollection<Thing> build, Snapshot? run)
     {
         var model = new DamageModel(run);
-        return Conclude(items.Select(i => ScoreItem(i, build, model, run?.Items.FirstOrDefault(h => h.Name == i.Name)?.Count ?? 0)), 0);
+        return Conclude(items.Select(i => ScoreItem(i, build, model, run?.Items.FirstOrDefault(h => h.Name == i.Name)?.Count ?? 0, run)), 0);
     }
 
-    private RankedPick ScoreItem(Thing item, IReadOnlyCollection<Thing> build, DamageModel model, int held)
+    private RankedPick ScoreItem(Thing item, IReadOnlyCollection<Thing> build, DamageModel model, int held, Snapshot? run)
     {
         if (item.MaxUseful is { } max && held >= max)
             return new(item.Name, item.Description, item.Tier, -1, [$"You already hold {held}. More copies do nothing."], "Based on the item text");
@@ -85,7 +85,9 @@ public sealed partial class Advisor(Knowledge knowledge, SynergyEngine engine)
         foreach (var bonus in item.Conditional) gain += model.Of(bonus.Stat, bonus.Amount) * Share(bonus.Tag, item, build);
         // Gluttony counts different items, so a new item beats a second copy.
         var feedsGluttony = held == 0 && build.Any(t => t.Key == Gluttony);
-        if (feedsGluttony) gain += model.Of("damage", GluttonyPerItem);
+        if (feedsGluttony) gain += model.Of("damage", GluttonyPerItem * (run?.Items.FirstOrDefault(i => i.Name == Gluttony)?.Count ?? 1));
+        // Finished runs show 6% x copies x different items, so a second copy counts every item again.
+        if (item.Key == Gluttony) gain += model.Of("damage", GluttonyPerItem * ((run?.Items.Count ?? build.Count(t => t.Kind == ThingKind.Item)) + (held == 0 ? 1 : 0)));
         // A link whose effect is already in the gain must not count twice.
         var counted = item.Conditional.Select(c => c.Tag).ToHashSet();
         var extra = fit.Links.Where(l => !(l.To == item && counted.Contains(l.Tag.Id))).ToList();

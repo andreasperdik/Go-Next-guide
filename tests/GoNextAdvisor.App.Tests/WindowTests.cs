@@ -90,6 +90,10 @@ public sealed class WindowTests : IDisposable
     {
         var model = Model();
         Assert.NotEmpty(model.Ideas);
+        model.PlanBuild(model.Ideas[0]);
+        Assert.NotEmpty(model.Active);
+        Assert.Contains("You have", model.Ideas[0].Progress);
+        model.ClearPlan();
         model.TogglePlanned(Known.Items["Goblin Glue"]);
         Assert.Contains(model.OneAway, o => o.Title == "Brittle");
         model.Rarity = "Weapons";
@@ -121,7 +125,7 @@ public sealed class WindowTests : IDisposable
         window.Show();
         Draw(window, "0-no-run");
         model.Show(new MonitorState("Live", Run()));
-        foreach (var (tab, name) in new[] { "1-build", "2-synergies", "3-ideas", "4-library" }.Select((n, i) => (i, n)))
+        foreach (var (tab, name) in new[] { "1-build", "2-synergies", "3-builds", "4-library", "8-characters" }.Select((n, i) => (i, n)))
         {
             model.Tab = tab;
             Draw(window, name);

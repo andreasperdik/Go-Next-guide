@@ -1,0 +1,182 @@
+using GoNextAdvisor.Core.Game;
+
+namespace GoNextAdvisor.Core.Advice;
+
+public enum Certainty { Tested, Confirmed, Likely, WildIdea, Failed }
+
+/// <summary>A whole build: a character, the weapons, the items that make it work and the ones that carry it through a run.</summary>
+/// <param name="Weapons">The starting weapon, or the first held one, comes first.</param>
+/// <param name="Core">The items that feed each other. Legendary or lower, so a normal run can find them.</param>
+/// <param name="Support">Items that keep you alive or make the run grow.</param>
+/// <param name="Rare">Items above Legendary. The build works without them.</param>
+/// <param name="Stats">Stat keys, most useful first.</param>
+/// <param name="Steps">How the parts feed each other, strongest first.</param>
+/// <param name="Loop">Parts that feed each other in a circle, or empty.</param>
+public sealed record BuildPlan(string Name, Character Character, IReadOnlyList<Thing> Weapons, IReadOnlyList<Thing> Core, IReadOnlyList<Thing> Support, IReadOnlyList<Thing> Rare,
+    IReadOnlyList<string> Stats, IReadOnlyList<EffectLine> Steps, IReadOnlyList<Thing> Loop, string Weak, IReadOnlyList<Conflict> Avoid, double Score, Certainty Certainty)
+{
+    public IReadOnlyList<Thing> Items { get; } = [.. Core, .. Support];
+    public string Key => KeyOf([Character.Name, .. Weapons.Select(t => t.Key), .. Items.Select(t => t.Key)]);
+    /// <summary>Same parts, same key, whatever the order.</summary>
+    public static string KeyOf(IEnumerable<string> keys) => string.Join("|", keys.Order(StringComparer.Ordinal));
+}
+
+/// <summary>How much of a build is already held.</summary>
+public sealed record Progress(IReadOnlyList<Thing> Have, IReadOnlyList<Thing> Need)
+{
+    public double Share => Have.Count + Need.Count == 0 ? 0 : (double)Have.Count / (Have.Count + Need.Count);
+}
+
+/// <summary>Invents whole builds, and compares builds with what the player holds.</summary>
+public sealed class BuildPlanner(Knowledge knowledge, SynergyEngine engine)
+{
+    public const int CoreItems = 6;
+    private const int LastCommonTier = 3; // Legendary
+    private static readonly string[] Survival = ["heal", "shield", "unhurt", "evasion", "armor", "maxhp", "death"];
+    private static readonly string[] Growth = ["xp", "levelup", "luck", "chests", "gold", "weaponlevel"];
+
+    public Progress ProgressOf(IEnumerable<Thing> parts, IReadOnlyCollection<Thing> held)
+    {
+        var split = parts.Distinct().ToLookup(held.Contains);
+        return new Progress(split[true].ToList(), split[false].ToList());
+    }
+
+    /// <summary>
+    /// Whole builds, best first. A held character, held weapons and the held items that fit are kept, so a build is
+    /// something this run can still become. Creative mode also uses links that the texts only hint at.
+    /// </summary>
+    public IReadOnlyList<BuildPlan> Invent(IReadOnlyCollection<Thing> held, int count, bool creative, Random random, Func<string, Certainty?>? verdict = null)
+    {
+        if (knowledge.Characters.Count == 0) return [];
+        var found = new Dictionary<string, BuildPlan>();
+        var fixedCharacter = held.FirstOrDefault(h => h.Character is not null)?.Character;
+        // Different characters first, so that a page without a run doesn't show one character five times.
+        var characters = knowledge.Characters.Values.OrderBy(_ => random.Next()).ToList();
+        for (var attempt = 0; attempt < 6 * count; attempt++)
+        {
+            var character = fixedCharacter is null ? characters[attempt % Math.Min(characters.Count, 3 * count)] : knowledge.Characters[fixedCharacter];
+            if (Make(character, held, creative, random, verdict) is { } plan) found.TryAdd(plan.Key, plan);
+        }
+
+        // Take the best one, then the best that isn't mostly the same, and so on.
+        var chosen = new List<BuildPlan>();
+        foreach (var plan in found.Values.OrderByDescending(p => p.Score))
+        {
+            if (chosen.Count == count) break;
+            var fresh = plan.Items.Except(held).ToList();
+            if (chosen.All(c => c.Name != plan.Name && (fixedCharacter is not null || c.Character != plan.Character)
+                    && c.Items.Intersect(fresh).Count() * 5 <= fresh.Count * 3)) chosen.Add(plan);
+        }
+        return chosen;
+    }
+
+    private BuildPlan? Make(Character character, IReadOnlyCollection<Thing> held, bool creative, Random random, Func<string, Certainty?>? verdict)
+    {
+        var stats = held.Where(h => h.Kind == ThingKind.Player).ToList();
+        var start = knowledge.StartOf(character);
+        var parts = start.Where(t => t.Kind == ThingKind.Character).ToList();
+        var weapons = held.Where(h => h.Kind == ThingKind.Weapon).Take(SynergyEngine.WeaponSlots).ToList();
+        if (weapons.Count == 0) weapons.Add(knowledge.StartWeapon(character.Name));
+        parts.AddRange(weapons);
+
+        // Held items that work with this character stay in. The rest can't be dropped either, but the build isn't about them.
+        var heldItems = held.Where(h => h.Kind == ThingKind.Item && h.Tier <= LastCommonTier).Select(h => engine.FitFor(h, held))
+            .Where(f => !f.DoesNothing && f.Conflicts.Count == 0 && f.Value > 0).OrderByDescending(f => f.Value * Noise(random)).Take(CoreItems - 2).Select(f => f.Thing);
+        var core = heldItems.Where(h => parts.All(p => engine.FindConflict(p, h) is null)).ToList();
+        parts.AddRange(core);
+
+        var common = knowledge.Items.Values.Where(i => i.Tier <= LastCommonTier).ToList();
+        // One item picked at random among those that fit gives each build its own direction.
+        var themes = common.Where(i => !parts.Contains(i) && Allowed(i, parts) && Links(i, parts, creative).Any()).ToList();
+        if (core.Count < CoreItems - 1 && themes.Count > 0) Add(core, themes[random.Next(themes.Count)]);
+        while (core.Count < 3 && Best(common, parts, stats, creative, random) is { } item) Add(core, item);
+        while (weapons.Count < SynergyEngine.WeaponSlots && Best(knowledge.Weapons.Values, parts, stats, creative, random) is { } weapon) Add(weapons, weapon);
+        while (core.Count < CoreItems && Best(common, parts, stats, creative, random) is { } item) Add(core, item);
+
+        var support = new List<Thing>();
+        foreach (var role in new[] { Survival, Growth })
+            for (var i = 0; i < 2; i++)
+                if (Best(common.Where(c => role.Any(c.Gives.ContainsKey)), parts, stats, creative, random, needsLink: false) is { } item) Add(support, item);
+
+        // Parts whose need never got met, and items that ended up alone, don't belong in a build.
+        while (core.Concat(support).FirstOrDefault(t => engine.MissingNeeds(t, parts.Concat(stats)).Count > 0
+            || (core.Contains(t) && !Links(t, parts, creative).Any())) is { } useless)
+        {
+            core.Remove(useless);
+            support.Remove(useless);
+            parts.Remove(useless);
+        }
+        if (weapons.Count < SynergyEngine.WeaponSlots || core.Count < 4) return null;
+
+        var rare = new List<Thing>();
+        while (rare.Count < 3 && Best(knowledge.Items.Values.Where(i => i.Tier > LastCommonTier && !rare.Contains(i)), [.. parts, .. rare], stats, creative, random) is { } item) rare.Add(item);
+
+        var links = engine.LinksWithin(parts).Where(l => creative || l.Sure).ToList();
+        var strongest = links.OrderByDescending(engine.Strength).ToList();
+        var steps = EffectLine.Group(strongest).OrderByDescending(l => links.Where(k => k.Tag == l.Tag).Max(engine.Strength) * Math.Sqrt(Math.Min(6, l.To.Count))).Take(7).ToList();
+        var loop = SynergyEngine.FindLoop(parts, links.Where(l => l.Sure || creative).ToList());
+        var tags = strongest.Select(l => l.Tag).Distinct().Where(t => t.Id != Knowledge.PairTag && !t.Id.StartsWith(Knowledge.WeaponTag, StringComparison.Ordinal)).ToList();
+        if (tags.Count < 2) return null;
+
+        // Every part counts through its best link, so one strong pair can't carry eight strangers.
+        var score = parts.Average(p => links.Where(l => l.From == p || l.To == p).Select(engine.Strength).DefaultIfEmpty(0).Max())
+            + 0.04 * Math.Min(12, tags.Count) + (loop.Count > 2 ? 0.2 : loop.Count > 0 ? 0.1 : 0) + 0.05 * core.Count(held.Contains);
+        var key = BuildPlan.KeyOf([character.Name, .. weapons.Select(t => t.Key), .. core.Concat(support).Select(t => t.Key)]);
+        // The label is about the steps shown, because those are what the build rests on.
+        var certainty = verdict?.Invoke(key) ?? (steps.All(l => l.Sure) ? Certainty.Likely : Certainty.WildIdea);
+        var avoid = knowledge.Items.Values.Except(parts).Select(i => parts.Where(p => p.Kind != ThingKind.Item).Select(p => engine.FindConflict(p, i)).FirstOrDefault(c => c is not null))
+            .OfType<Conflict>().Take(5).ToList();
+        return new BuildPlan($"{tags[0].FirstWord} {tags[1].LastWord}", character, weapons, core, support, rare, StatsFor(character, parts), steps, loop, WeakPoint(parts, links), avoid, score, certainty);
+
+        void Add(List<Thing> to, Thing thing)
+        {
+            to.Add(thing);
+            parts.Add(thing);
+        }
+    }
+
+    private bool Allowed(Thing thing, IEnumerable<Thing> parts) => parts.All(p => engine.FindConflict(p, thing) is null);
+    private IEnumerable<Link> Links(Thing thing, IEnumerable<Thing> parts, bool creative) =>
+        parts.Where(p => p != thing).SelectMany(p => engine.Links(p, thing).Concat(engine.Links(thing, p))).Where(l => creative || l.Sure);
+    private static double Noise(Random random) => 0.6 + 0.8 * random.NextDouble();
+
+    private Thing? Best(IEnumerable<Thing> candidates, IReadOnlyList<Thing> parts, IReadOnlyList<Thing> stats, bool creative, Random random, bool needsLink = true)
+    {
+        Thing? best = null;
+        var bestScore = 0.0;
+        var used = engine.LinksWithin(parts).GroupBy(l => l.Tag.Id).ToDictionary(g => g.Key, g => g.Count());
+        foreach (var candidate in candidates)
+        {
+            if (parts.Contains(candidate)) continue;
+            var links = Links(candidate, parts, creative).ToList();
+            if (needsLink && links.Count == 0) continue;
+            if (!Allowed(candidate, parts) || engine.MissingNeeds(candidate, parts.Concat(stats)).Count > 0) continue;
+            // New effects make a chain. More of the same effect only makes a pile.
+            var score = 0.1 + links.DistinctBy(l => (l.Tag.Id, l.From == candidate)).Sum(l => engine.Strength(l) / (1 + 0.5 * Math.Min(4, used.GetValueOrDefault(l.Tag.Id))));
+            if (links.Any(l => l.From == candidate) && links.Any(l => l.To == candidate)) score += 0.3;
+            // Something in the build may have been waiting for this.
+            score += parts.Count(p => engine.MissingNeeds(p, parts.Concat(stats)).Count > 0 && engine.MissingNeeds(p, parts.Concat(stats).Append(candidate)).Count == 0);
+            score *= Noise(random);
+            if (score > bestScore) (best, bestScore) = (candidate, score);
+        }
+        return best;
+    }
+
+    private IReadOnlyList<string> StatsFor(Character character, IReadOnlyList<Thing> parts)
+    {
+        var wanted = parts.SelectMany(t => t.Uses.Concat(t.Needs.Keys)).Select(Advisor.StatFor).OfType<string>().GroupBy(s => s).OrderByDescending(g => g.Count()).Select(g => g.Key);
+        // The character's own order first: it was thought through, the rest is counted.
+        return (knowledge.Plans.GetValueOrDefault(character.Name)?.Stats.Take(2) ?? []).Concat(wanted).Distinct().Take(5).ToList();
+    }
+
+    private static string WeakPoint(IReadOnlyList<Thing> parts, IReadOnlyList<Link> links)
+    {
+        int Uses(string tag) => links.Where(l => l.Tag.Id == tag).Select(l => l.To).Distinct().Count();
+        // From the game's own guide: bosses are immune to slow, stun, nausea and knockback, and from 7:00 on monsters resist them more and more.
+        if (Uses("slow") + Uses("knockback") + Uses("launched") >= 2) return "Bosses ignore slow and knockback, and other monsters resist them more from 7:00 on, until they are immune at 20:00 (15:00 in the Void).";
+        if (!parts.Any(p => p.Kind == ThingKind.Item && Survival.Any(p.Gives.ContainsKey))) return "Little here keeps you alive. Take survival cards when you get low.";
+        if (Uses("kills") >= 3) return "It feeds on kills, so it slows down against a lone boss.";
+        if (Uses("unhurt") >= 1) return "One hit switches part of it off.";
+        return Uses("group") >= 3 ? "It wants enemies close together. Against scattered ones it loses damage." : "It needs most of its parts before it takes off.";
+    }
+}

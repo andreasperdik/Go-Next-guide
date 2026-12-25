@@ -3,6 +3,8 @@ using GoNextAdvisor.Core.Game;
 
 namespace GoNextAdvisor.Tests;
 
+using Evidence = GoNextAdvisor.Core.Evidence.Evidence;
+
 public class AdviceTests
 {
     private static readonly Knowledge Known = Knowledge.Load();
@@ -181,58 +183,6 @@ public class AdviceTests
         Assert.False(_advisor.AdviseCards(new Offer(cards, 0, 0), Run([])).SuggestReroll);
     }
 
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void Ideas_hold_up(bool creative)
-    {
-        for (var seed = 0; seed < 15; seed++)
-        {
-            foreach (var held in new[] { new List<Thing>(), Things("Goblin Glue", "Resting Bitch Face", "Holy Nova"), Things("Fireball", "Shockwave", "Cargo Shorts") })
-            {
-                var ideas = Engine.Invent(held, 5, creative, new Random(seed));
-                Assert.NotEmpty(ideas);
-                foreach (var idea in ideas)
-                {
-                    Assert.InRange(idea.Things.Count, 3, 6);
-                    Assert.All(idea.Things, t => Assert.Empty(Engine.MissingNeeds(t, idea.Things)));
-                    Assert.Empty(Engine.ConflictsWithin(idea.Things));
-                    Assert.All(idea.Things, t => Assert.Contains(idea.Links, l => l.From == t || l.To == t));
-                    if (held.Count > 0) Assert.Contains(idea.Things, held.Contains);
-                    if (!creative) Assert.Equal(Certainty.Likely, idea.Certainty);
-                    Assert.Equal(idea.Links.All(l => l.Sure) ? Certainty.Likely : Certainty.WildIdea, idea.Certainty);
-                }
-            }
-        }
-    }
-
-    [Fact]
-    public void Stats_can_meet_a_need_but_are_not_part_of_an_idea()
-    {
-        var build = _advisor.BuildOf(Run(["Plot Armor", "Speeding Ticket"], new() { ["armor"] = 0.5, ["movespeed"] = 1.4 }));
-        var ideas = Enumerable.Range(0, 10).SelectMany(s => Engine.Invent(build, 5, true, new Random(s))).ToList();
-        Assert.DoesNotContain(ideas, i => i.Things.Any(t => t.Kind == ThingKind.Player));
-        Assert.Contains(ideas, i => i.Links.Any(l => l.From.Kind == ThingKind.Player));
-    }
-
-    [Fact]
-    public void Ideas_go_beyond_the_builds_in_the_handoff()
-    {
-        var listed = Known.Builds.Select(b => b.Items.ToHashSet()).ToList();
-        Assert.Contains(Engine.Invent([], 5, true, new Random(1)), i => listed.All(b => !b.IsSupersetOf(i.Things.Select(t => t.Name))));
-    }
-
-    [Fact]
-    public void A_verdict_changes_the_label()
-    {
-        var folder = Directory.CreateTempSubdirectory().FullName;
-        var idea = Engine.Invent([], 1, true, new Random(3))[0];
-        new UserData(folder).Judge(idea.Key, true);
-        var again = Engine.Invent([], 1, true, new Random(3), new UserData(folder).VerdictOn)[0];
-        Assert.Equal(Certainty.Tested, again.Certainty);
-        Directory.Delete(folder, true);
-    }
-
     [Fact]
     public void A_new_game_version_shows_which_texts_changed()
     {
@@ -249,6 +199,22 @@ public class AdviceTests
     {
         var e = Assert.Throws<FormatException>(() => Knowledge.Parse("[tags]\nslow | slow | A | B\n[items]\nSpoon: +slwo", [new("Spoon", 0, "")], [], []));
         Assert.Contains("line 4", e.Message);
+    }
+
+    [Fact]
+    public void A_second_Gluttony_beats_one_more_different_item()
+    {
+        var run = Run(["Gluttony", "Rusty Spoon", "Cargo Shorts", "Lucky Penny", "Goblin Glue", "Holy Nova", "Lava Lamp", "Bubble Wrap"]);
+        Assert.Equal("Gluttony", _advisor.AdviseItems(Things("Energy Drink", "Gluttony"), _advisor.BuildOf(run), run).Picks[0].Name);
+    }
+
+    [Theory]
+    [InlineData("Granny's Glasses")]
+    [InlineData("Ignition")]
+    public void Hot_Take_works_with_crit_or_with_burn(string source)
+    {
+        Assert.NotEmpty(Engine.MissingNeeds(Thing("Hot Take"), []));
+        Assert.Empty(Engine.MissingNeeds(Thing("Hot Take"), Things(source)));
     }
 
     private const string TestEffects = """
@@ -298,7 +264,7 @@ public class AdviceTests
     [Fact]
     public void Evidence_removes_wrong_links_and_confirms_right_ones()
     {
-        var (known, engine) = Small("", new("Hammer", "Glue", "code-refuted"), new("Glue", "Lava", "code-confirmed"), new("Glue", "Long Sword", "log-against"));
+        var (known, engine) = Small("", new("Hammer", "Glue", "code-refuted", "code", ""), new("Glue", "Lava", "code-confirmed", "code", ""), new("Glue", "Long Sword", "log-against", "logs", ""));
         Assert.Empty(engine.Links(known.Items["Glue"], known.Items["Hammer"]));
         Assert.True(Assert.Single(engine.Links(known.Items["Glue"], known.Weapons["Lava"])).Sure);
         Assert.False(Assert.Single(engine.Links(known.Items["Glue"], known.Weapons["Sword"])).Sure);
@@ -306,27 +272,11 @@ public class AdviceTests
     }
 
     [Fact]
-    public void An_idea_never_mixes_two_characters()
-    {
-        var (_, engine) = Small("[passives]\nHero: +slow ~burn\nOther: +burn ~slow\n[actives]\nHero: ~slow\nOther: ~burn");
-        var ideas = engine.Invent([], 5, true, new Random(3));
-        Assert.Contains(ideas, i => i.Things.Any(t => t.Character is not null));
-        Assert.All(ideas, i => Assert.True(i.Things.Select(t => t.Character).OfType<string>().Distinct().Count() <= 1));
-    }
-
-    [Fact]
-    public void All_26_characters_have_a_start_weapon_and_a_plan()
+    public void All_26_characters_can_start()
     {
         Assert.Equal(26, Known.Characters.Count);
-        foreach (var character in Known.Characters.Values)
-        {
-            var plan = Engine.PlanFor(character);
-            Assert.DoesNotContain(plan.Weapons, w => w.Thing == Known.StartWeapon(character.Name));
-            Assert.True(plan.Items.Count > 0 && plan.Weapons.Count == 3, character.Name);
-            Assert.All(plan.Stats, s => Assert.Contains(s, Stats.ByKey.Keys));
-            var start = Known.StartOf(character);
+        foreach (var start in Known.Characters.Values.Select(Known.StartOf))
             Assert.All(start, t => Assert.True(Engine.MissingNeeds(t, start).Count == 0, $"{t}: {string.Join(", ", Engine.MissingNeeds(t, start))}"));
-        }
     }
 
     [Fact]

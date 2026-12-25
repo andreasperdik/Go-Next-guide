@@ -4,6 +4,8 @@ using System.Text.Json.Serialization;
 
 namespace GoNextAdvisor.Core.Advice;
 
+using Evidence = GoNextAdvisor.Core.Evidence.Evidence;
+
 public enum ThingKind { Item, Weapon, Character, Card, Player }
 
 /// <summary>A tag names an effect that one thing can give and another can use, such as "slow".</summary>
@@ -65,6 +67,10 @@ public sealed record WrittenPair(string A, string B, bool Works, string Label, s
 }
 
 public sealed record WrittenPlan(string Character, string Idea, IReadOnlyList<string> Stats);
+/// <summary>A complete build written by hand for one character. Names are display names, the start weapon comes first.</summary>
+public sealed record WrittenBuild(string Character, string Name, IReadOnlyList<string> Weapons, IReadOnlyList<string> Items, IReadOnlyList<string> Rare, string Idea,
+    IReadOnlyList<string> Stats, IReadOnlyList<string> Steps, string Play, string Weak, IReadOnlyList<string> Avoid, string Label, string Check = "");
+
 internal sealed record CharacterNotes(IReadOnlyList<WrittenPlan> Plans, IReadOnlyList<WrittenPair> Pairs);
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
@@ -74,6 +80,7 @@ internal sealed record CharacterNotes(IReadOnlyList<WrittenPlan> Plans, IReadOnl
 [JsonSerializable(typeof(List<Character>))]
 [JsonSerializable(typeof(List<Evidence>))]
 [JsonSerializable(typeof(CharacterNotes))]
+[JsonSerializable(typeof(List<WrittenBuild>))]
 internal sealed partial class DataJson : JsonSerializerContext;
 
 /// <summary>The effects map: every item and weapon, what it gives, needs and works against.</summary>
@@ -95,6 +102,7 @@ public sealed class Knowledge
     public Dictionary<string, Thing> Abilities { get; } = [];
     public IReadOnlyDictionary<string, Character> Characters { get; private init; } = new Dictionary<string, Character>();
     public IReadOnlyList<Evidence> Evidence { get; private init; } = [];
+    public IReadOnlyList<WrittenBuild> CharacterBuilds { get; private init; } = [];
     public IReadOnlyList<WrittenPair> Pairs { get; private init; } = [];
     public IReadOnlyDictionary<string, WrittenPlan> Plans { get; private init; } = new Dictionary<string, WrittenPlan>();
     public IReadOnlyList<FeaturedBuild> Builds { get; private init; } = [];
@@ -107,11 +115,12 @@ public sealed class Knowledge
         return Parse(Resource("effects.txt"), items, weapons, JsonSerializer.Deserialize(Resource("builds.json"), DataJson.Default.ListFeaturedBuild)!,
             JsonSerializer.Deserialize(Resource("characters.json"), DataJson.Default.ListCharacter)!, Resource("characters.txt"),
             JsonSerializer.Deserialize(Resource("evidence.json"), DataJson.Default.ListEvidence)!,
-            JsonSerializer.Deserialize(Resource("character-synergies.json"), DataJson.Default.CharacterNotes)!);
+            JsonSerializer.Deserialize(Resource("character-synergies.json"), DataJson.Default.CharacterNotes)!,
+            JsonSerializer.Deserialize(Resource("character-builds.json"), DataJson.Default.ListWrittenBuild)!);
     }
 
     internal static Knowledge Parse(string effects, IEnumerable<ItemText> items, IEnumerable<WeaponText> weapons, IReadOnlyList<FeaturedBuild> builds,
-        IReadOnlyList<Character>? characters = null, string characterEffects = "", IReadOnlyList<Evidence>? evidence = null, CharacterNotes? notes = null)
+        IReadOnlyList<Character>? characters = null, string characterEffects = "", IReadOnlyList<Evidence>? evidence = null, CharacterNotes? notes = null, IReadOnlyList<WrittenBuild>? characterBuilds = null)
     {
         var things = items.Select(i => new Thing { Key = i.Name, Name = i.Name, Kind = ThingKind.Item, Tier = i.Tier, Description = i.Description })
             .Concat(weapons.Select(w => new Thing { Key = w.Type, Name = w.Name, Kind = ThingKind.Weapon, Description = w.Description }))
@@ -121,6 +130,7 @@ public sealed class Knowledge
             Builds = builds,
             All = things,
             Evidence = evidence ?? [],
+            CharacterBuilds = characterBuilds ?? [],
             Pairs = notes?.Pairs ?? [],
             Plans = (notes?.Plans ?? []).ToDictionary(p => p.Character),
             Characters = (characters ?? []).ToDictionary(c => c.Name),
