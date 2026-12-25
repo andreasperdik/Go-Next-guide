@@ -34,7 +34,7 @@ public sealed record BuildReport(
 /// Judges a whole build. A chain is only as good as its weakest link, so this looks at every part: does something in
 /// the build feed it or need it, was that link tested, and which open link does the most depend on?
 /// </summary>
-public sealed class BuildTest(Knowledge knowledge, IReadOnlyList<Evidence> evidence, IReadOnlyList<RunLog> logs)
+public sealed class BuildTest(Knowledge knowledge, IReadOnlyList<Evidence> evidence, IReadOnlyList<RunLog> logs, IReadOnlyList<CharacterPair>? characterPairs = null)
 {
     private readonly SynergyEngine _engine = new(knowledge);
     private readonly Dictionary<(string, string), Evidence> _evidence = evidence.ToDictionary(e => (e.A, e.B));
@@ -54,9 +54,13 @@ public sealed class BuildTest(Knowledge knowledge, IReadOnlyList<Evidence> evide
         var refuted = links.Where(l => StatusOf(l) is "code-refuted" or "log-against").Select(l => $"{l.From.Name} was found not to help {l.To.Name}.").Distinct();
         problems.AddRange(refuted);
 
+        // The character isn't a part of its own, but it can be what a part is there for.
+        var own = (characterPairs ?? []).Where(p => plan.Character is not null && (p.A == $"{plan.Character} passive" || p.A == $"{plan.Character} active")).ToList();
+        problems.AddRange(own.Where(p => !p.Works && things.Any(t => t.Name == p.B)).Select(p => $"{p.A} is thought to work against {p.B}."));
+
         // Tested pairs count even if the effects map has no link for them.
         var tested = (from a in things from b in things where a != b && Good(a, b) select (a, b)).ToList();
-        var loose = things.Where(t => links.All(l => l.From != t && l.To != t) && tested.All(p => p.a != t && p.b != t)).ToList();
+        var loose = things.Where(t => links.All(l => l.From != t && l.To != t) && tested.All(p => p.a != t && p.b != t) && !own.Any(p => p.Works && p.B == t.Name)).ToList();
         var settled = things.Count(t => tested.Any(p => p.a == t || p.b == t));
 
         var verdict = problems.Count > 0 ? BuildVerdict.Problem
@@ -101,11 +105,12 @@ public sealed class BuildTest(Knowledge knowledge, IReadOnlyList<Evidence> evide
         var most = _runs.Where(Character).Select(Share).DefaultIfEmpty(0).Max();
         var held = $"The closest run{(plan.Character is null ? "" : $" with {plan.Character}")} had {most * things.Count:0} of {things.Count} parts.";
 
+        // Only runs with the same character, because characters differ more than builds do.
         // Kill speed against the average of all runs in the same minute, so a long run isn't better just for being long.
         var average = _runs.SelectMany(r => r.Minutes.Select((m, i) => (i, Value: Speed(m)))).GroupBy(x => x.i).ToDictionary(g => g.Key, g => g.Average(x => x.Value));
         double Score(RunLog run) => run.Minutes.Select((m, i) => Speed(m) - average[i]).DefaultIfEmpty(0).Average();
         var with = _runs.Where(r => Character(r) && Share(r) >= 0.75).Select(Score).ToList();
-        var without = _runs.Where(r => Share(r) < 0.5).Select(Score).ToList();
+        var without = _runs.Where(r => Character(r) && Share(r) < 0.5).Select(Score).ToList();
         if (with.Count < SynergyTests.MinimumRuns || without.Count < SynergyTests.MinimumRuns)
             return $"{held} {with.Count} runs had at least three quarters of it, and {SynergyTests.MinimumRuns} are needed to compare.";
         var p = SynergyTests.PermutationP(with, without);

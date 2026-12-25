@@ -22,8 +22,8 @@ public static class SynergyTests
     private const double ShortestRun = 180;
     private const int Shuffles = 10_000;
 
-    /// <param name="characterPairs">Such as ("Zeus passive", "Holy Nova").</param>
-    public static IReadOnlyList<Finding> Run(Knowledge knowledge, IReadOnlyList<RunLog> logs, IReadOnlyList<(string A, string B)>? characterPairs = null)
+    /// <param name="characterPairs">Guesses such as Zeus passive with Holy Nova.</param>
+    public static IReadOnlyList<Finding> Run(Knowledge knowledge, IReadOnlyList<RunLog> logs, IReadOnlyList<CharacterPair>? characterPairs = null)
     {
         var runs = logs.Where(r => r.IsNormal && r.Seconds >= ShortestRun).ToList();
         return [.. ExactChecks(runs), .. BeforeAfter(runs), .. Needs(knowledge, runs), .. WithWithout(knowledge, runs, characterPairs ?? [])];
@@ -179,7 +179,7 @@ public static class SynergyTests
 
     // ---- Runs with a pair against runs without it ----
 
-    private static IEnumerable<Finding> WithWithout(Knowledge knowledge, List<RunLog> runs, IReadOnlyList<(string A, string B)> characterPairs)
+    private static IEnumerable<Finding> WithWithout(Knowledge knowledge, List<RunLog> runs, IReadOnlyList<CharacterPair> characterPairs)
     {
         var engine = new SynergyEngine(knowledge);
         var tested = new List<(string From, Thing To, int With, int Without, double Ratio, double P)>();

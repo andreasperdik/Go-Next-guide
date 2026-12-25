@@ -23,7 +23,7 @@ Characters are only covered by that last test and by single checks such as Verdi
 
 ## Entire builds
 
-The report also judges every build in `builds.json`. An entry can have `character`, `weapons` and `items`.
+The report also judges every build in `builds.json` and `character-builds.json`. An entry can have `character`, `weapons` and `items`.
 
 | It asks | Because |
 |---|---|
@@ -32,7 +32,7 @@ The report also judges every build in `builds.json`. An entry can have `characte
 | Which parts are linked to nothing? | They take a place without helping the build |
 | Does the build fade? | The game's wiki says that monsters resist slows from 7:00 on each map and are immune at 20:00 |
 | Which open link should be checked next? | The one that a part can't work without comes first |
-| Did runs with at least 75% of the build kill faster than runs with less than half, minute by minute? | Needs 6 runs of each, and is a hint at best |
+| Did runs with at least 75% of the build kill faster than runs of the same character with less than half, minute by minute? | Needs 6 runs of each, and is a hint at best |
 
 `Tested` means that every part hangs on a tested link. It doesn't mean that the build is strong. To measure that, play it whole and then once without each part. $D / D_{-i}$ is what part $i$ adds, where $D_{-i}$ is the damage without it. A part with a value near 1 can be swapped.
 
