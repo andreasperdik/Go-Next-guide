@@ -1,0 +1,30 @@
+[
+  {
+    "a": "Extra Hand",
+    "b": "Judgment Arrow",
+    "status": "log-supported",
+    "source": "logs",
+    "note": "Medium evidence. The log's numbers match this in 1 of 1 runs (seen 10, expected 10). The log holds the factor. That the damage uses it is read from the field's name."
+  },
+  {
+    "a": "Participation Trophy",
+    "b": "Resting Bitch Face",
+    "status": "log-supported",
+    "source": "logs",
+    "note": "Medium evidence. The log's numbers match this in 2 of 2 runs (seen 179, expected 179; seen 710, expected 710). The log shows that Trophy HP is in max HP, and that Resting Bitch Face takes a share of max HP. The Thorns damage itself wasn't isolated."
+  },
+  {
+    "a": "Cursed Yo-Yo",
+    "b": "Participation Trophy",
+    "status": "log-supported",
+    "source": "logs",
+    "note": "Strong evidence. Yo-Yo rebounds count as hits taken. The trophies gave 389 max HP, about 93% of the most they can give. At the hit rate from before the Yo-Yo it would be at most 93.23. One run."
+  },
+  {
+    "a": "Banana Peel Halo",
+    "b": "Ice Cube Tray",
+    "status": "log-supported",
+    "source": "logs",
+    "note": "Medium evidence. Ice Cube Tray dealt 304 million damage, and Banana Peel Halo was the only slow source held. Runs: 1. This shows that the pair works, not how much it adds."
+  }
+]
