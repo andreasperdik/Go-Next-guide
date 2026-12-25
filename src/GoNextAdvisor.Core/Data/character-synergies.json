@@ -1,0 +1,1555 @@
+{
+ "plans": [
+  {
+   "character": "Agent Bald",
+   "idea": "Stay at range: crits grow with distance, up to x2 from 11 m.",
+   "stats": [
+    "critchance",
+    "critdamage",
+    "range",
+    "attackspeed"
+   ]
+  },
+  {
+   "character": "Frogita",
+   "idea": "Live on XP crystals: more kills feed the tongue, the tongue feeds poison burps.",
+   "stats": [
+    "xp",
+    "projsize",
+    "attackspeed",
+    "luck"
+   ]
+  },
+  {
+   "character": "Freaky Panda",
+   "idea": "Fight at low health: missing HP is damage with no cap.",
+   "stats": [
+    "maxhp",
+    "lifesteal",
+    "damage",
+    "armor"
+   ]
+  },
+  {
+   "character": "Mustafa",
+   "idea": "Buy chests nonstop: each one gives luck, and gold spent becomes damage.",
+   "stats": [
+    "gold",
+    "luck",
+    "projsize",
+    "damage"
+   ]
+  },
+  {
+   "character": "Cluckson",
+   "idea": "Get hit on purpose, sprint, and turn speed into crits.",
+   "stats": [
+    "movespeed",
+    "maxhp",
+    "critdamage",
+    "armor"
+   ]
+  },
+  {
+   "character": "Cynja",
+   "idea": "Throw more Shurikens into tight groups and catch them again.",
+   "stats": [
+    "attackspeed",
+    "projectiles",
+    "damage"
+   ]
+  },
+  {
+   "character": "Tenzai",
+   "idea": "Dash through groups: kills refund the dash.",
+   "stats": [
+    "dashdistance",
+    "damage",
+    "attackspeed",
+    "movespeed"
+   ]
+  },
+  {
+   "character": "Nekage",
+   "idea": "Scratch three times, then chain the kills.",
+   "stats": [
+    "attackspeed",
+    "projectiles",
+    "projsize"
+   ]
+  },
+  {
+   "character": "Lillia",
+   "idea": "Spread poison through big crowds and grow without a cap.",
+   "stats": [
+    "attackspeed",
+    "projectiles",
+    "damage",
+    "xp"
+   ]
+  },
+  {
+   "character": "Al Pachinko",
+   "idea": "Open every chest, prefer free ones, and accept rising prices.",
+   "stats": [
+    "gold",
+    "luck",
+    "chestdrop",
+    "damage"
+   ]
+  },
+  {
+   "character": "Verdicta",
+   "idea": "Soften everything with many hits and let the execution finish it.",
+   "stats": [
+    "attackspeed",
+    "projectiles",
+    "damage",
+    "xp"
+   ]
+  },
+  {
+   "character": "Zeus",
+   "idea": "Level up as fast as possible: every level is +1% damage and max HP.",
+   "stats": [
+    "xp",
+    "maxhp",
+    "damage",
+    "attackspeed"
+   ]
+  },
+  {
+   "character": "Plaguey",
+   "idea": "Hit more than 3 enemies per Plague strike. Its text says a target plus 2 more, so it seems to need upgrades before the passive starts.",
+   "stats": [
+    "attackspeed",
+    "projectiles",
+    "maxhp",
+    "range"
+   ]
+  },
+  {
+   "character": "Dr. Singularity",
+   "idea": "Bigger Black Holes, more monsters in them, bigger blasts.",
+   "stats": [
+    "projsize",
+    "attackspeed",
+    "projectiles",
+    "damage"
+   ]
+  },
+  {
+   "character": "Kaiju-Kun",
+   "idea": "Block, burst, repeat.",
+   "stats": [
+    "maxhp",
+    "armor",
+    "attackspeed",
+    "projsize"
+   ]
+  },
+  {
+   "character": "Zorp",
+   "idea": "Gather a crowd under the beam: instant kills with triple XP.",
+   "stats": [
+    "xp",
+    "attackspeed",
+    "movespeed",
+    "projectiles"
+   ]
+  },
+  {
+   "character": "Boingo",
+   "idea": "Never touch the ground for long.",
+   "stats": [
+    "jumps",
+    "damage",
+    "knockback",
+    "projectiles"
+   ]
+  },
+  {
+   "character": "Mister Jackpot",
+   "idea": "Take the face-down card at every level-up.",
+   "stats": [
+    "xp",
+    "luck",
+    "damage",
+    "attackspeed"
+   ]
+  },
+  {
+   "character": "Gumi",
+   "idea": "Run on the ground, never jump, and let slowed monsters melt.",
+   "stats": [
+    "movespeed",
+    "projsize",
+    "attackspeed",
+    "damage"
+   ]
+  },
+  {
+   "character": "Professor Mole",
+   "idea": "Stay on one tough target and speed the Drill up.",
+   "stats": [
+    "attackspeed",
+    "critchance",
+    "maxhp",
+    "damage"
+   ]
+  },
+  {
+   "character": "Pink Zeppelin",
+   "idea": "Knock monsters into each other.",
+   "stats": [
+    "attackspeed",
+    "projectiles",
+    "damage",
+    "knockback"
+   ]
+  },
+  {
+   "character": "Auresaurus Jr.",
+   "idea": "Chain tricks without touching the ground.",
+   "stats": [
+    "jumps",
+    "movespeed",
+    "damage",
+    "projsize"
+   ]
+  },
+  {
+   "character": "TV Head",
+   "idea": "Collect cartridges early and keep all 4 weapon slots filled.",
+   "stats": [
+    "pickup",
+    "movespeed",
+    "jumps",
+    "damage"
+   ]
+  },
+  {
+   "character": "Vivitch",
+   "idea": "Curse everything once, then let every source hit harder.",
+   "stats": [
+    "attackspeed",
+    "projectiles",
+    "projsize",
+    "luck"
+   ]
+  },
+  {
+   "character": "Os",
+   "idea": "Pop the bubble as often as possible.",
+   "stats": [
+    "attackspeed",
+    "damage",
+    "projsize",
+    "maxhp"
+   ]
+  },
+  {
+   "character": "Giggles",
+   "idea": "Hold monsters in the magma and burn them.",
+   "stats": [
+    "damage",
+    "attackspeed",
+    "projsize",
+    "maxhp"
+   ]
+  }
+ ],
+ "pairs": [
+  {
+   "a": "Agent Bald passive",
+   "b": "Clanker Detector",
+   "works": true,
+   "label": "Likely",
+   "why": "+20% Range lets weapons pick targets farther away, and his crits hit up to x2 harder from 11 m."
+  },
+  {
+   "a": "Agent Bald passive",
+   "b": "Sentient Calculator",
+   "works": true,
+   "label": "Likely",
+   "why": "+30% Crit Damage for a character whose crits already get a distance bonus and +0.5% chance per level."
+  },
+  {
+   "a": "Agent Bald passive",
+   "b": "Hand Warmer",
+   "works": false,
+   "label": "Likely",
+   "why": "It only works while a monster is dangerously close, and his crits get no bonus within 1 m."
+  },
+  {
+   "a": "Agent Bald passive",
+   "b": "Drill",
+   "works": false,
+   "label": "Likely",
+   "why": "The Drill only hits at close range, where his distance bonus is smallest."
+  },
+  {
+   "a": "Agent Bald active",
+   "b": "Hot Take",
+   "works": true,
+   "label": "Likely",
+   "why": "For 6 s every 9mm shot crits, and Hot Take makes every crit set the target on fire. After that every hit on it crits, from any weapon.",
+   "check": "Do the Lock On crits ignite?"
+  },
+  {
+   "a": "Agent Bald active",
+   "b": "Energy Drink",
+   "works": true,
+   "label": "Likely",
+   "why": "Lock On lasts a fixed 6 s, so more attack speed means more guaranteed crits in it."
+  },
+  {
+   "a": "Frogita passive",
+   "b": "BOGO Soul",
+   "works": true,
+   "label": "Likely",
+   "why": "More crystals to grab, each worth x1.12 XP, and every 25th one is a free poison burp."
+  },
+  {
+   "a": "Frogita passive",
+   "b": "Magnetism",
+   "works": false,
+   "label": "Wild idea",
+   "why": "It pulls in all crystals by itself, so the tongue may miss its count for the poison burp.",
+   "check": "Do crystals collected by Magnetism count for the burp?"
+  },
+  {
+   "a": "Frogita passive",
+   "b": "Double It and Give It to the Next",
+   "works": true,
+   "label": "Likely",
+   "why": "Mushroom and the burp poison crowds, and each poisoned death passes the poison on doubled."
+  },
+  {
+   "a": "Frogita active",
+   "b": "Brittle",
+   "works": true,
+   "label": "Likely",
+   "why": "Swamp slows everything in it by 40%, and slowed monsters take +25% damage from hits. Poison ticks don't get this bonus."
+  },
+  {
+   "a": "Frogita active",
+   "b": "Ice Cube Tray",
+   "works": true,
+   "label": "Likely",
+   "why": "Monsters that die slowed in the swamp shatter and slow their neighbours."
+  },
+  {
+   "a": "Frogita active",
+   "b": "Vampire Floss",
+   "works": true,
+   "label": "Likely",
+   "why": "Poison ticks heal through Lifesteal, and Swamp makes shroom poison tick twice as fast."
+  },
+  {
+   "a": "Freaky Panda passive",
+   "b": "Pre-Workout (Expired)",
+   "works": true,
+   "label": "Likely",
+   "why": "+1% damage per missing HP counts points, not percent, so a bigger health pool can be missing more."
+  },
+  {
+   "a": "Freaky Panda passive",
+   "b": "Rage",
+   "works": true,
+   "label": "Likely",
+   "why": "Both pay for missing health at the same time.",
+   "check": "Do the two bonuses multiply?"
+  },
+  {
+   "a": "Freaky Panda passive",
+   "b": "Vampire Floss",
+   "works": true,
+   "label": "Likely",
+   "why": "Lost HP still counts for a few seconds after healing, and healed HP can be lost again for the +0.2% per 100 HP lost."
+  },
+  {
+   "a": "Freaky Panda passive",
+   "b": "Quicksave",
+   "works": false,
+   "label": "Wild idea",
+   "why": "Last Stand catches a lethal hit once a minute, so Quicksave gets fewer rewinds and less of its damage bonus.",
+   "check": "Which of the two triggers first?"
+  },
+  {
+   "a": "Freaky Panda passive",
+   "b": "Terms and Conditions",
+   "works": true,
+   "label": "Wild idea",
+   "why": "It halves the HP she can be missing but doubles all damage. If the two multiply, doubling wins at any health, though she dies faster.",
+   "check": "Do the two multiply?"
+  },
+  {
+   "a": "Freaky Panda active",
+   "b": "Goblin Glue",
+   "works": true,
+   "label": "Likely",
+   "why": "Take It hits everything within 8 m for up to 40% of max HP, so more monsters packed around her means more damage."
+  },
+  {
+   "a": "Freaky Panda active",
+   "b": "Bouncer's Badge",
+   "works": false,
+   "label": "Wild idea",
+   "why": "Take It needs hits taken. A hit the badge blocks may not count.",
+   "check": "Does a blocked hit count?"
+  },
+  {
+   "a": "Freaky Panda active",
+   "b": "Porcupine Panic",
+   "works": true,
+   "label": "Likely",
+   "why": "She wants hits during Take It, and each hit also makes spikes erupt.",
+   "check": "Does the 80% reduction shrink reflected damage?"
+  },
+  {
+   "a": "Mustafa passive",
+   "b": "Corsair",
+   "works": true,
+   "label": "Likely",
+   "why": "Every chest gives him +2% luck and +4% damage from Corsair. His chests are 20% cheaper."
+  },
+  {
+   "a": "Mustafa passive",
+   "b": "Angel Investor",
+   "works": true,
+   "label": "Likely",
+   "why": "Every 3rd purchase is free, on top of his free 10th chest.",
+   "check": "Do the two counters run separately?"
+  },
+  {
+   "a": "Mustafa passive",
+   "b": "Donation",
+   "works": false,
+   "label": "Likely",
+   "why": "Donation needs gold held, but his passive pays for gold spent. Late in a run he can only feed one of them."
+  },
+  {
+   "a": "Mustafa passive",
+   "b": "Black Hole",
+   "works": true,
+   "label": "Likely",
+   "why": "His Firecracker blasts set each other off in range, +50% per link, so pulling monsters together makes longer chains."
+  },
+  {
+   "a": "Mustafa active",
+   "b": "Energy Drink",
+   "works": true,
+   "label": "Likely",
+   "why": "Each of the 12 blasts grows with attack speed."
+  },
+  {
+   "a": "Mustafa active",
+   "b": "Credit Card Debt",
+   "works": true,
+   "label": "Wild idea",
+   "why": "Grand Finale kills drop 2x gold, which pays the debt back faster."
+  },
+  {
+   "a": "Cluckson passive",
+   "b": "Ghost Pepper",
+   "works": true,
+   "label": "Likely",
+   "why": "Up to +100% move speed in a crowd, and he gains +0.2% crit chance per 1% above base."
+  },
+  {
+   "a": "Cluckson passive",
+   "b": "Hyperdrive",
+   "works": true,
+   "label": "Likely",
+   "why": "Speed becomes crit chance through him and damage through Hyperdrive."
+  },
+  {
+   "a": "Cluckson passive",
+   "b": "Cursed Yo-Yo",
+   "works": true,
+   "label": "Wild idea",
+   "why": "Its rebounds deal 1 damage to him. If that counts as a hit, he sprints nearly all the time.",
+   "check": "Does the rebound start Chicken Sprint?"
+  },
+  {
+   "a": "Cluckson passive",
+   "b": "Ghosting Energy",
+   "works": false,
+   "label": "Likely",
+   "why": "A dodged hit is not a hit taken, so it starts no sprint."
+  },
+  {
+   "a": "Cluckson passive",
+   "b": "Brand New White Sneakers",
+   "works": false,
+   "label": "Likely",
+   "why": "He wants to be hit, and one hit removes the Sneakers' +35%."
+  },
+  {
+   "a": "Cluckson active",
+   "b": "Speeding Ticket",
+   "works": true,
+   "label": "Likely",
+   "why": "Panic Run starts the x1.5 speed at will, without needing a hit."
+  },
+  {
+   "a": "Cynja passive",
+   "b": "Black Hole",
+   "works": true,
+   "label": "Likely",
+   "why": "Shurikens bounce to 2 nearby monsters and cut on the way back, so a packed crowd is hit more often."
+  },
+  {
+   "a": "Cynja passive",
+   "b": "Extra Hand",
+   "works": true,
+   "label": "Likely",
+   "why": "One more Shuriken per throw, each with its own 50% chance to be thrown again.",
+   "check": "Does each caught Shuriken roll on its own?"
+  },
+  {
+   "a": "Cynja passive",
+   "b": "Group Chat",
+   "works": true,
+   "label": "Likely",
+   "why": "The Shurikens stack bleed on everything they cross, and Group Chat passes bleeds on."
+  },
+  {
+   "a": "Cynja passive",
+   "b": "Wizard's Discount Wand",
+   "works": true,
+   "label": "Likely",
+   "why": "Bleed ticks faster. Bleed stops at 5 stacks, so past that only faster ticks help."
+  },
+  {
+   "a": "Cynja active",
+   "b": "Smite",
+   "works": true,
+   "label": "Likely",
+   "why": "A ring of 24 that cuts twice and is thrown again for 5 s means many hits, each with a 5% chance."
+  },
+  {
+   "a": "Cynja active",
+   "b": "Manifesting Damage",
+   "works": true,
+   "label": "Wild idea",
+   "why": "Many hits in 5 s are many tries at the 0.4% chance."
+  },
+  {
+   "a": "Tenzai passive",
+   "b": "Day-One DLC: The Dash",
+   "works": true,
+   "label": "Likely",
+   "why": "One more charge, and every kill on the way refunds 25% of one."
+  },
+  {
+   "a": "Tenzai passive",
+   "b": "Hyperdrive",
+   "works": true,
+   "label": "Likely",
+   "why": "Dash distance doubles again, and the warp lane erases what the cut leaves alive.",
+   "check": "Do kills by the lane refund charges?"
+  },
+  {
+   "a": "Tenzai passive",
+   "b": "Spicy Sneakers",
+   "works": true,
+   "label": "Likely",
+   "why": "His dashes are 2x longer, so the fire trail is longer too."
+  },
+  {
+   "a": "Tenzai passive",
+   "b": "Edge of the Mirror",
+   "works": true,
+   "label": "Likely",
+   "why": "Every dash also raises the mirror shield for 2 s."
+  },
+  {
+   "a": "Tenzai passive",
+   "b": "Black Hole",
+   "works": true,
+   "label": "Likely",
+   "why": "A packed crowd means more monsters on one dash line, more kills and more refunds."
+  },
+  {
+   "a": "Tenzai active",
+   "b": "Edge of the Mirror",
+   "works": true,
+   "label": "Wild idea",
+   "why": "If Tsubame Gaeshi counts as a dash, it raises the mirror too.",
+   "check": "Does the active count as a dash for items?"
+  },
+  {
+   "a": "Tenzai active",
+   "b": "Goblin Glue",
+   "works": true,
+   "label": "Likely",
+   "why": "It hits every monster he passes for 5x his Katana, so glued groups pay more."
+  },
+  {
+   "a": "Nekage passive",
+   "b": "Energy Drink",
+   "works": true,
+   "label": "Likely",
+   "why": "The 3rd scratch tears off 5% of max HP, so more hits matter more than bigger ones."
+  },
+  {
+   "a": "Nekage passive",
+   "b": "Full Metal Jacket",
+   "works": true,
+   "label": "Likely",
+   "why": "Blood Crescent pierces, and one hit on 2+ enemies adds 1% attack speed, at most once every 10 s."
+  },
+  {
+   "a": "Nekage passive",
+   "b": "Skill Issue",
+   "works": false,
+   "label": "Wild idea",
+   "why": "Killing below 30% HP takes kills away from the 3rd scratch, and only those kills give his attack speed.",
+   "check": "Does the scratch still get credit?"
+  },
+  {
+   "a": "Nekage passive",
+   "b": "Black Hole",
+   "works": true,
+   "label": "Likely",
+   "why": "Crescents hit every enemy they cross, so a packed group gets its scratches together."
+  },
+  {
+   "a": "Nekage active",
+   "b": "Goblin Glue",
+   "works": true,
+   "label": "Likely",
+   "why": "His Blood Moon only drains within 10 m. A slow keeps monsters inside longer."
+  },
+  {
+   "a": "Nekage active",
+   "b": "Blood Moon",
+   "works": true,
+   "label": "Likely",
+   "why": "The item doubles enemy HP, but his drain takes a share of max HP and doesn't care."
+  },
+  {
+   "a": "Lillia passive",
+   "b": "Radioactive Dust",
+   "works": true,
+   "label": "Likely",
+   "why": "A second poison source, and all of her poison lasts 25% longer."
+  },
+  {
+   "a": "Lillia passive",
+   "b": "Double It and Give It to the Next",
+   "works": true,
+   "label": "Likely",
+   "why": "A poisoned death already reaches 2 neighbours through her. This sends another doubled dose.",
+   "check": "Do both spread from the same death?"
+  },
+  {
+   "a": "Lillia passive",
+   "b": "Block Party",
+   "works": true,
+   "label": "Likely",
+   "why": "More monsters, more poisoned deaths, more views, with no cap on the damage."
+  },
+  {
+   "a": "Lillia passive",
+   "b": "Schrodinger's Box",
+   "works": true,
+   "label": "Likely",
+   "why": "A poisoned elite is worth 10 views."
+  },
+  {
+   "a": "Lillia passive",
+   "b": "Vampire Floss",
+   "works": true,
+   "label": "Likely",
+   "why": "Poison ticks heal through Lifesteal."
+  },
+  {
+   "a": "Lillia passive",
+   "b": "Brittle",
+   "works": false,
+   "label": "Likely",
+   "why": "Its bonus applies to hits, not to poison ticks, which are most of her damage."
+  },
+  {
+   "a": "Lillia active",
+   "b": "Wizard's Discount Wand",
+   "works": true,
+   "label": "Likely",
+   "why": "Going Live doubles the tick rate, and the wand adds 7%.",
+   "check": "Do the two multiply?"
+  },
+  {
+   "a": "Al Pachinko passive",
+   "b": "Haunted Backpack",
+   "works": true,
+   "label": "Likely",
+   "why": "Each coin flip can add an item, and every item comes one rarity higher.",
+   "check": "Is the extra item also one rarity higher?"
+  },
+  {
+   "a": "Al Pachinko passive",
+   "b": "Hoarding",
+   "works": true,
+   "label": "Likely",
+   "why": "One more item in every chest, on top of his coin flip."
+  },
+  {
+   "a": "Al Pachinko passive",
+   "b": "Magnetism",
+   "works": true,
+   "label": "Likely",
+   "why": "It brings free chests from elites and bosses. Free chests flip his coin without paying his raised price.",
+   "check": "Do free chests flip the coin?"
+  },
+  {
+   "a": "Al Pachinko passive",
+   "b": "Angel Investor",
+   "works": true,
+   "label": "Likely",
+   "why": "Tails makes chests cost 16% more. A free purchase is worth more the higher the price is."
+  },
+  {
+   "a": "Al Pachinko passive",
+   "b": "Blessed RNG",
+   "works": true,
+   "label": "Wild idea",
+   "why": "It rolls several chances twice. If the coin counts, heads come up 75% of the time.",
+   "check": "Is the coin rolled twice?"
+  },
+  {
+   "a": "Al Pachinko active",
+   "b": "Vampire Floss",
+   "works": true,
+   "label": "Likely",
+   "why": "Tails costs 20% of his current HP, which lifesteal brings back."
+  },
+  {
+   "a": "Al Pachinko active",
+   "b": "Goblin Glue",
+   "works": true,
+   "label": "Likely",
+   "why": "Heads kills everything in 12 m, so gather the crowd first."
+  },
+  {
+   "a": "Verdicta passive",
+   "b": "Ratio'd",
+   "works": true,
+   "label": "Likely",
+   "why": "It takes 33% of max HP from the toughest enemy, which helps most where her execution line is far away."
+  },
+  {
+   "a": "Verdicta passive",
+   "b": "Lava Lamp",
+   "works": true,
+   "label": "Likely",
+   "why": "It takes 25% of max HP from 8 enemies, bringing them closer to her line."
+  },
+  {
+   "a": "Verdicta passive",
+   "b": "Energy Drink",
+   "works": true,
+   "label": "Likely",
+   "why": "Any hit below the line kills, so many small hits are as good as big ones."
+  },
+  {
+   "a": "Verdicta passive",
+   "b": "Skill Issue",
+   "works": false,
+   "label": "Wild idea",
+   "why": "It kills below 30% HP by itself, so fewer kills are her executions and fewer free arrows fire.",
+   "check": "Whose kill is it when both apply?"
+  },
+  {
+   "a": "Verdicta passive",
+   "b": "Necromancer's Punchcard",
+   "works": true,
+   "label": "Wild idea",
+   "why": "Souls deal the killing blow's damage. If an execution counts as the full HP it removes, souls hit very hard.",
+   "check": "What damage does an execution pass on?"
+  },
+  {
+   "a": "Verdicta passive",
+   "b": "Boss Music",
+   "works": true,
+   "label": "Likely",
+   "why": "+50% damage gets a boss to her 5% execution line sooner."
+  },
+  {
+   "a": "Verdicta active",
+   "b": "Goblin Glue",
+   "works": true,
+   "label": "Likely",
+   "why": "The 12 swords only reach 10 m, and a slow keeps targets inside."
+  },
+  {
+   "a": "Zeus passive",
+   "b": "Discovery",
+   "works": true,
+   "label": "Likely",
+   "why": "+25% XP is more levels, and his bonus per level has no cap in the text."
+  },
+  {
+   "a": "Zeus passive",
+   "b": "Tax Return",
+   "works": true,
+   "label": "Likely",
+   "why": "Less XP per level, so more levels in the same time."
+  },
+  {
+   "a": "Zeus passive",
+   "b": "Resting Bitch Face",
+   "works": true,
+   "label": "Likely",
+   "why": "Max HP grows with every level, and Thorns are 15% of it."
+  },
+  {
+   "a": "Zeus passive",
+   "b": "Holy Nova",
+   "works": true,
+   "label": "Likely",
+   "why": "Each level-up also kills everything close, which drops XP for the next one.",
+   "check": "Do Nova kills drop crystals?"
+  },
+  {
+   "a": "Zeus passive",
+   "b": "Terms and Conditions",
+   "works": false,
+   "label": "Wild idea",
+   "why": "It halves the max HP he collects. The doubled damage is still strong, so this is a trade."
+  },
+  {
+   "a": "Zeus active",
+   "b": "Eat the Rich",
+   "works": true,
+   "label": "Likely",
+   "why": "Thunderclap picks bosses, then elites, first."
+  },
+  {
+   "a": "Zeus active",
+   "b": "Energy Drink",
+   "works": true,
+   "label": "Likely",
+   "why": "Thunderclap grows with attack speed."
+  },
+  {
+   "a": "Plaguey passive",
+   "b": "Goblin Glue",
+   "works": true,
+   "label": "Likely",
+   "why": "His bonus needs more than 3 enemies in one strike, and glued enemies stay together."
+  },
+  {
+   "a": "Plaguey passive",
+   "b": "Extra Hand",
+   "works": true,
+   "label": "Likely",
+   "why": "One more strike per attack gives one more chance at +1 max HP and +0.05% damage.",
+   "check": "Does each projectile count as its own strike?"
+  },
+  {
+   "a": "Plaguey passive",
+   "b": "Resting Bitch Face",
+   "works": true,
+   "label": "Likely",
+   "why": "His max HP grows all run, and Thorns are 15% of it."
+  },
+  {
+   "a": "Plaguey passive",
+   "b": "Terms and Conditions",
+   "works": false,
+   "label": "Likely",
+   "why": "It halves the max HP his passive collects."
+  },
+  {
+   "a": "Plaguey active",
+   "b": "Group Chat",
+   "works": true,
+   "label": "Likely",
+   "why": "Plague of Ruin puts poison, bleed and burn on everything within 15 m, and Group Chat passes on all of them."
+  },
+  {
+   "a": "Plaguey active",
+   "b": "Double It and Give It to the Next",
+   "works": true,
+   "label": "Likely",
+   "why": "Poison and burn at once are exactly what it doubles."
+  },
+  {
+   "a": "Plaguey active",
+   "b": "Rage",
+   "works": false,
+   "label": "Wild idea",
+   "why": "Rage wants missing HP, and the active heals him to full."
+  },
+  {
+   "a": "Dr. Singularity passive",
+   "b": "Brittle",
+   "works": true,
+   "label": "Likely",
+   "why": "Monsters inside his Black Holes are slowed by 50% and take +25% damage from hits.",
+   "check": "Do Black Hole ticks count as hits?"
+  },
+  {
+   "a": "Dr. Singularity passive",
+   "b": "Refrigerator",
+   "works": true,
+   "label": "Likely",
+   "why": "Slowed monsters take +30% damage, and his Black Holes slow by themselves."
+  },
+  {
+   "a": "Dr. Singularity passive",
+   "b": "Firecracker",
+   "works": true,
+   "label": "Likely",
+   "why": "A blast weapon on a crowd that is pulled together."
+  },
+  {
+   "a": "Dr. Singularity passive",
+   "b": "Extra Hand",
+   "works": true,
+   "label": "Likely",
+   "why": "More Black Holes, and each leaves smaller ones behind.",
+   "check": "Does Black Hole use extra projectiles?"
+  },
+  {
+   "a": "Dr. Singularity passive",
+   "b": "Ice Cube Tray",
+   "works": true,
+   "label": "Likely",
+   "why": "Everything that dies inside is slowed, so it shatters into its packed neighbours."
+  },
+  {
+   "a": "Dr. Singularity active",
+   "b": "Cargo Shorts",
+   "works": true,
+   "label": "Wild idea",
+   "why": "Exotic Matter hurts each monster he touches once, so running through more of them in 6 s pays more."
+  },
+  {
+   "a": "Dr. Singularity active",
+   "b": "Black Hole",
+   "works": false,
+   "label": "Wild idea",
+   "why": "The active pushes monsters away from him, which can push them out of his own Black Holes.",
+   "check": "Is the push stronger than the pull?"
+  },
+  {
+   "a": "Kaiju-Kun passive",
+   "b": "Forbidden Candy",
+   "works": true,
+   "label": "Wild idea",
+   "why": "+10% damage each time a shield breaks, and he breaks plates all run.",
+   "check": "Does a scrap plate count as a shield?"
+  },
+  {
+   "a": "Kaiju-Kun passive",
+   "b": "Brand New White Sneakers",
+   "works": true,
+   "label": "Wild idea",
+   "why": "Plates block hits completely. If a blocked hit leaves the Sneakers clean, the +35% stays.",
+   "check": "Does a blocked hit stain them?"
+  },
+  {
+   "a": "Kaiju-Kun passive",
+   "b": "Cursed Yo-Yo",
+   "works": false,
+   "label": "Wild idea",
+   "why": "Its 1-damage rebounds may waste plates, which he needs full for the +5% random stat every 2 minutes.",
+   "check": "Does the rebound use up a plate?"
+  },
+  {
+   "a": "Kaiju-Kun passive",
+   "b": "Goblin Glue",
+   "works": true,
+   "label": "Likely",
+   "why": "A bursting plate takes 20% of max HP from nearby monsters."
+  },
+  {
+   "a": "Kaiju-Kun passive",
+   "b": "Hot Take",
+   "works": true,
+   "label": "Likely",
+   "why": "His Pyromaniac already burns monsters, and Hot Take makes every hit on a burning monster crit.",
+   "check": "Does Pyromaniac's fire count as burning?"
+  },
+  {
+   "a": "Kaiju-Kun active",
+   "b": "Ghost Pepper",
+   "works": true,
+   "label": "Likely",
+   "why": "Titanium Plate hurts monsters that touch him, so he wants to stand in the crowd, where Ghost Pepper is strongest."
+  },
+  {
+   "a": "Kaiju-Kun active",
+   "b": "Energy Drink",
+   "works": true,
+   "label": "Likely",
+   "why": "The contact damage grows with attack speed."
+  },
+  {
+   "a": "Zorp active",
+   "b": "Block Party",
+   "works": true,
+   "label": "Likely",
+   "why": "More monsters under a beam that kills any non-boss at once."
+  },
+  {
+   "a": "Zorp active",
+   "b": "Goblin Glue",
+   "works": true,
+   "label": "Likely",
+   "why": "The beam covers a limited circle, so a packed crowd gives more kills per second and more healing."
+  },
+  {
+   "a": "Zorp active",
+   "b": "Diploma of brainrot",
+   "works": true,
+   "label": "Likely",
+   "why": "Abductions already give triple XP, and each level shortens the cooldown and widens the beam."
+  },
+  {
+   "a": "Zorp active",
+   "b": "Yeet Energy",
+   "works": true,
+   "label": "Wild idea",
+   "why": "The saucer rises 12 m. If that counts as airborne, his weapons get +50% damage.",
+   "check": "Does flying the saucer count as airborne?"
+  },
+  {
+   "a": "Zorp active",
+   "b": "Hot Skull",
+   "works": true,
+   "label": "Wild idea",
+   "why": "Skulls carry a share of the killing blow, and the beam kills instantly.",
+   "check": "What damage does an abduction pass on?"
+  },
+  {
+   "a": "Zorp passive",
+   "b": "Extra Hand",
+   "works": true,
+   "label": "Likely",
+   "why": "His Guided Missile already fires 2 at once, so one more projectile may mean two more missiles.",
+   "check": "Does each projectile become 2 missiles?"
+  },
+  {
+   "a": "Zorp passive",
+   "b": "Lazy Bullets",
+   "works": true,
+   "label": "Wild idea",
+   "why": "His missiles fly 2x faster, which hides the 10% slowdown, and +60% damage makes up for their -30%."
+  },
+  {
+   "a": "Boingo passive",
+   "b": "Yeet Energy",
+   "works": true,
+   "label": "Likely",
+   "why": "He is airborne almost all the time, which gives +50% damage."
+  },
+  {
+   "a": "Boingo passive",
+   "b": "Bowling Ball",
+   "works": true,
+   "label": "Likely",
+   "why": "Every landing knocks monsters back, and Bowling Ball makes them hurt what they crash into."
+  },
+  {
+   "a": "Boingo passive",
+   "b": "Pigeon Trauma",
+   "works": true,
+   "label": "Likely",
+   "why": "+40% damage to knocked-back monsters, and his landings knock back."
+  },
+  {
+   "a": "Boingo passive",
+   "b": "Sick Combo",
+   "works": true,
+   "label": "Likely",
+   "why": "Bouncing keeps the 3 s ground timer away. It still needs different moves, not only jumps.",
+   "check": "Do bounces keep the chain alive?"
+  },
+  {
+   "a": "Boingo passive",
+   "b": "Rented Wings",
+   "works": false,
+   "label": "Wild idea",
+   "why": "Both use Hold Jump: his bounce and the glide. Gliding may delay or break the bounce chain.",
+   "check": "What happens when Jump is held in the air?"
+  },
+  {
+   "a": "Boingo active",
+   "b": "Bowling Ball",
+   "works": true,
+   "label": "Likely",
+   "why": "Mega Bounce lands a full 5-bounce stomp at once, with its knockback."
+  },
+  {
+   "a": "Boingo active",
+   "b": "Goblin Glue",
+   "works": true,
+   "label": "Likely",
+   "why": "The landing hits an area, so a packed crowd takes more of it."
+  },
+  {
+   "a": "Mister Jackpot passive",
+   "b": "Tax Return",
+   "works": true,
+   "label": "Likely",
+   "why": "More level-ups mean more blind picks. Only the first 100 count."
+  },
+  {
+   "a": "Mister Jackpot passive",
+   "b": "Buy Now, Pay Later",
+   "works": true,
+   "label": "Wild idea",
+   "why": "It takes 2 cards per level-up, so he could take the blind one and a known one.",
+   "check": "Can the face-down card be one of the two?"
+  },
+  {
+   "a": "Mister Jackpot passive",
+   "b": "Pity Timer",
+   "works": true,
+   "label": "Wild idea",
+   "why": "His blind cards come one rarity higher, and Pity Timer guarantees a high card after a dry streak.",
+   "check": "Can the guaranteed card be the face-down one?"
+  },
+  {
+   "a": "Mister Jackpot passive",
+   "b": "Guardian Angel",
+   "works": true,
+   "label": "Likely",
+   "why": "It multiplies all luck by 1.5, and every blind pick adds 2% luck."
+  },
+  {
+   "a": "Mister Jackpot active",
+   "b": "Goblin Glue",
+   "works": true,
+   "label": "Likely",
+   "why": "Roulette's red and black both work within 12 m."
+  },
+  {
+   "a": "Mister Jackpot active",
+   "b": "Energy Drink",
+   "works": true,
+   "label": "Likely",
+   "why": "Red deals 500% of his Wheel hit and grows with attack speed."
+  },
+  {
+   "a": "Gumi passive",
+   "b": "Brittle",
+   "works": true,
+   "label": "Likely",
+   "why": "His field slows everything near his orbits, and the game's wiki says it is the only slow monsters never become resistant to."
+  },
+  {
+   "a": "Gumi passive",
+   "b": "Refrigerator",
+   "works": true,
+   "label": "Likely",
+   "why": "+30% to slowed monsters, on top of the x1.20 from his field.",
+   "check": "Do the three bonuses multiply?"
+  },
+  {
+   "a": "Gumi passive",
+   "b": "Speeding Ticket",
+   "works": true,
+   "label": "Likely",
+   "why": "He builds up to +80% move speed, and Speeding Ticket turns speed into damage."
+  },
+  {
+   "a": "Gumi passive",
+   "b": "Hyperdrive",
+   "works": true,
+   "label": "Likely",
+   "why": "+50% damage per +100% move speed, and he brings most of it himself.",
+   "check": "Does a dash reset his speed?"
+  },
+  {
+   "a": "Gumi passive",
+   "b": "Yeet Energy",
+   "works": false,
+   "label": "Likely",
+   "why": "It needs him airborne, but a jump resets his speed bonus."
+  },
+  {
+   "a": "Gumi passive",
+   "b": "Sick Combo",
+   "works": false,
+   "label": "Likely",
+   "why": "Its chain starts with jumps, and each jump resets his speed."
+  },
+  {
+   "a": "Gumi active",
+   "b": "Ice Cube Tray",
+   "works": true,
+   "label": "Likely",
+   "why": "For 6 s everything within 20 m is held or slowed, so every kill shatters.",
+   "check": "Does rooted count as slowed?"
+  },
+  {
+   "a": "Professor Mole passive",
+   "b": "Energy Drink",
+   "works": true,
+   "label": "Likely",
+   "why": "The bonus is per Drill hit, so faster hits reach the maximum sooner."
+  },
+  {
+   "a": "Professor Mole passive",
+   "b": "Schrodinger's Box",
+   "works": true,
+   "label": "Likely",
+   "why": "Each elite the Drill kills gives damage for the run, up to x1.30."
+  },
+  {
+   "a": "Professor Mole passive",
+   "b": "Smite",
+   "works": true,
+   "label": "Likely",
+   "why": "The Drill hits 10 times a second, and each hit has a 5% chance.",
+   "check": "Do fast ticks roll item chances at full rate?"
+  },
+  {
+   "a": "Professor Mole passive",
+   "b": "Cross Necklace",
+   "works": true,
+   "label": "Likely",
+   "why": "He must stay close to his target, so invulnerability after a hit is worth more."
+  },
+  {
+   "a": "Professor Mole passive",
+   "b": "Stinky Sock",
+   "works": false,
+   "label": "Wild idea",
+   "why": "Nauseated monsters walk away, and 2 s without a Drill hit resets the bonus."
+  },
+  {
+   "a": "Professor Mole active",
+   "b": "Hot Take",
+   "works": true,
+   "label": "Likely",
+   "why": "Overdrive burns the target, and Hot Take makes every hit on a burning monster crit, at x3 attack speed.",
+   "check": "Does Overdrive's burn count?"
+  },
+  {
+   "a": "Professor Mole active",
+   "b": "Boss Music",
+   "works": true,
+   "label": "Likely",
+   "why": "+50% damage and attack speed during a boss, together with x3 attack speed."
+  },
+  {
+   "a": "Pink Zeppelin passive",
+   "b": "Bowling Ball",
+   "works": true,
+   "label": "Likely",
+   "why": "Riff knocks monsters back, and Bowling Ball adds damage when they crash.",
+   "check": "Do Riff's own crash damage and Bowling Ball both apply?"
+  },
+  {
+   "a": "Pink Zeppelin passive",
+   "b": "Pigeon Trauma",
+   "works": true,
+   "label": "Likely",
+   "why": "+40% damage to knocked-back monsters, and every 2nd Claws hit knocks back."
+  },
+  {
+   "a": "Pink Zeppelin passive",
+   "b": "Energy Drink",
+   "works": true,
+   "label": "Likely",
+   "why": "A Riff every 2nd Claws hit means attack speed counts for both."
+  },
+  {
+   "a": "Pink Zeppelin passive",
+   "b": "Goblin Glue",
+   "works": true,
+   "label": "Likely",
+   "why": "Glued groups stand behind the target, right in Riff's cone.",
+   "check": "Can glued monsters still be knocked back?"
+  },
+  {
+   "a": "Pink Zeppelin passive",
+   "b": "Pyromaniac",
+   "works": false,
+   "label": "Wild idea",
+   "why": "Her knockback pushes monsters out of ground fire."
+  },
+  {
+   "a": "Pink Zeppelin passive",
+   "b": "Mushroom",
+   "works": false,
+   "label": "Wild idea",
+   "why": "Her knockback pushes monsters out of the toxic cloud."
+  },
+  {
+   "a": "Pink Zeppelin active",
+   "b": "Bowling Ball",
+   "works": true,
+   "label": "Likely",
+   "why": "Solo plays 8 waves all around her, each with knockback."
+  },
+  {
+   "a": "Auresaurus Jr. passive",
+   "b": "Sick Combo",
+   "works": true,
+   "label": "Likely",
+   "why": "Both reward chains of different moves: his calls the meteor, Sick Combo gives up to +180% damage."
+  },
+  {
+   "a": "Auresaurus Jr. passive",
+   "b": "Rented Wings",
+   "works": true,
+   "label": "Likely",
+   "why": "An extra jump adds tricks, and gliding keeps him off the ground, where he loses 3 tricks a second.",
+   "check": "Does gliding pause the chain?"
+  },
+  {
+   "a": "Auresaurus Jr. passive",
+   "b": "Static Sweater",
+   "works": true,
+   "label": "Likely",
+   "why": "He wall-runs for tricks anyway, and each wall-run charges the lightning."
+  },
+  {
+   "a": "Auresaurus Jr. passive",
+   "b": "Yeet Energy",
+   "works": true,
+   "label": "Likely",
+   "why": "He is in the air most of the time.",
+   "check": "Does the meteor get the airborne bonus?"
+  },
+  {
+   "a": "Auresaurus Jr. passive",
+   "b": "Mental Health Day",
+   "works": false,
+   "label": "Likely",
+   "why": "It heals while standing still, but he loses his moving bonus after 1 s and 3 tricks per second."
+  },
+  {
+   "a": "Auresaurus Jr. active",
+   "b": "Speeding Ticket",
+   "works": true,
+   "label": "Likely",
+   "why": "Stampede doubles his speed for 3 s."
+  },
+  {
+   "a": "Auresaurus Jr. active",
+   "b": "Goblin Glue",
+   "works": true,
+   "label": "Likely",
+   "why": "Stampede hits everything within 2 m of his path, so packed monsters lose 15% max HP together."
+  },
+  {
+   "a": "TV Head passive",
+   "b": "Cargo Shorts",
+   "works": true,
+   "label": "Likely",
+   "why": "Cartridges are spread over the whole map, and speed collects them faster."
+  },
+  {
+   "a": "TV Head passive",
+   "b": "Discovery",
+   "works": true,
+   "label": "Wild idea",
+   "why": "It reveals the whole map, which may show the cartridges.",
+   "check": "Are cartridges on the map?"
+  },
+  {
+   "a": "TV Head passive",
+   "b": "Rented Wings",
+   "works": true,
+   "label": "Wild idea",
+   "why": "Cartridges float, and an extra jump or a glide reaches more of them.",
+   "check": "How high do they float?"
+  },
+  {
+   "a": "TV Head passive",
+   "b": "Anvil Polish",
+   "works": true,
+   "label": "Wild idea",
+   "why": "His text says cartridges level weapons \"like an anvil\". If they count, 25% of the levels are doubled.",
+   "check": "Does it trigger on cartridge levels?"
+  },
+  {
+   "a": "TV Head passive",
+   "b": "Answered Prayers",
+   "works": true,
+   "label": "Wild idea",
+   "why": "Some crates raise a weapon's maximum level, which gives his free levels more room.",
+   "check": "Do cartridges stop at the maximum level?"
+  },
+  {
+   "a": "TV Head active",
+   "b": "Black Hole",
+   "works": true,
+   "label": "Likely",
+   "why": "Rewind hits within 6 m of where he was 4 s ago. A hole left there gathers monsters for it."
+  },
+  {
+   "a": "TV Head active",
+   "b": "Quicksave",
+   "works": true,
+   "label": "Wild idea",
+   "why": "Both undo damage: Rewind by choice, Quicksave when he would die."
+  },
+  {
+   "a": "Vivitch passive",
+   "b": "Arrow Rain",
+   "works": true,
+   "label": "Likely",
+   "why": "It hits a whole area, so it curses many monsters for her other weapons.",
+   "check": "Does every weapon apply the curse?"
+  },
+  {
+   "a": "Vivitch passive",
+   "b": "Group Chat",
+   "works": true,
+   "label": "Likely",
+   "why": "It passes on curses too, on top of her own 5% spread.",
+   "check": "Does it pass on her curse, or only the item's?"
+  },
+  {
+   "a": "Vivitch passive",
+   "b": "Curse",
+   "works": true,
+   "label": "Wild idea",
+   "why": "The item's curse adds +20% damage as well and drains HP.",
+   "check": "Do the two curses add up or replace each other?"
+  },
+  {
+   "a": "Vivitch passive",
+   "b": "Goblin Glue",
+   "works": true,
+   "label": "Likely",
+   "why": "Her curse and small explosions reach monsters nearby."
+  },
+  {
+   "a": "Vivitch passive",
+   "b": "Extra Hand",
+   "works": true,
+   "label": "Likely",
+   "why": "More Void Rain hits, each with a 5% chance for another portal."
+  },
+  {
+   "a": "Vivitch active",
+   "b": "Goblin Glue",
+   "works": true,
+   "label": "Likely",
+   "why": "Hex Burst passes the curse to 2 neighbours within 8 m."
+  },
+  {
+   "a": "Vivitch active",
+   "b": "Energy Drink",
+   "works": true,
+   "label": "Likely",
+   "why": "Hex Burst grows with attack speed."
+  },
+  {
+   "a": "Os passive",
+   "b": "Forbidden Candy",
+   "works": true,
+   "label": "Wild idea",
+   "why": "+10% damage every time a shield breaks. If her bubble counts, that is about +30% a minute.",
+   "check": "Does her bubble count as a shield?"
+  },
+  {
+   "a": "Os passive",
+   "b": "Cursed Yo-Yo",
+   "works": true,
+   "label": "Wild idea",
+   "why": "If its 1-damage rebounds pop the bubble, she gets the x1.10 buff every 20 s without danger.",
+   "check": "Does the rebound pop it?"
+  },
+  {
+   "a": "Os passive",
+   "b": "Brand New White Sneakers",
+   "works": true,
+   "label": "Wild idea",
+   "why": "The bubble absorbs a hit. If that leaves the Sneakers clean, the +35% stays.",
+   "check": "Does an absorbed hit stain them?"
+  },
+  {
+   "a": "Os passive",
+   "b": "Bouncer's Badge",
+   "works": false,
+   "label": "Wild idea",
+   "why": "It also blocks a hit. If it goes first, her bubble doesn't pop.",
+   "check": "Which one blocks first?"
+  },
+  {
+   "a": "Os active",
+   "b": "Forbidden Candy",
+   "works": true,
+   "label": "Wild idea",
+   "why": "Bubble Up pops a second bubble even while hers recharges.",
+   "check": "Does the active pop count?"
+  },
+  {
+   "a": "Os active",
+   "b": "Goblin Glue",
+   "works": true,
+   "label": "Likely",
+   "why": "The pop hits everything within 8 m."
+  },
+  {
+   "a": "Giggles passive",
+   "b": "Goblin Glue",
+   "works": true,
+   "label": "Likely",
+   "why": "Only monsters standing in the magma take 2x fire damage, and a slow keeps them there."
+  },
+  {
+   "a": "Giggles passive",
+   "b": "Fireball",
+   "works": true,
+   "label": "Likely",
+   "why": "A second fire weapon that also profits from the 2x fire damage.",
+   "check": "Does Fireball's hit count as fire damage, or only its burn?"
+  },
+  {
+   "a": "Giggles passive",
+   "b": "Pyromaniac",
+   "works": true,
+   "label": "Likely",
+   "why": "Ground fire on top of magma: both want monsters to stand still."
+  },
+  {
+   "a": "Giggles passive",
+   "b": "Anvil Polish",
+   "works": true,
+   "label": "Likely",
+   "why": "His anvils are at least Rare and forge 1 extra level, and each level has a 25% chance of another.",
+   "check": "Does the extra level also roll?"
+  },
+  {
+   "a": "Giggles passive",
+   "b": "Hot Take",
+   "works": true,
+   "label": "Likely",
+   "why": "His fire keeps monsters burning, and every hit on a burning monster crits."
+  },
+  {
+   "a": "Giggles passive",
+   "b": "Shockwave",
+   "works": false,
+   "label": "Wild idea",
+   "why": "Its knockback pushes monsters out of the magma."
+  },
+  {
+   "a": "Giggles active",
+   "b": "Double It and Give It to the Next",
+   "works": true,
+   "label": "Likely",
+   "why": "Forge Strike burns everything it hits, and each death passes the burn on, doubled."
+  },
+  {
+   "a": "Giggles active",
+   "b": "Black Hole",
+   "works": true,
+   "label": "Likely",
+   "why": "It holds a crowd inside the 7 m slam and the magma pool."
+  }
+ ]
+}
