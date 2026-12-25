@@ -214,6 +214,20 @@ public class EvidenceTests
     }
 
     [Fact]
+    public void A_part_can_be_there_for_the_character()
+    {
+        var plan = Build("Goblin Glue", "Brittle", "Lucky Penny") with { Character = "Zeus" };
+        BuildReport With(bool works) => new BuildTest(Known, [], [], [new("Zeus passive", "Lucky Penny", works), new("Os passive", "Brittle", false)]).Judge(plan);
+        Assert.Empty(With(true).LooseParts);
+        Assert.Empty(With(true).Problems);
+        Assert.Contains("Lucky Penny", Assert.Single(With(false).Problems));
+    }
+
+    [Fact]
+    public void Every_build_names_things_that_exist() =>
+        Assert.All(EvidenceFile.LoadBuilds(), b => Assert.Empty(new BuildTest(Known, [], []).Judge(b).Unknown));
+
+    [Fact]
     public void The_weapon_and_the_item_called_Snowball_are_not_mixed_up()
     {
         var log = Log("Snowball:1", stats: "x=1");

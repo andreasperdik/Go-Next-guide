@@ -15,20 +15,22 @@ public sealed record Evidence(string A, string B, string Status, string Source, 
 [JsonSerializable(typeof(List<BuildPlan>))]
 internal sealed partial class EvidenceJson : JsonSerializerContext;
 
-internal sealed record CharacterPair(string A, string B);
+/// <summary>A guess about a character's passive or active and one item or weapon.</summary>
+/// <param name="Works">False if the two work against each other.</param>
+public sealed record CharacterPair(string A, string B, bool Works = true);
 internal sealed record CharacterSynergies(List<CharacterPair> Pairs);
 
 public static class EvidenceFile
 {
     /// <summary>The guessed pairs of characters with items and weapons, or none if this version has no such file.</summary>
-    public static IReadOnlyList<(string A, string B)> CharacterPairs()
+    public static IReadOnlyList<CharacterPair> CharacterPairs()
     {
         using var stream = typeof(EvidenceFile).Assembly.GetManifestResourceStream("character-synergies.json");
         return stream is null ? [] : ParseCharacterPairs(new StreamReader(stream).ReadToEnd());
     }
 
-    internal static IReadOnlyList<(string A, string B)> ParseCharacterPairs(string json) =>
-        JsonSerializer.Deserialize(json, EvidenceJson.Default.CharacterSynergies)?.Pairs.Select(p => (p.A, p.B)).ToList() ?? [];
+    internal static IReadOnlyList<CharacterPair> ParseCharacterPairs(string json) =>
+        JsonSerializer.Deserialize(json, EvidenceJson.Default.CharacterSynergies)?.Pairs ?? [];
 
     private static readonly EvidenceJson Readable = new(new JsonSerializerOptions
     {
@@ -39,7 +41,7 @@ public static class EvidenceFile
 
     /// <summary>The results and the builds that come with this version.</summary>
     public static List<Evidence> Load() => Read(Resource("evidence.json"));
-    public static IReadOnlyList<BuildPlan> LoadBuilds() => BuildTest.ReadPlans(Resource("builds.json"));
+    public static IReadOnlyList<BuildPlan> LoadBuilds() => [.. BuildTest.ReadPlans(Resource("builds.json")), .. BuildTest.ReadPlans(Resource("character-builds.json"))];
 
     private static string Resource(string name)
     {

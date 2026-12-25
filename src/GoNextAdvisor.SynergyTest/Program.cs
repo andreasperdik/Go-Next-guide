@@ -42,11 +42,11 @@ foreach (var f in open.Take(25)) report.AppendLine($"- {f.Test}: {f.Note}");
 
 // Builds are judged with everything known: what came with this version, updated with these runs.
 var evidence = EvidenceFile.Merge(args.Length > 1 && File.Exists(args[1]) ? EvidenceFile.Read(File.ReadAllText(args[1])) : EvidenceFile.Load(), findings);
-var judge = new BuildTest(knowledge, evidence, logs);
+var judge = new BuildTest(knowledge, evidence, logs, EvidenceFile.CharacterPairs());
 report.AppendLine("\nBUILDS");
 foreach (var b in EvidenceFile.LoadBuilds().Select(judge.Judge).OrderByDescending(b => b.Verdict).ThenByDescending(b => (double)b.TestedParts / b.Parts))
 {
-    report.AppendLine($"[{b.Verdict}] {b.Plan.Name}: {b.TestedParts} of {b.Parts} parts hang on a tested link");
+    report.AppendLine($"[{b.Verdict}] {b.Plan.Name}{(b.Plan.Character is null ? "" : $" ({b.Plan.Character})")}: {b.TestedParts} of {b.Parts} parts hang on a tested link");
     foreach (var problem in b.Problems) report.AppendLine($"    Problem: {problem}");
     if (b.LooseParts.Count > 0) report.AppendLine($"    Not linked to anything: {string.Join(", ", b.LooseParts)}");
     if (b.Unknown.Count > 0) report.AppendLine($"    Unknown names, not judged: {string.Join(", ", b.Unknown)}");
