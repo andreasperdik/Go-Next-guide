@@ -1,0 +1,652 @@
+[
+ {
+  "name": "Agent Bald",
+  "startWeaponType": "NineMM",
+  "startWeapon": "9mm",
+  "perks": {
+   "hp": 0.9,
+   "attackSpeed": 1.1,
+   "luck": 0.0,
+   "damage": 1.1,
+   "moveSpeed": 1.0,
+   "dashDistanceBonus": 0,
+   "extraWeaponLevels": 0
+  },
+  "passive": {
+   "id": "ColdProfessional",
+   "name": "COLD PROFESSIONAL",
+   "text": "His crits hit up to x2 harder the farther the target stands: no bonus within 1 m, the full bonus from 11 m. +0.5% crit chance per level. Every 25 s a target is marked: kill it within 20 s for a gold bounty and a permanent +5% crit damage."
+  },
+  "active": {
+   "id": "lockon",
+   "name": "LOCK ON",
+   "text": "40 s cooldown. For 6 s every 9mm shot crits with the full far-range bonus (x2) at any distance and x1.5 on top, and pierces at least 3 monsters.",
+   "matchedBy": "text names the weapon or passive"
+  }
+ },
+ {
+  "name": "Frogita",
+  "startWeaponType": "Mushroom",
+  "startWeapon": "Mushroom",
+  "perks": {
+   "hp": 1.0,
+   "attackSpeed": 1.2,
+   "luck": 0.1,
+   "damage": 1.1,
+   "moveSpeed": 1.15,
+   "dashDistanceBonus": 0,
+   "extraWeaponLevels": 5
+  },
+  "passive": {
+   "id": "Tongue",
+   "name": "TONGUE",
+   "text": "Every second her tongue grabs the nearest XP crystal within 30 m, hitting monsters on the way for 25 damage per level. Crystals give ×1.12 XP. Every 15 levels: +1 crystal per grab; every 5 levels: 5% faster. Her weapons go up to level 55 (not 50). Every 25th crystal: a poison burp as strong as her Puffball (level 1 without it). Mushroom and Puffball: +0.5% size per level (up to +100%)."
+  },
+  "active": {
+   "id": "swamp",
+   "name": "SWAMP",
+   "text": "60 s cooldown. An 8 s, 10 m puddle where she stands: inside, her shroom poison ticks 2x as fast and monsters are slowed 40% and drop 2x XP. It grows with shroom size and her level.",
+   "matchedBy": "text names the weapon or passive"
+  }
+ },
+ {
+  "name": "Freaky Panda",
+  "startWeaponType": "Whip",
+  "startWeapon": "Whip",
+  "perks": {
+   "hp": 1.35,
+   "attackSpeed": 0.95,
+   "luck": 0.0,
+   "damage": 1.15,
+   "moveSpeed": 0.85,
+   "dashDistanceBonus": 0,
+   "extraWeaponLevels": 0
+  },
+  "passive": {
+   "id": "Unhinged",
+   "name": "UNHINGED",
+   "text": "+1% damage per missing HP, no cap (lost HP still counts a few seconds after healing). Every 100 HP lost: +0.2% damage for the run (up to x1.30). Last Stand: once a minute, a lethal hit leaves her at 1 HP, 2 s invulnerable, with x2 attack speed and lifesteal for 5 s."
+  },
+  "active": {
+   "id": "takeit",
+   "name": "TAKE IT",
+   "text": "30 s cooldown. For 4 s she moves at half speed and takes 80% less damage, then monsters within 8 m lose 5% max HP per hit she took, up to 40% (bosses 0.3% a hit, up to 2.4%).",
+   "matchedBy": "elimination"
+  }
+ },
+ {
+  "name": "Mustafa",
+  "startWeaponType": "Firecracker",
+  "startWeapon": "Firecracker",
+  "perks": {
+   "hp": 0.85,
+   "attackSpeed": 1.0,
+   "luck": 0.35,
+   "damage": 1.0,
+   "moveSpeed": 1.2,
+   "dashDistanceBonus": 0,
+   "extraWeaponLevels": 0
+  },
+  "passive": {
+   "id": "MerchantsLuck",
+   "name": "MERCHANT'S LUCK",
+   "text": "+20% gold, chests cost 20% less and every 10th chest he buys is free. Each chest opened: +2% luck for the run. Firecracker and Hot Potato blasts set off the others in range (+50% damage per link). Gold spent: x1.05 damage at 1,000, +0.05 per x10 more (up to x1.30 at 100 million)."
+  },
+  "active": {
+   "id": "grandfinale",
+   "name": "GRAND FINALE",
+   "text": "45 s cooldown. 12 Firecrackers (or Hot Potatoes) blow in a chain around him, one weapon hit each (grows with attack speed), +50% per link: the 12th hits x6.5 and its kills drop 2x gold.",
+   "matchedBy": "text names the weapon or passive"
+  }
+ },
+ {
+  "name": "Cluckson",
+  "startWeaponType": "DragonEgg",
+  "startWeapon": "Dragon Egg",
+  "perks": {
+   "hp": 1.15,
+   "attackSpeed": 0.95,
+   "luck": 0.05,
+   "damage": 1.05,
+   "moveSpeed": 0.9,
+   "dashDistanceBonus": 0,
+   "extraWeaponLevels": 0
+  },
+  "passive": {
+   "id": "ChickenSprint",
+   "name": "CHICKEN SPRINT",
+   "text": "Each hit he takes makes him sprint for 2 s (+0.02 s per level, up to 8 s): x1.5 move and attack speed, 25% less damage taken, 1% max HP healed (once a second at most). Each sprint sheds 8 feathers that cut monsters for 5% of their max HP (bosses 0.5%). +0.2% crit chance per +1% move speed above base."
+  },
+  "active": {
+   "id": "panicrun",
+   "name": "PANIC RUN",
+   "text": "40 s cooldown. Starts his Chicken Sprint at will: for its first 3 s he is unhittable and runs through monsters; each within 2 m loses 10% max HP once (bosses 1%).",
+   "matchedBy": "text names the weapon or passive"
+  }
+ },
+ {
+  "name": "Cynja",
+  "startWeaponType": "Shuriken",
+  "startWeapon": "Shuriken",
+  "perks": {
+   "hp": 0.9,
+   "attackSpeed": 1.1,
+   "luck": 0.0,
+   "damage": 1.05,
+   "moveSpeed": 1.15,
+   "dashDistanceBonus": 0,
+   "extraWeaponLevels": 0
+  },
+  "passive": {
+   "id": "ShurikenReturn",
+   "name": "RETURN TO SENDER",
+   "text": "After spinning, his Shurikens bounce to 2 nearby monsters, then fly back to his hand, cutting and bleeding everything on the way. A caught Shuriken has a 50% chance to be thrown again for free. +1% Shuriken damage and +1% attack speed per level (up to level 150)."
+  },
+  "active": {
+   "id": "shurikenstorm",
+   "name": "SHURIKEN STORM",
+   "text": "40 s cooldown. A ring of 24 shurikens that fly back to him, cutting again. For 5 s each ring shuriken he catches is thrown again (100% instead of 50%).",
+   "matchedBy": "text names the weapon or passive"
+  }
+ },
+ {
+  "name": "Tenzai",
+  "startWeaponType": "Katana",
+  "startWeapon": "Katana",
+  "perks": {
+   "hp": 1.0,
+   "attackSpeed": 1.05,
+   "luck": 0.0,
+   "damage": 1.2,
+   "moveSpeed": 1.05,
+   "dashDistanceBonus": 0,
+   "extraWeaponLevels": 0
+  },
+  "passive": {
+   "id": "DashCut",
+   "name": "DASH CUT",
+   "text": "His dashes go 2x farther and cut every monster he passes: a Katana hit (+2% per level) plus 20% of his Katana's damage, and 15% of its max HP (bosses 1%). Each kill refunds 25% of a dash charge. Each dash that kills: +0.3% damage for the run (up to x1.30)."
+  },
+  "active": {
+   "id": "tsubamegaeshi",
+   "name": "TSUBAME GAESHI",
+   "text": "30 s cooldown. An unhittable 15 m dash where he looks (up and down too): every monster he passes through takes 5x his Katana hit (grows with attack speed). Uses no dash charge.",
+   "matchedBy": "text names the weapon or passive"
+  }
+ },
+ {
+  "name": "Nekage",
+  "startWeaponType": "BloodCrescent",
+  "startWeapon": "Blood Crescent",
+  "perks": {
+   "hp": 0.85,
+   "attackSpeed": 1.2,
+   "luck": 0.05,
+   "damage": 1.0,
+   "moveSpeed": 1.1,
+   "dashDistanceBonus": 0,
+   "extraWeaponLevels": 0
+  },
+  "passive": {
+   "id": "ClawScratches",
+   "name": "SCRATCHES",
+   "text": "Each Blood Crescent hit scratches the monster; the 3rd scratch tears off 5% of its max HP (bosses 1%). Each kill by a 3rd scratch: +1% attack speed for 6 s (stacks up to x1.30; each such kill restarts the 6 s)."
+  },
+  "active": {
+   "id": "bloodmoon",
+   "name": "BLOOD MOON",
+   "text": "50 s cooldown. For 5 s a blood moon drains monsters within 10 m: 6% max HP a second (bosses 1%), healing him 2% max HP a second meanwhile. Its kills count for Blood Frenzy.",
+   "matchedBy": "elimination"
+  }
+ },
+ {
+  "name": "Lillia",
+  "startWeaponType": "Coronabirus",
+  "startWeapon": "Coronabirus",
+  "perks": {
+   "hp": 0.95,
+   "attackSpeed": 1.05,
+   "luck": 0.1,
+   "damage": 1.0,
+   "moveSpeed": 1.05,
+   "dashDistanceBonus": 0,
+   "extraWeaponLevels": 0
+  },
+  "passive": {
+   "id": "Viral",
+   "name": "VIRAL",
+   "text": "Her poison lasts 25% longer. Each poisoned monster that dies passes its poison to its 2 nearest neighbours and earns views (+1, elite +10, boss +100). Every 250 views: +1% damage to poisoned monsters (no cap). Every 1,000 views: every poisoned monster on screen takes 3 s of its poison at once."
+  },
+  "active": {
+   "id": "goinglive",
+   "name": "GOING LIVE",
+   "text": "45 s cooldown. Everything within 15 m is poisoned at her Coronabirus's level and her poisons tick 2x as fast for 8 s; then a free Trending pulse fires.",
+   "matchedBy": "text names the weapon or passive"
+  }
+ },
+ {
+  "name": "Al Pachinko",
+  "startWeaponType": "HeadsOrTails",
+  "startWeapon": "Heads or Tails",
+  "perks": {
+   "hp": 1.05,
+   "attackSpeed": 1.0,
+   "luck": 0.2,
+   "damage": 1.05,
+   "moveSpeed": 0.95,
+   "dashDistanceBonus": 0,
+   "extraWeaponLevels": 0
+  },
+  "passive": {
+   "id": "DoubleOrNothing",
+   "name": "DOUBLE OR NOTHING",
+   "text": "Every chest opened flips a coin. Heads: one more item. Tails: chests cost 16% more for the rest of the run (stacks)."
+  },
+  "active": {
+   "id": "allin",
+   "name": "ALL IN",
+   "text": "45 s cooldown. A coin flip on a 12 m area he aims at (up to 25 m away). Heads: normal monsters die and drop 2x gold, elites lose 50% max HP, bosses 10%. Tails: he loses 20% of his current HP.",
+   "matchedBy": "elimination"
+  }
+ },
+ {
+  "name": "Verdicta",
+  "startWeaponType": "JudgmentArrow",
+  "startWeapon": "Judgment Arrow",
+  "perks": {
+   "hp": 0.9,
+   "attackSpeed": 1.0,
+   "luck": 0.05,
+   "damage": 1.15,
+   "moveSpeed": 1.05,
+   "dashDistanceBonus": 0,
+   "extraWeaponLevels": 0
+  },
+  "passive": {
+   "id": "Execution",
+   "name": "EXECUTION",
+   "text": "Her hits execute non-boss monsters below 15% HP (+0.15% per level, up to 30%) and bosses below 5%. Each execution has a 25% chance to fire a free Judgment Arrow at another monster."
+  },
+  "active": {
+   "id": "courtinsession",
+   "name": "COURT IN SESSION",
+   "text": "50 s cooldown. For 6 s, 12 Swords of Damocles fly one every 0.5 s at the nearest monster within 10 m: normal ones are executed, elites lose 50% max HP, bosses 0.3% a sword.",
+   "matchedBy": "elimination"
+  }
+ },
+ {
+  "name": "Zeus",
+  "startWeaponType": "ZeusLightning",
+  "startWeapon": "Zeus Lightning",
+  "perks": {
+   "hp": 1.2,
+   "attackSpeed": 0.95,
+   "luck": 0.0,
+   "damage": 1.15,
+   "moveSpeed": 0.9,
+   "dashDistanceBonus": 0,
+   "extraWeaponLevels": 0
+  },
+  "passive": {
+   "id": "GymSession",
+   "name": "GYM SESSION",
+   "text": "Every level gained: +1% damage and +1% max HP. His legs, though, stay just as slow."
+  },
+  "active": {
+   "id": "thunderclap",
+   "name": "THUNDERCLAP",
+   "text": "30 s cooldown. 3 bolts strike the 3 toughest monsters within 20 m (bosses, then elites) for 300% of his Zeus Lightning hit (grows with attack speed), each chaining to 5 others for half.",
+   "matchedBy": "text names the weapon or passive"
+  }
+ },
+ {
+  "name": "Plaguey",
+  "startWeaponType": "Plague",
+  "startWeapon": "Plague",
+  "perks": {
+   "hp": 1.05,
+   "attackSpeed": 1.05,
+   "luck": 0.1,
+   "damage": 1.0,
+   "moveSpeed": 0.95,
+   "dashDistanceBonus": 0,
+   "extraWeaponLevels": 0
+  },
+  "passive": {
+   "id": "PlagueVitality",
+   "name": "PLAGUE VITALITY",
+   "text": "Every time Plague hits more than 3 enemies in a single strike: +1 max HP and +0.05% damage for the rest of the run."
+  },
+  "active": {
+   "id": "plagueofruin",
+   "name": "PLAGUE OF RUIN",
+   "text": "55 s cooldown. He heals to full; everything within 15 m (bosses too) gets his Plague's poison, a bleed and a burn. For 5 s Plague kills spread poison to 5 instead of 2.",
+   "matchedBy": "text names the weapon or passive"
+  }
+ },
+ {
+  "name": "Dr. Singularity",
+  "startWeaponType": "GravityOrb",
+  "startWeapon": "Black Hole",
+  "perks": {
+   "hp": 0.95,
+   "attackSpeed": 1.05,
+   "luck": 0.05,
+   "damage": 1.1,
+   "moveSpeed": 0.95,
+   "dashDistanceBonus": 0,
+   "extraWeaponLevels": 0
+  },
+  "passive": {
+   "id": "EventHorizon",
+   "name": "EVENT HORIZON",
+   "text": "His Black Holes are 1.5x bigger, pull 2x harder and slow monsters inside by 50%. When one ends it explodes, harder the more it pulled in and hit, and leaves a smaller one behind (+1 generation every 25 levels). Every 100 blast kills: +2% Black Hole size for the run (up to +50%)."
+  },
+  "active": {
+   "id": "exoticmatter",
+   "name": "EXOTIC MATTER",
+   "text": "60 s cooldown. For 6 s he cannot be hit and pushes away monsters within 2.5 m; each one touched loses 20% max HP once (bosses 2%).",
+   "matchedBy": "elimination"
+  }
+ },
+ {
+  "name": "Kaiju-Kun",
+  "startWeaponType": "Pyromaniac",
+  "startWeapon": "Pyromaniac",
+  "perks": {
+   "hp": 1.3,
+   "attackSpeed": 1.0,
+   "luck": 0.0,
+   "damage": 1.05,
+   "moveSpeed": 0.9,
+   "dashDistanceBonus": 0,
+   "extraWeaponLevels": 0
+  },
+  "passive": {
+   "id": "ScrapPlates",
+   "name": "SCRAP PLATES",
+   "text": "Gets a scrap plate every 20 s (0.25 s faster per level, 3 s at least), up to 3 plates (+1 every 20 levels). A plate blocks one hit, then bursts: nearby monsters lose 20% of their max HP (bosses 2%). Every 2 min with all plates up: +5% to a random stat for the run (up to 20 times)."
+  },
+  "active": {
+   "id": "titaniumplate",
+   "name": "TITANIUM PLATE",
+   "text": "55 s cooldown. For 7 s he takes 80% less damage, and monsters touching him take 50% of his Pyromaniac hit (grows with attack speed) and lose 3% max HP (bosses 0.2%) twice a second.",
+   "matchedBy": "text names the weapon or passive"
+  }
+ },
+ {
+  "name": "Zorp",
+  "startWeaponType": "GuidedMissile",
+  "startWeapon": "Guided Missile",
+  "perks": {
+   "hp": 0.85,
+   "attackSpeed": 1.1,
+   "luck": 0.1,
+   "damage": 1.0,
+   "moveSpeed": 1.15,
+   "dashDistanceBonus": 0,
+   "extraWeaponLevels": 0
+  },
+  "passive": {
+   "id": "Abduction",
+   "name": "ABDUCTION",
+   "text": "Press Active (on the ground the saucer first rises 12 m): for 4 s its beam abducts every non-boss monster below (instant kill, triple XP); he takes 50% less damage and heals 5% max HP per second it abducts. Cooldown 10 s, -1% per level (5 s min). Beam width +2% per level (10 m max), +5% per 50 abducted for the run (up to +50%). His Guided Missile fires 2 at once: smaller, 2x faster, 30% less damage each."
+  },
+  "active": {
+   "id": "abduction",
+   "name": "ABDUCTION",
+   "text": "Fires the Abduction beam from his passive: it is the same ability. Press again to stop it. Jump is a normal jump again.",
+   "matchedBy": "text names the weapon or passive"
+  }
+ },
+ {
+  "name": "Boingo",
+  "startWeaponType": "PlayingCard",
+  "startWeapon": "Playing Card",
+  "perks": {
+   "hp": 0.9,
+   "attackSpeed": 1.05,
+   "luck": 0.1,
+   "damage": 1.0,
+   "moveSpeed": 1.1,
+   "dashDistanceBonus": 0.2,
+   "extraWeaponLevels": 0
+  },
+  "passive": {
+   "id": "Pogo",
+   "name": "BOING BOING",
+   "text": "Hold Jump to bounce: +12% height per chained bounce (max +60%); landing with Jump released costs 2 bounces. Landings deal 25 damage/level (+1%/level) or 150% of a Playing Card hit if higher, knock back (harder from higher, +40% per chained bounce), 0.25 s invulnerable; radius +2%/level (12 m max). In a row: +10% damage each (max +100%), every 5th deals free Playing Cards; 1 s grounded resets."
+  },
+  "active": {
+   "id": "megabounce",
+   "name": "MEGA BOUNCE",
+   "text": "45 s cooldown. A 20 m leap; the landing is a full 5-bounce stomp plus three hands of Playing Cards.",
+   "matchedBy": "text names the weapon or passive"
+  }
+ },
+ {
+  "name": "Mister Jackpot",
+  "startWeaponType": "WheelOfFortune",
+  "startWeapon": "Wheel of Fortune",
+  "perks": {
+   "hp": 1.0,
+   "attackSpeed": 1.05,
+   "luck": 0.15,
+   "damage": 1.0,
+   "moveSpeed": 1.0,
+   "dashDistanceBonus": 0,
+   "extraWeaponLevels": 0
+  },
+  "passive": {
+   "id": "MysteryCard",
+   "name": "MYSTERY CARD",
+   "text": "Each level-up adds a face-down card, one rarity higher. Pick it blind to get it plus +2% luck and +1% damage for the run. Every 10th blind pick is a Jackpot: +10% to a random stat (1% chance: all stats). Only the first 100 blind picks count."
+  },
+  "active": {
+   "id": "roulette",
+   "name": "ROULETTE",
+   "text": "60 s cooldown. Spin! Red 47%: 500% of his Wheel of Fortune hit within 12 m (grows with attack speed). Black 47%: 3 s unhittable, monsters within 12 m rooted 3 s. Green 5%: +5% to a random stat for the run. Zero 1%: nothing.",
+   "matchedBy": "text names the weapon or passive"
+  }
+ },
+ {
+  "name": "Gumi",
+  "startWeaponType": "SolarSystem",
+  "startWeapon": "Solar System",
+  "perks": {
+   "hp": 0.9,
+   "attackSpeed": 1.0,
+   "luck": 0.1,
+   "damage": 1.0,
+   "moveSpeed": 1.1,
+   "dashDistanceBonus": 0,
+   "extraWeaponLevels": 0
+  },
+  "passive": {
+   "id": "GravityField",
+   "name": "GRAVITY FIELD",
+   "text": "Non-boss monsters near his orbits are 20% slower and take x1.20 damage. Running without jumping builds up to +80% move speed (+4% a second); a jump resets it. From +40%, the first hit is blocked and the next one resets the speed. At +80% he rams monsters aside and hits each with his Asteroid Belt (once a second; bosses aren't knocked)."
+  },
+  "active": {
+   "id": "gravityoverload",
+   "name": "GRAVITY OVERLOAD",
+   "text": "60 s cooldown. Monsters within 20 m are rooted 3 s, then slowed 60% for 3 s (not bosses). For 8 s his orbits spin 3x faster and reach 50% further.",
+   "matchedBy": "text names the weapon or passive"
+  }
+ },
+ {
+  "name": "Professor Mole",
+  "startWeaponType": "Drill",
+  "startWeapon": "Drill",
+  "perks": {
+   "hp": 1.25,
+   "attackSpeed": 1.0,
+   "luck": 0.0,
+   "damage": 1.05,
+   "moveSpeed": 0.9,
+   "dashDistanceBonus": 0,
+   "extraWeaponLevels": 0
+  },
+  "passive": {
+   "id": "ContinuousDrilling",
+   "name": "CONTINUOUS DRILLING",
+   "text": "Each Drill hit on the same target: +10% damage (up to +100%, +2% per level) and the tip hits all around it (reach +1% per stack, up to double). A kill passes the bonus to the next target; 2 s without a Drill hit, or a new living target, resets it. Each elite or boss the Drill kills: +0.075% damage for the run (up to x1.30)."
+  },
+  "active": {
+   "id": "overdrive",
+   "name": "OVERDRIVE",
+   "text": "60 s cooldown (40 s at Drill level 50). For 8 s the drill is red-hot: x3 attack speed on top of his own, and its target burns.",
+   "matchedBy": "text names the weapon or passive"
+  }
+ },
+ {
+  "name": "Pink Zeppelin",
+  "startWeaponType": "Claw",
+  "startWeapon": "Claws",
+  "perks": {
+   "hp": 1.0,
+   "attackSpeed": 1.1,
+   "luck": 0.05,
+   "damage": 1.05,
+   "moveSpeed": 1.05,
+   "dashDistanceBonus": 0,
+   "extraWeaponLevels": 0
+  },
+  "passive": {
+   "id": "Riff",
+   "name": "RIFF",
+   "text": "Every 2nd Claws hit sends a sound wave: the monster hit takes the hit's damage again and monsters in a cone behind it take 70% (both +3% per level, up to level 150); all are knocked back. A monster knocked into another hurts both for half its hit."
+  },
+  "active": {
+   "id": "solo",
+   "name": "SOLO",
+   "text": "40 s cooldown. For 4 s she walks at half speed and plays 8 Riff waves all around her, one every 0.5 s, each at full first-target strength (grows with attack speed), with knockback.",
+   "matchedBy": "text names the weapon or passive"
+  }
+ },
+ {
+  "name": "Auresaurus Jr.",
+  "startWeaponType": "Meteor",
+  "startWeapon": "Meteor",
+  "perks": {
+   "hp": 1.0,
+   "attackSpeed": 1.0,
+   "luck": 0.05,
+   "damage": 1.0,
+   "moveSpeed": 1.15,
+   "dashDistanceBonus": 0,
+   "extraWeaponLevels": 0
+  },
+  "passive": {
+   "id": "Extinction",
+   "name": "EXTINCTION",
+   "text": "Chain 12 tricks (jump, double jump, wall run, wall jump, vault; never the same twice in a row) to drop a giant meteor that sets off a nuke; each second on the ground removes 3 tricks. The meteor hits 10% harder per 5 levels and tears off 30% max HP (bosses 2%). Damage: +0.4% per chain for the run (up to x1.20), +0.33% per second while moving (up to x1.10, lost after 1 s still)."
+  },
+  "active": {
+   "id": "stampede",
+   "name": "STAMPEDE",
+   "text": "50 s cooldown. For 3 s he is unhittable and runs 2x faster through monsters: each one trampled (within 2 m) loses 15% max HP once (bosses 1.5%). Counts as 3 meteor tricks and fills Momentum.",
+   "matchedBy": "text names the weapon or passive"
+  }
+ },
+ {
+  "name": "TV Head",
+  "startWeaponType": "TransmissionTower",
+  "startWeapon": "Electrostatic Generator",
+  "perks": {
+   "hp": 1.05,
+   "attackSpeed": 1.05,
+   "luck": 0.0,
+   "damage": 1.0,
+   "moveSpeed": 1.0,
+   "dashDistanceBonus": 0,
+   "extraWeaponLevels": 0
+  },
+  "passive": {
+   "id": "GlitchCartridge",
+   "name": "GLITCH CARTRIDGES",
+   "text": "Glitch cartridges in four colours float around every map. Each weapon slot has its own colour: every 5 cartridges of a colour give the weapon in that slot one level, like an anvil. Cartridges within 8 m fly to you."
+  },
+  "active": {
+   "id": "rewind",
+   "name": "REWIND",
+   "text": "60 s cooldown. He goes back to where he was 4 s ago, with the HP he had then. Monsters within 6 m of that spot take 300% of his Electrostatic Generator hit (grows with attack speed).",
+   "matchedBy": "text names the weapon or passive"
+  }
+ },
+ {
+  "name": "Vivitch",
+  "startWeaponType": "VoidRain",
+  "startWeapon": "Void Rain",
+  "perks": {
+   "hp": 0.8,
+   "attackSpeed": 0.95,
+   "luck": 0.1,
+   "damage": 0.95,
+   "moveSpeed": 1.1,
+   "dashDistanceBonus": 0,
+   "extraWeaponLevels": 0
+  },
+  "passive": {
+   "id": "VoidCurse",
+   "name": "VOID CURSE",
+   "text": "Monsters she hits are cursed and take 20% more damage from all sources. On death, a cursed monster has a 5% chance to spread the curse to up to 5 monsters nearby. When Void Rain or Void Tentacles hits, it sets off a small explosion dealing 15% of the hit to monsters nearby and has a 5% chance to spawn an extra portal or rift."
+  },
+  "active": {
+   "id": "hexburst",
+   "name": "HEX BURST",
+   "text": "45 s cooldown. Cursed monsters within 35 m take 300% of her Void Rain hit (grows with attack speed) and pass the curse to 2 neighbours within 8 m. For 6 s her curse is x2 (not x1.20).",
+   "matchedBy": "text names the weapon or passive"
+  }
+ },
+ {
+  "name": "Os",
+  "startWeaponType": "WaterDrop",
+  "startWeapon": "Water Drop",
+  "perks": {
+   "hp": 1.05,
+   "attackSpeed": 1.1,
+   "luck": 0.1,
+   "damage": 0.95,
+   "moveSpeed": 1.05,
+   "dashDistanceBonus": 0,
+   "extraWeaponLevels": 0
+  },
+  "passive": {
+   "id": "GlassEffect",
+   "name": "GLASS EFFECT",
+   "text": "Every 20 s a bubble surrounds her and absorbs the next hit. When it pops: x1.10 damage and x1.10 attack speed for 5 s."
+  },
+  "active": {
+   "id": "bubbleup",
+   "name": "BUBBLE UP",
+   "text": "60 s cooldown. A big bubble at once, even while hers is recharging: 2 s unhittable, then it pops for 200% of her Water Drop hit within 8 m (grows with attack speed) and starts her pop buff.",
+   "matchedBy": "text names the weapon or passive"
+  }
+ },
+ {
+  "name": "Giggles",
+  "startWeaponType": "BurningForge",
+  "startWeapon": "Burning Forge",
+  "perks": {
+   "hp": 1.2,
+   "attackSpeed": 0.95,
+   "luck": 0.0,
+   "damage": 1.2,
+   "moveSpeed": 0.95,
+   "dashDistanceBonus": 0,
+   "extraWeaponLevels": 0
+  },
+  "passive": {
+   "id": "HammerAndAnvil",
+   "name": "HAMMER AND ANVIL",
+   "text": "Every 8 s he slams his anvil into the ground and cracks it open: monsters standing in the magma take 2x fire damage from him for 5 s. His anvils are always at least Rare and forge 1 extra level."
+  },
+  "active": {
+   "id": "forgestrike",
+   "name": "FORGE STRIKE",
+   "text": "45 s cooldown. His anvil slams for 500% of his Burning Forge hit within 7 m (grows with attack speed) and burns all it hits, plus a 7 m magma pool for 8 s (beside his 3). Both grow with the Forge.",
+   "matchedBy": "text names the weapon or passive"
+  }
+ }
+]
