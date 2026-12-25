@@ -322,13 +322,27 @@ public class AdviceTests
         {
             var plan = Engine.PlanFor(character);
             Assert.DoesNotContain(plan.Weapons, w => w.Thing == Known.StartWeapon(character.Name));
-            Assert.True(plan.Items.Count > 0, character.Name);
+            Assert.True(plan.Items.Count > 0 && plan.Weapons.Count == 3, character.Name);
+            Assert.All(plan.Stats, s => Assert.Contains(s, Stats.ByKey.Keys));
+            var start = Known.StartOf(character);
+            Assert.All(start, t => Assert.True(Engine.MissingNeeds(t, start).Count == 0, $"{t}: {string.Join(", ", Engine.MissingNeeds(t, start))}"));
         }
     }
 
     [Fact]
     public void The_live_character_is_part_of_the_build() =>
         Assert.Equal(["Verdicta active", "Verdicta passive"], _advisor.BuildOf(Run([])).Where(t => t.Kind == ThingKind.Character).Select(t => t.Key).Order());
+
+    [Fact]
+    public void Written_pairs_beat_computed_links()
+    {
+        var names = Known.All.Select(t => t.EvidenceName).ToHashSet();
+        Assert.All(Known.Pairs, p => { Assert.Contains(p.A, names); Assert.Contains(p.B, names); });
+        var bald = Known.Abilities["Agent Bald passive"];
+        Assert.Contains("within 1 m", Engine.FindConflict(bald, Thing("Hand Warmer"))!.Explanation);
+        Assert.Empty(Engine.LinksWithin([bald, Thing("Hand Warmer")]));
+        Assert.Contains("farther away", Assert.Single(Engine.LinksWithin([bald, Thing("Clanker Detector")])).Explanation);
+    }
 
     [Fact]
     public void Evidence_names_exist()

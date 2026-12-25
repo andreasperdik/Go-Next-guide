@@ -56,12 +56,24 @@ public sealed record Character(string Name, string StartWeaponType, IReadOnlyDic
     public string ActiveKey => $"{Name} active";
 }
 
+/// <summary>A pair somebody thought through by hand. A is an ability's key, B an item's or weapon's name.</summary>
+/// <param name="Check">What to look at in the game to find out if it's true.</param>
+public sealed record WrittenPair(string A, string B, bool Works, string Label, string Why, string? Check = null)
+{
+    public bool Sure => Label == "Likely";
+    public string Text => Check is null ? Why : $"{Why} To test: {Check}";
+}
+
+public sealed record WrittenPlan(string Character, string Idea, IReadOnlyList<string> Stats);
+internal sealed record CharacterNotes(IReadOnlyList<WrittenPlan> Plans, IReadOnlyList<WrittenPair> Pairs);
+
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(List<ItemText>))]
 [JsonSerializable(typeof(List<WeaponText>))]
 [JsonSerializable(typeof(List<FeaturedBuild>))]
 [JsonSerializable(typeof(List<Character>))]
 [JsonSerializable(typeof(List<Evidence>))]
+[JsonSerializable(typeof(CharacterNotes))]
 internal sealed partial class DataJson : JsonSerializerContext;
 
 /// <summary>The effects map: every item and weapon, what it gives, needs and works against.</summary>
@@ -69,6 +81,8 @@ public sealed class Knowledge
 {
     /// <summary>Every weapon gives a tag of its own, for things that name that weapon.</summary>
     public const string WeaponTag = "w.";
+    /// <summary>For written pairs that share no effect in the map.</summary>
+    internal const string PairTag = "pair";
 
     private readonly Dictionary<string, List<string>> _implies = [];
 
@@ -81,6 +95,8 @@ public sealed class Knowledge
     public Dictionary<string, Thing> Abilities { get; } = [];
     public IReadOnlyDictionary<string, Character> Characters { get; private init; } = new Dictionary<string, Character>();
     public IReadOnlyList<Evidence> Evidence { get; private init; } = [];
+    public IReadOnlyList<WrittenPair> Pairs { get; private init; } = [];
+    public IReadOnlyDictionary<string, WrittenPlan> Plans { get; private init; } = new Dictionary<string, WrittenPlan>();
     public IReadOnlyList<FeaturedBuild> Builds { get; private init; } = [];
     public IReadOnlyList<Thing> All { get; private init; } = [];
 
@@ -90,11 +106,12 @@ public sealed class Knowledge
         var weapons = JsonSerializer.Deserialize(Resource("weapons.json"), DataJson.Default.ListWeaponText)!;
         return Parse(Resource("effects.txt"), items, weapons, JsonSerializer.Deserialize(Resource("builds.json"), DataJson.Default.ListFeaturedBuild)!,
             JsonSerializer.Deserialize(Resource("characters.json"), DataJson.Default.ListCharacter)!, Resource("characters.txt"),
-            JsonSerializer.Deserialize(Resource("evidence.json"), DataJson.Default.ListEvidence)!);
+            JsonSerializer.Deserialize(Resource("evidence.json"), DataJson.Default.ListEvidence)!,
+            JsonSerializer.Deserialize(Resource("character-synergies.json"), DataJson.Default.CharacterNotes)!);
     }
 
     internal static Knowledge Parse(string effects, IEnumerable<ItemText> items, IEnumerable<WeaponText> weapons, IReadOnlyList<FeaturedBuild> builds,
-        IReadOnlyList<Character>? characters = null, string characterEffects = "", IReadOnlyList<Evidence>? evidence = null)
+        IReadOnlyList<Character>? characters = null, string characterEffects = "", IReadOnlyList<Evidence>? evidence = null, CharacterNotes? notes = null)
     {
         var things = items.Select(i => new Thing { Key = i.Name, Name = i.Name, Kind = ThingKind.Item, Tier = i.Tier, Description = i.Description })
             .Concat(weapons.Select(w => new Thing { Key = w.Type, Name = w.Name, Kind = ThingKind.Weapon, Description = w.Description }))
@@ -104,9 +121,12 @@ public sealed class Knowledge
             Builds = builds,
             All = things,
             Evidence = evidence ?? [],
+            Pairs = notes?.Pairs ?? [],
+            Plans = (notes?.Plans ?? []).ToDictionary(p => p.Character),
             Characters = (characters ?? []).ToDictionary(c => c.Name),
         };
         foreach (var thing in things) (thing.Kind switch { ThingKind.Item => knowledge.Items, ThingKind.Weapon => knowledge.Weapons, _ => knowledge.Abilities }).Add(thing.Key, thing);
+        knowledge.Tags[PairTag] = new Tag(PairTag, "good match", "Matching", "Pact");
         foreach (var weapon in knowledge.Weapons.Values)
         {
             var tag = WeaponTag + weapon.Key;

@@ -97,9 +97,9 @@ Rusty Spoon: damage=0.1 +bighit
 Stinky Sock: ?unhurt ~hits
 Totem Fast Pass: +totems
 Banana Peel Halo: +slow
-Bouncer's Badge: ?shield
+Bouncer's Badge: +shield ?unhurt !gethit
 Brittle: <slow damage@slow=0.25
-Caffeinated Cat: ?chests
+Caffeinated Cat: ?gold ?xp
 Curse: +curse +bleed
 Day-One DLC: The Dash: +dash ?unhurt max=2
 Demolisher: +totems
@@ -133,7 +133,7 @@ Cross Necklace: +unhurt ~gethit
 # In a finished run, hits taken rose from about 2.5 to 85 a minute after this pickup.
 Cursed Yo-Yo: damage=0.25 +gethit +bighit
 Discovery: xp=0.25 +xp
-Evade Window: ?unhurt ~evasion
+Evade Window: evasion=0.17 +evasion +unhurt ~dash
 Forbidden Candy: <shield +bighit
 Gambling: damage=0.15 ~hits
 Goblin Glue: +slow +group
@@ -172,7 +172,7 @@ Edge of the Mirror: ~dash ~wallrun ~bighit +knockback
 Existential Mirror: +hits ~bighit
 Exo Mech: ~maxhp +maxhp
 Full Metal Jacket: +hits ~group
-Glitched Cartridge: +weaponlevel ~levelup
+Glitched Cartridge: ?weaponlevel ~levelup
 Gluttony: +bighit
 Hot Skull: ~kills ~bighit ~group
 Lazy Bullets: damage=0.6 projspeed=-0.1 +bighit
@@ -184,7 +184,7 @@ Personal Space: <thorns ~gethit
 Refrigerator: +slow ~hits damage@slow=0.3
 Scepter of Annihilation: <summon:2
 Sentient Calculator: critdamage=0.3 +critdmg ~crit
-Ten Thousand Bees: ?kills
+Ten Thousand Bees: +kills ~group ~bighit
 Wanderer's Boots: ~speed +bighit
 Block Party: +crowd damage@crowd=0.2
 Boss Music: damage@bosses=0.5 ~bosses
@@ -226,12 +226,14 @@ Supreme Phoenix: +death +bighit
 # that ticks counts as a hit, so ticking weapons have ?hits. Zones that stay in place have ~?slow, because slowed
 # monsters stay inside longer, and ~?group.
 Implosion: +kills ~group
-Aura: ~size ~group ~?slow ?hits ?gethit
+# Aura, Radioactive Dust, Combo Counter and Judgment Arrow turn extra projectiles into damage (game code).
+Aura: ~size ~hits ~group ~?slow ?hits ?gethit
 GuidedMissile: ~size ~hits
 SpiritSpear: +kills ~group
-GravityOrb: +group ~size ?hits
+# Black Hole and Snowball also slow (game code).
+GravityOrb: +group +slow ~size ?hits
 Meteor: ~size ~group ~?slow ?bighit
-RadioactiveDust: +poison ~speed ~?group
+RadioactiveDust: +poison ~hits ~speed ~?group
 Coronabirus: +poison ~kills ~group
 PlayingCard: ~hits
 WheelOfFortune: ~hits ~luck ?slow ?burn ?poison
@@ -242,7 +244,7 @@ Firecracker: ~size ~group ~?slow ?bighit
 DragonEgg: +summon ~hits
 ComboCounter: ~hits
 BurningForge: +burn ~group ~size ~?slow
-Snowball: ~kills ~hits ?hits
+Snowball: +slow ~kills ~hits ?hits
 ZeusLightning: ~hits ~group ?hits
 Fireball: +burn ~hits
 Shotgun: ~hits ~bighit +hits
@@ -251,7 +253,7 @@ WaterDrop: ~size ~group
 ArrowRain: +bleed ~hits ~?slow ~group +hits
 SolarSystem: +poison +burn ~hits ?hits ~?group
 Plague: ~group
-JudgmentArrow: ~group ?bighit
+JudgmentArrow: ~hits ~group ?bighit
 Pyromaniac: +burn ~group ~size ~?slow
 GravityCannon: +launched +slow ?bighit
 GoblinCatapult: +summon ~hits ?hits

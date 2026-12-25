@@ -15,7 +15,7 @@ public sealed record PickRow(string Place, string Name, string Rarity, IBrush Co
 public sealed record LibraryRow(string Name, string Rarity, IBrush Colour, string Description, string Fit, bool Planned, bool CanPlan, Thing Thing);
 
 /// <summary>One character: what they bring, and a build around it.</summary>
-public sealed record CharacterCard(string Name, string Perks, string Weapon, string PassiveName, string PassiveText, string ActiveName, string ActiveText,
+public sealed record CharacterCard(string Name, string Idea, string Perks, string Weapon, string PassiveName, string PassiveText, string ActiveName, string ActiveText,
     IReadOnlyList<SynergyRow> Own, IReadOnlyList<NoteRow> Weapons, IReadOnlyList<NoteRow> Items, string Stats, IReadOnlyList<NoteRow> Avoid)
 {
     public bool HasOwn => Own.Count > 0;
@@ -251,7 +251,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             "moveSpeed" => Percent("move speed", p.Value - 1), "luck" => Percent("luck", p.Value), "dashDistanceBonus" => Percent("dash distance", p.Value),
             "extraWeaponLevels" => p.Value > 0 ? $"weapons go {p.Value:0} levels higher" : null, _ => null,
         }).OfType<string>().ToList();
-        Shown = new CharacterCard(character.Name, perks.Count > 0 ? Capital(string.Join(", ", perks)) : "No stat bonuses",
+        Shown = new CharacterCard(character.Name, _knowledge.Plans.GetValueOrDefault(character.Name)?.Idea ?? "", perks.Count > 0 ? Capital(string.Join(", ", perks)) : "No stat bonuses",
             _knowledge.StartWeapon(character.Name).Name, Knowledge.TitleCase(character.Passive.Name), character.Passive.Text, Knowledge.TitleCase(character.Active.Name), character.Active.Text,
             EffectLine.Group(_engine.LinksWithin(_knowledge.StartOf(character))).Select(l => new SynergyRow(Capital(l.Tag.Name), l.Text, l.EvidenceLabel != "" ? l.EvidenceLabel : l.Sure ? "Likely" : "Wild idea")).ToList(),
             plan.Weapons.Select(FitRow).ToList(), plan.Items.Select(FitRow).ToList(),

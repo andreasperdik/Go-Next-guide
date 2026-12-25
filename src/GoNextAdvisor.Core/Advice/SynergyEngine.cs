@@ -7,21 +7,26 @@ public enum LinkKind { Needs, Uses, Spreads }
 /// <summary>One thing gives an effect that another one needs, uses or passes on.</summary>
 /// <param name="Sure">False if the source only probably gives the effect.</param>
 /// <param name="Via">The effect that brings the tag along, if the source doesn't give it directly.</param>
-public sealed record Link(Thing From, Thing To, Tag Tag, LinkKind Kind, bool Sure, Tag? Via, string Explanation, Evidence? Evidence = null);
+public sealed record Link(Thing From, Thing To, Tag Tag, LinkKind Kind, bool Sure, Tag? Via, string Explanation, Evidence? Evidence = null, WrittenPair? Written = null);
 
 /// <summary>All links through one effect, in one sentence.</summary>
 public sealed record EffectLine(Tag Tag, IReadOnlyList<Thing> From, IReadOnlyList<Thing> To, bool Sure, string Text, string EvidenceLabel = "")
 {
-    public static IReadOnlyList<EffectLine> Group(IEnumerable<Link> links) => links.GroupBy(l => l.Tag).Select(g =>
+    public static IReadOnlyList<EffectLine> Group(IEnumerable<Link> links) => links.GroupBy(l => (l.Tag, l.Written)).Select(g =>
     {
+        if (g.Key.Written is { } pair)
+        {
+            var link = g.First();
+            return new EffectLine(link.Tag, [link.From], [link.To], link.Sure, $"{link.From.Name} and {link.To.Name}: {pair.Text}", link.Evidence?.Label ?? "");
+        }
         var from = g.DistinctBy(l => l.From).ToList();
         var to = g.Select(l => l.To).Distinct().ToList();
         var givers = Join(from.Select(l => l.Via is null ? l.From.Name : $"{l.From.Name} (through {l.Via.Name})"));
         // "Your current stats give", but "Goblin Glue gives".
         var many = from.Count > 1 || from[0].From.Kind == ThingKind.Player;
         var sure = g.All(l => l.Sure);
-        return new EffectLine(g.Key, from.Select(l => l.From).ToList(), to, sure,
-            $"{Capital(givers)} {(sure ? "" : "probably ")}{(many ? "give" : "gives")} {g.Key.Name}, which helps {Join(to.Select(t => t.Name))}.",
+        return new EffectLine(g.Key.Tag, from.Select(l => l.From).ToList(), to, sure,
+            $"{Capital(givers)} {(sure ? "" : "probably ")}{(many ? "give" : "gives")} {g.Key.Tag.Name}, which helps {Join(to.Select(t => t.Name))}.",
             // One label speaks for the whole line, so every link in it must have the same one.
             g.Select(l => l.Evidence?.Label ?? "").Distinct().ToList() is [var label] ? label : "");
     }).ToList();
@@ -35,7 +40,7 @@ public sealed record EffectLine(Tag Tag, IReadOnlyList<Thing> From, IReadOnlyLis
     }
 }
 
-public sealed record Conflict(Thing A, Thing B, Tag Tag, string Explanation);
+public sealed record Conflict(Thing A, Thing B, Tag? Tag, string Explanation);
 
 /// <summary>How well one thing fits a build.</summary>
 public sealed record Fit(Thing Thing, double Value, IReadOnlyList<Link> Links, IReadOnlyList<Conflict> Conflicts, IReadOnlyList<string> MissingNeeds)
@@ -64,12 +69,14 @@ public sealed class SynergyEngine
     private readonly Knowledge _knowledge;
     private readonly Dictionary<string, double> _tagWeight;
     private readonly ILookup<(string, string), Evidence> _evidence;
+    private readonly Dictionary<(string, string), WrittenPair> _pairs;
     private readonly ConcurrentDictionary<(Thing From, Thing To), IReadOnlyList<Link>> _links = new();
 
     public SynergyEngine(Knowledge knowledge)
     {
         _knowledge = knowledge;
         _evidence = knowledge.Evidence.SelectMany(e => new[] { (Pair: (e.A, e.B), e), (Pair: (e.B, e.A), e) }).ToLookup(x => x.Pair, x => x.e);
+        _pairs = knowledge.Pairs.SelectMany(p => new[] { ((p.A, p.B), p), ((p.B, p.A), p) }).ToDictionary();
         // An effect that few things give makes a more surprising combo than one that is everywhere.
         _tagWeight = knowledge.Tags.Keys.ToDictionary(t => t, t =>
         {
@@ -83,7 +90,19 @@ public sealed class SynergyEngine
     {
         // Cards and the player's stats are made new on every read, so only items and weapons are remembered.
         if (from.Kind is ThingKind.Card or ThingKind.Player || to.Kind is ThingKind.Card or ThingKind.Player) return FindLinks(from, to).ToList();
-        return _links.GetOrAdd((from, to), pair => FindLinks(pair.From, pair.To).ToList());
+        return _links.GetOrAdd((from, to), pair => _pairs.TryGetValue((from.EvidenceName, to.EvidenceName), out var written)
+            ? WrittenLink(pair.From, pair.To, written)
+            : FindLinks(pair.From, pair.To).ToList());
+    }
+
+    /// <summary>A written reason replaces the computed ones. The pair is one link, from the item or weapon to the ability.</summary>
+    private IReadOnlyList<Link> WrittenLink(Thing from, Thing to, WrittenPair pair)
+    {
+        var checkedPair = _evidence[(from.EvidenceName, to.EvidenceName)].FirstOrDefault(e => e.Tag is null);
+        if (!pair.Works || to.Kind != ThingKind.Character || checkedPair is { Refuted: true }) return [];
+        var computed = FindLinks(from, to).Concat(FindLinks(to, from)).FirstOrDefault();
+        return [new Link(from, to, computed?.Tag ?? _knowledge.Tags[Knowledge.PairTag], LinkKind.Uses,
+            checkedPair switch { { Supported: true } => true, { Against: true } => false, _ => pair.Sure }, null, pair.Text, checkedPair, pair)];
     }
 
     private IEnumerable<Link> FindLinks(Thing from, Thing to)
@@ -119,6 +138,9 @@ public sealed class SynergyEngine
 
     public Conflict? FindConflict(Thing a, Thing b)
     {
+        if (_pairs.TryGetValue((a.EvidenceName, b.EvidenceName), out var pair))
+            // Someone looked at exactly these two, so that decides.
+            return pair.Works ? null : new Conflict(a, b, null, pair.Text);
         foreach (var (x, y) in new[] { (a, b), (b, a) })
             foreach (var tag in x.WorksAgainst)
                 if (y.Wants(tag) || y.Gives.ContainsKey(tag) || y.MaybeGives.ContainsKey(tag))
@@ -184,7 +206,7 @@ public sealed class SynergyEngine
         build.Count == 0 ? [] : (weapons ? _knowledge.Weapons : _knowledge.Items).Values.Where(i => !build.Contains(i)).Select(i => FitFor(i, build))
             .Where(f => !f.DoesNothing && f.Value > 0.5).OrderByDescending(f => f.Value).Take(count).ToList();
 
-    private double Strength(Link link) => _tagWeight[link.Tag.Id]
+    private double Strength(Link link) => (link.Written is null ? _tagWeight[link.Tag.Id] : Math.Max(1, _tagWeight.GetValueOrDefault(link.Tag.Id)))
         * link.Kind switch { LinkKind.Needs => 1.5, LinkKind.Spreads => 1.2, _ => 1 }
         * (link.Sure ? 1 : 0.6);
 
@@ -201,7 +223,7 @@ public sealed class SynergyEngine
         while (chosen.Count < items && OneAway(build, 12).FirstOrDefault(f => f.Conflicts.Count == 0) is { } best) { chosen.Add(best); build.Add(best.Thing); }
         // The core decides which stats matter. The items were picked to fit it and would only repeat it.
         var core = _knowledge.StartOf(character).Concat(weapons.Select(w => w.Thing)).ToList();
-        var stats = core.SelectMany(t => t.Uses.Concat(t.Needs.Keys).Select(tag => (tag, Weight: t.Kind == ThingKind.Character ? 2 : 1)))
+        var stats = _knowledge.Plans.GetValueOrDefault(character.Name)?.Stats ?? core.SelectMany(t => t.Uses.Concat(t.Needs.Keys).Select(tag => (tag, Weight: t.Kind == ThingKind.Character ? 2 : 1)))
             .Where(x => Advisor.StatFor(x.tag) is not null).GroupBy(x => Advisor.StatFor(x.tag)!).OrderByDescending(g => g.Sum(x => x.Weight)).Select(g => g.Key).Take(4).ToList();
         var avoid = _knowledge.Items.Values.Select(i => core.Select(c => FindConflict(i, c)).FirstOrDefault(c => c is not null)).OfType<Conflict>().ToList();
         return new CharacterPlan(character, weapons, chosen, stats, avoid);

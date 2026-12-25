@@ -92,7 +92,7 @@
  {
   "name": "Bouncer's Badge",
   "tier": 1,
-  "description": ""
+  "description": "Blocks 1 hit and recharges every 60 s. Each copy makes it recharge faster (7 s at least). (translated)"
  },
  {
   "name": "Brittle",
@@ -102,7 +102,7 @@
  {
   "name": "Caffeinated Cat",
   "tier": 1,
-  "description": ""
+  "description": "A low-poly cat roams the map and collects the nearest resources for you. Extra copies: +25% cat speed. (translated)"
  },
  {
   "name": "Curse",
@@ -262,7 +262,7 @@
  {
   "name": "Evade Window",
   "tier": 2,
-  "description": ""
+  "description": "+17% evasion. A dash gives 0.2 s of invulnerability, +0.2 s for each extra copy (1 s at most). (translated)"
  },
  {
   "name": "Forbidden Candy",
@@ -452,7 +452,7 @@
  {
   "name": "Glitched Cartridge",
   "tier": 3,
-  "description": ""
+  "description": "On each level-up: 15% chance that one of the upgrade choices is doubled. Each extra copy adds +10% (with diminishing returns), up to 60%. (translated)"
  },
  {
   "name": "Gluttony",
@@ -512,7 +512,7 @@
  {
   "name": "Ten Thousand Bees",
   "tier": 3,
-  "description": ""
+  "description": "A swarm follows you: enemies within 10 m lose 3% max HP a second (at least 40% of your average weapon hit) and die below 5% HP. Bosses take only 30% of it. (translated)"
  },
  {
   "name": "Wanderer's Boots",

@@ -12,7 +12,8 @@ Freaky Panda: +bighit ~gethit ~maxhp ~?heal !death
 Mustafa: +gold +chests +luck +bighit ~chests ~gold ~group ~?size ~w.Firecracker
 Cluckson: +speed +hits +crit +heal ~gethit ~speed ~levelup ~critdmg ~?group
 Cynja: <w.Shuriken +bleed +hits ~hits ~group ~levelup
-Tenzai: <dash +bighit ?kills ~dash ~kills ~levelup ~group ~w.Katana
+# Everyone can dash, so his passive always works.
+Tenzai: ~dash +bighit ?kills ~kills ~levelup ~group ~w.Katana
 Nekage: <w.BloodCrescent +hits ?kills ~hits ~kills ~group
 Lillia: *poison ~kills ~elites ~bosses ~group ~crowd
 Al Pachinko: ~chests ~?gold

@@ -75,8 +75,8 @@ public sealed record TextChanges(IReadOnlyList<string> New, IReadOnlyList<string
         return new(
             items.Keys.Except(known.Items.Keys).ToList(),
             known.Items.Keys.Except(items.Keys).ToList(),
-            // Items without a stored text are the ones the game writes while running, so there is nothing to compare.
-            known.Items.Values.Where(k => k.Description != "" && items.TryGetValue(k.Name, out var i) && Simple(i.Description) != Simple(k.Description)).Select(k => k.Name).ToList());
+            // A few items have no stored text, or one we translated because the game's files only had other languages.
+            known.Items.Values.Where(k => k.Description != "" && !k.Description.EndsWith("(translated)") && items.TryGetValue(k.Name, out var i) && Simple(i.Description) != Simple(k.Description)).Select(k => k.Name).ToList());
     }
 
     private static string Simple(string text) => new([.. GameText.Plain(text).Where(char.IsLetterOrDigit)]);

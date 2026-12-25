@@ -230,6 +230,7 @@
                 <Button DockPanel.Dock="Right" Content="Plan this start" Click="OnPlanCharacter" Classes="accent" VerticalAlignment="Top"/>
                 <StackPanel>
                   <TextBlock Text="{Binding Name}" FontSize="22" FontWeight="Bold"/>
+                  <TextBlock Text="{Binding Idea}" FontSize="15" Foreground="{StaticResource Accent}"/>
                   <TextBlock Classes="quiet"><Run Text="Starts with "/><Run Text="{Binding Weapon, Mode=OneWay}"/><Run Text=". "/><Run Text="{Binding Perks, Mode=OneWay}"/></TextBlock>
                 </StackPanel>
               </DockPanel>
