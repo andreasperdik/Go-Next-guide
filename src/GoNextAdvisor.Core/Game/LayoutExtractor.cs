@@ -1,0 +1,221 @@
+namespace GoNextAdvisor.Core.Game;
+
+/// <summary>
+/// Works out a <see cref="GameLayout"/> from the two game files on disk. Nothing in the running game
+/// is touched. Every field must exist with the expected type, or the whole layout is refused.
+/// </summary>
+public static class LayoutExtractor
+{
+    // Class, namespace, and the fields to read with the type each must have.
+    // "@Name" stands for the auto-property field "<Name>k__BackingField".
+    internal static readonly (string Class, string Namespace, string Fields)[] Wanted =
+    [
+        ("Object", "UnityEngine", "m_CachedPtr:nint"),
+        ("MainMenuScreen", "", "s_inMenu:bool"),
+        ("RunSession", "", "@RunId:int @MapDepth:int @Kills:int"),
+        ("CharacterSelection", "", "@Selected:string @RunBody:string"),
+        ("PlayerStats", "", "@Instance:PlayerStats luckMult:float " + string.Join(' ', Stats.All.Select(s => s.Field + ":float"))),
+        ("PlayerLevel", "", "@Instance:PlayerLevel level:int"),
+        ("PlayerGold", "", "@Instance:PlayerGold @Gold:int"),
+        ("PlayerHealth", "", "@Instance:PlayerHealth currentHealth:int maxHealth:int"),
+        ("ItemInventory", "", "@Instance:ItemInventory @Owned:List`1<ItemDef> _ownedVersion:int"),
+        ("ItemDef", "", "Name:string Description:string Tier:ItemTier MaxDropCopies:int"),
+        ("ItemCatalog", "", "All:List`1<ItemDef>"),
+        ("WeaponManager", "", "@Instance:WeaponManager slots:WeaponBase[]"),
+        ("WeaponBase", "", "@Type:WeaponType @DisplayName:string @Level:int @ForgeMaxLevelBonus:int @FlatDamage:float " +
+                           "@CritChance:float @CritDamageMult:float @AttackSpeedMult:float @ExtraProjectiles:int"),
+        ("CharacterPerks", "", "s_weaponLevelBonus:int"),
+        ("PowerUpCatalog", "", "Weapons:List`1<WeaponDef>"),
+        ("WeaponDef", "", "Type:WeaponType Name:string Description:string"),
+        ("LevelUpUI", "", "@Instance:LevelUpUI @IsShowing:bool currentPicks:List`1<PowerUp> rerollCharges:int skipCharges:int"),
+        ("PowerUp", "", "Name:string Description:string Tier:BookTier IsBook:bool IsWeapon:bool IsArmor:bool IsPassive:bool " +
+                        "AutoPickStats:int AutoPickAmounts:float[]"),
+        ("RankedMode", "", "@Active:bool @Coop:bool @Duel:bool"),
+        ("CoopRunMode", "", "@Mode:Kind"),
+        ("ArcadeMode", "", "@Current:Game"),
+        ("NetworkServer", "Mirror", "@active:bool"),
+        ("NetworkClient", "Mirror", "connectState:ConnectState"),
+    ];
+
+    // Classes whose static data is never read need no slot; their field offsets are enough.
+    private static readonly HashSet<string> NoSlotNeeded = ["Object", "ItemDef", "WeaponBase", "WeaponDef", "PowerUp"];
+
+    public static GameLayout Extract(string gameFolder) => Extract(
+        ReadShared(GameFiles.Assembly(gameFolder)), ReadShared(GameFiles.Metadata(gameFolder)));
+
+    internal static GameLayout Extract(byte[] assembly, byte[] metadataBytes)
+    {
+        var image = new PeImage(assembly);
+        var metadata = new Metadata(metadataBytes);
+        var types = new TypeTable(image, metadata);
+
+        var byName = metadata.TypeDefs.ToLookup(t => (t.Namespace, t.Name));
+        var problems = new List<string>();
+        var found = new List<(string Class, string Namespace, int Byval, Dictionary<string, FieldLayout> Fields)>();
+        foreach (var (cls, ns, wanted) in Wanted)
+        {
+            var matches = byName[(ns, cls)].ToList();
+            if (matches.Count != 1) { problems.Add($"class {cls}: found {matches.Count}"); continue; }
+
+            var all = types.FieldsOf(matches[0]).ToLookup(f => f.Name);
+            var fields = new Dictionary<string, FieldLayout>();
+            foreach (var entry in wanted.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            {
+                var colon = entry.IndexOf(':');
+                var (name, type) = (entry[..colon], entry[(colon + 1)..]);
+                var real = name[0] == '@' ? $"<{name[1..]}>k__BackingField" : name;
+                var field = all[real].FirstOrDefault();
+                if (field is null) problems.Add($"{cls}.{real} is gone");
+                else if (field.Type != type) problems.Add($"{cls}.{real} is now {field.Type}, not {type}");
+                else fields[name.TrimStart('@')] = field;
+            }
+            found.Add((cls, ns, matches[0].ByvalType, fields));
+        }
+        if (problems.Count > 0) throw new InvalidDataException("This game version is different: " + string.Join("; ", problems));
+
+        var slots = FindSlots(image, found.Where(c => !NoSlotNeeded.Contains(c.Class)).Select(c => c.Byval).ToHashSet());
+        var classes = new Dictionary<string, ClassLayout>();
+        foreach (var (cls, ns, byval, fields) in found)
+        {
+            ulong slot = 0;
+            if (!NoSlotNeeded.Contains(cls) && !slots.TryGetValue(byval, out slot))
+                throw new InvalidDataException($"This game version is different: nothing points to {cls}");
+            classes[cls] = new ClassLayout(cls, ns, slot, fields);
+        }
+
+        var weapons = metadata.FieldsOf(byName[("", "WeaponType")].Single())
+            .Select(f => (f.Name, Value: metadata.IntConstant(f.Index)))
+            .Where(f => f.Value is not null && f.Name != "value__")
+            .ToDictionary(f => f.Value!.Value, f => f.Name);
+        return new GameLayout(CheckObjectLayout(image), classes, weapons);
+    }
+
+    /// <summary>
+    /// Before its first use, a class slot holds (1 &lt;&lt; 29 | type &lt;&lt; 1 | 1). Two slots for one class
+    /// would be ambiguous, so that is refused.
+    /// </summary>
+    private static Dictionary<int, ulong> FindSlots(PeImage image, HashSet<int> types)
+    {
+        var data = image.Sections.Single(s => s.Name == ".data");
+        var words = image.Words(data);
+        var slots = new Dictionary<int, ulong>();
+        for (var i = 0; i < words.Length; i++)
+        {
+            var word = words[i];
+            if (word >> 29 != 1 || (word & 1) == 0) continue;
+            var type = (int)(word >> 1 & 0xFFFFFFF);
+            if (!types.Contains(type)) continue;
+            if (!slots.TryAdd(type, data.Rva + (ulong)i * 8)) throw new InvalidDataException("a class has two slots");
+        }
+        return slots;
+    }
+
+    /// <summary>
+    /// The game exports tiny functions that return parts of its objects. Their machine code shows the
+    /// offsets, which must be the ones <see cref="GameMemory"/> uses.
+    /// </summary>
+    private static int CheckObjectLayout(PeImage image)
+    {
+        var exports = image.Exports();
+        ReadOnlySpan<byte> Code(string name, int count)
+        {
+            var at = exports.TryGetValue(name, out var a) ? a : throw new InvalidDataException($"GameAssembly.dll does not export {name}");
+            var code = image.Bytes(at, 5);
+            if (code[0] == 0xE9) at += 5 + (ulong)(long)BitConverter.ToInt32(code[1..]);
+            return image.Bytes(at, count);
+        }
+        void Expect(string name, params byte[] code)
+        {
+            if (!Code(name, code.Length).SequenceEqual(code)) throw new InvalidDataException($"{name} has changed, so objects may be laid out differently");
+        }
+        Expect("il2cpp_object_get_class", 0x48, 0x8B, 0x01, 0xC3);
+        Expect("il2cpp_class_get_name", 0x48, 0x8B, 0x41, GameMemory.ClassName, 0xC3);
+        Expect("il2cpp_class_get_namespace", 0x48, 0x8B, 0x41, GameMemory.ClassNamespace, 0xC3);
+        Expect("il2cpp_string_length", 0x8B, 0x41, GameMemory.StringLength, 0xC3);
+        Expect("il2cpp_string_chars", 0x48, 0x8D, 0x41, GameMemory.StringText, 0xC3);
+        Expect("il2cpp_array_length", 0x8B, 0x41, GameMemory.ArrayLength, 0xC3);
+        Expect("il2cpp_array_object_header_size", 0xB8, GameMemory.ArrayItems, 0, 0, 0, 0xC3);
+
+        // mov rax, [rcx + offset]; ret
+        var code = Code("il2cpp_class_get_static_field_data", 8);
+        if (code[0] != 0x48 || code[1] != 0x8B || code[2] != 0x81 || code[7] != 0xC3)
+            throw new InvalidDataException("il2cpp_class_get_static_field_data has changed");
+        return BitConverter.ToInt32(code[3..]);
+    }
+
+    private static byte[] ReadShared(string path)
+    {
+        using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        var bytes = new byte[file.Length];
+        file.ReadExactly(bytes);
+        return bytes;
+    }
+
+    /// <summary>Types and field offsets, which are compiled into GameAssembly.dll.</summary>
+    private sealed class TypeTable
+    {
+        private readonly PeImage _image;
+        private readonly Metadata _metadata;
+        private readonly ulong _types, _fieldOffsets;
+        private readonly int _typeCount;
+
+        public TypeTable(PeImage image, Metadata metadata)
+        {
+            _image = image;
+            _metadata = metadata;
+            // The table holds the number of classes twice: count, field offsets, count, class sizes.
+            var count = (ulong)metadata.TypeDefs.Count;
+            foreach (var section in image.Sections.Where(s => s.Name is ".rdata" or ".data"))
+            {
+                var words = image.Words(section);
+                for (var i = 4; i < words.Length - 3; i++)
+                {
+                    if (words[i] != count || words[i + 2] != count) continue;
+                    (_typeCount, _types, _fieldOffsets) = ((int)words[i - 4], words[i - 3], words[i + 1]);
+                    return;
+                }
+            }
+            throw new InvalidDataException("GameAssembly.dll has no type table that matches global-metadata.dat");
+        }
+
+        public IEnumerable<FieldLayout> FieldsOf(Metadata.TypeDef type)
+        {
+            var offsets = _image.Pointer(_fieldOffsets + (ulong)type.Index * 8);
+            if (offsets == 0) yield break;
+            ulong i = 0;
+            foreach (var field in _metadata.FieldsOf(type))
+            {
+                var at = TypeAt(field.Type);
+                yield return new FieldLayout(field.Name, Describe(at), _image.Int32(offsets + i++ * 4), (_image.Int32(at + 8) & 0x10) != 0);
+            }
+        }
+
+        private ulong TypeAt(int index) => index >= 0 && index < _typeCount
+            ? _image.Pointer(_types + (ulong)index * 8)
+            : throw new InvalidDataException("a type number is out of range");
+
+        // Il2CppType: 8 bytes of data, then flags whose third byte is the kind.
+        private string Describe(ulong type)
+        {
+            var data = _image.Pointer(type);
+            var kind = _image.Int32(type + 8) >> 16 & 0xFF;
+            return kind switch
+            {
+                2 => "bool", 8 => "int", 12 => "float", 13 => "double", 14 => "string", 24 => "nint", 28 => "object",
+                17 or 18 when data < (ulong)_metadata.TypeDefs.Count => _metadata.TypeDefs[(int)data].Name,
+                29 => Describe(data) + "[]",
+                21 => DescribeGeneric(data),
+                _ => $"kind{kind}",
+            };
+        }
+
+        private string DescribeGeneric(ulong generic)
+        {
+            var arguments = _image.Pointer(generic + 8);
+            var count = (int)_image.Pointer(arguments);
+            var list = _image.Pointer(arguments + 8);
+            var names = Enumerable.Range(0, count).Select(i => Describe(_image.Pointer(list + (ulong)i * 8)));
+            return $"{Describe(_image.Pointer(generic))}<{string.Join(",", names)}>";
+        }
+    }
+}

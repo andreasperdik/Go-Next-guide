@@ -1,0 +1,16 @@
+namespace GoNextAdvisor.Core.Game;
+
+/// <param name="Type">Readable type, for example "float" or "List`1&lt;ItemDef&gt;".</param>
+public sealed record FieldLayout(string Name, string Type, int Offset, bool IsStatic);
+
+/// <param name="Slot">
+/// Distance from the start of GameAssembly.dll to the place that points to the class once the game
+/// has used it.
+/// </param>
+public sealed record ClassLayout(string Name, string Namespace, ulong Slot, IReadOnlyDictionary<string, FieldLayout> Fields);
+
+/// <summary>Where one build of the game keeps what the advisor reads.</summary>
+public sealed record GameLayout(
+    int StaticFieldsOffset,
+    IReadOnlyDictionary<string, ClassLayout> Classes,
+    IReadOnlyDictionary<int, string> WeaponTypes);

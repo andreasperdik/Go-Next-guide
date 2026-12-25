@@ -1,0 +1,83 @@
+using System.Globalization;
+using System.Text;
+using GoNextAdvisor.Core.Game;
+
+// Step 1 of the plan: prove that the build can be read without running anything inside the game.
+// Usage: GoNextReadingTest              read the running game
+//        GoNextReadingTest --files DIR  only check the game files in DIR
+CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+Console.OutputEncoding = Encoding.UTF8;
+
+var log = Path.Combine(AppContext.BaseDirectory, "reading-test.txt");
+string? last = null;
+
+if (args is ["--files", var folder])
+{
+    Describe(folder);
+    return 0;
+}
+
+Console.WriteLine("Go Next! reading test. It opens the game for reading only and changes nothing.");
+Console.WriteLine("Compare the numbers with the game's stats panel. Press Ctrl+C to stop.\n");
+while (true)
+{
+    using var game = GameProcess.Find(out var status);
+    if (game is null) { Show(status); Thread.Sleep(1000); continue; }
+
+    GameLayout layout;
+    try { layout = Describe(game.Folder); }
+    catch (Exception e) when (e is InvalidDataException or IOException or UnauthorizedAccessException)
+    {
+        Show($"This game version can't be read: {e.Message}");
+        Console.WriteLine("Press Enter to close.");
+        Console.ReadLine();
+        return 1;
+    }
+
+    var reader = new GameReader(game, game.GameAssembly, layout);
+    while (game.IsAlive)
+    {
+        var result = reader.Read();
+        Show(result.Snapshot is { } run ? Text(run) : result.Message);
+        Thread.Sleep(1000);
+    }
+    Show("The game has closed");
+}
+
+GameLayout Describe(string gameFolder)
+{
+    var id = GameFiles.Identify(gameFolder);
+    var build = GameFiles.KnownBuild(id);
+    Show(build is null ? $"Game files: UNKNOWN build {id.Short}" : $"Game files: known build {build}");
+    var layout = LayoutExtractor.Extract(gameFolder);
+    Show($"Found all {layout.Classes.Count} classes and {layout.Classes.Values.Sum(c => c.Fields.Count)} fields by name");
+    return layout;
+}
+
+string Text(Snapshot run)
+{
+    var text = new StringBuilder();
+    text.AppendLine($"RUN {run.RunId}, map {run.MapNumber}: {run.Character ?? "unknown character"}, level {run.Level}, {run.Health}/{run.MaxHealth} HP, {run.Gold} gold");
+    text.AppendLine("  Solo run: " + (run.NotSoloReason is null ? "yes" : $"no, {run.NotSoloReason}"));
+    text.AppendLine("  Stats:   " + string.Join(", ", Stats.All.Select(s => $"{s.Name} {s.Format(run.Stats[s.Key])}")));
+    text.AppendLine("  Weapons: " + string.Join(", ", run.Weapons.Select(w => $"[{w.Slot}] {w.Name} {w.Level}/{w.MaxLevel}")));
+    text.AppendLine("  Items:   " + string.Join(", ", run.Items.Select(i => i.Count == 1 ? i.Name : $"{i.Name} x{i.Count}")));
+    if (run.Offer is { } offer)
+    {
+        text.AppendLine($"  Level-up cards ({offer.Rerolls} rerolls, {offer.Skips} skips):");
+        foreach (var card in offer.Cards)
+            text.AppendLine($"    {card.Name} [{Tiers.Items[card.Tier]} {card.Kind}] {card.Description.ReplaceLineEndings(" / ")} " +
+                            string.Join(" ", card.Amounts.Select(a => $"{a.Key}={a.Value}")));
+    }
+    return text.ToString().TrimEnd();
+}
+
+void Show(string text)
+{
+    if (text == last) return;
+    last = text;
+    var line = $"{DateTime.Now:HH:mm:ss} {text}";
+    Console.WriteLine(line);
+    try { File.AppendAllText(log, line + Environment.NewLine); }
+    catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* The window still shows it. */ }
+}

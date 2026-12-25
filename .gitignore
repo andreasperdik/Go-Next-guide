@@ -1,0 +1,8 @@
+bin/
+obj/
+*.user
+.vs/
+publish/
+# Never commit files taken from the game
+GameAssembly.dll
+global-metadata.dat
