@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 
 namespace GoNextAdvisor.Core.Advice;
 
-public enum ThingKind { Item, Weapon, Card, Player }
+public enum ThingKind { Item, Weapon, Character, Card, Player }
 
 /// <summary>A tag names an effect that one thing can give and another can use, such as "slow".</summary>
 public sealed record Tag(string Id, string Name, string FirstWord, string LastWord);
@@ -17,6 +17,8 @@ public sealed class Thing
     public required string Key { get; init; }
     public required string Name { get; init; }
     public required ThingKind Kind { get; init; }
+    /// <summary>Whose passive or active this is.</summary>
+    public string? Character { get; init; }
     public int Tier { get; init; }
     public string Description { get; init; } = "";
 
@@ -25,13 +27,18 @@ public sealed class Thing
     public Dictionary<string, string> MaybeGives { get; } = [];
     public Dictionary<string, int> Needs { get; } = [];
     public HashSet<string> Uses { get; } = [];
+    public HashSet<string> MaybeUses { get; } = [];
     public HashSet<string> Spreads { get; } = [];
     public HashSet<string> WorksAgainst { get; } = [];
     public Dictionary<string, double> Stats { get; } = [];
     public List<ConditionalBonus> Conditional { get; } = [];
     public int? MaxUseful { get; internal set; }
 
-    public bool Wants(string tag) => Needs.ContainsKey(tag) || Uses.Contains(tag) || Spreads.Contains(tag);
+    public bool Wants(string tag) => Needs.ContainsKey(tag) || Uses.Contains(tag) || Spreads.Contains(tag) || MaybeUses.Contains(tag);
+    /// <summary>True if only our reading of the text says that it uses this effect.</summary>
+    public bool OnlyMaybeUses(string tag) => MaybeUses.Contains(tag) && !Uses.Contains(tag) && !Needs.ContainsKey(tag) && !Spreads.Contains(tag);
+    /// <summary>The name in evidence.json: abilities go by their key, such as "Verdicta passive".</summary>
+    public string EvidenceName => Kind == ThingKind.Character ? Key : Name;
     public override string ToString() => Name;
 }
 
@@ -40,15 +47,29 @@ public sealed record FeaturedBuild(string Name, IReadOnlyList<string> Items, str
 internal sealed record ItemText(string Name, int Tier, string Description);
 internal sealed record WeaponText(string Type, string Name, string Description);
 
+public sealed record Ability(string Name, string Text);
+
+/// <summary>What a character starts with. The numbers in Perks are multipliers, except luck and the bonuses.</summary>
+public sealed record Character(string Name, string StartWeaponType, IReadOnlyDictionary<string, double> Perks, Ability Passive, Ability Active)
+{
+    public string PassiveKey => $"{Name} passive";
+    public string ActiveKey => $"{Name} active";
+}
+
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(List<ItemText>))]
 [JsonSerializable(typeof(List<WeaponText>))]
 [JsonSerializable(typeof(List<FeaturedBuild>))]
+[JsonSerializable(typeof(List<Character>))]
+[JsonSerializable(typeof(List<Evidence>))]
 internal sealed partial class DataJson : JsonSerializerContext;
 
 /// <summary>The effects map: every item and weapon, what it gives, needs and works against.</summary>
 public sealed class Knowledge
 {
+    /// <summary>Every weapon gives a tag of its own, for things that name that weapon.</summary>
+    public const string WeaponTag = "w.";
+
     private readonly Dictionary<string, List<string>> _implies = [];
 
     public Dictionary<string, Tag> Tags { get; } = [];
@@ -56,6 +77,10 @@ public sealed class Knowledge
     public Dictionary<string, Thing> Items { get; } = [];
     /// <summary>By the game's type name, such as "GravityOrb" for the Black Hole.</summary>
     public Dictionary<string, Thing> Weapons { get; } = [];
+    /// <summary>Passives and actives by key, such as "Verdicta passive".</summary>
+    public Dictionary<string, Thing> Abilities { get; } = [];
+    public IReadOnlyDictionary<string, Character> Characters { get; private init; } = new Dictionary<string, Character>();
+    public IReadOnlyList<Evidence> Evidence { get; private init; } = [];
     public IReadOnlyList<FeaturedBuild> Builds { get; private init; } = [];
     public IReadOnlyList<Thing> All { get; private init; } = [];
 
@@ -63,19 +88,52 @@ public sealed class Knowledge
     {
         var items = JsonSerializer.Deserialize(Resource("items.json"), DataJson.Default.ListItemText)!;
         var weapons = JsonSerializer.Deserialize(Resource("weapons.json"), DataJson.Default.ListWeaponText)!;
-        return Parse(Resource("effects.txt"), items, weapons, JsonSerializer.Deserialize(Resource("builds.json"), DataJson.Default.ListFeaturedBuild)!);
+        return Parse(Resource("effects.txt"), items, weapons, JsonSerializer.Deserialize(Resource("builds.json"), DataJson.Default.ListFeaturedBuild)!,
+            JsonSerializer.Deserialize(Resource("characters.json"), DataJson.Default.ListCharacter)!, Resource("characters.txt"),
+            JsonSerializer.Deserialize(Resource("evidence.json"), DataJson.Default.ListEvidence)!);
     }
 
-    internal static Knowledge Parse(string effects, IEnumerable<ItemText> items, IEnumerable<WeaponText> weapons, IReadOnlyList<FeaturedBuild> builds)
+    internal static Knowledge Parse(string effects, IEnumerable<ItemText> items, IEnumerable<WeaponText> weapons, IReadOnlyList<FeaturedBuild> builds,
+        IReadOnlyList<Character>? characters = null, string characterEffects = "", IReadOnlyList<Evidence>? evidence = null)
     {
         var things = items.Select(i => new Thing { Key = i.Name, Name = i.Name, Kind = ThingKind.Item, Tier = i.Tier, Description = i.Description })
-            .Concat(weapons.Select(w => new Thing { Key = w.Type, Name = w.Name, Kind = ThingKind.Weapon, Description = w.Description })).ToList();
-        var knowledge = new Knowledge { Builds = builds, All = things };
-        foreach (var thing in things) (thing.Kind == ThingKind.Item ? knowledge.Items : knowledge.Weapons).Add(thing.Key, thing);
+            .Concat(weapons.Select(w => new Thing { Key = w.Type, Name = w.Name, Kind = ThingKind.Weapon, Description = w.Description }))
+            .Concat((characters ?? []).SelectMany(c => new[] { AbilityOf(c, c.PassiveKey, "passive", c.Passive), AbilityOf(c, c.ActiveKey, "active", c.Active) })).ToList();
+        var knowledge = new Knowledge
+        {
+            Builds = builds,
+            All = things,
+            Evidence = evidence ?? [],
+            Characters = (characters ?? []).ToDictionary(c => c.Name),
+        };
+        foreach (var thing in things) (thing.Kind switch { ThingKind.Item => knowledge.Items, ThingKind.Weapon => knowledge.Weapons, _ => knowledge.Abilities }).Add(thing.Key, thing);
+        foreach (var weapon in knowledge.Weapons.Values)
+        {
+            var tag = WeaponTag + weapon.Key;
+            knowledge.Tags[tag] = new Tag(tag, $"{weapon.Name} hits", weapon.Name, weapon.Name);
+            weapon.Gives[tag] = tag;
+        }
 
+        knowledge.ParseFile("effects.txt", effects);
+        knowledge.ParseFile("characters.txt", characterEffects);
+        return knowledge;
+    }
+
+    public Thing StartWeapon(string character) => Weapons[Characters[character].StartWeaponType];
+
+    /// <summary>What a character has when a run starts.</summary>
+    public IReadOnlyList<Thing> StartOf(Character character) => [Abilities[character.PassiveKey], Abilities[character.ActiveKey], StartWeapon(character.Name)];
+
+    private static Thing AbilityOf(Character character, string key, string kind, Ability ability) => new()
+    {
+        Key = key, Name = $"{character.Name}'s {kind} ({TitleCase(ability.Name)})", Kind = ThingKind.Character, Character = character.Name, Description = ability.Text,
+    };
+
+    private void ParseFile(string file, string text)
+    {
         var section = "";
         var number = 0;
-        foreach (var raw in effects.ReplaceLineEndings("\n").Split('\n'))
+        foreach (var raw in text.ReplaceLineEndings("\n").Split('\n'))
         {
             number++;
             var line = raw.Trim();
@@ -83,14 +141,13 @@ public sealed class Knowledge
             try
             {
                 if (line[0] == '[') section = line;
-                else knowledge.ParseLine(section, line);
+                else ParseLine(section, line);
             }
             catch (Exception e) when (e is FormatException or KeyNotFoundException or IndexOutOfRangeException)
             {
-                throw new FormatException($"effects.txt, line {number}: \"{line}\" ({e.Message})");
+                throw new FormatException($"{file}, line {number}: \"{line}\" ({e.Message})");
             }
         }
-        return knowledge;
     }
 
     private void ParseLine(string section, string line)
@@ -115,6 +172,11 @@ public sealed class Knowledge
                     ?? throw new KeyNotFoundException("unknown name");
                 foreach (var mark in line[(end + 1)..].Split(' ', StringSplitOptions.RemoveEmptyEntries)) AddMark(from[line[..end]], mark);
                 break;
+            case "[passives]" or "[actives]":
+                var colon = line.IndexOf(':');
+                var ability = Abilities[$"{line[..colon]} {(section == "[passives]" ? "passive" : "active")}"];
+                foreach (var mark in line[(colon + 1)..].Split(' ', StringSplitOptions.RemoveEmptyEntries)) AddMark(ability, mark);
+                break;
             default: throw new FormatException("line outside a section");
         }
     }
@@ -130,6 +192,7 @@ public sealed class Knowledge
                 var need = rest.Split(':');
                 thing.Needs[Known(need[0])] = need.Length > 1 ? int.Parse(need[1], CultureInfo.InvariantCulture) : 1;
                 break;
+            case '~' when rest.StartsWith('?'): thing.MaybeUses.Add(Known(rest[1..])); break;
             case '~': thing.Uses.Add(Known(rest)); break;
             case '*': thing.Spreads.Add(Known(rest)); break;
             case '!': thing.WorksAgainst.Add(Known(rest)); break;
@@ -151,6 +214,8 @@ public sealed class Knowledge
         foreach (var implied in _implies.GetValueOrDefault(tag, [])) gives.TryAdd(implied, tag);
     }
 
+    /// <summary>The game writes ability names in capitals.</summary>
+    public static string TitleCase(string text) => CultureInfo.InvariantCulture.TextInfo.ToTitleCase(text.ToLowerInvariant());
     private string Known(string tag) => Tags.ContainsKey(tag) ? tag : throw new KeyNotFoundException($"unknown tag {tag}");
     private static double Number(string text) => double.Parse(text, CultureInfo.InvariantCulture);
 

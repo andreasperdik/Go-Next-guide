@@ -26,7 +26,7 @@ public class AdviceTests
         Assert.Equal(138, Known.Items.Count);
         Assert.Equal([17, 22, 43, 22, 13, 7, 4, 4, 4, 2], Known.Items.Values.GroupBy(i => i.Tier).OrderBy(g => g.Key).Select(g => g.Count()));
         // Only items with no effect on others may be blank.
-        var blank = Known.All.Where(t => t.Gives.Count + t.MaybeGives.Count + t.Needs.Count + t.Uses.Count + t.Spreads.Count + t.Stats.Count + t.Conditional.Count == 0);
+        var blank = Known.All.Where(t => t.Kind != ThingKind.Character && t.Gives.Keys.Count(g => !g.StartsWith(Knowledge.WeaponTag)) + t.MaybeGives.Count + t.Needs.Count + t.Uses.Count + t.Spreads.Count + t.Stats.Count + t.Conditional.Count == 0);
         Assert.Equal(["Mood Ring", "Over-Tailored"], blank.Select(t => t.Name).Order());
     }
 
@@ -249,5 +249,92 @@ public class AdviceTests
     {
         var e = Assert.Throws<FormatException>(() => Knowledge.Parse("[tags]\nslow | slow | A | B\n[items]\nSpoon: +slwo", [new("Spoon", 0, "")], [], []));
         Assert.Contains("line 4", e.Message);
+    }
+
+    private const string TestEffects = """
+        [tags]
+        slow | slow | Molasses | Trap
+        burn | burn | Scorched | Bonfire
+        [items]
+        Glue: +slow
+        Torch: +burn
+        Hammer: ~slow
+        Bellows: ~burn
+        [weapons]
+        Lava: +burn ~?slow
+        Sword: ~slow
+        """;
+
+    private static (Knowledge, SynergyEngine) Small(string abilities, params Evidence[] evidence)
+    {
+        var hero = new Character("Hero", "Sword", new Dictionary<string, double>(), new Ability("CUT", "Cuts."), new Ability("BIG CUT", "Cuts more."));
+        var other = hero with { Name = "Other", StartWeaponType = "Lava" };
+        var known = Knowledge.Parse(TestEffects, new[] { "Glue", "Torch", "Hammer", "Bellows" }.Select(n => new ItemText(n, 0, "")),
+            [new("Lava", "Lava", ""), new("Sword", "Long Sword", "")], [], [hero, other], abilities, evidence);
+        return (known, new SynergyEngine(known));
+    }
+
+    [Fact]
+    public void An_ability_that_names_a_weapon_links_to_that_weapon_only()
+    {
+        var (known, engine) = Small("[passives]\nHero: <w.Sword +slow");
+        var passive = known.Abilities["Hero passive"];
+        Assert.Equal("Hero's passive (Cut)", passive.Name);
+        Assert.Equal("w.Sword", Assert.Single(engine.Links(known.Weapons["Sword"], passive)).Tag.Id);
+        Assert.Empty(engine.Links(known.Weapons["Lava"], passive));
+        Assert.Empty(engine.MissingNeeds(passive, known.StartOf(known.Characters["Hero"])));
+    }
+
+    [Fact]
+    public void A_guessed_use_makes_a_guessed_link()
+    {
+        var (known, engine) = Small("");
+        var link = Assert.Single(engine.Links(known.Items["Glue"], known.Weapons["Lava"]));
+        Assert.False(link.Sure);
+        Assert.Contains("probably uses", link.Explanation);
+        Assert.True(Assert.Single(engine.Links(known.Items["Glue"], known.Weapons["Sword"])).Sure);
+    }
+
+    [Fact]
+    public void Evidence_removes_wrong_links_and_confirms_right_ones()
+    {
+        var (known, engine) = Small("", new("Hammer", "Glue", "code-refuted"), new("Glue", "Lava", "code-confirmed"), new("Glue", "Long Sword", "log-against"));
+        Assert.Empty(engine.Links(known.Items["Glue"], known.Items["Hammer"]));
+        Assert.True(Assert.Single(engine.Links(known.Items["Glue"], known.Weapons["Lava"])).Sure);
+        Assert.False(Assert.Single(engine.Links(known.Items["Glue"], known.Weapons["Sword"])).Sure);
+        Assert.Equal("Confirmed in the game's code", EffectLine.Group(engine.LinksWithin([known.Items["Glue"], known.Weapons["Lava"]]))[0].EvidenceLabel);
+    }
+
+    [Fact]
+    public void An_idea_never_mixes_two_characters()
+    {
+        var (_, engine) = Small("[passives]\nHero: +slow ~burn\nOther: +burn ~slow\n[actives]\nHero: ~slow\nOther: ~burn");
+        var ideas = engine.Invent([], 5, true, new Random(3));
+        Assert.Contains(ideas, i => i.Things.Any(t => t.Character is not null));
+        Assert.All(ideas, i => Assert.True(i.Things.Select(t => t.Character).OfType<string>().Distinct().Count() <= 1));
+    }
+
+    [Fact]
+    public void All_26_characters_have_a_start_weapon_and_a_plan()
+    {
+        Assert.Equal(26, Known.Characters.Count);
+        foreach (var character in Known.Characters.Values)
+        {
+            var plan = Engine.PlanFor(character);
+            Assert.DoesNotContain(plan.Weapons, w => w.Thing == Known.StartWeapon(character.Name));
+            Assert.True(plan.Items.Count > 0, character.Name);
+        }
+    }
+
+    [Fact]
+    public void The_live_character_is_part_of_the_build() =>
+        Assert.Equal(["Verdicta active", "Verdicta passive"], _advisor.BuildOf(Run([])).Where(t => t.Kind == ThingKind.Character).Select(t => t.Key).Order());
+
+    [Fact]
+    public void Evidence_names_exist()
+    {
+        var names = Known.All.Select(t => t.EvidenceName).ToHashSet();
+        Assert.All(Known.Evidence, e => { Assert.Contains(e.A, names); Assert.Contains(e.B, names); });
+        Assert.All(Known.Evidence, e => Assert.Contains(e.Status, new[] { "code-confirmed", "code-refuted", "log-supported", "log-against", "untested" }));
     }
 }

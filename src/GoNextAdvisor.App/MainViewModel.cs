@@ -14,6 +14,15 @@ public sealed record NoteRow(string Title, string Text, IBrush Colour);
 public sealed record PickRow(string Place, string Name, string Rarity, IBrush Colour, IReadOnlyList<string> Reasons, string Basis, bool Best);
 public sealed record LibraryRow(string Name, string Rarity, IBrush Colour, string Description, string Fit, bool Planned, bool CanPlan, Thing Thing);
 
+/// <summary>One character: what they bring, and a build around it.</summary>
+public sealed record CharacterCard(string Name, string Perks, string Weapon, string PassiveName, string PassiveText, string ActiveName, string ActiveText,
+    IReadOnlyList<SynergyRow> Own, IReadOnlyList<NoteRow> Weapons, IReadOnlyList<NoteRow> Items, string Stats, IReadOnlyList<NoteRow> Avoid)
+{
+    public bool HasOwn => Own.Count > 0;
+    public bool HasStats => Stats != "";
+    public bool HasAvoid => Avoid.Count > 0;
+}
+
 public sealed record IdeaRow(string Key, string Name, string Label, string LabelHelp, string Parts, string Missing, IReadOnlyList<string> Chain, string Loop, string Check, bool Judged)
 {
     public bool HasMissing => Missing != "";
@@ -35,6 +44,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private readonly Random _random;
     private readonly Func<DateTime> _now;
 
+    private readonly List<Character> _characters;
     private readonly HashSet<Thing> _planned = [];
     private readonly Dictionary<string, (string Value, DateTime Since)> _seen = [];
     private MonitorState _state = new("Starting");
@@ -44,6 +54,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private IReadOnlyList<Idea> _ideas = [];
     private string _search = "", _rarity = AllRarities;
     private int _tab;
+    private int _character;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -54,6 +65,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _engine = new SynergyEngine(knowledge);
         _advisor = new Advisor(knowledge, _engine) { Goal = userData.Settings.Goal, Creative = userData.Settings.Creative };
         Featured = knowledge.Builds.Select(FeaturedRow).ToList();
+        _characters = [.. knowledge.Characters.Values];
+        CharacterNames = _characters.Select(c => c.Name).ToList();
+        ShowCharacter();
         RebuildAdvice();
     }
 
@@ -74,10 +88,12 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public string ItemsTitle => _state.Run is { } r ? $"Items ({r.Items.Sum(i => i.Count)})" : "Items";
 
     // Synergies page
-    public string SynergySource => HasRun ? "For your live build" : _planned.Count > 0 ? "For the items you planned in the library" : "Start a run, or plan a build in the library, to see how its parts work together.";
+    public string SynergySource => HasRun ? "For your live build" : _planned.Count > 0 ? "For the build you planned" : "Start a run, or plan a build in the library, to see how its parts work together.";
     public IReadOnlyList<SynergyRow> Active { get; private set; } = [];
     public IReadOnlyList<NoteRow> OneAway { get; private set; } = [];
     public IReadOnlyList<NoteRow> Problems { get; private set; } = [];
+    public IReadOnlyList<NoteRow> WeaponAway { get; private set; } = [];
+    public bool HasWeaponAway => WeaponAway.Count > 0;
     public bool HasProblems => Problems.Count > 0;
     public bool HasActive => Active.Count > 0;
     public bool HasOneAway => OneAway.Count > 0;
@@ -85,7 +101,12 @@ public sealed class MainViewModel : INotifyPropertyChanged
     // Ideas page
     public IReadOnlyList<IdeaRow> Ideas { get; private set; } = [];
     public IReadOnlyList<IdeaRow> Featured { get; private set; }
-    public string IdeasSource => _build.Count > 0 ? (HasRun ? "Built around what you hold now." : "Built around the items you planned.") : "Built from nothing, because no build is loaded.";
+    public string IdeasSource => _build.Count > 0 ? (HasRun ? "Built around what you hold now." : "Built around the build you planned.") : "Built from nothing, because no build is loaded.";
+
+    // Characters page
+    public IReadOnlyList<string> CharacterNames { get; }
+    public CharacterCard? Shown { get; private set; }
+    public int CharacterIndex { get => _character; set { if (value >= 0 && _character != value) { _character = value; ShowCharacter(); Changed(); } } }
 
     // Pick panel
     public bool HasPick { get; private set; }
@@ -147,6 +168,15 @@ public sealed class MainViewModel : INotifyPropertyChanged
         RebuildAdvice();
     }
 
+    /// <summary>Plans what the shown character starts a run with.</summary>
+    public void PlanCharacter()
+    {
+        _planned.Clear();
+        _planned.UnionWith(_knowledge.StartOf(_characters[_character]));
+        RebuildAdvice();
+        Tab = 1;
+    }
+
     public void ClearPlan()
     {
         _planned.Clear();
@@ -170,6 +200,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         var first = _seenRun != run.RunId;
         if (first) _seen.Clear();
         _seenRun = run.RunId;
+        if (first && _characters.FindIndex(c => c.Name == run.Character) is >= 0 and var live) CharacterIndex = live;
         var now = _now();
         bool Fresh(string key, string value)
         {
@@ -193,17 +224,42 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _build = _state.Run is { } run ? _advisor.BuildOf(run) : _planned.ToList();
 
         Active = EffectLine.Group(_engine.LinksWithin(_build)).OrderBy(l => l.From.Any(f => f.Kind == ThingKind.Player)).ThenByDescending(l => l.To.Count)
-            .Select(l => new SynergyRow(Capital(l.Tag.Name), l.Text, l.Sure ? "Likely" : "Wild idea")).ToList();
-        OneAway = _engine.OneAway(_build, 8).Select(f => new NoteRow(f.Thing.Name,
-            string.Join(" ", f.Links.DistinctBy(l => (l.Tag, l.From == f.Thing)).Take(2).Select(l => l.Explanation)), Colour(f.Thing.Tier))).ToList();
+            .Select(l => new SynergyRow(Capital(l.Tag.Name), l.Text, l.EvidenceLabel != "" ? l.EvidenceLabel : l.Sure ? "Likely" : "Wild idea")).ToList();
+        OneAway = _engine.OneAway(_build, 8).Select(FitRow).ToList();
+        WeaponAway = _build.Count(t => t.Kind == ThingKind.Weapon) < SynergyEngine.WeaponSlots ? _engine.OneAway(_build, 5, weapons: true).Select(FitRow).ToList() : [];
         var bad = BadBrush;
         Problems = _engine.ConflictsWithin(_build).Select(c => new NoteRow($"{c.A.Name} and {c.B.Name}", c.Explanation, bad))
             .Concat(_build.Select(t => (Thing: t, Missing: _engine.MissingNeeds(t, _build))).Where(t => t.Missing.Count > 0)
                 .Select(t => new NoteRow(t.Thing.Name, $"Does nothing yet. It needs {string.Join(" and ", t.Missing)}.", bad))).ToList();
-        foreach (var name in new[] { nameof(SynergySource), nameof(Active), nameof(OneAway), nameof(Problems), nameof(HasProblems), nameof(HasActive), nameof(HasOneAway),
+        foreach (var name in new[] { nameof(SynergySource), nameof(Active), nameof(OneAway), nameof(Problems), nameof(HasProblems), nameof(HasActive), nameof(HasOneAway), nameof(WeaponAway), nameof(HasWeaponAway),
                      nameof(HasPlan), nameof(PlanText) }) Changed(name);
         SurpriseMe();
         ShowLibrary();
+    }
+
+    private static NoteRow FitRow(Fit fit) => new(fit.Thing.Name,
+        string.Join(" ", fit.Links.DistinctBy(l => (l.Tag, l.From == fit.Thing)).Take(2).Select(l => l.Explanation)),
+        fit.Thing.Kind == ThingKind.Weapon ? Brushes.White : Colour(fit.Thing.Tier));
+
+    private void ShowCharacter()
+    {
+        var character = _characters[_character];
+        var plan = _engine.PlanFor(character);
+        var perks = character.Perks.Select(p => (p.Key, p.Value)).Select(p => p.Key switch
+        {
+            "hp" => Percent("max HP", p.Value - 1), "attackSpeed" => Percent("attack speed", p.Value - 1), "damage" => Percent("damage", p.Value - 1),
+            "moveSpeed" => Percent("move speed", p.Value - 1), "luck" => Percent("luck", p.Value), "dashDistanceBonus" => Percent("dash distance", p.Value),
+            "extraWeaponLevels" => p.Value > 0 ? $"weapons go {p.Value:0} levels higher" : null, _ => null,
+        }).OfType<string>().ToList();
+        Shown = new CharacterCard(character.Name, perks.Count > 0 ? Capital(string.Join(", ", perks)) : "No stat bonuses",
+            _knowledge.StartWeapon(character.Name).Name, Knowledge.TitleCase(character.Passive.Name), character.Passive.Text, Knowledge.TitleCase(character.Active.Name), character.Active.Text,
+            EffectLine.Group(_engine.LinksWithin(_knowledge.StartOf(character))).Select(l => new SynergyRow(Capital(l.Tag.Name), l.Text, l.EvidenceLabel != "" ? l.EvidenceLabel : l.Sure ? "Likely" : "Wild idea")).ToList(),
+            plan.Weapons.Select(FitRow).ToList(), plan.Items.Select(FitRow).ToList(),
+            string.Join(", then ", plan.Stats.Select(s => Stats.ByKey[s].Name.ToLowerInvariant())),
+            plan.Avoid.Take(5).Select(c => new NoteRow(c.A.Kind == ThingKind.Item ? c.A.Name : c.B.Name, c.Explanation, BadBrush)).ToList());
+        Changed(nameof(Shown));
+
+        static string? Percent(string name, double value) => Math.Abs(value) < 0.001 ? null : $"{(value > 0 ? "+" : "\u2212")}{Math.Abs(value) * 100:0}% {name}";
     }
 
     private void ShowIdeas()
@@ -227,6 +283,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         {
             Certainty.Tested => ("Tested", "You marked it as working"),
             Certainty.Failed => ("Didn't work", "You marked it as not working"),
+            Certainty.Confirmed => ("Confirmed", "Every link in it was found in the game's code"),
             Certainty.Likely => ("Likely", "The texts say so directly, but nobody has tried it"),
             _ => ("Wild idea", "It depends on something the texts don't say"),
         };

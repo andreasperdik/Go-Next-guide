@@ -31,6 +31,8 @@ public sealed partial class Advisor(Knowledge knowledge, SynergyEngine engine)
     {
         var things = run.Items.Select(i => knowledge.Items.GetValueOrDefault(i.Name)).OfType<Thing>()
             .Concat(run.Weapons.Select(w => knowledge.Weapons.GetValueOrDefault(w.Type)).OfType<Thing>()).ToList();
+        if (run.Character is { } name && knowledge.Characters.GetValueOrDefault(name) is { } character)
+            things.AddRange([knowledge.Abilities[character.PassiveKey], knowledge.Abilities[character.ActiveKey]]);
         var player = new Thing { Key = "@stats", Name = "your current stats", Kind = ThingKind.Player };
         foreach (var (stat, from, tag) in StatSources)
             if (run.Stats.TryGetValue(stat, out var value) && value >= from) knowledge.AddGives(player.Gives, tag);
@@ -52,6 +54,9 @@ public sealed partial class Advisor(Knowledge knowledge, SynergyEngine engine)
         ["evasion"] = "evasion", ["lifesteal"] = "heal", ["thorns"] = "thorns", ["movespeed"] = "speed", ["jumps"] = "airtime",
         ["xp"] = "xp", ["gold"] = "gold", ["luck"] = "luck", ["chestdrop"] = "chests", ["poweruppower"] = "powerups", ["powerupchance"] = "powerups",
     };
+
+    /// <summary>The stat to take for an effect, or null if no stat card gives it.</summary>
+    internal static string? StatFor(string tag) => StatTags.FirstOrDefault(s => s.Value == tag).Key;
 
     public PickAdvice AdviseCards(Offer offer, Snapshot run)
     {

@@ -169,6 +169,10 @@
               <TextBlock Classes="h2" Text="One item away"/>
               <ItemsControl ItemsSource="{Binding OneAway}" ItemTemplate="{StaticResource Note}"/>
             </StackPanel>
+            <StackPanel IsVisible="{Binding HasWeaponAway}">
+              <TextBlock Classes="h2" Text="One weapon away"/>
+              <ItemsControl ItemsSource="{Binding WeaponAway}" ItemTemplate="{StaticResource Note}"/>
+            </StackPanel>
           </StackPanel>
         </ScrollViewer>
       </TabItem>
@@ -214,6 +218,62 @@
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>
+        </DockPanel>
+      </TabItem>
+
+      <TabItem Header="Characters">
+        <DockPanel>
+          <ListBox DockPanel.Dock="Left" Width="170" Background="Transparent" ItemsSource="{Binding CharacterNames}" SelectedIndex="{Binding CharacterIndex}"/>
+          <ScrollViewer>
+            <StackPanel Margin="18,0,14,14" Spacing="16" DataContext="{Binding Shown}">
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Plan this start" Click="OnPlanCharacter" Classes="accent" VerticalAlignment="Top"/>
+                <StackPanel>
+                  <TextBlock Text="{Binding Name}" FontSize="22" FontWeight="Bold"/>
+                  <TextBlock Classes="quiet"><Run Text="Starts with "/><Run Text="{Binding Weapon, Mode=OneWay}"/><Run Text=". "/><Run Text="{Binding Perks, Mode=OneWay}"/></TextBlock>
+                </StackPanel>
+              </DockPanel>
+              <StackPanel>
+                <TextBlock FontWeight="SemiBold"><Run Text="Passive: "/><Run Text="{Binding PassiveName, Mode=OneWay}"/></TextBlock>
+                <TextBlock Text="{Binding PassiveText}"/>
+              </StackPanel>
+              <StackPanel>
+                <TextBlock FontWeight="SemiBold"><Run Text="Active: "/><Run Text="{Binding ActiveName, Mode=OneWay}"/></TextBlock>
+                <TextBlock Text="{Binding ActiveText}"/>
+              </StackPanel>
+              <StackPanel IsVisible="{Binding HasStats}">
+                <TextBlock Classes="h2" Text="Stats to take first"/>
+                <TextBlock Text="{Binding Stats}"/>
+              </StackPanel>
+              <StackPanel IsVisible="{Binding HasOwn}">
+                <TextBlock Classes="h2" Text="Already works together"/>
+                <ItemsControl ItemsSource="{Binding Own}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="v:SynergyRow">
+                      <Border Classes="row">
+                        <Grid ColumnDefinitions="*,Auto">
+                          <TextBlock Text="{Binding Text}"/>
+                          <TextBlock Grid.Column="1" Text="{Binding Label}" Classes="quiet small" Margin="14,2,0,0"/>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+              <StackPanel>
+                <TextBlock Classes="h2" Text="Weapons to add"/>
+                <ItemsControl ItemsSource="{Binding Weapons}" ItemTemplate="{StaticResource Note}"/>
+              </StackPanel>
+              <StackPanel>
+                <TextBlock Classes="h2" Text="Items to look for"/>
+                <ItemsControl ItemsSource="{Binding Items}" ItemTemplate="{StaticResource Note}"/>
+              </StackPanel>
+              <StackPanel IsVisible="{Binding HasAvoid}">
+                <TextBlock Classes="h2" Text="Works against this character"/>
+                <ItemsControl ItemsSource="{Binding Avoid}" ItemTemplate="{StaticResource Note}"/>
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
         </DockPanel>
       </TabItem>
     </TabControl>

@@ -7,6 +7,8 @@
 #   ?x      probably gives x (our reading of the text, so ideas that use it are "wild")
 #   <x      does nothing without x. <x:2 needs two different sources of x.
 #   ~x      gets better with x
+#   ~?x     probably gets better with x (our reading, so ideas that use it are "wild")
+#   A weapon gives the tag w.<type> by itself, for example w.Katana, for things that name that weapon.
 #   *x      passes x on or multiplies it, but can't start it. Also does nothing without x.
 #   !x      works against x: against things that give, need or use it
 #   stat=n  plain bonus, for example damage=0.2 is +20% damage
@@ -121,13 +123,15 @@ BOGO Soul: +xp ~kills
 Bait: +group ?unhurt
 Banana Phone: ?kills ~hits
 Bootleg Excalibur: +critdmg ~kills ~crit
-Bowling Ball: <knockback ~group ~bighit
+# Dealt 55M damage in a run without any source of knockback, so it doesn't need one.
+Bowling Ball: ~knockback ~group ~bighit
 Brand New White Sneakers: damage@unhurt=0.35 ~unhurt !gethit
 Clanker Detector: range=0.2 +range
 Corsair: ~chests +bighit
 Credit Card Debt: +gold +chests
 Cross Necklace: +unhurt ~gethit
-Cursed Yo-Yo: damage=0.25 ?gethit +bighit
+# In a finished run, hits taken rose from about 2.5 to 85 a minute after this pickup.
+Cursed Yo-Yo: damage=0.25 +gethit +bighit
 Discovery: xp=0.25 +xp
 Evade Window: ?unhurt ~evasion
 Forbidden Candy: <shield +bighit
@@ -141,7 +145,8 @@ Last-Minute Essay: +bighit
 Main Character Syndrome: damage@unhurt=0.35 ~unhurt ~kills !gethit
 Manifesting Damage: ~hits +bighit
 Mimic Trap: +chests
-Mom's Spaghetti: <evasion +kills ~group
+# The patch notes of 28 November count forward and back dashes as dodges.
+Mom's Spaghetti: ~evasion ~dash +kills ~group
 Porcupine Panic: ~gethit ~thorns ~bighit ~group
 Reaper's Punch Card: +crit ~hits ~critdmg
 Rented Wings: jumps=1 +airtime
@@ -217,50 +222,53 @@ Hyperdrive: ~dash ~speed ~airtime ~armor +kills
 Supreme Phoenix: +death +bighit
 
 [weapons]
-Implosion: +kills
-Aura: ~size ~group
+# "hits" as a gift means many separate hits, which on-hit items like. The game's texts don't say whether damage
+# that ticks counts as a hit, so ticking weapons have ?hits. Zones that stay in place have ~?slow, because slowed
+# monsters stay inside longer, and ~?group.
+Implosion: +kills ~group
+Aura: ~size ~group ~?slow ?hits ?gethit
 GuidedMissile: ~size ~hits
 SpiritSpear: +kills ~group
-GravityOrb: +group ~size
-Meteor: ~size ~group
-RadioactiveDust: +poison ~speed
+GravityOrb: +group ~size ?hits
+Meteor: ~size ~group ~?slow ?bighit
+RadioactiveDust: +poison ~speed ~?group
 Coronabirus: +poison ~kills ~group
 PlayingCard: ~hits
-WheelOfFortune: ~hits ~luck
-HeadsOrTails: ~hits
+WheelOfFortune: ~hits ~luck ?slow ?burn ?poison
+HeadsOrTails: ~hits ?bighit
 DiceRoll: ~hits ~luck
-VoidRain: ~hits
-Firecracker: ~size ~group
+VoidRain: ~hits ~?slow ?hits
+Firecracker: ~size ~group ~?slow ?bighit
 DragonEgg: +summon ~hits
 ComboCounter: ~hits
-BurningForge: +burn ~group ~size
-Snowball: ~kills ~hits
-ZeusLightning: ~hits ~group
+BurningForge: +burn ~group ~size ~?slow
+Snowball: ~kills ~hits ?hits
+ZeusLightning: ~hits ~group ?hits
 Fireball: +burn ~hits
-Shotgun: ~hits ~bighit
+Shotgun: ~hits ~bighit +hits
 Claw: ~hits ~group
 WaterDrop: ~size ~group
-ArrowRain: +bleed ~hits
-SolarSystem: +poison +burn ~hits
+ArrowRain: +bleed ~hits ~?slow ~group +hits
+SolarSystem: +poison +burn ~hits ?hits ~?group
 Plague: ~group
-JudgmentArrow: ~group
-Pyromaniac: +burn ~group ~size
-GravityCannon: +launched +slow
-GoblinCatapult: +summon ~hits
-OlympusFist: +slow ~size ~group
+JudgmentArrow: ~group ?bighit
+Pyromaniac: +burn ~group ~size ~?slow
+GravityCannon: +launched +slow ?bighit
+GoblinCatapult: +summon ~hits ?hits
+OlympusFist: +slow ~size ~group +bighit
 Donation: ~gold
-MysteriousTrap: +kills +group
-TransmissionTower: ~hits
+MysteriousTrap: +kills +group ~?crowd
+TransmissionTower: ~hits ~?slow ~?group ?hits
 NineMM: ~hits
 Mjolnir: ~group ~size
 WebShot: +slow ~size
-Whip: +knockback ~range
-Shuriken: +bleed ~hits
-Drill: ~hits ~unhurt
-Chainsaw: ~group ~size
-Mushroom: +poison ~size
-Tornado: +launched +knockback ~size
+Whip: +knockback ~range ~group ?gethit
+Shuriken: +bleed ~hits ~?slow ?hits
+Drill: ~hits +hits ?gethit
+Chainsaw: ~group ~size ~?slow ?hits
+Mushroom: +poison ~size ~?crowd ~?group
+Tornado: +launched +knockback ~size ?hits
 Vinyl: ~group
 Katana: ~group ~size
 BloodCrescent: ~group ~size
-PhantomBlades: +summon ~hits
+PhantomBlades: +summon ~hits ?hits
