@@ -469,7 +469,7 @@
    "b": "Cursed Yo-Yo",
    "works": true,
    "label": "Wild idea",
-   "why": "Its rebounds deal 1 damage to him. If that counts as a hit, he sprints nearly all the time.",
+   "why": "Its rebounds count as hits taken in the saved run logs. If they also start his sprint, he sprints nearly all the time.",
    "check": "Does the rebound start Chicken Sprint?"
   },
   {
@@ -512,8 +512,9 @@
    "a": "Cynja passive",
    "b": "Group Chat",
    "works": true,
-   "label": "Likely",
-   "why": "The Shurikens stack bleed on everything they cross, and Group Chat passes bleeds on."
+   "label": "Wild idea",
+   "why": "Its text says it passes bleeds on, and Shurikens bleed everything they cross. But the game's code showed no bleed among the copied effects.",
+   "check": "Does Group Chat really copy bleed?"
   },
   {
    "a": "Cynja passive",
@@ -759,7 +760,7 @@
    "b": "Skill Issue",
    "works": false,
    "label": "Wild idea",
-   "why": "It kills below 30% HP by itself, so fewer kills are her executions and fewer free arrows fire.",
+   "why": "It kills below 30% HP by itself, and her own line reaches 30% around level 100. From then on it adds little for normal monsters and may take the kills that fire free arrows.",
    "check": "Whose kill is it when both apply?"
   },
   {

@@ -65,7 +65,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private int? _seenRun;
     private string _buildKey = "", _offerKey = "";
     private IReadOnlyList<Thing> _build = [];
-    private IReadOnlyList<BuildPlan> _ideas = [], _characterIdeas = [];
+    private IReadOnlyList<InventedBuild> _ideas = [], _characterIdeas = [];
     private string _search = "", _rarity = AllRarities;
     private int _tab;
     private int _character;
@@ -312,15 +312,15 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private BuildRow WrittenRow(WrittenBuild build)
     {
         var parts = PartsOf(build);
-        var key = BuildPlan.KeyOf([build.Character, .. parts.Select(p => p.Key)]);
+        var key = InventedBuild.KeyOf([build.Character, .. parts.Select(p => p.Key)]);
         return RowOf(key, $"{build.Character}: {build.Name}", _userData.VerdictOn(key) ?? (build.Label == "Likely" ? Certainty.Likely : Certainty.WildIdea), _knowledge.Characters[build.Character],
-            parts, build.Rare.Select(n => _knowledge.Items[n]), build.Stats) with
+            parts, build.Rare.Select(n => _knowledge.Items[n]), build.Stats, build.Why) with
         {
-            Idea = build.Idea, Steps = build.Steps, Play = build.Play, Weak = build.Weak, Avoid = string.Join(", ", build.Avoid), Check = build.Check,
+            Idea = build.Idea, Steps = build.Steps, Play = build.Play, Weak = build.Weak, Avoid = string.Join(" ", build.Avoid.Select(a => build.Why?.GetValueOrDefault(a) is { } reason ? $"{a}: {reason}" : $"{a}.")), Check = build.Check,
         };
     }
 
-    private BuildRow InventedRow(BuildPlan plan) =>
+    private BuildRow InventedRow(InventedBuild plan) =>
         RowOf(plan.Key, $"{plan.Character.Name}: {plan.Name}", plan.Certainty, plan.Character, [.. plan.Weapons, .. plan.Items], plan.Rare, plan.Stats) with
         {
             Steps = plan.Steps.Select(s => s.EvidenceLabel == "" ? s.Text : $"{s.Text} ({s.EvidenceLabel})").ToList(),
@@ -329,11 +329,12 @@ public sealed class MainViewModel : INotifyPropertyChanged
             Avoid = string.Join(", ", plan.Avoid.Select(c => c.A.Kind == ThingKind.Item ? c.A.Name : c.B.Name).Distinct()),
         };
 
-    private BuildRow RowOf(string key, string title, Certainty certainty, Character character, IReadOnlyList<Thing> parts, IEnumerable<Thing> rare, IReadOnlyList<string> stats)
+    private BuildRow RowOf(string key, string title, Certainty certainty, Character character, IReadOnlyList<Thing> parts, IEnumerable<Thing> rare, IReadOnlyList<string> stats,
+        IReadOnlyDictionary<string, string>? why = null)
     {
         var (label, help) = LabelOf(certainty);
         var progress = _planner.ProgressOf(parts, _build);
-        PartRow Part(Thing t) => new(t.Name, t.Kind == ThingKind.Weapon ? Brushes.White : Colour(t.Tier), t.Description, _build.Contains(t));
+        PartRow Part(Thing t) => new(t.Name, t.Kind == ThingKind.Weapon ? Brushes.White : Colour(t.Tier), why?.GetValueOrDefault(t.Name) is { } reason ? $"{reason}\n\n{t.Description}" : t.Description, _build.Contains(t));
         return new BuildRow(key, title, label, help, "", progress.Have.Count == 0 ? "" : $"You have {progress.Have.Count} of {parts.Count}. Missing: {(progress.Need.Count == 0 ? "nothing" : string.Join(", ", progress.Need.Select(t => t.Name)))}",
             parts.Where(p => p.Kind == ThingKind.Weapon).Select(Part).ToList(), parts.Where(p => p.Kind == ThingKind.Item).Select(Part).ToList(), rare.Select(Part).ToList(),
             string.Join(", then ", stats.Select(s => Stats.ByKey[s].Name.ToLowerInvariant())), [], "", "", "", "", "", [.. _knowledge.StartOf(character).Where(t => t.Kind == ThingKind.Character), .. parts]);
@@ -341,7 +342,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     private IdeaRow FeaturedRow(FeaturedBuild build)
     {
-        var key = BuildPlan.KeyOf(build.Items);
+        var key = InventedBuild.KeyOf(build.Items);
         return Row(key, build.Name, _userData.VerdictOn(key) ?? Certainty.WildIdea, build.Items.Select(i => _knowledge.Items[i]).ToList(), [build.Idea], "", $"Check in the game: {build.Check}");
     }
 

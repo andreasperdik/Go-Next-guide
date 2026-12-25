@@ -12,7 +12,7 @@ public enum Certainty { Tested, Confirmed, Likely, WildIdea, Failed }
 /// <param name="Stats">Stat keys, most useful first.</param>
 /// <param name="Steps">How the parts feed each other, strongest first.</param>
 /// <param name="Loop">Parts that feed each other in a circle, or empty.</param>
-public sealed record BuildPlan(string Name, Character Character, IReadOnlyList<Thing> Weapons, IReadOnlyList<Thing> Core, IReadOnlyList<Thing> Support, IReadOnlyList<Thing> Rare,
+public sealed record InventedBuild(string Name, Character Character, IReadOnlyList<Thing> Weapons, IReadOnlyList<Thing> Core, IReadOnlyList<Thing> Support, IReadOnlyList<Thing> Rare,
     IReadOnlyList<string> Stats, IReadOnlyList<EffectLine> Steps, IReadOnlyList<Thing> Loop, string Weak, IReadOnlyList<Conflict> Avoid, double Score, Certainty Certainty)
 {
     public IReadOnlyList<Thing> Items { get; } = [.. Core, .. Support];
@@ -45,10 +45,10 @@ public sealed class BuildPlanner(Knowledge knowledge, SynergyEngine engine)
     /// Whole builds, best first. A held character, held weapons and the held items that fit are kept, so a build is
     /// something this run can still become. Creative mode also uses links that the texts only hint at.
     /// </summary>
-    public IReadOnlyList<BuildPlan> Invent(IReadOnlyCollection<Thing> held, int count, bool creative, Random random, Func<string, Certainty?>? verdict = null)
+    public IReadOnlyList<InventedBuild> Invent(IReadOnlyCollection<Thing> held, int count, bool creative, Random random, Func<string, Certainty?>? verdict = null)
     {
         if (knowledge.Characters.Count == 0) return [];
-        var found = new Dictionary<string, BuildPlan>();
+        var found = new Dictionary<string, InventedBuild>();
         var fixedCharacter = held.FirstOrDefault(h => h.Character is not null)?.Character;
         // Different characters first, so that a page without a run doesn't show one character five times.
         var characters = knowledge.Characters.Values.OrderBy(_ => random.Next()).ToList();
@@ -59,7 +59,7 @@ public sealed class BuildPlanner(Knowledge knowledge, SynergyEngine engine)
         }
 
         // Take the best one, then the best that isn't mostly the same, and so on.
-        var chosen = new List<BuildPlan>();
+        var chosen = new List<InventedBuild>();
         foreach (var plan in found.Values.OrderByDescending(p => p.Score))
         {
             if (chosen.Count == count) break;
@@ -70,7 +70,7 @@ public sealed class BuildPlanner(Knowledge knowledge, SynergyEngine engine)
         return chosen;
     }
 
-    private BuildPlan? Make(Character character, IReadOnlyCollection<Thing> held, bool creative, Random random, Func<string, Certainty?>? verdict)
+    private InventedBuild? Make(Character character, IReadOnlyCollection<Thing> held, bool creative, Random random, Func<string, Certainty?>? verdict)
     {
         var stats = held.Where(h => h.Kind == ThingKind.Player).ToList();
         var start = knowledge.StartOf(character);
@@ -121,12 +121,12 @@ public sealed class BuildPlanner(Knowledge knowledge, SynergyEngine engine)
         // Every part counts through its best link, so one strong pair can't carry eight strangers.
         var score = parts.Average(p => links.Where(l => l.From == p || l.To == p).Select(engine.Strength).DefaultIfEmpty(0).Max())
             + 0.04 * Math.Min(12, tags.Count) + (loop.Count > 2 ? 0.2 : loop.Count > 0 ? 0.1 : 0) + 0.05 * core.Count(held.Contains);
-        var key = BuildPlan.KeyOf([character.Name, .. weapons.Select(t => t.Key), .. core.Concat(support).Select(t => t.Key)]);
+        var key = InventedBuild.KeyOf([character.Name, .. weapons.Select(t => t.Key), .. core.Concat(support).Select(t => t.Key)]);
         // The label is about the steps shown, because those are what the build rests on.
         var certainty = verdict?.Invoke(key) ?? (steps.All(l => l.Sure) ? Certainty.Likely : Certainty.WildIdea);
         var avoid = knowledge.Items.Values.Except(parts).Select(i => parts.Where(p => p.Kind != ThingKind.Item).Select(p => engine.FindConflict(p, i)).FirstOrDefault(c => c is not null))
             .OfType<Conflict>().Take(5).ToList();
-        return new BuildPlan($"{tags[0].FirstWord} {tags[1].LastWord}", character, weapons, core, support, rare, StatsFor(character, parts), steps, loop, WeakPoint(parts, links), avoid, score, certainty);
+        return new InventedBuild($"{tags[0].FirstWord} {tags[1].LastWord}", character, weapons, core, support, rare, StatsFor(character, parts), steps, loop, WeakPoint(parts, links), avoid, score, certainty);
 
         void Add(List<Thing> to, Thing thing)
         {
