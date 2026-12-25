@@ -212,4 +212,11 @@ public class EvidenceTests
         var report = Judge(plan, [new("Extra Hand", "Judgment Arrow", "code-confirmed", "code", "")]);
         Assert.Equal((BuildVerdict.Tested, 2), (report.Verdict, report.Parts));
     }
+
+    [Fact]
+    public void The_weapon_and_the_item_called_Snowball_are_not_mixed_up()
+    {
+        var log = Log("Snowball:1", stats: "x=1");
+        Assert.Contains("had 1 of 2", Judge(new("test", null, ["Snowball"], ["Snowball"]), null, log).Runs);
+    }
 }

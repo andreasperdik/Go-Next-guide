@@ -56,6 +56,34 @@
     "note": "Group Chat also copies nausea, which its text does not mention. Read from which code calls which. The exact conditions were not traced."
   },
   {
+    "a": "Goblin Glue",
+    "b": "Ice Cube Tray",
+    "status": "code-confirmed",
+    "source": "code",
+    "note": "Both use the same slow state of the monster: this writes it, and the shatter reads it. Read from which code uses which field. The exact conditions were not traced."
+  },
+  {
+    "a": "Web Shot",
+    "b": "Ice Cube Tray",
+    "status": "code-confirmed",
+    "source": "code",
+    "note": "Both use the same slow state of the monster: this writes it, and the shatter reads it. Read from which code uses which field. The exact conditions were not traced."
+  },
+  {
+    "a": "Olympus Fist",
+    "b": "Ice Cube Tray",
+    "status": "code-confirmed",
+    "source": "code",
+    "note": "Both use the same slow state of the monster: this writes it, and the shatter reads it. Read from which code uses which field. The exact conditions were not traced."
+  },
+  {
+    "a": "Black Hole",
+    "b": "Ice Cube Tray",
+    "status": "code-confirmed",
+    "source": "code",
+    "note": "Both use the same slow state of the monster: this writes it, and the shatter reads it. Read from which code uses which field. The exact conditions were not traced."
+  },
+  {
     "a": "Participation Trophy",
     "b": "Resting Bitch Face",
     "status": "log-supported",

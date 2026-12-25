@@ -4,10 +4,7 @@ using GoNextAdvisor.Core.Advice;
 namespace GoNextAdvisor.Core.Evidence;
 
 /// <summary>A whole build to judge. Names are those in items.json and weapons.json.</summary>
-public sealed record BuildPlan(string Name, string? Character, List<string>? Weapons, List<string>? Items)
-{
-    public IEnumerable<string> Parts => (Weapons ?? []).Concat(Items ?? []);
-}
+public sealed record BuildPlan(string Name, string? Character, List<string>? Weapons, List<string>? Items);
 
 public enum BuildVerdict
 {
@@ -47,7 +44,8 @@ public sealed class BuildTest(Knowledge knowledge, IReadOnlyList<Evidence> evide
 
     public BuildReport Judge(BuildPlan plan)
     {
-        var parts = plan.Parts.Distinct().Select(n => (Name: n, Thing: knowledge.All.FirstOrDefault(t => t.Name == n))).ToList();
+        // There is both a weapon and an item called Snowball.
+        var parts = Find(plan.Weapons, ThingKind.Weapon).Concat(Find(plan.Items, ThingKind.Item)).ToList();
         var things = parts.Select(p => p.Thing).OfType<Thing>().ToList();
         var links = _engine.LinksWithin(things);
 
@@ -67,6 +65,9 @@ public sealed class BuildTest(Knowledge knowledge, IReadOnlyList<Evidence> evide
         return new BuildReport(plan, verdict, problems, loose.Select(t => t.Name).ToList(), parts.Where(p => p.Thing is null).Select(p => p.Name).ToList(),
             settled, things.Count, Fades(things, links), CheckNext(links, tested), InRuns(plan, things));
     }
+
+    private IEnumerable<(string Name, Thing? Thing)> Find(List<string>? names, ThingKind kind) =>
+        (names ?? []).Distinct().Select(n => (n, knowledge.All.FirstOrDefault(t => t.Kind == kind && t.Name == n)));
 
     private string? StatusOf(Link link) => _evidence.GetValueOrDefault((link.From.Name, link.To.Name))?.Status;
     private bool Good(Thing a, Thing b) => _evidence.GetValueOrDefault((a.Name, b.Name))?.Status is "code-confirmed" or "log-supported";
