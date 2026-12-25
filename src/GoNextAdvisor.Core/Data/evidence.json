@@ -2,9 +2,58 @@
   {
     "a": "Extra Hand",
     "b": "Judgment Arrow",
-    "status": "log-supported",
-    "source": "logs",
-    "note": "Medium evidence. The log's numbers match this in 1 of 1 runs (seen 10, expected 10). The log holds the factor. That the damage uses it is read from the field's name."
+    "status": "code-confirmed",
+    "source": "code",
+    "note": "The weapon turns extra projectiles into damage: its total projectiles multiply the damage before crits. The logs hold the same factor in 2 runs."
+  },
+  {
+    "a": "Extra Hand",
+    "b": "Aura",
+    "status": "code-confirmed",
+    "source": "code",
+    "note": "The weapon turns extra projectiles into damage: its total projectiles multiply the damage before crits."
+  },
+  {
+    "a": "Extra Hand",
+    "b": "Radioactive Dust",
+    "status": "code-confirmed",
+    "source": "code",
+    "note": "The weapon turns extra projectiles into damage: its total projectiles multiply the damage before crits."
+  },
+  {
+    "a": "Extra Hand",
+    "b": "Combo Counter",
+    "status": "code-confirmed",
+    "source": "code",
+    "note": "The weapon turns extra projectiles into damage: its total projectiles multiply the damage before crits."
+  },
+  {
+    "a": "Curse",
+    "b": "Group Chat",
+    "status": "code-confirmed",
+    "source": "code",
+    "note": "Group Chat copies the curse. Its bleed was not seen among the copied debuffs, although the item text names bleed. Read from which code calls which. The exact conditions were not traced."
+  },
+  {
+    "a": "Sticky Note",
+    "b": "Group Chat",
+    "status": "code-confirmed",
+    "source": "code",
+    "note": "Group Chat copies the Sticky Note mark. Read from which code calls which. The exact conditions were not traced."
+  },
+  {
+    "a": "Goblin Glue",
+    "b": "Group Chat",
+    "status": "code-confirmed",
+    "source": "code",
+    "note": "Group Chat copies slows. Read from which code calls which. The exact conditions were not traced."
+  },
+  {
+    "a": "Stinky Sock",
+    "b": "Group Chat",
+    "status": "code-confirmed",
+    "source": "code",
+    "note": "Group Chat also copies nausea, which its text does not mention. Read from which code calls which. The exact conditions were not traced."
   },
   {
     "a": "Participation Trophy",
