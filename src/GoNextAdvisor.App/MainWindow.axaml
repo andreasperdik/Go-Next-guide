@@ -1,0 +1,221 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:v="using:GoNextAdvisor.App"
+        x:Class="GoNextAdvisor.App.MainWindow" x:DataType="v:MainViewModel"
+        Title="Go Next! build advisor" Width="1080" Height="780" MinWidth="560" MinHeight="420"
+        Topmost="{Binding KeepOnTop}">
+  <Window.Resources>
+    <DataTemplate x:Key="IdeaCard" x:DataType="v:IdeaRow">
+      <Border Classes="card" Margin="0,0,0,10">
+        <StackPanel Spacing="6">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Right" Text="{Binding Label}" Classes="quiet" ToolTip.Tip="{Binding LabelHelp}"/>
+            <TextBlock Text="{Binding Name}" FontSize="17" FontWeight="SemiBold"/>
+          </DockPanel>
+          <TextBlock Text="{Binding Parts}" Foreground="{StaticResource Accent}"/>
+          <ItemsControl ItemsSource="{Binding Chain}">
+            <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" Margin="0,1"/></DataTemplate></ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Text="{Binding Loop}" IsVisible="{Binding HasLoop}"/>
+          <TextBlock Text="{Binding Missing}" IsVisible="{Binding HasMissing}" Classes="quiet"/>
+          <TextBlock Text="{Binding Check}" IsVisible="{Binding HasCheck}" Classes="quiet"/>
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+            <Button Content="Worked" Click="OnWorked"/>
+            <Button Content="Didn't work" Click="OnFailed"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+    <DataTemplate x:Key="Note" x:DataType="v:NoteRow">
+      <Border Classes="row">
+        <StackPanel>
+          <TextBlock Text="{Binding Title}" Foreground="{Binding Colour}" FontWeight="SemiBold"/>
+          <TextBlock Text="{Binding Text}"/>
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+  </Window.Resources>
+
+  <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="18,14,18,0">
+    <!-- Who, and how the connection is doing -->
+    <Grid ColumnDefinitions="*,Auto">
+      <StackPanel>
+        <TextBlock Text="{Binding RunTitle}" FontSize="24" FontWeight="SemiBold"/>
+        <TextBlock Text="{Binding RunFacts}" Classes="quiet num"/>
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="14" VerticalAlignment="Top">
+        <ComboBox ItemsSource="{Binding Goals}" SelectedIndex="{Binding GoalIndex}" ToolTip.Tip="What the best pick means to you" AutomationProperties.Name="Goal"/>
+        <ToggleSwitch IsChecked="{Binding Creative}" OnContent="Creative" OffContent="Safe" ToolTip.Tip="Creative also uses links that the texts only hint at"/>
+        <CheckBox IsChecked="{Binding KeepOnTop}" Content="Keep on top"/>
+      </StackPanel>
+    </Grid>
+
+    <Border Grid.Row="1" Classes="card" Margin="0,10,0,0" IsVisible="{Binding CanTryUnknownBuild}">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Content="Check this version" Click="OnTryUnknownBuild"/>
+        <TextBlock VerticalAlignment="Center" Margin="0,0,14,0" Text="The advisor can look for the same data in the new version. It still only reads, and it stops if anything is missing."/>
+      </DockPanel>
+    </Border>
+    <TextBlock Grid.Row="1" Margin="0,10,0,0" IsVisible="{Binding HasWarning}" Text="{Binding Warning}" Foreground="{StaticResource Bad}"/>
+
+    <!-- The pick: readable in two seconds -->
+    <Border Grid.Row="2" Classes="card" Margin="0,12,0,0" IsVisible="{Binding HasPick}" BorderBrush="{StaticResource Accent}" BorderThickness="2">
+      <StackPanel Spacing="10">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Right" Text="{Binding PickExtras}" Classes="quiet num" VerticalAlignment="Center"/>
+          <TextBlock Text="{Binding PickHeadline}" FontSize="26" FontWeight="Bold" Foreground="{StaticResource Accent}"/>
+        </DockPanel>
+        <ItemsControl ItemsSource="{Binding Picks}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" ColumnSpacing="16"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="v:PickRow">
+              <StackPanel Spacing="4">
+                <TextBlock FontSize="17" FontWeight="SemiBold" Foreground="{Binding Colour}"><Run Text="{Binding Place, Mode=OneTime}"/><Run Text=". "/><Run Text="{Binding Name, Mode=OneTime}"/></TextBlock>
+                <ItemsControl ItemsSource="{Binding Reasons}">
+                  <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" Margin="0,1"/></DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="{Binding Basis}" Classes="quiet small"/>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Border>
+
+    <TabControl Grid.Row="3" SelectedIndex="{Binding Tab}" Margin="0,8,0,0" Padding="0,10,0,0">
+      <TabItem Header="Build">
+        <Panel>
+          <TextBlock IsVisible="{Binding NoRun}" Classes="quiet" MaxWidth="460" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
+                     Text="Your character, stats, weapons and items appear here once a solo run is loaded. Until then, you can plan a build in the library."/>
+          <Grid ColumnDefinitions="260,*" IsVisible="{Binding HasRun}">
+            <ScrollViewer>
+              <StackPanel Margin="0,0,14,14">
+                <TextBlock Classes="h2" Text="Stats"/>
+                <ItemsControl ItemsSource="{Binding StatRows}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="v:StatRow">
+                      <Border Classes="row" Classes.changed="{Binding Changed}">
+                        <DockPanel>
+                          <TextBlock DockPanel.Dock="Right" Text="{Binding Value}" Classes="num"/>
+                          <TextBlock Text="{Binding Name}" Classes="quiet"/>
+                        </DockPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </ScrollViewer>
+            <ScrollViewer Grid.Column="1">
+              <StackPanel Margin="10,0,14,14">
+                <TextBlock Classes="h2" Text="Weapons"/>
+                <ItemsControl ItemsSource="{Binding WeaponRows}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="v:WeaponRow">
+                      <Border Classes="row" Classes.changed="{Binding Changed}">
+                        <Grid ColumnDefinitions="24,*,Auto">
+                          <TextBlock Text="{Binding Slot}" Classes="quiet num"/>
+                          <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold"/>
+                          <TextBlock Grid.Column="2" Text="{Binding Level}" Classes="num"/>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Classes="h2" Text="{Binding ItemsTitle}" Margin="0,18,0,8"/>
+                <ItemsControl ItemsSource="{Binding ItemRows}">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" ColumnSpacing="12"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="v:ItemRow">
+                      <Border Classes="row" Classes.changed="{Binding Changed}" ToolTip.Tip="{Binding Description}">
+                        <DockPanel>
+                          <TextBlock DockPanel.Dock="Right" Text="{Binding Count}" Classes="num"/>
+                          <TextBlock Text="{Binding Name}" Foreground="{Binding Colour}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </ScrollViewer>
+          </Grid>
+        </Panel>
+      </TabItem>
+
+      <TabItem Header="Synergies">
+        <ScrollViewer>
+          <StackPanel Margin="0,0,14,14" Spacing="18">
+            <TextBlock Text="{Binding SynergySource}" Classes="quiet"/>
+            <StackPanel IsVisible="{Binding HasProblems}">
+              <TextBlock Classes="h2" Text="Working against you"/>
+              <ItemsControl ItemsSource="{Binding Problems}" ItemTemplate="{StaticResource Note}"/>
+            </StackPanel>
+            <StackPanel IsVisible="{Binding HasActive}">
+              <TextBlock Classes="h2" Text="Working together"/>
+              <ItemsControl ItemsSource="{Binding Active}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="v:SynergyRow">
+                    <Border Classes="row">
+                      <Grid ColumnDefinitions="190,*,Auto">
+                        <TextBlock Text="{Binding Effect}" FontWeight="SemiBold" Margin="0,0,12,0"/>
+                        <TextBlock Grid.Column="1" Text="{Binding Text}"/>
+                        <TextBlock Grid.Column="2" Text="{Binding Label}" Classes="quiet small" Margin="14,2,0,0"/>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+            <StackPanel IsVisible="{Binding HasOneAway}">
+              <TextBlock Classes="h2" Text="One item away"/>
+              <ItemsControl ItemsSource="{Binding OneAway}" ItemTemplate="{StaticResource Note}"/>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Header="Ideas">
+        <ScrollViewer>
+          <StackPanel Margin="0,0,14,14">
+            <DockPanel Margin="0,0,0,12">
+              <Button DockPanel.Dock="Right" Content="Surprise me" Click="OnSurprise" Classes="accent"/>
+              <TextBlock Text="{Binding IdeasSource}" Classes="quiet" VerticalAlignment="Center"/>
+            </DockPanel>
+            <ItemsControl ItemsSource="{Binding Ideas}" ItemTemplate="{StaticResource IdeaCard}"/>
+            <TextBlock Classes="h2" Text="Builds to try" Margin="0,14,0,8"/>
+            <ItemsControl ItemsSource="{Binding Featured}" ItemTemplate="{StaticResource IdeaCard}"/>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Header="Library">
+        <DockPanel>
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,14,10">
+            <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Rarities}" SelectedItem="{Binding Rarity}" Margin="10,0,0,0" MinWidth="150" AutomationProperties.Name="Rarity"/>
+            <TextBox Text="{Binding Search}" PlaceholderText="Search names and texts"/>
+          </DockPanel>
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,14,10" IsVisible="{Binding HasPlan}">
+            <Button DockPanel.Dock="Right" Content="Clear plan" Click="OnClearPlan"/>
+            <TextBlock Text="{Binding PlanText}" VerticalAlignment="Center"/>
+          </DockPanel>
+          <ListBox ItemsSource="{Binding Library}" Background="Transparent" SelectionMode="Single">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="v:LibraryRow">
+                <Grid ColumnDefinitions="230,*,Auto" Margin="0,4">
+                  <StackPanel Margin="0,0,14,0">
+                    <TextBlock Text="{Binding Name}" Foreground="{Binding Colour}" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding Rarity}" Classes="quiet small"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="1">
+                    <TextBlock Text="{Binding Description}"/>
+                    <TextBlock Text="{Binding Fit}" Foreground="{StaticResource Accent}"/>
+                  </StackPanel>
+                  <CheckBox Grid.Column="2" Content="Plan" Margin="14,0,0,0" IsVisible="{Binding CanPlan}" IsChecked="{Binding Planned, Mode=OneWay}" Click="OnPlan"/>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </TabItem>
+    </TabControl>
+  </Grid>
+</Window>

@@ -1,0 +1,266 @@
+# What each item and weapon gives, needs and works against. Written by hand from the game's own texts
+# for build 27672196. The app finds every combo from this file, so a wrong line causes wrong ideas.
+#
+# tag <id> | name in sentences | first word and last word for names of ideas
+# <item or weapon type>: marks
+#   +x      gives x (the text says so)
+#   ?x      probably gives x (our reading of the text, so ideas that use it are "wild")
+#   <x      does nothing without x. <x:2 needs two different sources of x.
+#   ~x      gets better with x
+#   *x      passes x on or multiplies it, but can't start it. Also does nothing without x.
+#   !x      works against x: against things that give, need or use it
+#   stat=n  plain bonus, for example damage=0.2 is +20% damage
+#   stat@x=n  bonus that only counts on hits or at times with x (averages are our estimates)
+#   max=n   copies after this many do nothing
+
+[tags]
+slow | slow | Molasses | Trap
+poison | poison | Toxic | Outbreak
+burn | burn | Scorched | Bonfire
+bleed | bleed | Crimson | Bloodbath
+curse | curse | Hexed | Ritual
+mark | marks | Marked | Hitlist
+debuff | debuffs | Contagious | Broadcast
+dot | damage over time | Festering | Decay
+crit | crit chance | Precise | Critstorm
+critdmg | crit damage | Brutal | Execution
+hits | more hits | Rapid | Barrage
+bighit | bigger weapon hits | Heavy | Hammer
+kills | extra kills | Lethal | Massacre
+group | grouped enemies | Crowded | Huddle
+knockback | knockback | Bouncing | Bumper Cars
+launched | flying or launched enemies | Airborne | Skeet Shoot
+dash | dashes | Dashing | Blitz
+speed | move speed | Turbo | Rush
+airtime | time in the air | Skybound | Flight
+wallrun | wall-runs | Parkour | Circuit
+maxhp | max HP | Chunky | Fortress
+heal | healing | Undying | Clinic
+thorns | Thorns | Spiky | Hedgehog
+armor | armor | Plated | Bulwark
+evasion | evasion | Ghostly | Vanishing Act
+gethit | hits taken | Masochist | Punchline
+unhurt | time without damage | Spotless | Clean Run
+shield | shields | Bubbly | Bubble
+death | rebirths | Reborn | Afterlife
+xp | XP | Scholarly | Snowball
+levelup | level-ups | Ascending | Ladder
+luck | luck | Lucky | Jackpot
+chests | chests | Greedy | Heist
+cursedchest | cursed chests | Haunted | Vault
+gold | gold | Gilded | Bankroll
+elites | more elites | Elite | Safari
+bosses | boss fights | Royal | Showdown
+crowd | more monsters | Swarming | Mosh Pit
+summon | summons | Commanding | Entourage
+powerups | power-ups | Charged | Sugar Rush
+totems | totems | Sacred | Pilgrimage
+size | bigger projectiles | Oversized | Eclipse
+range | range | Far-Reaching | Horizon
+weaponlevel | weapon levels | Forged | Masterwork
+
+[implies]
+# Anything that gives the left side also gives the right side.
+poison -> dot debuff
+burn -> dot debuff
+bleed -> dot debuff
+slow -> debuff
+curse -> debuff
+mark -> debuff
+knockback -> launched
+xp -> levelup
+elites -> chests
+cursedchest -> chests
+
+[always]
+# Things any build can do a little, with the share of hits or time we assume without a source (a guess).
+unhurt=0.4 gethit=0.3 airtime=0.2 group=0.3 crowd=0.5 bosses=0.15 dash=0.2 wallrun=0.1
+
+[items]
+BIC Pen Springs: dashdistance=0.2 +speed
+Bubble Wrap: +shield
+Cargo Shorts: movespeed=0.1 +speed
+Diploma of brainrot: xp=0.08 +xp
+Energy Drink: attackspeed=0.1 +hits
+Fight or Flight: ~gethit +speed
+Granny's Glasses: critchance=0.1 +crit
+Hand Warmer: attackspeed@group=0.3 +hits ~group
+Loaf of Bread: regen=0.75 +heal
+Lucky Penny: luck=0.1 +luck
+Mental Health Day: +heal
+Participation Trophy: ~gethit +maxhp
+Pre-Workout (Expired): maxhp=30 +maxhp
+Resting Bitch Face: +thorns ~maxhp
+Rusty Spoon: damage=0.1 +bighit
+Stinky Sock: ?unhurt ~hits
+Totem Fast Pass: +totems
+Banana Peel Halo: +slow
+Bouncer's Badge: ?shield
+Brittle: <slow damage@slow=0.25
+Caffeinated Cat: ?chests
+Curse: +curse +bleed
+Day-One DLC: The Dash: +dash ?unhurt max=2
+Demolisher: +totems
+Eat the Rich: elitedamage=0.25 ~elites
+Extra Hand: projectiles=1 +hits
+Fresh Meat Detector: damage@crowd=0.1 ~crowd
+Ghost Pepper: +speed ~crowd ~group
+Ghosting Energy: evasion=0.13 +evasion ?unhurt
+Knockoff Sword: damage=0.2 +bighit
+Pigeon Trauma: <launched damage@launched=0.4
+Pocket Lint: ~levelup
+Rage: damage@gethit=0.5 ~gethit !heal
+Refund Receipt: +gold
+Soul Sommelier: ?xp
+Squeaky Hammer: critdamage=0.15 +critdmg ~crit
+Sticky Note: +mark damage@mark=0.15
+Vampire Floss: lifesteal=0.1 +heal ~hits
+Wizard's Discount Wand: <dot damage@dot=0.07
+Anvil Polish: +weaponlevel
+BOGO Soul: +xp ~kills
+Bait: +group ?unhurt
+Banana Phone: ?kills ~hits
+Bootleg Excalibur: +critdmg ~kills ~crit
+Bowling Ball: <knockback ~group ~bighit
+Brand New White Sneakers: damage@unhurt=0.35 ~unhurt !gethit
+Clanker Detector: range=0.2 +range
+Corsair: ~chests +bighit
+Credit Card Debt: +gold +chests
+Cross Necklace: +unhurt ~gethit
+Cursed Yo-Yo: damage=0.25 ?gethit +bighit
+Discovery: xp=0.25 +xp
+Evade Window: ?unhurt ~evasion
+Forbidden Candy: <shield +bighit
+Gambling: damage=0.15 ~hits
+Goblin Glue: +slow +group
+Group Chat: *debuff ~group ~kills
+Hex Shades: +poison +curse +mark
+Ice Cube Tray: <slow +slow ~group ~bighit ~kills
+Ignition: +burn ~hits ~bighit ?kills
+Last-Minute Essay: +bighit
+Main Character Syndrome: damage@unhurt=0.35 ~unhurt ~kills !gethit
+Manifesting Damage: ~hits +bighit
+Mimic Trap: +chests
+Mom's Spaghetti: <evasion +kills ~group
+Porcupine Panic: ~gethit ~thorns ~bighit ~group
+Reaper's Punch Card: +crit ~hits ~critdmg
+Rented Wings: jumps=1 +airtime
+Schrodinger's Box: +elites
+Self-Reflection: ~gethit ~evasion ~bighit ~group
+Shockwave: +knockback ~hits ~bighit
+Skeleton Key: <cursedchest ~luck
+Snowball: +maxhp +bighit ~kills
+Speeding Ticket: <speed
+Spike Protein: +poison ~hits ~bighit
+Static Sweater: ~wallrun ~bighit
+Stockholm Syndrome: +bighit ~kills
+Tax Return: +levelup
+Turret: ~bighit
+Walking Bait: <summon +group ?unhurt
+Yeet Energy: damage@airtime=0.5 ~airtime
+Zombie Missile: ~kills ~bighit ?kills
+Big Red Button: +powerups
+Crit Inception: <crit ~critdmg
+Ctrl+Z: ~levelup
+Doomsday Yapper: ?unhurt
+Edge of the Mirror: ~dash ~wallrun ~bighit +knockback
+Existential Mirror: +hits ~bighit
+Exo Mech: ~maxhp +maxhp
+Full Metal Jacket: +hits ~group
+Glitched Cartridge: +weaponlevel ~levelup
+Gluttony: +bighit
+Hot Skull: ~kills ~bighit ~group
+Lazy Bullets: damage=0.6 projspeed=-0.1 +bighit
+Magnetism: +xp +chests ~elites ~bosses
+Mood Ring:
+Notched Whetstone: +weaponlevel ~kills
+Overforge: +weaponlevel ~levelup
+Personal Space: <thorns ~gethit
+Refrigerator: +slow ~hits damage@slow=0.3
+Scepter of Annihilation: <summon:2
+Sentient Calculator: critdamage=0.3 +critdmg ~crit
+Ten Thousand Bees: ?kills
+Wanderer's Boots: ~speed +bighit
+Block Party: +crowd damage@crowd=0.2
+Boss Music: damage@bosses=0.5 ~bosses
+Collector: ~kills
+Double It and Give It to the Next: *poison *burn ~kills ~group
+Holy Nova: +kills ~levelup ~range ~group
+Over-Tailored:
+Phoenix: +death ?kills max=1
+Pity Timer: ~levelup
+Plot Armor: <armor +armor
+Pocket Black Hole: +group +kills ~kills
+Sick Combo: damage@airtime=0.9 ~airtime ~wallrun ~dash
+Slot Machine: ~luck
+Wombo Combo: +hits ~kills
+Answered Prayers: +weaponlevel
+Hot Take: <crit +burn ~burn ~critdmg
+Lava Lamp: +slow ?kills
+Necromancer's Punchcard: +kills ~kills ~bighit
+Overclocked GPU: attackspeed=0.75 +hits +burn
+Smite: ~hits ~bighit ~group ?kills
+Spicy Sneakers: ~dash +burn ~wallrun ~size ~bighit
+Angel Investor: +chests +gold
+Blessed RNG: ~crit ~luck ~chests ~hits
+Guardian Angel: +luck ~luck
+Ratio'd: ?kills ~bosses ~group
+Blood Moon: +xp
+Buy Now, Pay Later: ~levelup ~maxhp
+Skill Issue: +kills
+Terms and Conditions: damage=1 +bighit ~death !maxhp
+Balance Patch: ?kills
+Haunted Backpack: +cursedchest +elites ~chests
+Hoarding: ~chests +chests
+Quicksave: ~kills ?unhurt !death
+Hyperdrive: ~dash ~speed ~airtime ~armor +kills
+Supreme Phoenix: +death +bighit
+
+[weapons]
+Implosion: +kills
+Aura: ~size ~group
+GuidedMissile: ~size ~hits
+SpiritSpear: +kills ~group
+GravityOrb: +group ~size
+Meteor: ~size ~group
+RadioactiveDust: +poison ~speed
+Coronabirus: +poison ~kills ~group
+PlayingCard: ~hits
+WheelOfFortune: ~hits ~luck
+HeadsOrTails: ~hits
+DiceRoll: ~hits ~luck
+VoidRain: ~hits
+Firecracker: ~size ~group
+DragonEgg: +summon ~hits
+ComboCounter: ~hits
+BurningForge: +burn ~group ~size
+Snowball: ~kills ~hits
+ZeusLightning: ~hits ~group
+Fireball: +burn ~hits
+Shotgun: ~hits ~bighit
+Claw: ~hits ~group
+WaterDrop: ~size ~group
+ArrowRain: +bleed ~hits
+SolarSystem: +poison +burn ~hits
+Plague: ~group
+JudgmentArrow: ~group
+Pyromaniac: +burn ~group ~size
+GravityCannon: +launched +slow
+GoblinCatapult: +summon ~hits
+OlympusFist: +slow ~size ~group
+Donation: ~gold
+MysteriousTrap: +kills +group
+TransmissionTower: ~hits
+NineMM: ~hits
+Mjolnir: ~group ~size
+WebShot: +slow ~size
+Whip: +knockback ~range
+Shuriken: +bleed ~hits
+Drill: ~hits ~unhurt
+Chainsaw: ~group ~size
+Mushroom: +poison ~size
+Tornado: +launched +knockback ~size
+Vinyl: ~group
+Katana: ~group ~size
+BloodCrescent: ~group ~size
+PhantomBlades: +summon ~hits

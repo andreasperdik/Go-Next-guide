@@ -1,0 +1,44 @@
+# Go Next! build advisor
+
+A Windows companion for solo runs of [Go Next!](https://store.steampowered.com/app/5064170/Go_Next!/). Keep it open beside the game: it shows your build, how its parts work together, and which level-up card to take and why.
+
+It only reads. The app opens the game with the rights to read and to query (`PROCESS_VM_READ`, `PROCESS_QUERY_INFORMATION`), so Windows refuses any write. It works offline and sends nothing.
+
+**Status:** the live part has not been confirmed against the running game yet. Run the reading test first and go through [CHECKLIST.md](CHECKLIST.md).
+
+## Pages
+
+- **Pick panel:** appears while level-up cards are shown, and puts them in order with reasons.
+- **Build:** character, stats, weapons with levels, items with amounts. What changed last is highlighted.
+- **Synergies:** what works together, what works against you, and what is one item away.
+- **Ideas:** builds the app invents from what items do, each with its chain and a label: Tested, Likely or Wild idea.
+- **Library:** all items and weapons, with search. With no run loaded, tick items to plan a build.
+
+## Build
+
+Needs the .NET 10 SDK or newer.
+
+```
+dotnet test tests/GoNextAdvisor.Tests
+dotnet test tests/GoNextAdvisor.App.Tests
+dotnet publish src/GoNextAdvisor.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+dotnet publish src/GoNextAdvisor.ReadingTest -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o publish
+```
+
+Set `GONEXT_FOLDER` to the game's folder to also test against the installed game files. Never commit those files.
+
+## How it works
+
+| Part | Where | What it does |
+|---|---|---|
+| Layout | `Core/Game/LayoutExtractor.cs` | Finds classes, fields and offsets **by name** in the game's files on disk. Refuses the version if anything is missing or has another type. |
+| Reader | `Core/Game/GameReader.cs` | Follows pointers from `GameAssembly.dll` to the build. A failed check shows nothing instead of a guess. |
+| Effects map | `Core/Data/effects.txt` | What each item and weapon gives, needs, uses and works against. **Edit this file to correct the advice.** Its marks are explained at the top. |
+| Combo finder | `Core/Advice/SynergyEngine.cs` | Links effects into synergies and grows them into builds. It holds no list of combos. |
+| Advisor | `Core/Advice/Advisor.cs` | Puts picks in order. The value of stats is an estimate, because the game's damage formula is unknown. |
+
+## When the game updates
+
+An unknown version shows no live data until you press **Check this version**. The app then looks for the same classes and fields in the new files. It also compares the game's texts with its own and lists what changed. After the checklist passes, add the new hashes to `Core/Game/GameFiles.cs`.
+
+Settings, your verdicts on ideas and a copy of each version's texts are in `%LOCALAPPDATA%\GoNextAdvisor`.

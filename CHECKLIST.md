@@ -1,0 +1,23 @@
+# Test checklist
+
+Use a solo run with "Upload score to Leaderboards" turned off. Nothing here has been run on the real game yet.
+
+| # | Step | Expected | Result |
+|---|---|---|---|
+| 1 | Start the app at the main menu | "No run loaded", and the game keeps running normally | Not run |
+| 2 | Check the rights the app has on the game's process | Read and query only | Not run |
+| 3 | Start a run with one character, then with another | The right character both times | Not run |
+| 4 | Compare all stats with the game's panel | Equal after rounding, or the difference is explained | Not run |
+| 5 | Pick up an item, then a second copy | It appears within a second, then shows x2 | Not run |
+| 6 | Take a new weapon, then level it | Right slot, name and level | Not run |
+| 7 | Open a level-up choice, then reroll | The same cards as on screen, both times | Not run |
+| 8 | Pick a card | The pick panel closes and shows no old cards | Not run |
+| 9 | Go to the next map | Everything is still right | Not run |
+| 10 | Die or quit to the menu | "No run loaded", with no old values | Not run |
+| 11 | Close the game while the app is open, then start it again | The app stays open and reconnects | Not run |
+| 12 | Hold Goblin Glue, then compare Brittle with a plain damage item | The reason names Goblin Glue | Automatic test passes |
+| 13 | The same without any slow | Brittle ranks low | Automatic test passes |
+| 14 | Open Ideas with 3 or more items held | At least one combo that uses them, with a chain that matches the item texts | Automatic test passes, texts not reviewed by a player |
+| 15 | Hold Group Chat and Double It with nothing that causes poison or burn | No poison or burn chain is claimed | Automatic test passes |
+| 16 | Change the known hashes in `GameFiles.cs` | "Unknown game version", and no live data | Not run |
+| 17 | Play a 30-minute run with the app open | No stutter, no crash, no growing memory use | Not run |

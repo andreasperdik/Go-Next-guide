@@ -1,0 +1,237 @@
+[
+ {
+  "type": "Implosion",
+  "name": "Implosion",
+  "description": "Implodes an enemy, the shockwave hurting everything nearby. 1% chance to execute it."
+ },
+ {
+  "type": "Aura",
+  "name": "Aura",
+  "description": "Damage zone around the player"
+ },
+ {
+  "type": "GuidedMissile",
+  "name": "Guided Missile",
+  "description": "Homing missile"
+ },
+ {
+  "type": "SpiritSpear",
+  "name": "Spiritual spear",
+  "description": "Piercing spear + 1% execution"
+ },
+ {
+  "type": "GravityOrb",
+  "name": "Black Hole",
+  "description": "Black hole that pulls enemies in and ticks damage"
+ },
+ {
+  "type": "Meteor",
+  "name": "Meteor",
+  "description": "A meteor falls from the sky"
+ },
+ {
+  "type": "RadioactiveDust",
+  "name": "Radioactive Dust",
+  "description": "Radioactive trail that poisons and contaminates enemies"
+ },
+ {
+  "type": "Coronabirus",
+  "name": "Coronabirus",
+  "description": "Contaminated stings that spread poison on death"
+ },
+ {
+  "type": "PlayingCard",
+  "name": "Playing Card",
+  "description": "Fires random cards with varied effects (ace / face / joker)"
+ },
+ {
+  "type": "WheelOfFortune",
+  "name": "Wheel of Fortune",
+  "description": "Every shot fires a random weapon's projectile"
+ },
+ {
+  "type": "HeadsOrTails",
+  "name": "Heads or Tails",
+  "description": "Heads doubles your damage and keeps stacking. Tails resets it."
+ },
+ {
+  "type": "DiceRoll",
+  "name": "Dice Roll",
+  "description": "Rolls a die: 6 = explosion, 1 = dud. Projectiles roll more dice."
+ },
+ {
+  "type": "VoidRain",
+  "name": "Void Rain",
+  "description": "A portal rains void bolts; the combo builds their damage."
+ },
+ {
+  "type": "Firecracker",
+  "name": "Firecracker",
+  "description": "Random fuse: the longer it burns, the bigger the blast."
+ },
+ {
+  "type": "DragonEgg",
+  "name": "Dragon Egg",
+  "description": "Hatches into 1-5 whelps that dive at monsters and bite them for 5s"
+ },
+ {
+  "type": "ComboCounter",
+  "name": "Combo Counter",
+  "description": "+1% damage per consecutive shot that connects, resets on a miss"
+ },
+ {
+  "type": "BurningForge",
+  "name": "Burning Forge",
+  "description": "Lava that pierces and leaves a burning pool behind"
+ },
+ {
+  "type": "Snowball",
+  "name": "Snowball",
+  "description": "Every kill adds +1 projectile for 3 seconds"
+ },
+ {
+  "type": "ZeusLightning",
+  "name": "Zeus Lightning",
+  "description": "Lightning that forks in two on every hit."
+ },
+ {
+  "type": "Fireball",
+  "name": "Fireball",
+  "description": "Small fireball that pops on impact, trailing smoke. 1% Ignition chance, +1% every 3 levels."
+ },
+ {
+  "type": "Shotgun",
+  "name": "Shotgun",
+  "description": "Blasts a 10-pellet cone. Damage upgrades apply to every pellet"
+ },
+ {
+  "type": "Claw",
+  "name": "Claws",
+  "description": "Deals a claw slash to each of the nearest enemies"
+ },
+ {
+  "type": "WaterDrop",
+  "name": "Water Drop",
+  "description": "Lobbed drop that bursts into a crown of water plumes."
+ },
+ {
+  "type": "ArrowRain",
+  "name": "Arrow Rain",
+  "description": "Rains a volley of arrows from the sky onto an area. Each hit has a 10% chance to add a bleed stack."
+ },
+ {
+  "type": "SolarSystem",
+  "name": "Solar System",
+  "description": "Up to 30 planets orbit you: solid hits, gas poisons, suns burn."
+ },
+ {
+  "type": "Plague",
+  "name": "Plague",
+  "description": "Leaps from the target to 2 enemies behind it, halving damage each jump."
+ },
+ {
+  "type": "JudgmentArrow",
+  "name": "Judgment Arrow",
+  "description": "Black-flame arrow that bounces on, +30% damage per jump."
+ },
+ {
+  "type": "Pyromaniac",
+  "name": "Pyromaniac",
+  "description": "Sets the ground ablaze for 4s, burning everything inside. 1% Ignition chance, +1% every 3 levels."
+ },
+ {
+  "type": "GravityCannon",
+  "name": "Gravity Cannon",
+  "description": "Suspends enemies in the air for 3s, then slams them down hard."
+ },
+ {
+  "type": "GoblinCatapult",
+  "name": "Goblin Catapult",
+  "description": "Launches a goblin that hunts enemies for 6s, striking every 0.4s, faster with Minion Speed."
+ },
+ {
+  "type": "OlympusFist",
+  "name": "Olympus Fist",
+  "description": "A stone fist slams down: heavy area damage, and the tremor slows survivors."
+ },
+ {
+  "type": "Donation",
+  "name": "Donation",
+  "description": "Lobs a tumbling gold bar that ricochets off its target. +1% damage per 30 gold held, up to +300% (+750% at weapon level 50). Past level 50, up to 1 billion gold counts"
+ },
+ {
+  "type": "MysteriousTrap",
+  "name": "Mysterious Trap",
+  "description": "Scatters traps that arm on contact: explosion, execution or magnet."
+ },
+ {
+  "type": "TransmissionTower",
+  "name": "Electrostatic Generator",
+  "description": "Drops a generator for 3s that electrocutes anything passing near."
+ },
+ {
+  "type": "NineMM",
+  "name": "9mm",
+  "description": "Automatic pistol that fires at the nearest enemy."
+ },
+ {
+  "type": "Mjolnir",
+  "name": "Mjolnir",
+  "description": "Piercing hammer throw that hits everything on its path, then flies back to you."
+ },
+ {
+  "type": "WebShot",
+  "name": "Web Shot",
+  "description": "Web globs leave sticky patches that slow enemies for 3s."
+ },
+ {
+  "type": "Whip",
+  "name": "Whip",
+  "description": "Close cone crack that damages and knocks back everything in front."
+ },
+ {
+  "type": "Shuriken",
+  "name": "Shuriken",
+  "description": "Thrown stars that spin in place and stack bleed (up to 5 stacks)."
+ },
+ {
+  "type": "Drill",
+  "name": "Drill",
+  "description": "Grinds the nearest enemy 10 times a second. Huge close-range DPS."
+ },
+ {
+  "type": "Chainsaw",
+  "name": "Chainsaw",
+  "description": "Plants a chainsaw for 2s that grinds everything along its blade."
+ },
+ {
+  "type": "Mushroom",
+  "name": "Mushroom",
+  "description": "Mines that burst into a toxic cloud when stepped on."
+ },
+ {
+  "type": "Tornado",
+  "name": "Tornado",
+  "description": "A tornado roams for 2.4s, lifting and shredding enemies before flinging them."
+ },
+ {
+  "type": "Vinyl",
+  "name": "Vinyl",
+  "description": "A record flies out and back like a boomerang, piercing every enemy. The way back drops the bass: double damage."
+ },
+ {
+  "type": "Katana",
+  "name": "Katana",
+  "description": "A katana cut on the nearest enemy that hits everything it crosses, in a burst of cherry petals."
+ },
+ {
+  "type": "BloodCrescent",
+  "name": "Blood Crescent",
+  "description": "Red and white katana crescents in turn, piercing every enemy they cross. The cut lands a beat later."
+ },
+ {
+  "type": "PhantomBlades",
+  "name": "Phantom Blades",
+  "description": "Ghostly swords float behind you, fly to monsters within 25 m, strike 3 times and come back. +1 sword per projectile."
+ }
+]

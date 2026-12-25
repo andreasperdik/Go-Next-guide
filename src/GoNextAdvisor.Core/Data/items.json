@@ -1,0 +1,692 @@
+[
+ {
+  "name": "BIC Pen Springs",
+  "tier": 0,
+  "description": "+20% Dash Distance. Pencil-case engineering."
+ },
+ {
+  "name": "Bubble Wrap",
+  "tier": 0,
+  "description": "Soaks 10 damage off a hit, then re-inflates after 8 s. +5 damage soaked per extra copy."
+ },
+ {
+  "name": "Cargo Shorts",
+  "tier": 0,
+  "description": "+10% Movement Speed. Practical fashion is back."
+ },
+ {
+  "name": "Diploma of brainrot",
+  "tier": 0,
+  "description": "+8% XP Gain. Your parents would be proud if you had a real job."
+ },
+ {
+  "name": "Energy Drink",
+  "tier": 0,
+  "description": "+10% Attack Speed. Tastes like regret and battery acid."
+ },
+ {
+  "name": "Fight or Flight",
+  "tier": 0,
+  "description": "3s speed burst when you take damage. Survival mode: sprint toward the exit."
+ },
+ {
+  "name": "Granny's Glasses",
+  "tier": 0,
+  "description": "+10% Crit Chance."
+ },
+ {
+  "name": "Hand Warmer",
+  "tier": 0,
+  "description": "+30% Attack Speed while a monster is dangerously close. Sweaty palms, fast hands."
+ },
+ {
+  "name": "Loaf of Bread",
+  "tier": 0,
+  "description": "Regenerates 45 HP per minute (0.75/s). Whole grain, allegedly."
+ },
+ {
+  "name": "Lucky Penny",
+  "tier": 0,
+  "description": "+10% Luck. Doubles if you find it while missing half your health."
+ },
+ {
+  "name": "Mental Health Day",
+  "tier": 0,
+  "description": "Heal 5 HP every second while standing still. A green wellness zone proves you're healing, not procrastinating."
+ },
+ {
+  "name": "Participation Trophy",
+  "tier": 0,
+  "description": "Every hit you take grants +0.5% max HP, up to +500% (once every 5 s). Everyone's a winner."
+ },
+ {
+  "name": "Pre-Workout (Expired)",
+  "tier": 0,
+  "description": "+30 Max HP. Not 100% sure when it expired but it still slaps."
+ },
+ {
+  "name": "Resting Bitch Face",
+  "tier": 0,
+  "description": "+15% of your Max HP as Thorns. You can't be sad if you just look mean."
+ },
+ {
+  "name": "Rusty Spoon",
+  "tier": 0,
+  "description": "+10% Damage. It has seen things."
+ },
+ {
+  "name": "Stinky Sock",
+  "tier": 0,
+  "description": "+8% chance on hit to nauseate enemies, forcing them to walk away for 2s."
+ },
+ {
+  "name": "Totem Fast Pass",
+  "tier": 0,
+  "description": "Totems charge 8% faster, including Defense. Chase totems need 1 fewer catch (min 5) and hop shorter. Laser grids send 1 fewer wall (min 5). +5% totem stat rewards. Skip the queue."
+ },
+ {
+  "name": "Banana Peel Halo",
+  "tier": 1,
+  "description": "Enemies near you are slowed by 10%. They simply cannot find their footing."
+ },
+ {
+  "name": "Bouncer's Badge",
+  "tier": 1,
+  "description": ""
+ },
+ {
+  "name": "Brittle",
+  "tier": 1,
+  "description": "Slowed enemies take +25% damage."
+ },
+ {
+  "name": "Caffeinated Cat",
+  "tier": 1,
+  "description": ""
+ },
+ {
+  "name": "Curse",
+  "tier": 1,
+  "description": "Every 1s, a random nearby monster is cursed for 4s: bleeds 8% max HP/s (bosses 3%) and takes +20% damage."
+ },
+ {
+  "name": "Day-One DLC: The Dash",
+  "tier": 1,
+  "description": "+1 dash charge and +0.3s of invulnerability per dash. Max 2 copies. It was already on the disc. Now you own it."
+ },
+ {
+  "name": "Demolisher",
+  "tier": 1,
+  "description": "-12% totem capture time. Laser grids send 1 fewer wall (min 5). +10% totem rewards. Permits pending."
+ },
+ {
+  "name": "Eat the Rich",
+  "tier": 1,
+  "description": "+25% damage vs elites. Social justice, delivered by projectile."
+ },
+ {
+  "name": "Extra Hand",
+  "tier": 1,
+  "description": "+1 Projectile on every weapon. Don't ask where it came from."
+ },
+ {
+  "name": "Fresh Meat Detector",
+  "tier": 1,
+  "description": "Your first hit on each monster: +10% damage and +1% of its max HP. First strike, fully loaded."
+ },
+ {
+  "name": "Ghost Pepper",
+  "tier": 1,
+  "description": "+5% move speed per enemy within 10 m (max +100%). You're running for milk."
+ },
+ {
+  "name": "Ghosting Energy",
+  "tier": 1,
+  "description": "+13% Evasion (diminishing, approaches but never reaches 100%). Just leave the attack on read."
+ },
+ {
+  "name": "Knockoff Sword",
+  "tier": 1,
+  "description": "+20% Damage. Your weapon icon is slightly wrong."
+ },
+ {
+  "name": "Pigeon Trauma",
+  "tier": 1,
+  "description": "+40% damage vs flying or knocked-back enemies. They got you once. Never again."
+ },
+ {
+  "name": "Pocket Lint",
+  "tier": 1,
+  "description": "+1% to ANY random stat (or a small flat bump if it's a flat one) on every level up, up to +200% per stat. Mostly just lint."
+ },
+ {
+  "name": "Rage",
+  "tier": 1,
+  "description": "Damage scales up as your HP drops: 1% HP missing → +2% damage. +2% per copy."
+ },
+ {
+  "name": "Refund Receipt",
+  "tier": 1,
+  "description": "7% chance to get refunded on each purchase, except at the forge."
+ },
+ {
+  "name": "Soul Sommelier",
+  "tier": 1,
+  "description": ""
+ },
+ {
+  "name": "Squeaky Hammer",
+  "tier": 1,
+  "description": "+15% Crit Damage. Bonks make a satisfying noise."
+ },
+ {
+  "name": "Sticky Note",
+  "tier": 1,
+  "description": "Hits apply a Mark. Marked enemies take +15% damage from direct hits."
+ },
+ {
+  "name": "Vampire Floss",
+  "tier": 1,
+  "description": "+10% Lifesteal. Whitens teeth as a side effect."
+ },
+ {
+  "name": "Wizard's Discount Wand",
+  "tier": 1,
+  "description": "DOTs tick 7% faster. The wand is technically just a stick."
+ },
+ {
+  "name": "Anvil Polish",
+  "tier": 2,
+  "description": "Each level an anvil forges has a 25% chance to forge a bonus level."
+ },
+ {
+  "name": "BOGO Soul",
+  "tier": 2,
+  "description": "+6% chance kills drop a bonus crystal (max 20%). Eternal Black Friday sale."
+ },
+ {
+  "name": "Bait",
+  "tier": 2,
+  "description": "Drops a lure every 20 s: enemies pile onto it for 3 s (and leave you alone)."
+ },
+ {
+  "name": "Banana Phone",
+  "tier": 2,
+  "description": "3% chance on hit to call a banana airstrike: a banana drops from the sky and explodes on impact. The bananas are bombs."
+ },
+ {
+  "name": "Bootleg Excalibur",
+  "tier": 2,
+  "description": "+4% Crit Damage every 400 kills. Weapon name renders in Comic Sans."
+ },
+ {
+  "name": "Bowling Ball",
+  "tier": 2,
+  "description": "Knocked-back enemies hurt the enemies they crash into for 2% of the damage of the hit that launched them (up to 3 per launch)."
+ },
+ {
+  "name": "Brand New White Sneakers",
+  "tier": 2,
+  "description": "+35% Damage while spotless. Taking a hit stains them: bonus lost. They whiten again after 10s without damage."
+ },
+ {
+  "name": "Clanker Detector",
+  "tier": 2,
+  "description": "+20% Range. Your projectiles track nearby enemies. Extra copies track harder."
+ },
+ {
+  "name": "Corsair",
+  "tier": 2,
+  "description": "+4% damage every time you open a chest. Plunder accumulates."
+ },
+ {
+  "name": "Credit Card Debt",
+  "tier": 2,
+  "description": "Spend gold you don't have: your gold can go negative, down to the price of 3 chests. Every 100 gold of debt gives monsters +2% HP (up to +100%) until you pay it back."
+ },
+ {
+  "name": "Cross Necklace",
+  "tier": 2,
+  "description": "+0.5s invulnerability after taking damage. 30s cooldown between procs. Stacks."
+ },
+ {
+  "name": "Cursed Yo-Yo",
+  "tier": 2,
+  "description": "+25% Damage, but 17% of your hits rebound and deal 1 damage to you. Risk it."
+ },
+ {
+  "name": "Discovery",
+  "tier": 2,
+  "description": "Lifts the fog of war and reveals the entire map. +25% XP Gain (exploring teaches)."
+ },
+ {
+  "name": "Evade Window",
+  "tier": 2,
+  "description": ""
+ },
+ {
+  "name": "Forbidden Candy",
+  "tier": 2,
+  "description": "+10% damage every time your shield breaks. Don't choke."
+ },
+ {
+  "name": "Gambling",
+  "tier": 2,
+  "description": "Every hit: 10% chance to deal 3× damage, 5% chance to deal 0."
+ },
+ {
+  "name": "Goblin Glue",
+  "tier": 2,
+  "description": "Enemies you hit are slowed 30% and nearby enemies stick to them. Industrial strength."
+ },
+ {
+  "name": "Group Chat",
+  "tier": 2,
+  "description": "When an enemy dies, 7% chance it forwards all its debuffs (poison, burn, bleed, slow, curse, marks) to every enemy within 5 m."
+ },
+ {
+  "name": "Hex Shades",
+  "tier": 2,
+  "description": "Every second, one enemy near you is marked with a red cross. The first hit on it deals +200% damage and poisons."
+ },
+ {
+  "name": "Ice Cube Tray",
+  "tier": 2,
+  "description": "Slowed enemies shatter into ice shards when they die: 4% of the killing blow to enemies within 4 m, slowing them by 30%."
+ },
+ {
+  "name": "Ignition",
+  "tier": 2,
+  "description": "3% chance to ignite an enemy on hit: it burns for 6% of that hit per second and explodes on death for 6%."
+ },
+ {
+  "name": "Last-Minute Essay",
+  "tier": 2,
+  "description": "+3% damage per minute spent on the map, doubled past 10 minutes. Started the night before it was due."
+ },
+ {
+  "name": "Main Character Syndrome",
+  "tier": 2,
+  "description": "+0.5% Damage per 100 HP of each enemy killed without taking a hit (max +35%). One hit and you're an NPC again."
+ },
+ {
+  "name": "Manifesting Damage",
+  "tier": 2,
+  "description": "0.4% chance any hit deals 100× damage. The universe heard you."
+ },
+ {
+  "name": "Mimic Trap",
+  "tier": 2,
+  "description": "+15% chance for a running mimic to show up every 30 s (diminishing, up to 50%). 40% chance for a mimic to drop 1 more item. Mostly it runs away with your hopes."
+ },
+ {
+  "name": "Mom's Spaghetti",
+  "tier": 2,
+  "description": "9% chance after dodging to execute all enemies within 6 m (bosses lose 3% of their max HP). 5 s cooldown."
+ },
+ {
+  "name": "Porcupine Panic",
+  "tier": 2,
+  "description": "Taking damage makes spikes erupt under all nearby monsters for 100% of your average weapon hit, plus your Thorns and reflected damage. Stacks: more range, more pain."
+ },
+ {
+  "name": "Reaper's Punch Card",
+  "tier": 2,
+  "description": "Every 10th hit is a guaranteed crit, or a guaranteed overcrit if it was about to crit anyway. Extra copies punch faster (8th, 6th… min 3rd)."
+ },
+ {
+  "name": "Rented Wings",
+  "tier": 2,
+  "description": "+1 jump, and hold Jump to glide. Every jump sheds 3 homing feathers (3% of an enemy's max HP each). Extra copies: +1 jump and +1 feather. Return by Sunday."
+ },
+ {
+  "name": "Schrodinger's Box",
+  "tier": 2,
+  "description": "Elites are 25% more likely to spawn."
+ },
+ {
+  "name": "Self-Reflection",
+  "tier": 2,
+  "description": "When a monster hits you, even if you block or evade, every monster within 6 m takes 150% of your average weapon hit (2 s cooldown). Therapy through projection."
+ },
+ {
+  "name": "Shockwave",
+  "tier": 2,
+  "description": "3% of hits emit a wave that deals 15% of that hit and knocks back enemies within 3.5 m. Stacks (diminishing)."
+ },
+ {
+  "name": "Skeleton Key",
+  "tier": 2,
+  "description": "Cursed chests roll with your Luck x3 instead of x2, +1 per extra copy. They were locked in there for a reason."
+ },
+ {
+  "name": "Snowball",
+  "tier": 2,
+  "description": "Every 100 kills: +3 max HP and +0.5% damage, up to +300 HP and +50% damage."
+ },
+ {
+  "name": "Speeding Ticket",
+  "tier": 2,
+  "description": "+4% Damage per m/s above your base speed (max +60%). No radar survived to testify."
+ },
+ {
+  "name": "Spike Protein",
+  "tier": 2,
+  "description": "10% chance on hit to add a poison stack worth 1% of that hit per tick (max 10 stacks)."
+ },
+ {
+  "name": "Static Sweater",
+  "tier": 2,
+  "description": "Build electric charge while wall-running. Leaving the wall releases a lightning AOE: 150% of your average weapon hit per second of charge."
+ },
+ {
+  "name": "Stockholm Syndrome",
+  "tier": 2,
+  "description": "+0.1% permanent damage per kill (cap +100% per copy). The more you kill, the more you understand them."
+ },
+ {
+  "name": "Tax Return",
+  "tier": 2,
+  "description": "-5% XP required per level (less with each copy, up to -50%). Filed properly this time."
+ },
+ {
+  "name": "Turret",
+  "tier": 2,
+  "description": "Deploy a turret every 20s: it lasts 10s and fires homing lasers every 0.5s (50% of your average weapon hit). Each extra copy: +100% damage and -1s cooldown (min 10s). One turret at a time."
+ },
+ {
+  "name": "Walking Bait",
+  "tier": 2,
+  "description": "Every 25 s, one of your living summons turns into a lure for 3 s: enemies chase it instead of you. Copies shorten the wait (never under 10 s). It did not sign up for this."
+ },
+ {
+  "name": "Yeet Energy",
+  "tier": 2,
+  "description": "+50% damage while airborne. Jump to hit harder, just like in real life."
+ },
+ {
+  "name": "Zombie Missile",
+  "tier": 2,
+  "description": "15% chance on kill to launch a homing missile from the corpse at a nearby enemy (15% of your average weapon hit)."
+ },
+ {
+  "name": "Big Red Button",
+  "tier": 3,
+  "description": "60s after its last power-up ends, the button presses itself for a random power-up (never while another is running). Copies cut the cooldown 8%."
+ },
+ {
+  "name": "Crit Inception",
+  "tier": 3,
+  "description": "10% chance a crit triggers an overcrit (×2 on top of the crit). A crit inside a crit."
+ },
+ {
+  "name": "Ctrl+Z",
+  "tier": 3,
+  "description": "+1 level-up REFRESH, BANISH and SKIP charge right away, then +1 of each on every new map. Nobody said it was legal."
+ },
+ {
+  "name": "Doomsday Yapper",
+  "tier": 3,
+  "description": "A floating megaphone screams at enemies, stunning them. Extra copies scream more often and wider, with diminishing returns."
+ },
+ {
+  "name": "Edge of the Mirror",
+  "tier": 3,
+  "description": "After every dash (for 2 s) and while wall-running (side or vertical, and for 1 s after), a mirror shield in front of you deals 200% of your average weapon hit per second and knocks back enemies in its path."
+ },
+ {
+  "name": "Existential Mirror",
+  "tier": 3,
+  "description": "A hologram of you fires one of your weapons (chosen at random) every 2 seconds. +15% attack speed per extra copy."
+ },
+ {
+  "name": "Exo Mech",
+  "tier": 3,
+  "description": ""
+ },
+ {
+  "name": "Full Metal Jacket",
+  "tier": 3,
+  "description": "When a single hit lands on 2+ enemies at once, gain +1% attack speed. Max once per 10s."
+ },
+ {
+  "name": "Glitched Cartridge",
+  "tier": 3,
+  "description": ""
+ },
+ {
+  "name": "Gluttony",
+  "tier": 3,
+  "description": "+6% Damage for each different item you own. Stacks. Eat well."
+ },
+ {
+  "name": "Hot Skull",
+  "tier": 3,
+  "description": "5% chance an enemy's death skull ricochets onto the nearest enemy within 15 m for 20% of the killing blow or of your average weapon hit, whichever is higher, bouncing up to 5 times."
+ },
+ {
+  "name": "Lazy Bullets",
+  "tier": 3,
+  "description": "Projectiles 10% slower, +60% damage. They'll get there eventually."
+ },
+ {
+  "name": "Magnetism",
+  "tier": 3,
+  "description": "Every 60 seconds you attract all XP crystals on the map, and the free chests dropped by elites and bosses."
+ },
+ {
+  "name": "Mood Ring",
+  "tier": 3,
+  "description": "Every 10s each copy rolls its own random stat for +50%."
+ },
+ {
+  "name": "Notched Whetstone",
+  "tier": 3,
+  "description": "Every 60,000 kills, a random weapon you hold gains +1 level, even past its max. Each copy adds a level. Sharpened one notch at a time."
+ },
+ {
+  "name": "Overforge",
+  "tier": 3,
+  "description": "Weapon upgrade cards roll +1 extra stat line."
+ },
+ {
+  "name": "Personal Space",
+  "tier": 3,
+  "description": "Your Thorns leave a mark on every monster they hit, 10 at most. At 10 marks it takes +20% damage from everything, bosses too. Copies raise it (up to +200%). Does nothing without Thorns. Arm's length, please."
+ },
+ {
+  "name": "Refrigerator",
+  "tier": 3,
+  "description": "20% chance on hit to freeze-slow the target. Slowed monsters take +30% damage and turn blue."
+ },
+ {
+  "name": "Scepter of Annihilation",
+  "tier": 3,
+  "description": "Summon weapons deal +5% damage for each summon weapon you hold past the first. All your other weapons deal 1% less damage. Each copy adds both and makes the next one 1% rarer. Renders everything else useless."
+ },
+ {
+  "name": "Sentient Calculator",
+  "tier": 3,
+  "description": "+30% Crit Damage. Crits round up: 145 becomes 200, 4567 becomes 5000."
+ },
+ {
+  "name": "Ten Thousand Bees",
+  "tier": 3,
+  "description": ""
+ },
+ {
+  "name": "Wanderer's Boots",
+  "tier": 3,
+  "description": "Damage grows with the distance traveled since each copy was picked up. Up to +200%."
+ },
+ {
+  "name": "Block Party",
+  "tier": 4,
+  "description": "+20% enemy spawns. +1% Damage per 5 monsters alive. The more the merrier."
+ },
+ {
+  "name": "Boss Music",
+  "tier": 4,
+  "description": "+50% damage and attack speed while a boss is alive. Every boss you kill grants +5% to a random stat, permanently. Cue the drums."
+ },
+ {
+  "name": "Collector",
+  "tier": 4,
+  "description": "Every 5000 kills grants a free random Common item. Copies lower the kills needed (never under 2000)."
+ },
+ {
+  "name": "Double It and Give It to the Next",
+  "tier": 4,
+  "description": "When a poisoned or burning enemy dies, the nearest enemy (+1 per copy) gets its poison and burn, doubled. n+1 time."
+ },
+ {
+  "name": "Holy Nova",
+  "tier": 4,
+  "description": "Every level-up: kills every enemy (except bosses) within 3 m. Copies widen it (up to 8 m), and Range widens it further."
+ },
+ {
+  "name": "Over-Tailored",
+  "tier": 4,
+  "description": "+10 max level for every armor piece. The tailor took your measurements and added a few inches. Everywhere."
+ },
+ {
+  "name": "Phoenix",
+  "tier": 4,
+  "description": "When you die, you revive in a fiery explosion and time stops for 10 s. The copy is used up."
+ },
+ {
+  "name": "Pity Timer",
+  "tier": 4,
+  "description": "After 10 level-up offers in a row without a Divine card, the next one guarantees one. 50 without a Darkness card: a Darkness is guaranteed. The gacha owes you."
+ },
+ {
+  "name": "Plot Armor",
+  "tier": 4,
+  "description": "Doubles your Armor. +2% damage per 1% of final Armor (99% Armor = +198%). Copies only raise the damage (up to double). The main character can't die in episode one."
+ },
+ {
+  "name": "Pocket Black Hole",
+  "tier": 4,
+  "description": "1% chance on kill to drop a black hole on the nearest enemy: it drags the surrounding horde inward and crushes them with AoE damage. When it collapses, every enemy still inside dies (bosses take heavy damage). Each extra copy adds +1%, less each time, up to 5%."
+ },
+ {
+  "name": "Sick Combo",
+  "tier": 4,
+  "description": "Multiplies your total damage: +30% for each different move you chain without staying on the ground (jump, double jump, air dash, wall-run, wall-climb, vault), up to +180%. The chain survives 3 s on the ground. Sick."
+ },
+ {
+  "name": "Slot Machine",
+  "tier": 4,
+  "description": "Spins 3 reels every 20 seconds for a random boost. Pair = +30% to a stat until the next spin; triple = +100% (triple 7 = JACKPOT: a permanent random stat). No projectiles."
+ },
+ {
+  "name": "Wombo Combo",
+  "tier": 4,
+  "description": "5% chance on kill: every other weapon you hold fires once, free, at the nearest enemy, for 100% damage. Copies raise the chance (up to 20%) and the damage (up to 300%). Max 2 combos a second. Is this a weapon? This is a weapon."
+ },
+ {
+  "name": "Answered Prayers",
+  "tier": 5,
+  "description": "Parachute crates never expire, fall twice as often and come down 2 rarities higher: a Rare crate becomes Cosmos. Their stats are doubled. Darkness crates give one of your weapons at random +1 max level, GOD crates +2, GALAXY crates +3. Somebody up there is listening."
+ },
+ {
+  "name": "Hot Take",
+  "tier": 5,
+  "description": "Your crits set enemies on fire, and a burning enemy takes a crit from every hit. At 100% crit chance or more, those crits are guaranteed megacrits. Controversial, but correct."
+ },
+ {
+  "name": "Lava Lamp",
+  "tier": 5,
+  "description": "Every 2.5 s, lava blobs fall on 8 nearby enemies (25% of their max HP) and leave slowing lava pools. +3 blobs per extra copy. Groovy."
+ },
+ {
+  "name": "Necromancer's Punchcard",
+  "tier": 5,
+  "description": "2 souls rise from each slain enemy and home onto nearby foes, each dealing the killing blow's damage (at least half your average weapon hit)."
+ },
+ {
+  "name": "Overclocked GPU",
+  "tier": 5,
+  "description": "+100% attack speed, but every 20 s it thermal-throttles for 3 s (-50%) and radiates heat that burns everything within 8 m. RGB adds +10 FPS."
+ },
+ {
+  "name": "Smite",
+  "tier": 5,
+  "description": "5% chance per hit to chain lightning from the struck enemy to 2 enemies within 12 m, each for 250% of the hit or of your average weapon hit, whichever is higher, and to everything within 4 m of them. Each extra copy adds +125% to each bolt (up to 750%)."
+ },
+ {
+  "name": "Spicy Sneakers",
+  "tier": 5,
+  "description": "Dashes and wall-runs leave a trail of fire: each flame burns enemies in it for 50% of your average weapon hit per second, and flames stack. The trail grows with Projectile Size. +50% fire damage per extra copy. Too hot to wear."
+ },
+ {
+  "name": "Angel Investor",
+  "tier": 6,
+  "description": "Every 3rd chest or merchant purchase is free and comes with a bonus item. He believes in your vision."
+ },
+ {
+  "name": "Blessed RNG",
+  "tier": 6,
+  "description": "Crits, item procs, chest and crate rarities are rolled twice: the better result is kept. Overcrits, Gambling and Manifesting Damage roll once. RNG has favorites."
+ },
+ {
+  "name": "Guardian Angel",
+  "tier": 6,
+  "description": "Multiplies your luck by 1.5, luck gained later included. Someone up there likes you."
+ },
+ {
+  "name": "Ratio'd",
+  "tier": 6,
+  "description": "Every 3 s, a pillar of light hits the toughest enemy around and everything within 15 m of it for 33% of their max HP (bosses 4.95%). The heavens said L + ratio."
+ },
+ {
+  "name": "Blood Moon",
+  "tier": 7,
+  "description": "Every minute, a 20 s Blood Moon rises: enemies have twice the HP, lose 10% of their max HP per second and drop 5 times the XP (on top of your XP gain). Worth it?"
+ },
+ {
+  "name": "Buy Now, Pay Later",
+  "tier": 7,
+  "description": "Take 2 cards at every level-up. The second one costs 10% of your max HP. A level-up with no second card left to take pays one card back; with nothing owed, it gives +5% to a random stat instead (+0.5 for a count like projectiles). Interest-free*."
+ },
+ {
+  "name": "Skill Issue",
+  "tier": 7,
+  "description": "Enemies below 30% HP just die (bosses below 10%). +6% per extra copy, tending toward 60%. Git gud."
+ },
+ {
+  "name": "Terms and Conditions",
+  "tier": 7,
+  "description": "Your damage is doubled. Your max HP is halved. After 6 copies (x64 damage), each copy adds +100% damage instead and your max HP stops dropping. Nobody read them."
+ },
+ {
+  "name": "Balance Patch",
+  "tier": 8,
+  "description": "Every 2 min, the dev nerfs the most common enemy type around you: -50% HP for the rest of the map, up to 8 times per type. Extra copies patch 20% more often (never faster than every 30 s). Working as intended."
+ },
+ {
+  "name": "Haunted Backpack",
+  "tier": 8,
+  "description": "Every chest you open is cursed (elites burst out), but every item inside comes one rarity higher. The Cosmic Chest under the rocket is not affected. One per run. Something in there is still breathing."
+ },
+ {
+  "name": "Hoarding",
+  "tier": 8,
+  "description": "Chests contain an extra item."
+ },
+ {
+  "name": "Quicksave",
+  "tier": 8,
+  "description": "Once per map, a hit that would kill you rewinds you to where you were 5 s earlier, with the HP you had then. +1 use per map per extra copy, at most one rewind every 10 s. Each kill in the 5 s before the fatal hit grants +10% damage for the rest of the run, at most +10,000% per rewind. F5 saves lives."
+ },
+ {
+  "name": "Hyperdrive",
+  "tier": 9,
+  "description": "Your dash goes 2x as far and fires a warp lane 29 m ahead that stays for 3 s. You can walk on it, even in the air. Every monster that touches it is erased; bosses lose 10% of their max HP, then 5% per second while they stand in it. Passive: +50% damage per +100% Move Speed, and armor rank bonus x1.5. Punch it."
+ },
+ {
+  "name": "Supreme Phoenix",
+  "tier": 9,
+  "description": "When you die, you are reborn at full HP in a fiery explosion: time stops for 10 s and a burning aura follows you for 10 s, taking 10% of max HP per second from monsters within 10 m (bosses 1%). Each rebirth multiplies your damage and your max HP by 2 for the rest of the run, up to x64 at the 6th rebirth; each rebirth after that adds +100%. Recharges in 60 s, -10 s per extra copy. Death is now a business model."
+ }
+]

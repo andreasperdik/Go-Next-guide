@@ -1,0 +1,88 @@
+using GoNextAdvisor.Core.Game;
+
+namespace GoNextAdvisor.Core.Advice;
+
+public enum Goal { Damage, Balanced, Survive }
+
+/// <summary>What a bonus is worth to the current build, split into attack, defence and growth. Each part is a logarithm, so parts add up.</summary>
+public readonly record struct Gain(double Attack, double Defence, double Growth)
+{
+    public static Gain operator +(Gain a, Gain b) => new(a.Attack + b.Attack, a.Defence + b.Defence, a.Growth + b.Growth);
+    public static Gain operator *(Gain a, double share) => new(a.Attack * share, a.Defence * share, a.Growth * share);
+
+    public double Total(Goal goal) => goal switch
+    {
+        Goal.Damage => Attack + 0.3 * Defence + 0.3 * Growth,
+        Goal.Survive => 0.4 * Attack + Defence + 0.4 * Growth,
+        _ => Attack + 0.7 * Defence + 0.5 * Growth,
+    };
+}
+
+/// <summary>
+/// A simple model of what stats are worth. The game's real damage formula is unknown, so this is only
+/// used to put picks in order, and the numbers are never shown as facts.
+/// </summary>
+public sealed class DamageModel
+{
+    // Fits the armor and damage taken in three of the game's own run logs to within 1%.
+    private const double ArmorHalf = 0.805;
+
+    private readonly IReadOnlyDictionary<string, double> _stats;
+    private readonly double _weaponCrit, _weaponCritDamage, _projectiles, _health, _early;
+
+    public DamageModel(Snapshot? run)
+    {
+        _stats = run?.Stats ?? new Dictionary<string, double>();
+        var weapons = run?.Weapons ?? [];
+        _weaponCrit = weapons.Count > 0 ? weapons.Average(w => w.CritChance) : 0.05;
+        _weaponCritDamage = weapons.Count > 0 ? Math.Max(1, weapons.Average(w => w.CritDamage)) : 1.5;
+        _projectiles = 1 + Stat("projectiles", 0) + (weapons.Count > 0 ? weapons.Average(w => w.ExtraProjectiles) : 0);
+        _health = Math.Max(50, run?.MaxHealth ?? 100);
+        // XP, gold and luck pay off over the rest of the run.
+        _early = Math.Clamp(1 - (run?.Level ?? 1) / 120.0, 0.25, 1);
+    }
+
+    /// <summary>
+    /// Average damage per hit compared with no crits: 1 + p(m - 1). Above 100% chance the game has
+    /// overcrits, and going on in a straight line is our guess.
+    /// </summary>
+    public static double CritFactor(double chance, double multiplier) => 1 + Math.Max(0, chance) * (Math.Max(1, multiplier) - 1);
+
+    public Gain Of(string stat, double amount)
+    {
+        double Grow(double fallback, double baseline = 0) => Ln((baseline + Stat(stat, fallback) + amount) / (baseline + Stat(stat, fallback)));
+        var chance = _weaponCrit + Stat("critchance", 0);
+        var multiplier = _weaponCritDamage + Stat("critdamage", 1) - 1;
+        return stat switch
+        {
+            "damage" or "attackspeed" => new(Grow(1), 0, 0),
+            "critchance" => new(Ln(CritFactor(chance + amount, multiplier) / CritFactor(chance, multiplier)), 0, 0),
+            "critdamage" => new(Ln(CritFactor(chance, multiplier + amount) / CritFactor(chance, multiplier)), 0, 0),
+            "projectiles" => new(0.8 * Ln((_projectiles + amount) / _projectiles), 0, 0),
+            "elitedamage" => new(0.25 * Grow(1), 0, 0),
+            "projsize" => new(0.3 * Grow(1), 0, 0),
+            "range" => new(0.15 * Grow(1), 0, 0),
+            "projspeed" => new(0.1 * Grow(1), 0, 0),
+            "knockback" => new(0, 0.1 * Grow(1), 0),
+            "maxhp" => new(0, Ln((_health + amount) / _health), 0),
+            "armor" => new(0, Grow(0, ArmorHalf), 0),
+            "evasion" => new(0, Grow(0, 1), 0),
+            "lifesteal" => new(0, 0.5 * Grow(0, 0.3), 0),
+            "regen" => new(0, Ln((_health + 20 * (Stat(stat, 0) + amount)) / (_health + 20 * Stat(stat, 0))), 0),
+            "thorns" => new(0.002 * amount, 0, 0),
+            "movespeed" => new(0, 0.5 * Grow(1), 0),
+            "dashdistance" => new(0, 0.15 * Grow(1), 0),
+            "jumps" => new(0, 0.05 * amount, 0),
+            "xp" => new(0, 0, _early * Grow(1)),
+            "luck" => new(0, 0, 0.7 * _early * Grow(0, 1)),
+            "gold" => new(0, 0, 0.4 * _early * Grow(1)),
+            "chestdrop" => new(0, 0, 0.5 * _early * Grow(0, 1)),
+            "pickup" => new(0, 0, 0.2 * _early * Grow(1)),
+            "powerupchance" or "poweruppower" => new(0, 0, 0.2 * Grow(1)),
+            _ => default,
+        };
+    }
+
+    private double Stat(string key, double fallback) => _stats.TryGetValue(key, out var v) && v > 0 ? v : fallback;
+    private static double Ln(double ratio) => ratio > 0 ? Math.Log(ratio) : -1;
+}

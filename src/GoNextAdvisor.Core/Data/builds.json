@@ -1,0 +1,144 @@
+[
+ {
+  "name": "Plague Broadcast",
+  "items": [
+   "Curse",
+   "Hex Shades",
+   "Goblin Glue",
+   "Group Chat",
+   "Double It and Give It to the Next"
+  ],
+  "idea": "Load one enemy with every debuff, glue others to it, and let its death send everything to the crowd, with poison doubled",
+  "check": "Do passed-on debuffs get passed on again?"
+ },
+ {
+  "name": "Everything Crits",
+  "items": [
+   "Overclocked GPU",
+   "Hot Take",
+   "Blessed RNG",
+   "Sentient Calculator",
+   "Group Chat"
+  ],
+  "idea": "The GPU burns what is close, burning enemies take a crit from every hit, and Group Chat spreads the burn",
+  "check": "Does the GPU's burn count for Hot Take?"
+ },
+ {
+  "name": "Punching Bag",
+  "items": [
+   "Cursed Yo-Yo",
+   "Participation Trophy",
+   "Resting Bitch Face",
+   "Porcupine Panic",
+   "Personal Space"
+  ],
+  "idea": "Yo-Yo makes you hit yourself for 1 damage. Hits raise max HP, max HP raises Thorns, and spikes use Thorns.",
+  "check": "Does Yo-Yo damage count as \"taking a hit\"? If not, stand in the crowd."
+ },
+ {
+  "name": "Level-Up Bomb",
+  "items": [
+   "Holy Nova",
+   "BOGO Soul",
+   "Clanker Detector",
+   "Goblin Glue",
+   "Blood Moon"
+  ],
+  "idea": "Each level-up kills everything close, the kills drop XP, and that brings the next level-up. Blood Moon gives 5 times the XP.",
+  "check": "Do Nova kills drop crystals?"
+ },
+ {
+  "name": "Lottery Ghosts",
+  "items": [
+   "Extra Hand",
+   "Energy Drink",
+   "Manifesting Damage",
+   "Necromancer's Punchcard",
+   "Hot Skull"
+  ],
+  "idea": "More hits mean more tries at the 0.4% chance of 100x damage. If that hit kills, two souls carry its damage to others.",
+  "check": "Do souls copy the full 100x hit?"
+ },
+ {
+  "name": "Untouchable",
+  "items": [
+   "Ghosting Energy",
+   "Mom's Spaghetti",
+   "Self-Reflection",
+   "Brand New White Sneakers",
+   "Main Character Syndrome"
+  ],
+  "idea": "Dodging executes enemies and still triggers Self-Reflection, while the \"no hit taken\" bonuses stay",
+  "check": "Does a dodged hit leave the Sneakers clean?"
+ },
+ {
+  "name": "Chain Reaction",
+  "items": [
+   "Pocket Black Hole",
+   "Wombo Combo",
+   "Shockwave",
+   "Bowling Ball"
+  ],
+  "idea": "The hole packs enemies together, and its kills can fire your other weapons. Shockwave throws enemies into each other.",
+  "check": "Do black hole kills trigger Wombo Combo?"
+ },
+ {
+  "name": "Never Land",
+  "items": [
+   "Day-One DLC: The Dash",
+   "Spicy Sneakers",
+   "Edge of the Mirror",
+   "Sick Combo",
+   "Rented Wings",
+   "Yeet Energy"
+  ],
+  "idea": "Stay in the air, change moves for up to +180% damage, get +50% while airborne, and leave fire behind each dash",
+  "check": "Does gliding keep the combo alive?"
+ },
+ {
+  "name": "Warp Racer",
+  "items": [
+   "Hyperdrive",
+   "Ghost Pepper",
+   "Block Party",
+   "Speeding Ticket",
+   "Day-One DLC: The Dash"
+  ],
+  "idea": "More monsters near you make you faster, and speed becomes damage twice",
+  "check": "Does Ghost Pepper's bonus count for both?"
+ },
+ {
+  "name": "Cursed Jackpot",
+  "items": [
+   "Haunted Backpack",
+   "Magnetism",
+   "Skeleton Key",
+   "Hoarding",
+   "Eat the Rich",
+   "Gluttony"
+  ],
+  "idea": "Every chest is cursed and one rarity better, cursed chests use Luck x3, and the elites that come out can drop more chests",
+  "check": "Do those elites drop chests?"
+ },
+ {
+  "name": "Ice Breaker",
+  "items": [
+   "Goblin Glue",
+   "Refrigerator",
+   "Brittle",
+   "Ice Cube Tray"
+  ],
+  "idea": "Slowed enemies take more damage and shatter, and the shards slow the next ones",
+  "check": "Do shards that kill make new shards?"
+ },
+ {
+  "name": "Nine Lives",
+  "items": [
+   "Terms and Conditions",
+   "Supreme Phoenix",
+   "Participation Trophy"
+  ],
+  "idea": "Terms doubles damage and halves max HP. Each rebirth doubles both, so dying repairs the drawback, and so does the max HP from every hit. Leave out Quicksave, which may prevent the death.",
+  "check": "Which triggers first, Quicksave or Phoenix?"
+ }
+]

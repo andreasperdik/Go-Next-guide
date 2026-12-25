@@ -1,0 +1,148 @@
+using Avalonia;
+using Avalonia.Headless;
+using Avalonia.Media.Imaging;
+using GoNextAdvisor.Core.Advice;
+using GoNextAdvisor.Core.Game;
+
+namespace GoNextAdvisor.App.Tests;
+
+public sealed class WindowTests : IDisposable
+{
+    private static readonly Knowledge Known = Knowledge.Load();
+    private static readonly HeadlessUnitTestSession Session = HeadlessUnitTestSession.StartNew(typeof(TestApp));
+
+    private readonly string _folder = Directory.CreateTempSubdirectory().FullName;
+    private DateTime _now = new(2026, 12, 25, 12, 0, 0, DateTimeKind.Utc);
+
+    public void Dispose() => Directory.Delete(_folder, true);
+
+    public static class TestApp
+    {
+        public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
+    }
+
+    private MainViewModel Model() => new(Known, new UserData(_folder), () => { }, new Random(4), () => _now);
+
+    // Numbers in the range of a real run on the second map.
+    private static Snapshot Run(Offer? offer = null, params string[] extraItems)
+    {
+        var stats = Stats.All.ToDictionary(s => s.Key, s => s.Field.EndsWith("Mult") ? 1.0 : 0.0);
+        foreach (var (key, value) in new (string, double)[] { ("damage", 1.62), ("attackspeed", 1.31), ("critchance", 0.35), ("critdamage", 1.45), ("projectiles", 1.2), ("armor", 0.22),
+                     ("evasion", 0.13), ("maxhp", 60), ("regen", 1.7), ("thorns", 24), ("movespeed", 1.24), ("luck", 0.6), ("xp", 1.42) }) stats[key] = value;
+        string[] items = ["Goblin Glue", "Resting Bitch Face", "Resting Bitch Face", "Cargo Shorts", "Energy Drink", "Energy Drink", "Energy Drink", "Granny's Glasses", "Holy Nova",
+            "Pre-Workout (Expired)", "Brand New White Sneakers", "Lucky Penny", "Stinky Sock", "Personal Space", "Plot Armor", "Porcupine Panic", "Double It and Give It to the Next", .. extraItems];
+        return new Snapshot(7, 2, 3120, "Verdicta", 31, 742, 148, 190, stats,
+            [new(1, "JudgmentArrow", "Judgment Arrow", 12, 50, 20, 0.2, 1.9, 1, 0), new(2, "Shotgun", "Shotgun", 7, 50, 12, 0.1, 1.6, 1.2, 1), new(3, "BloodCrescent", "Blood Crescent", 4, 50, 9, 0.1, 1.5, 1, 0)],
+            items.GroupBy(i => i).Select(g => new HeldItem(g.Key, Known.Items[g.Key].Tier, g.Count())).ToList(), offer, null);
+    }
+
+    private static Offer Cards()
+    {
+        static OfferedCard Card(string name, string text, int tier, string stat, double amount) => new(name, text, tier, CardKind.Stat, new Dictionary<string, double> { [stat] = amount });
+        return new Offer([Card("Thorns", "+12 Thorns", 1, "thorns", 12), Card("Crit Damage", "+25% Crit Damage", 2, "critdamage", 0.25),
+            new OfferedCard("Shotgun", "Damage and attack speed", 1, CardKind.Weapon, new Dictionary<string, double>())], 2, 1);
+    }
+
+    [Fact]
+    public void A_run_fills_the_pages_and_its_end_empties_them()
+    {
+        var model = Model();
+        model.Show(new MonitorState("Live", Run(Cards())));
+        Assert.Equal("Verdicta", model.RunTitle);
+        Assert.Contains(model.ItemRows, i => i is { Name: "Energy Drink", Count: "x3" });
+        Assert.True(model.HasPick);
+        Assert.Equal(3, model.Picks.Count);
+        Assert.Contains(model.Problems, p => p.Title.Contains("Brand New White Sneakers"));
+        Assert.Contains(model.Problems, p => p.Title.StartsWith("Double It"));
+
+        model.Show(new MonitorState("No run loaded"));
+        Assert.Empty(model.ItemRows);
+        Assert.Empty(model.StatRows);
+        Assert.False(model.HasPick);
+        Assert.Empty(model.Active);
+    }
+
+    [Fact]
+    public void Only_changes_are_highlighted_and_only_for_a_while()
+    {
+        var model = Model();
+        model.Show(new MonitorState("Live", Run()));
+        Assert.DoesNotContain(model.ItemRows, i => i.Changed);
+        model.Show(new MonitorState("Live", Run(null, "Brittle")));
+        Assert.Equal(["Brittle"], model.ItemRows.Where(i => i.Changed).Select(i => i.Name));
+        _now = _now.AddSeconds(10);
+        model.Show(new MonitorState("Live", Run(null, "Brittle")));
+        Assert.DoesNotContain(model.ItemRows, i => i.Changed);
+    }
+
+    [Fact]
+    public void Ideas_stay_put_while_the_build_stays_the_same()
+    {
+        var model = Model();
+        model.Show(new MonitorState("Live", Run()));
+        var ideas = model.Ideas;
+        model.Show(new MonitorState("Live", Run() with { Gold = 900 }));
+        Assert.Same(ideas, model.Ideas);
+    }
+
+    [Fact]
+    public void Planning_works_without_the_game()
+    {
+        var model = Model();
+        Assert.NotEmpty(model.Ideas);
+        model.TogglePlanned(Known.Items["Goblin Glue"]);
+        Assert.Contains(model.OneAway, o => o.Title == "Brittle");
+        model.Rarity = "Weapons";
+        Assert.Equal(47, model.Library.Count);
+        model.Rarity = "All rarities";
+        model.Search = "slowed enemies take";
+        Assert.Equal("Brittle", model.Library.Single().Name);
+    }
+
+    [Fact]
+    public void Settings_and_verdicts_survive_a_restart()
+    {
+        var model = Model();
+        model.GoalIndex = 2;
+        model.Creative = false;
+        model.Judge(model.Featured[0].Key, true);
+        var next = Model();
+        Assert.Equal(2, next.GoalIndex);
+        Assert.False(next.Creative);
+        Assert.Equal("Tested", next.Featured[0].Label);
+    }
+
+    /// <summary>Draws every page. Set SCREENSHOTS to a folder to keep the pictures.</summary>
+    [Fact]
+    public async Task Every_page_draws() => await Session.Dispatch(() =>
+    {
+        var model = Model();
+        var window = new MainWindow { DataContext = model, Width = 1080, Height = 780 };
+        window.Show();
+        Draw(window, "0-no-run");
+        model.Show(new MonitorState("Live", Run()));
+        foreach (var (tab, name) in new[] { "1-build", "2-synergies", "3-ideas", "4-library" }.Select((n, i) => (i, n)))
+        {
+            model.Tab = tab;
+            Draw(window, name);
+        }
+        model.Tab = 0;
+        model.Show(new MonitorState("Live", Run(Cards(), "Brittle")));
+        Draw(window, "5-pick");
+        (window.Width, window.Height) = (560, 780);
+        Draw(window, "6-narrow");
+        model.Show(new MonitorState("Unknown game version, so no live data. The library may be out of date.", null, null, true));
+        Draw(window, "7-unknown");
+        window.Close();
+        return true;
+    }, CancellationToken.None);
+
+    private static void Draw(MainWindow window, string name)
+    {
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick(3);
+        using var frame = window.CaptureRenderedFrame();
+        Assert.NotNull(frame);
+        if (Environment.GetEnvironmentVariable("SCREENSHOTS") is { } folder) frame.Save(Path.Combine(folder, name + ".png"), PngBitmapEncoderOptions.Default);
+    }
+}
