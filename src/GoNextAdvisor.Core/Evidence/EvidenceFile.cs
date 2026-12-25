@@ -20,6 +20,7 @@ public sealed record Evidence(string A, string B, string Status, string Source, 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(List<Evidence>))]
 [JsonSerializable(typeof(CharacterSynergies))]
+[JsonSerializable(typeof(List<BuildPlan>))]
 internal sealed partial class EvidenceJson : JsonSerializerContext;
 
 internal sealed record CharacterPair(string A, string B);
@@ -43,6 +44,16 @@ public static class EvidenceFile
         WriteIndented = true,
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     });
+
+    /// <summary>The results and the builds that come with this version.</summary>
+    public static List<Evidence> Load() => Read(Resource("evidence.json"));
+    public static IReadOnlyList<BuildPlan> LoadBuilds() => BuildTest.ReadPlans(Resource("builds.json"));
+
+    private static string Resource(string name)
+    {
+        using var stream = typeof(EvidenceFile).Assembly.GetManifestResourceStream(name) ?? throw new FileNotFoundException(name);
+        return new StreamReader(stream).ReadToEnd();
+    }
 
     public static List<Evidence> Read(string json) => JsonSerializer.Deserialize(json, EvidenceJson.Default.ListEvidence) ?? [];
 

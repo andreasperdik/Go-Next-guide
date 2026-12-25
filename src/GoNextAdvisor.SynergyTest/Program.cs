@@ -28,7 +28,8 @@ if (logs.Count == 0)
     return Finish(1);
 }
 
-var findings = SynergyTests.Run(Knowledge.Load(), logs, EvidenceFile.CharacterPairs());
+var knowledge = Knowledge.Load();
+var findings = SynergyTests.Run(knowledge, logs, EvidenceFile.CharacterPairs());
 report.AppendLine($"{logs.Count} runs, {logs.Select(l => l.GameVersion).Distinct().Count()} game versions, characters: {string.Join(", ", logs.CountBy(l => l.Character).Select(c => $"{c.Key} {c.Value}"))}");
 foreach (var (title, outcome) in new[] { ("SUPPORTED", Outcome.Supported), ("AGAINST", Outcome.Against) })
 {
@@ -39,15 +40,26 @@ var open = findings.Where(f => f.Outcome == Outcome.Untested).OrderByDescending(
 report.AppendLine($"\nNOT SETTLED: {open.Count}. The ones with the most runs:");
 foreach (var f in open.Take(25)) report.AppendLine($"- {f.Test}: {f.Note}");
 
+// Builds are judged with everything known: what came with this version, updated with these runs.
+var evidence = EvidenceFile.Merge(args.Length > 1 && File.Exists(args[1]) ? EvidenceFile.Read(File.ReadAllText(args[1])) : EvidenceFile.Load(), findings);
+var judge = new BuildTest(knowledge, evidence, logs);
+report.AppendLine("\nBUILDS");
+foreach (var b in EvidenceFile.LoadBuilds().Select(judge.Judge).OrderByDescending(b => b.Verdict).ThenByDescending(b => (double)b.TestedParts / b.Parts))
+{
+    report.AppendLine($"[{b.Verdict}] {b.Plan.Name}: {b.TestedParts} of {b.Parts} parts hang on a tested link");
+    foreach (var problem in b.Problems) report.AppendLine($"    Problem: {problem}");
+    if (b.LooseParts.Count > 0) report.AppendLine($"    Not linked to anything: {string.Join(", ", b.LooseParts)}");
+    if (b.Unknown.Count > 0) report.AppendLine($"    Unknown names, not judged: {string.Join(", ", b.Unknown)}");
+    if (b.FadesBecause is not null) report.AppendLine($"    Fades: {b.FadesBecause}");
+    if (b.CheckNext is not null) report.AppendLine($"    Check next: {b.CheckNext}");
+    report.AppendLine($"    Runs: {b.Runs}");
+}
+
 Console.WriteLine(report);
 var path = Path.Combine(AppContext.BaseDirectory, "synergy-test.txt");
 File.WriteAllText(path, report.ToString());
 Console.WriteLine($"Saved as {path}");
-if (args.Length > 1)
-{
-    var known = File.Exists(args[1]) ? EvidenceFile.Read(File.ReadAllText(args[1])) : [];
-    File.WriteAllText(args[1], EvidenceFile.Write(EvidenceFile.Merge(known, findings)));
-}
+if (args.Length > 1) File.WriteAllText(args[1], EvidenceFile.Write(evidence));
 return Finish(0);
 
 int Finish(int code)

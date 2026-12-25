@@ -153,4 +153,70 @@ public class EvidenceTests
         });
         Assert.Equal(evidence.Count, evidence.DistinctBy(e => (e.A, e.B)).Count());
     }
+
+    private static BuildReport Judge(BuildPlan plan, Evidence[]? evidence = null, params RunLog[] logs) => new BuildTest(Known, evidence ?? [], logs).Judge(plan);
+    private static BuildPlan Build(params string[] items) => new("test", null, null, [.. items]);
+    private static Evidence Tested(string a, string b) => new(a, b, "log-supported", "logs", "");
+
+    [Fact]
+    public void A_build_is_only_tested_when_every_part_is()
+    {
+        var plan = Build("Goblin Glue", "Brittle", "Ice Cube Tray");
+        Assert.Equal(BuildVerdict.OnPaper, Judge(plan).Verdict);
+        var partly = Judge(plan, [Tested("Goblin Glue", "Brittle")]);
+        Assert.Equal((BuildVerdict.PartlyTested, 2, 3), (partly.Verdict, partly.TestedParts, partly.Parts));
+        Assert.Contains("Ice Cube Tray", partly.CheckNext);
+        Assert.Equal(BuildVerdict.Tested, Judge(plan, [Tested("Goblin Glue", "Brittle"), Tested("Goblin Glue", "Ice Cube Tray")]).Verdict);
+    }
+
+    [Fact]
+    public void A_build_with_a_missing_need_or_a_refuted_link_has_a_problem()
+    {
+        Assert.Contains("slow", Assert.Single(Judge(Build("Brittle", "Rusty Spoon")).Problems));
+        var refuted = Judge(Build("Goblin Glue", "Brittle"), [new("Goblin Glue", "Brittle", "code-refuted", "code", "")]);
+        Assert.Equal(BuildVerdict.Problem, refuted.Verdict);
+    }
+
+    [Fact]
+    public void Parts_that_do_nothing_for_the_build_are_named()
+    {
+        var report = Judge(Build("Goblin Glue", "Brittle", "Lucky Penny", "No such item"));
+        Assert.Equal(["Lucky Penny"], report.LooseParts);
+        Assert.Equal(["No such item"], report.Unknown);
+        Assert.Contains("20:00", report.FadesBecause);
+    }
+
+    [Theory]
+    [InlineData(300, "A hint")]
+    [InlineData(100, "Too close to chance")]
+    public void Runs_with_most_of_a_build_are_compared_with_the_others(int kills, string expected)
+    {
+        var random = new Random(5);
+        RunLog Killed(string items, int perMinute) => RunLog.Parse("x", $"""
+            character: Zeus
+            kills: 1
+            timeSec: 300
+            weapons: Claw:1
+            stats: v=1{items}
+            timeline: 1|60|0|t,k,h,b|{string.Join(";", Enumerable.Range(0, 5).Select(_ => $"60,{perMinute + random.Next(20)},,"))}
+            """);
+        var logs = Enumerable.Range(0, 8).SelectMany(_ => new[] { Killed(",it.Goblin Glue=1,it.Brittle=1", kills), Killed(",it.Rage=1", 100) }).ToArray();
+        Assert.Contains(expected, Judge(Build("Goblin Glue", "Brittle"), null, logs).Runs);
+        Assert.Contains("0 runs had", Judge(Build("Goblin Glue", "Brittle") with { Character = "Verdicta" }, null, logs).Runs);
+    }
+
+    [Fact]
+    public void Builds_can_have_a_character_and_weapons()
+    {
+        var plan = Assert.Single(BuildTest.ReadPlans("""[{"name":"Arrows","character":"Verdicta","weapons":["Judgment Arrow"],"items":["Extra Hand"],"idea":"x"}]"""));
+        var report = Judge(plan, [new("Extra Hand", "Judgment Arrow", "code-confirmed", "code", "")]);
+        Assert.Equal((BuildVerdict.Tested, 2), (report.Verdict, report.Parts));
+    }
+
+    [Fact]
+    public void The_weapon_and_the_item_called_Snowball_are_not_mixed_up()
+    {
+        var log = Log("Snowball:1", stats: "x=1");
+        Assert.Contains("had 1 of 2", Judge(new("test", null, ["Snowball"], ["Snowball"]), null, log).Runs);
+    }
 }
