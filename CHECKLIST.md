@@ -33,3 +33,4 @@ Use a solo run with "Upload score to Leaderboards" turned off. Results marked "l
 | 27 | Do what the setup says in the game's Unlocks | Each line leaves the list after the game saves, and the game refuses none of the switches | Not run |
 | 28 | Start a run with that character | The build's name stands beside the character, and picks name it in their reasons | Not run |
 | 29 | Choose a build whose main part is still locked | The Build page says what to unlock first and which build to play until then | Not run |
+| 30 | Start a ranked solo run | The picks show, with a warning above them that the run is ranked | Not run |

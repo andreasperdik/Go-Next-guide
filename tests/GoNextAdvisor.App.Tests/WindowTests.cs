@@ -176,6 +176,18 @@ public sealed class WindowTests : IDisposable
     }
 
     [Fact]
+    public void A_ranked_run_gets_picks_and_a_warning()
+    {
+        var model = Model();
+        Choose(model, "Verdicta");
+        model.Show(new MonitorState("Live", Run(Cards()) with { Ranked = true }));
+        Assert.True(model.HasPick);
+        Assert.True(model.IsRanked);
+        model.Show(new MonitorState("Live", Run(Cards())));
+        Assert.False(model.IsRanked);
+    }
+
+    [Fact]
     public void Settings_and_verdicts_survive_a_restart()
     {
         var model = Model();
@@ -272,6 +284,9 @@ public sealed class WindowTests : IDisposable
         (window.Width, window.Height) = (1080, 780);
         model.Show(new MonitorState("Live", Run(Cards(), "Brittle")));
         Draw(window, "5-pick");
+        model.Show(new MonitorState("Live", Run(Cards(), "Brittle") with { Ranked = true }));
+        Draw(window, "5-pick-ranked");
+        model.Show(new MonitorState("Live", Run(Cards(), "Brittle")));
         static OfferedCard Item(int position, string name, int price) => new(name, Known.Items[name].Description, Known.Items[name].Tier, CardKind.Item, new Dictionary<string, double>()) { Position = position, Price = price };
         model.Show(new MonitorState("Live", Run(new Offer([Item(1, "Rusty Spoon", 300), Item(2, "Brittle", 450), Item(3, "Gluttony", 3000)], 0, 0) { Kind = ChoiceKind.Merchant }, "Brittle")));
         Assert.StartsWith("Buy ", model.PickHeadline);

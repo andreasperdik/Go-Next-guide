@@ -52,6 +52,10 @@ public sealed record Snapshot(
     Offer? Offer,
     string? NotSoloReason)
 {
+    /// <summary>A ranked solo run. The advice stays on, with a warning.</summary>
+    public bool Ranked { get; init; }
+    /// <summary>How many weapons this run can hold, where the player's own setting doesn't count. Otherwise null.</summary>
+    public int? WeaponSlots { get; init; }
     /// <summary>Stats that the game's own stats page shows differently from the stored number.</summary>
     public IReadOnlyDictionary<string, double> Shown { get; init; } = new Dictionary<string, double>();
     /// <summary>What the clock of this map shows. Null if it can't be read.</summary>

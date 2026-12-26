@@ -1,6 +1,6 @@
 # Go Next! build advisor
 
-A Windows companion for solo runs of [Go Next!](https://store.steampowered.com/app/5064170/Go_Next!/). Keep it open beside the game: it shows your build, how its parts work together, and which level-up card to take and why.
+A Windows companion for solo runs of [Go Next!](https://store.steampowered.com/app/5064170/Go_Next!/). In a ranked solo run it shows a warning, and in co-op, versus and arcade modes it gives no live advice. Keep it open beside the game: it shows your build, how its parts work together, and which level-up card to take and why.
 
 It only reads. The app opens the game with the rights to read and to query (`PROCESS_VM_READ`, `PROCESS_QUERY_INFORMATION`), so Windows refuses any write. It opens the game's progress file and run logs for reading only, and takes only the length of each run from the logs. It works offline and sends nothing.
 

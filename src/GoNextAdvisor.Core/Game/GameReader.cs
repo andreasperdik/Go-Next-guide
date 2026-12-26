@@ -1,3 +1,4 @@
+using GoNextAdvisor.Core.Advice;
 namespace GoNextAdvisor.Core.Game;
 
 public enum ReadState { NoRun, Run, NotReady }
@@ -82,6 +83,9 @@ public sealed class GameReader(IMemorySource source, ulong gameAssembly, GameLay
         {
             Shown = StatSheet.Shown(values, PlayerFloat(stats, "damageReductionMult")),
             MapSeconds = MapSeconds(),
+            Ranked = Bool("RankedMode", "Active"),
+            // The ranked mode with a random hero always has every slot, whatever "Weapons per run" says.
+            WeaponSlots = TryClass("RankedRandomAll", out _) && Bool("RankedMode", "Active") && Bool("RankedRandomAll", "s_latched") ? SynergyEngine.WeaponSlots : null,
         };
     }
 
@@ -376,14 +380,13 @@ public sealed class GameReader(IMemorySource source, ulong gameAssembly, GameLay
     }
 
     /// <summary>
-    /// The advisor is for solo runs. Returns why this run doesn't count as one, or null if it is solo.
+    /// The advisor is for solo runs, ranked ones too. Returns why this run doesn't count as one, or null if it is solo.
     /// Anything that can't be read counts as "not solo".
     /// </summary>
     private string? NotSolo()
     {
         try
         {
-            if (Bool("RankedMode", "Active")) return "this is a ranked run";
             if (Bool("RankedMode", "Coop") || Bool("RankedMode", "Duel")) return "this is a ranked co-op run or a duel";
             if (_memory.Read<int>(Static("CoopRunMode", "Mode")) is not (0 or 1)) return "this is a co-op or versus mode";
             if (_memory.Read<int>(Static("ArcadeMode", "Current")) != 0) return "this is an arcade mode";

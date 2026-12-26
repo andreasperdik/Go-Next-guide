@@ -122,7 +122,7 @@ public sealed class BuildReviewer(Knowledge knowledge, SynergyEngine engine, Bui
         if (advisor.Target is { } target)
         {
             var wanted = target.Weapons.Select(n => knowledge.Weapons.Values.First(w => w.Name == n)).ToList();
-            if (run.Weapons.Count < advisor.WeaponSlots && wanted.FirstOrDefault(w => !build.Any(w.SameSlotAs)) is { } missing)
+            if (run.Weapons.Count < (run.WeaponSlots ?? advisor.WeaponSlots) && wanted.FirstOrDefault(w => !build.Any(w.SameSlotAs)) is { } missing)
                 return new WeaponTip(missing.Name, true, target.Why?.GetValueOrDefault(missing.Name) is { Length: > 0 } why ? why : $"It is a weapon of {target.Name}, the build you chose.");
             if (run.Weapons.FirstOrDefault(w => knowledge.HeldWeapon(w.Name, w.Type) is { } held && held.SameSlotAs(wanted[0])) is { } main)
                 return new WeaponTip(main.Name, false, $"It is the main weapon of {target.Name}, so its levels help most.");

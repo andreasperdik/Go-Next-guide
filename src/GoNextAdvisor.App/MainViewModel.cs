@@ -194,6 +194,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public bool CanTryUnknownBuild => _state.CanTryUnknownBuild;
     public bool HasRun => _state.Run is not null;
     public bool NoRun => !HasRun;
+    /// <summary>The picks still show, and the player is told what that can mean.</summary>
+    public bool IsRanked => _state.Run is { Ranked: true };
     public string RunTitle => _state.Run is { } r ? r.Character ?? "Unknown character" : "No run loaded";
     /// <summary>The build that every pick follows.</summary>
     public string BuildLine => _advisor.Target is { } target ? HasRun ? target.Name : $"Next run: {target.Character}, {target.Name}" : HasRun ? "No build chosen" : "";
@@ -287,7 +289,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         if (key != _buildKey) RebuildAdvice();
         else ShowOverview();
         ShowPick(state.Run);
-        foreach (var name in new[] { nameof(Status), nameof(Warning), nameof(HasWarning), nameof(CanTryUnknownBuild), nameof(HasRun), nameof(NoRun), nameof(RunTitle),
+        foreach (var name in new[] { nameof(Status), nameof(Warning), nameof(HasWarning), nameof(CanTryUnknownBuild), nameof(HasRun), nameof(NoRun), nameof(IsRanked), nameof(RunTitle),
                      nameof(RunFacts), nameof(StatRows), nameof(WeaponRows), nameof(ItemRows), nameof(ItemsTitle), nameof(HasPlan), nameof(HasBuild), nameof(NoPlan), nameof(BuildLine), nameof(NeedsChoice), nameof(SynergySource) }) Changed(name);
     }
 

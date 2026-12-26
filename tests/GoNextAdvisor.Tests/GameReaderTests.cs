@@ -120,7 +120,8 @@ public class GameReaderTests
     }
 
     [Theory]
-    [InlineData("RankedMode", "Active", 1)]
+    [InlineData("RankedMode", "Coop", 1)]
+    [InlineData("RankedMode", "Duel", 1)]
     [InlineData("CoopRunMode", "Mode", 3)]
     [InlineData("ArcadeMode", "Current", 1)]
     [InlineData("NetworkServer", "active", 1)]
@@ -130,6 +131,20 @@ public class GameReaderTests
         _game.StartRun();
         _game.Write(_game.Static(cls, field), value);
         Assert.NotNull(Run().NotSoloReason);
+    }
+
+    [Fact]
+    public void A_ranked_solo_run_is_read_and_marked()
+    {
+        _game.StartRun();
+        Assert.False(Run().Ranked);
+        _game.Write(_game.Static("RankedMode", "Active"), 1);
+        var run = Run();
+        Assert.True(run.Ranked);
+        Assert.Null(run.NotSoloReason);
+        Assert.Null(run.WeaponSlots);
+        _game.Write(_game.Static("RankedRandomAll", "s_latched"), 1);
+        Assert.Equal(4, Run().WeaponSlots);
     }
 
     [Fact]
