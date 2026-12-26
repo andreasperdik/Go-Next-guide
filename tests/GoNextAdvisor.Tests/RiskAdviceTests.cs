@@ -57,6 +57,57 @@ public class RiskAdviceTests
     public void Boss_health_matches_on_the_second_map(double clock, double difficulty, double seen) =>
         Assert.Equal(1, BossWaves.Health(2, clock, difficulty, 350) / seen, 0.005);
 
+    [Theory]
+    [InlineData(520 * 0.941177, 600, 1.45, 3126583)]
+    [InlineData(350, 600, 1.45, 2235958)]
+    [InlineData(520 * 0.941177, 780, 1.68, 47025663)]
+    [InlineData(410, 780, 1.68, 39395297)]
+    [InlineData(350, 960, 2, 890283150)]
+    [InlineData(410, 960, 2, 1042903134)]
+    public void Boss_health_matches_on_the_second_map_from_ten_minutes_on(double boss, double clock, double difficulty, double seen) =>
+        Assert.Equal(1, BossWaves.Health(2, clock, difficulty, boss) / seen, 0.005);
+
+    [Theory]
+    [InlineData(410, 180, 2, 37699797)]
+    [InlineData(350, 180, 2, 32182756)]
+    [InlineData(410, 420, 2.32, 54091774)]
+    [InlineData(520 * 0.941177, 600, 2.4, 77560236)]
+    [InlineData(410, 600, 2.4, 64975335)]
+    [InlineData(520 * 0.941177, 780, 2.94, 1743938205)]
+    [InlineData(350, 780, 2.94, 1247167303)]
+    [InlineData(520 * 0.941177, 960, 3.17, 62403087345)]
+    [InlineData(410, 960, 3.17, 52277581111)]
+    public void Boss_health_matches_on_the_third_map(double boss, double clock, double difficulty, double seen) =>
+        Assert.Equal(1, BossWaves.Health(3, clock, difficulty, boss) / seen, 0.005);
+
+    [Fact]
+    public void The_start_of_a_new_map_never_gets_a_yes()
+    {
+        // As in a live run: a huge total from the crowds of the last map, and a last boss fight that was only a two second burst
+        // before the player left.
+        var risk = new RiskAdvisor(_advisor);
+        for (var t = 950; t < 960; t++) risk.Look(Run(t, 16e6 * t, 2) with { Kills = 9000, Difficulty = 2, Bosses = [] });
+        for (var t = 960; t <= 962; t++) risk.Look(Run(t, 16e6 * t, 2) with { Kills = 9000, Difficulty = 2, Bosses = [new("Cable Rat", 1_042_903_134 - 26.7e6 * (t - 960), 1_042_903_134, false)] });
+        risk.Look(Run(963, 16e6 * 963, 2) with { Kills = 9000, Difficulty = 2, Bosses = [] });
+        for (var t = 5; t <= 110; t++)
+        {
+            var advice = risk.Look(Run(t, 16e6 * 963 + 100_000 * t, 3) with { Kills = 9000, Difficulty = 2, Bosses = [] });
+            Assert.True(advice.Skull is { Yes: false }, $"skull at {t}");
+            Assert.True(advice.Difficulty is { Yes: false }, $"difficulty at {t}");
+        }
+    }
+
+    [Fact]
+    public void A_boss_fight_on_this_map_counts_more_than_the_damage_to_crowds()
+    {
+        // A boss that takes 60 seconds, while the whole crowd loses many times more.
+        var risk = new RiskAdvisor(_advisor);
+        for (var t = 600; t < 660; t++) risk.Look(Run(t, 16e6 * t, 2) with { Bosses = [new("The Oracle", 6e6 - 1e5 * (t - 600), 6e6, true)] });
+        var advice = risk.Look(Run(660, 16e6 * 660, 2) with { Bosses = [] });
+        Assert.False(advice.Skull!.Yes);
+        Assert.False(advice.Difficulty!.Yes);
+    }
+
     [Fact]
     public void A_boss_fight_shows_strength_that_weak_monsters_hide()
     {
@@ -93,14 +144,44 @@ public class RiskAdviceTests
         BossBar Boss(string name, int t) => new(name, 300_000 - 1000 * (t - 780), 300_000, false);
         for (var t = 780; t <= 790; t++) fights.Add(Run(t, 5_000_000) with { Bosses = t < 785 ? [Boss("Anvil Titan", t), Boss("King", t)] : [Boss("King", t)] });
         fights.Add(Run(791, 5_000_000) with { Bosses = [] });
-        Assert.InRange(fights.Expected(2, 180, out _)!.Value, 1000, 2000);
+        Assert.InRange(fights.Expected(1, 791, out _)!.Value, 1000, 2000);
 
         // It comes back, and both die: 600,000 health in 20 seconds.
         BossBar Hurt(string name, double left) => new(name, left, 300_000, false);
         for (var t = 0; t <= 20; t++)
-            fights.Add(Run(800 + t, 5_000_000) with { Bosses = t is > 3 and < 8 ? [Hurt("King", 300_000 - 14_000 * t)] : t > 18 ? [Hurt("King", 10_000)] : [Hurt("Anvil Titan", 300_000 - 14_000 * t), Hurt("King", 300_000 - 14_000 * t)] });
+            fights.Add(Run(800 + t, 5_000_000 + 28_000 * t) with { Bosses = t is > 3 and < 8 ? [Hurt("King", 300_000 - 14_000 * t)] : t > 18 ? [Hurt("King", 10_000)] : [Hurt("Anvil Titan", 300_000 - 14_000 * t), Hurt("King", 300_000 - 14_000 * t)] });
         fights.Add(Run(821, 5_000_000) with { Bosses = [] });
-        Assert.InRange(fights.Expected(2, 180, out _)!.Value, 25_000, 30_000);
+        Assert.InRange(fights.Expected(1, 821, out _)!.Value, 25_000, 30_000);
+    }
+
+    [Fact]
+    public void A_boss_that_dies_between_two_reads_counts_if_the_damage_covers_it()
+    {
+        // As in a live run: three bosses lose their bars with nearly full health, and the total goes up by more than that.
+        double After(double jump)
+        {
+            var fights = new BossFights();
+            BossBar Boss(double left) => new("Peacock", left, 46e6, false);
+            for (var t = 420; t <= 425; t++) fights.Add(Run(t, 1e9, 3) with { Bosses = [Boss(46e6), Boss(45e6), Boss(44e6), Boss(46e6)] });
+            fights.Add(Run(426, 1e9 + jump, 3) with { Bosses = [Boss(46e6)] });
+            for (var t = 427; t < 440; t++) fights.Add(Run(t, 1e9 + jump, 3) with { Bosses = [Boss(46e6 - 2e6 * (t - 426))] });
+            fights.Add(Run(440, 1e9 + jump * 2, 3) with { Bosses = [] });
+            return fights.Expected(3, 440, out _)!.Value;
+        }
+        Assert.Equal(181e6 / 20, After(149e6), 1e5);
+        Assert.True(After(5e6) < 2e6);
+    }
+
+    [Fact]
+    public void The_player_keeps_getting_stronger_on_the_next_map()
+    {
+        var fights = new BossFights();
+        for (var t = 780; t < 800; t++) fights.Add(Run(t, 1e6 * t, 2) with { Bosses = [new("The Oracle", 20e6 - 1e6 * (t - 780), 20e6, true)] });
+        fights.Add(Run(800, 800e6, 2) with { Bosses = [] });
+        for (var t = 0; t <= 60; t++) fights.Add(Run(t, 800e6, 3) with { Bosses = null });
+        var then = fights.Expected(3, 180, out var here)!.Value;
+        Assert.False(here);
+        Assert.Equal(1e6 * Math.Pow(1.3, 3), then, 1e3);
     }
 
     [Fact]
@@ -184,7 +265,7 @@ public class RiskAdviceTests
     {
         var risk = new RiskAdvisor(_advisor);
         for (var t = 500; t <= 590; t += 10) risk.Look(Run(t, t * 1_000_000d));
-        Assert.True(risk.Look(Run(5, 590_000_001, 2) with { Kills = 3000 }).Skull is { Guess: true });
+        Assert.True(risk.Look(Run(5, 590_000_001, 2) with { Kills = 3000 }).Skull is { Yes: false, Guess: true });
     }
 
     [Fact]
@@ -195,16 +276,16 @@ public class RiskAdviceTests
         var other = Known.CharacterBuilds.First(b => !b.Items.Concat(b.Rare).Any(i => i is "Boss Music" or "Fresh Meat Detector"));
 
         _advisor.Target = other;
-        Assert.False(After(400, 350, Holding).Skull!.Yes);
-        Assert.False(After(400, 350, Holding).Difficulty!.Yes);
+        Assert.False(After(400, 400, Holding).Skull!.Yes);
+        Assert.False(After(400, 400, Holding).Difficulty!.Yes);
 
         _advisor.Target = other with { Items = [.. other.Items, "Boss Music", "Fresh Meat Detector"] };
-        var skull = After(400, 350, Holding).Skull!;
+        var skull = After(400, 400, Holding).Skull!;
         Assert.True(skull is { Yes: true, Guess: true });
         Assert.Contains("Boss Music", skull.Reason);
-        Assert.Contains("Fresh Meat Detector", After(400, 350, Holding).Difficulty!.Reason);
+        Assert.Contains("Fresh Meat Detector", After(400, 400, Holding).Difficulty!.Reason);
 
         // A part that the player doesn't hold yet can't profit from anything.
-        Assert.False(After(400, 350).Skull!.Yes);
+        Assert.False(After(400, 400).Skull!.Yes);
     }
 }

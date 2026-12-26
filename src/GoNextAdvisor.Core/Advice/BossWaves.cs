@@ -58,6 +58,8 @@ internal static class BossWaves
 /// </summary>
 internal sealed class BossFights
 {
+    private const double LongEnough = 10;
+
     private readonly Dictionary<(string Name, double MaxHealth), int> _seen = [];
     // The health of each bar at the last read, and what bosses still had when their bar went away too early for a kill.
     private Dictionary<(string Name, double MaxHealth), List<double>> _bars = [];
@@ -65,12 +67,26 @@ internal sealed class BossFights
     private (int Run, int Map, double Clock)? _start;
     // What the bosses had lost before the first read, what they have left, and when that was read.
     private double _before, _left, _until;
-    private (int Run, int Map, double Clock, double PerSecond)? _last;
+    // The total damage, the map and the clock at the last read, and how much stronger the player should be since the last fight.
+    private double? _total;
+    private (int Run, int Map, double Clock)? _read;
+    private double _growth = 1;
+    private (int Run, int Map, double PerSecond)? _last;
 
     public void Add(Snapshot run)
     {
         if (_last is { } l && l.Run != run.RunId) _last = null;
-        if (run.MapSeconds is not { } clock || run.Bosses is not { } bosses) return;
+        if (run.MapSeconds is not { } clock) return;
+        // The player keeps getting stronger on the next map, but the time between two maps doesn't count.
+        if (_read is { } r && r.Run == run.RunId && r.Map == run.MapNumber && clock > r.Clock)
+            _growth *= Math.Pow(BossWaves.DamageGrowth(run.MapNumber, clock), (clock - r.Clock) / 60);
+        _read = (run.RunId, run.MapNumber, clock);
+        // A boss often dies between two reads, some of them with nearly full health at the first one.
+        // Then the total damage has gone up by at least what the boss still had.
+        var dealt = run.TotalDamage - _total ?? 0;
+        _total = run.TotalDamage;
+        // A new map has no bars to read until its first bosses.
+        if (run.Bosses is not { } bosses) return;
         // Leaving the map ends a fight without a win.
         if (_start is { } s && (s.Run != run.RunId || s.Map != run.MapNumber || clock < s.Clock)) Forget();
         if (bosses.Count > 0)
@@ -84,27 +100,34 @@ internal sealed class BossFights
                 // It came back.
                 if (health.Count > (_bars.GetValueOrDefault(kind)?.Count ?? 0)) _escaped.Remove(kind);
             }
-            // While others are left, a bar that goes away is a kill only if its boss had lost half its health. Else the boss is too far off.
-            foreach (var (kind, health) in _bars)
-                if (health.Take(health.Count - (bars.GetValueOrDefault(kind)?.Count ?? 0)).Where(h => h > kind.MaxHealth / 2).Sum() is > 0 and var kept)
-                    _escaped[kind] = _escaped.GetValueOrDefault(kind) + kept;
+            // While others are left, a bar that goes away is a kill if the damage covers it, or if its boss had lost half its health.
+            // Else the boss is taken to be too far off.
+            var gone = _bars.ToDictionary(b => b.Key, b => b.Value.Take(b.Value.Count - (bars.GetValueOrDefault(b.Key)?.Count ?? 0)).ToList());
+            if (dealt < gone.Values.Sum(g => g.Sum()))
+                foreach (var (kind, health) in gone)
+                    if (health.Where(h => h > kind.MaxHealth / 2).Sum() is > 0 and var kept) _escaped[kind] = _escaped.GetValueOrDefault(kind) + kept;
             _bars = bars;
         }
         else if (_start is { } start)
         {
-            // Only what was seen counts. A bar can also go away because its boss is too far off.
+            // Without damage that covers it, only what was seen counts. A bar can also go away because its boss is too far off.
+            if (dealt >= _left) (_left, _until) = (0, clock);
             var done = _seen.Sum(b => b.Key.MaxHealth * b.Value) - _before - _left - _escaped.Values.Sum();
-            if (done > 0 && _until > start.Clock) _last = (run.RunId, run.MapNumber, _until, done / (_until - start.Clock));
+            // Leaving the map also takes the bars away. A few seconds that leave the bosses most of their health are only a burst.
+            var time = _until - start.Clock;
+            var enough = time >= LongEnough || done >= _seen.Sum(b => b.Key.MaxHealth * b.Value) / 2;
+            if (done > 0 && time > 0 && enough) (_last, _growth) = ((run.RunId, run.MapNumber, done / time), Math.Pow(BossWaves.DamageGrowth(run.MapNumber, clock), (clock - _until) / 60));
             Forget();
         }
     }
 
     /// <summary>The damage per second against bosses to expect at this time of the map, or null before the first fight of the run.</summary>
-    /// <param name="here">The fight was on this map. If not, the player is taken to be no stronger than then.</param>
+    /// <param name="here">The fight was on this map.</param>
     public double? Expected(int map, double at, out bool here)
     {
         here = _last?.Map == map;
-        return _last is not { } last ? null : last.PerSecond * (here ? Math.Pow(BossWaves.DamageGrowth(map, last.Clock), Math.Max(0, at - last.Clock) / 60) : 1);
+        if (_last is not { } last || _read is not { } now) return null;
+        return last.PerSecond * _growth * Math.Pow(BossWaves.DamageGrowth(map, now.Clock), Math.Max(0, at - now.Clock) / 60);
     }
 
     private void Forget()
@@ -126,12 +149,12 @@ internal sealed class DamageRate
     private (int Run, int Map, double Clock, double Damage)? _last;
     private double _time;
 
-    /// <summary>The rate now. Until there are enough reads it is the average since the start of the run, which is lower.</summary>
-    public (double? PerSecond, bool Measured) Add(Snapshot run, IReadOnlyList<double> runMinutes)
+    /// <summary>The rate now, or null until there are enough reads on this map.</summary>
+    public double? Add(Snapshot run)
     {
         // The damage of the weapons is most of the total.
         var total = run.TotalDamage ?? run.Weapons.Sum(w => w.Damage);
-        if (run.MapSeconds is not { } clock) return (null, false);
+        if (run.MapSeconds is not { } clock) return null;
         if (_last is not { } last || last.Run != run.RunId || last.Map != run.MapNumber || total < last.Damage || clock < last.Clock) _reads.Clear();
         else _time += clock - last.Clock;
         _last = (run.RunId, run.MapNumber, clock, total);
@@ -141,8 +164,6 @@ internal sealed class DamageRate
         while (_reads.Count > 2 && _time - _reads.ElementAt(1).Time >= Window) _reads.Dequeue();
 
         var from = _reads.Peek();
-        if (_time - from.Time >= Enough) return ((total - from.Damage) / (_time - from.Time), true);
-        var minutes = new RunPace(run, runMinutes).Now;
-        return minutes > 0.5 ? (total / (minutes * 60), false) : (null, false);
+        return _time - from.Time >= Enough ? (total - from.Damage) / (_time - from.Time) : null;
     }
 }
