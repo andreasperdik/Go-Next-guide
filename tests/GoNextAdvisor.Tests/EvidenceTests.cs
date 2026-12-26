@@ -149,7 +149,7 @@ public class EvidenceTests
         {
             Assert.All([e.A, e.B], n => Assert.True(names.Contains(n) || n.EndsWith(" passive") || n.EndsWith(" active"), n));
             Assert.Contains(e.Status, new[] { "code-confirmed", "code-refuted", "log-supported", "log-against", "untested" });
-            Assert.Equal(e.Status.StartsWith("code") ? "code" : "logs", e.Source);
+            Assert.Contains(e.Source, e.Status.StartsWith("code") ? new[] { "code" } : ["logs", "leaderboard"]);
         });
         Assert.Equal(evidence.Count, evidence.DistinctBy(e => (e.A, e.B)).Count());
     }
@@ -253,4 +253,24 @@ public class EvidenceTests
     [InlineData("1.45", Outcome.Against)]
     public void Hand_Warmer_only_counts_with_a_monster_close(string seen, Outcome expected) =>
         Assert.Equal(expected, Find("Hand Warmer", Log(stats: $"s.fireRateMult=1,s.closeRangeFireRateBonus=0.3,s.bossMusicBonus=0,w0.PlayerAttackRateFactor={seen}")).Outcome);
+
+    [Fact]
+    public void Crit_chance_can_come_from_cards_but_shields_cannot()
+    {
+        Assert.Empty(Judge(Build("Crit Inception", "Rusty Spoon")).Problems);
+        Assert.Contains("shields", Assert.Single(Judge(Build("Forbidden Candy", "Rusty Spoon")).Problems));
+    }
+
+    [Fact]
+    public void A_variant_counts_as_its_original_in_the_logs() =>
+        Assert.Contains("had 1 of 1", Judge(new("test", null, ["Sword of Damocles"], []), null, Log(weapons: "JudgmentArrow:1", damage: "0JudgmentArrow:100")).Runs);
+
+    [Fact]
+    public void Results_from_one_source_do_not_replace_those_from_another()
+    {
+        Evidence[] known = [new("A", "B", "code-confirmed", "code", ""), new("C", "D", "log-supported", "logs", ""), new("E", "F", "log-supported", "leaderboard", "old")];
+        var merged = EvidenceFile.Merge(known, [new("t", "A", "B", Outcome.Against, Strength.Weak, 20, ""), new("t", "G", "H", Outcome.Supported, Strength.Weak, 20, "")], "leaderboard");
+        Assert.Equal(["A", "C", "G"], merged.Select(e => e.A));
+        Assert.Equal("Seen in top players' runs", merged[2].Label);
+    }
 }

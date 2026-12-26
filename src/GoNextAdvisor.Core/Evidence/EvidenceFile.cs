@@ -6,7 +6,7 @@ namespace GoNextAdvisor.Core.Evidence;
 
 /// <summary>What is known about one pair. The names are those in items.json and weapons.json.</summary>
 /// <param name="Status">code-confirmed, code-refuted, log-supported, log-against or untested.</param>
-/// <param name="Source">code or logs.</param>
+/// <param name="Source">code, logs (of our own runs) or leaderboard (top players' runs).</param>
 public sealed record Evidence(string A, string B, string Status, string Source, string Note)
 {
     [JsonIgnore] public bool Refuted => Status == "code-refuted";
@@ -14,13 +14,14 @@ public sealed record Evidence(string A, string B, string Status, string Source, 
     [JsonIgnore] public bool Confirmed => Status == "code-confirmed";
     [JsonIgnore] public bool Supported => Status is "code-confirmed" or "log-supported";
     /// <summary>For the player, or empty if the pair is untested.</summary>
-    [JsonIgnore] public string Label => Confirmed ? "Confirmed in the game's code" : Status == "log-supported" ? "Seen in your runs" : Against ? "Your runs speak against it" : "";
+    [JsonIgnore] public string Label => Confirmed ? "Confirmed in the game's code" : Status == "log-supported" ? Source == "leaderboard" ? "Seen in top players' runs" : "Seen in your runs" : Against ? Source == "leaderboard" ? "Top players' runs speak against it" : "Your runs speak against it" : "";
 }
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(List<Evidence>))]
 [JsonSerializable(typeof(CharacterSynergies))]
 [JsonSerializable(typeof(List<BuildPlan>))]
+[JsonSerializable(typeof(List<LeaderboardRun>))]
 internal sealed partial class EvidenceJson : JsonSerializerContext;
 
 /// <summary>A guess about a character's passive or active and one item or weapon.</summary>
@@ -62,16 +63,16 @@ public static class EvidenceFile
     public static string Write(IEnumerable<Evidence> evidence) => JsonSerializer.Serialize(evidence.ToList(), Readable.ListEvidence).ReplaceLineEndings("\n") + "\n";
 
     /// <summary>
-    /// The pairs that the runs say something about. What was read from the game's code is kept, because it says what
-    /// causes what. Of several findings on a pair, the strongest wins.
+    /// The pairs that the runs say something about. What is known from other sources is kept: the game's code says
+    /// what causes what. Of several findings on a pair, the strongest wins.
     /// </summary>
-    public static List<Evidence> Merge(IEnumerable<Evidence> known, IEnumerable<Finding> findings)
+    public static List<Evidence> Merge(IEnumerable<Evidence> known, IEnumerable<Finding> findings, string source = "logs")
     {
-        var code = known.Where(e => e.Source == "code").ToList();
+        var kept = known.Where(e => e.Source != source).ToList();
         var logs = findings.Where(f => f is { A: not null, B: not null } && f.Outcome != Outcome.Untested)
             .GroupBy(f => (f.A, f.B)).Select(g => g.MaxBy(f => f.Strength)!)
-            .Where(f => !code.Any(e => e.A == f.A && e.B == f.B))
-            .Select(f => new Evidence(f.A!, f.B!, f.Outcome == Outcome.Supported ? "log-supported" : "log-against", "logs", $"{f.Strength} evidence. {f.Note}"));
-        return [.. code, .. logs];
+            .Where(f => !kept.Any(e => e.A == f.A && e.B == f.B))
+            .Select(f => new Evidence(f.A!, f.B!, f.Outcome == Outcome.Supported ? "log-supported" : "log-against", source, $"{f.Strength} evidence. {f.Note}"));
+        return [.. kept, .. logs];
     }
 }

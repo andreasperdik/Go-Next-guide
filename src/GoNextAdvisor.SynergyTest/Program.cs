@@ -4,7 +4,7 @@ using GoNextAdvisor.Core.Advice;
 using GoNextAdvisor.Core.Evidence;
 
 // Tests the synergies against the logs of finished runs. It only reads the logs and doesn't need the game.
-// Usage: GoNextSynergyTest [folder with run logs] [evidence.json to update]
+// Usage: GoNextSynergyTest [folder with run logs] [evidence.json to update] [leaderboard-runs.json]
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 Console.OutputEncoding = Encoding.UTF8;
 
@@ -41,7 +41,8 @@ report.AppendLine($"\nNOT SETTLED: {open.Count}. The ones with the most runs:");
 foreach (var f in open.Take(25)) report.AppendLine($"- {f.Test}: {f.Note}");
 
 // Builds are judged with everything known: what came with this version, updated with these runs.
-var evidence = EvidenceFile.Merge(args.Length > 1 && File.Exists(args[1]) ? EvidenceFile.Read(File.ReadAllText(args[1])) : EvidenceFile.Load(), findings);
+var known = EvidenceFile.Merge(args.Length > 1 && File.Exists(args[1]) ? EvidenceFile.Read(File.ReadAllText(args[1])) : EvidenceFile.Load(), findings);
+var evidence = args.Length > 2 ? EvidenceFile.Merge(known, Leaderboard(LeaderboardTests.Read(File.ReadAllText(args[2]))), "leaderboard") : known;
 var judge = new BuildTest(knowledge, evidence, logs, EvidenceFile.CharacterPairs());
 report.AppendLine("\nBUILDS");
 foreach (var b in EvidenceFile.LoadBuilds().Select(judge.Judge).OrderByDescending(b => b.Verdict).ThenByDescending(b => (double)b.TestedParts / b.Parts))
@@ -71,4 +72,25 @@ int Finish(int code)
         Console.ReadLine();
     }
     return code;
+}
+
+// What top players' runs say. They are compared within one character and at the same length and size of build.
+IReadOnlyList<Finding> Leaderboard(IReadOnlyList<LeaderboardRun> runs)
+{
+    var tests = new LeaderboardTests(knowledge, runs);
+    var pairs = tests.Pairs();
+    var found = LeaderboardTests.Findings(pairs);
+    report.AppendLine($"\nTOP PLAYERS' RUNS: {runs.Count}, {runs.Count(r => r.TotalDamage > 0)} of them with damage lists");
+    foreach (var linked in new[] { true, false })
+    {
+        var group = pairs.Where(p => p.Linked == linked).ToList();
+        if (group.Count > 0) report.AppendLine($"{group.Count} pairs that the effects map {(linked ? "links" : "does not link")}: {100.0 * group.Count(p => p.Ratio > 1) / group.Count:0}% deal a bigger share together, {100.0 * group.Count(p => p.P < 0.05) / group.Count:0}% with p below 0.05");
+    }
+    foreach (var f in found.Concat(tests.Needs())) report.AppendLine($"[{f.Outcome}, {f.Strength}] {f.Test}\n    {f.Note}");
+    report.AppendLine("Kills (more than 1x is better). Our builds were made from this leaderboard, so only a later week can test them:");
+    foreach (var b in tests.Builds(EvidenceFile.LoadBuilds())) report.AppendLine($"- {b.PerStep:0.###}x for {b.What}, {b.Runs} runs, p = {b.P:0.###}");
+    var parts = tests.Parts();
+    report.AppendLine($"Weapons and items that go with more or fewer kills: {LeaderboardTests.Clear(parts).Count} of {parts.Count} are clear of chance");
+    foreach (var p in LeaderboardTests.Clear(parts).OrderByDescending(p => p.Ratio)) report.AppendLine($"- {p.From}: {p.Ratio:0.##}x ({p.With} runs with it)");
+    return found;
 }
