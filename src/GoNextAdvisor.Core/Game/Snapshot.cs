@@ -29,10 +29,34 @@ public sealed record OfferedCard(string Name, string Description, int Tier, Card
     public (string? Up, string? Down) Pact { get; init; }
 }
 
-public enum CardKind { Stat, Weapon, Armor, Passive, Item, Pact, HeldWeapon }
+public enum CardKind { Stat, Weapon, Armor, Passive, Item, Pact, HeldWeapon, Pair, Crafted }
 
 /// <summary>Where the game asks for a choice.</summary>
-public enum ChoiceKind { LevelUp, Merchant, Vault, Altar, Statue, Anvil, Chest }
+public enum ChoiceKind { LevelUp, Merchant, Vault, Altar, Statue, Anvil, Chest, Mixer, PhoneBooth }
+
+/// <summary>An item that the mixer can hand out.</summary>
+/// <param name="Weight">Its chance compared with the others of its rarity.</param>
+public sealed record MixResult(string Name, int Tier, double Weight);
+
+/// <summary>An item that the phone booth can make.</summary>
+/// <param name="Rank">0 for a base item, 1 for an intermediate one, 2 for a completed one.</param>
+/// <param name="Costs">By resource, for the first copy.</param>
+/// <param name="Parts">The ids of the items that it uses up.</param>
+/// <param name="Stats">Stat key to amount.</param>
+public sealed record BoothItem(string Id, string Name, int Rank, int Gold, IReadOnlyDictionary<string, int> Costs, IReadOnlyList<string> Parts, IReadOnlyDictionary<string, double> Stats)
+{
+    public const int Completed = 2;
+    public int Owned { get; init; }
+    /// <summary>What it also gives that isn't a stat here, in words.</summary>
+    public IReadOnlyList<string> Extras { get; init; } = [];
+    /// <summary>The passive that a completed item carries in this run, or null.</summary>
+    public string? Passive { get; init; }
+}
+
+/// <summary>The open tab of the phone booth.</summary>
+/// <param name="Resources">What the player holds, by resource.</param>
+/// <param name="LeftBehind">The player has left this map, so its resources can't be gathered any more.</param>
+public sealed record Booth(IReadOnlyList<BoothItem> Items, IReadOnlyDictionary<string, int> Resources, bool LeftBehind);
 
 /// <summary>What the player can choose from right now.</summary>
 public sealed record Offer(IReadOnlyList<OfferedCard> Cards, int Rerolls, int Skips)
@@ -44,6 +68,11 @@ public sealed record Offer(IReadOnlyList<OfferedCard> Cards, int Rerolls, int Sk
     public bool TakeAll { get; init; }
     /// <summary>The game also shows a face-down card. What it hides is not read.</summary>
     public bool HasMysteryCard { get; init; }
+    /// <summary>How often the mixer can still be used.</summary>
+    public int Uses { get; init; }
+    /// <summary>What the mixer can hand out, of every rarity.</summary>
+    public IReadOnlyList<MixResult> Results { get; init; } = [];
+    public Booth? Booth { get; init; }
 }
 
 /// <summary>Everything the player has at one moment.</summary>

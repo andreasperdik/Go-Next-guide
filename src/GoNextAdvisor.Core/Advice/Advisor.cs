@@ -17,6 +17,8 @@ public sealed record RankedPick(string Name, string Description, int Tier, doubl
     public bool Guess { get; init; }
     /// <summary>How it stands to the build that the player chose.</summary>
     public BuildRole InBuild { get; init; }
+    /// <summary>The advice is to take this one too, where the player can take several.</summary>
+    public bool Take { get; init; }
 }
 
 /// <summary>How a choice stands to the build that the player chose before the run.</summary>

@@ -355,6 +355,18 @@ public sealed class WindowTests : IDisposable
         Draw(window, "5-pick-armor");
         model.Show(new MonitorState("Live", Run(new Offer([Named("+12% Damage, +9% Attack Speed", CardKind.Stat, 1), Named("+9% Range, +10% Dash Distance", CardKind.Stat, 2), Named("+10% Gold Gain", CardKind.Stat, 3)], 0, 0) { Kind = ChoiceKind.Altar })));
         Draw(window, "5-pick-altar");
+        static OfferedCard Pair(string name) => new(name, "", Known.Items[name].Tier, CardKind.Pair, new Dictionary<string, double>()) { Price = 120 };
+        model.Show(new MonitorState("Live", Run(new Offer([Pair("Resting Bitch Face"), Pair("Energy Drink")], 0, 0)
+            { Kind = ChoiceKind.Mixer, Uses = 2, Results = [.. Known.Items.Values.Select(i => new MixResult(i.Name, i.Tier, 1))] })));
+        Assert.NotEmpty(model.PickHeadline);
+        Draw(window, "5-pick-mixer");
+        static BoothItem Made(string id, string name, int rank, int gold, string[] parts, string stat, double amount) =>
+            new(id, name, rank, gold, new Dictionary<string, int> { ["Iron"] = 10 }, parts, new Dictionary<string, double> { [stat] = amount });
+        BoothItem[] forge = [Made("a", "Iron Plate", 0, 60, [], "damage", 0.1), Made("b", "Iron Core", 1, 120, ["a"], "attackspeed", 0.2), Made("c", "Iron Heart", 2, 300, ["b"], "damage", 0.6)];
+        model.Show(new MonitorState("Live", Run(new Offer([.. forge.Select(f => new OfferedCard(f.Name, "", 0, CardKind.Crafted, f.Stats))], 0, 0)
+            { Kind = ChoiceKind.PhoneBooth, Booth = new Booth(forge, new Dictionary<string, int> { ["Iron"] = 40 }, false) })));
+        Assert.NotEmpty(model.PickHeadline);
+        Draw(window, "5-pick-phone-booth");
         (window.Width, window.Height) = (560, 780);
         Draw(window, "6-narrow");
         model.Show(new MonitorState("Unknown game version, so no live data. The library may be out of date.", null, null, true));

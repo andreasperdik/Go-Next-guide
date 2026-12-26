@@ -43,6 +43,8 @@ public sealed record PickIcon(string Name, bool IsWeapon, IBrush Frame);
 /// <param name="Place">The number of the choice on the game's screen.</param>
 public sealed record PickRow(string Place, string Name, string Rarity, IBrush Colour, IReadOnlyList<string> Reasons, string Basis, bool Best)
 {
+    /// <summary>In front of the name. Empty where the game doesn't number the choices.</summary>
+    public string Number => Place == "" ? "" : Place + ". ";
     /// <summary>For example "250 gold", or empty.</summary>
     public string Price { get; init; } = "";
     public bool HasPrice => Price != "";
@@ -698,20 +700,20 @@ public sealed class MainViewModel : INotifyPropertyChanged
         if (run?.Offer is { } offer)
         {
             var advice = _advisor.Advise(offer, run);
-            PickPlace = offer.Kind switch { ChoiceKind.LevelUp => "Level up", ChoiceKind.Altar => "Altar blessing", _ => offer.Kind.ToString() };
+            PickPlace = offer.Kind switch { ChoiceKind.LevelUp => "Level up", ChoiceKind.Altar => "Altar blessing", ChoiceKind.PhoneBooth => "Phone booth", _ => offer.Kind.ToString() };
             PickHeadline = advice.Headline;
             PickConfidence = advice.Confidence;
             PickIsGuess = advice.IsGuess;
-            PickExtras = string.Join("   ", new[] { (offer.Kind is ChoiceKind.LevelUp or ChoiceKind.Vault, $"Rerolls left: {offer.Rerolls}"), (offer.Kind == ChoiceKind.LevelUp, $"Skips left: {offer.Skips}"),
+            PickExtras = string.Join("   ", new[] { (offer.Kind is ChoiceKind.LevelUp or ChoiceKind.Vault, $"Rerolls left: {offer.Rerolls}"), (offer.Kind == ChoiceKind.LevelUp, $"Skips left: {offer.Skips}"), (offer.Kind == ChoiceKind.Mixer, $"Uses left: {offer.Uses}"),
                 (offer.Banishes is not null, $"Banishes left: {offer.Banishes}"), (offer.HasMysteryCard, "There is also a face-down card") }.Where(e => e.Item1).Select(e => e.Item2));
             // Shown in the game's order, so each number is the one to press.
             var best = advice.SuggestReroll || !advice.TakeOne ? null : advice.Picks[0];
-            Picks = advice.Picks.OrderBy(p => p.Position).Select(p => new PickRow($"{p.Position}", p.Name, p.Kind is CardKind.HeldWeapon or CardKind.Pact ? "" : Tiers.Items[p.Tier],
-                p.Kind is CardKind.HeldWeapon or CardKind.Pact ? Brushes.White : Colour(p.Tier), p.Reasons, p.Basis, advice.TakeAll || p == best)
+            Picks = advice.Picks.OrderBy(p => p.Position).Select(p => new PickRow(p.Position > 0 ? $"{p.Position}" : "", p.Name, p.Kind == CardKind.Crafted ? p.Description : p.Kind is CardKind.HeldWeapon or CardKind.Pact ? "" : Tiers.Items[p.Tier],
+                p.Kind is CardKind.HeldWeapon or CardKind.Pact or CardKind.Crafted ? Brushes.White : Colour(p.Tier), p.Reasons, p.Basis, advice.TakeAll || p.Take || p == best)
             {
                 IsWeapon = p.Kind is CardKind.Weapon or CardKind.HeldWeapon,
                 Price = p.Price switch { null => "", 0 => "Free", { } gold => $"{gold:N0} gold{(p.TooExpensive ? ", too expensive now" : "")}" },
-                Badge = advice.TakeAll ? "Take this" : p == best ? advice.IsGuess ? "Take this (a guess)" : "Take this" : "",
+                Badge = offer.Kind == ChoiceKind.Mixer ? p == best ? "Mix this" : "" : offer.Kind == ChoiceKind.PhoneBooth ? advice.TakeAll || p.Take ? "Forge this" : "" : advice.TakeAll ? "Take this" : p == best ? advice.IsGuess ? "Take this (a guess)" : "Take this" : "",
             }).ToList();
         }
         else (PickPlace, PickHeadline, PickConfidence, PickIsGuess, PickExtras, Picks) = ("", "", "", false, "", []);

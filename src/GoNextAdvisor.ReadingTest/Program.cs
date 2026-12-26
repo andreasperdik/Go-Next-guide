@@ -87,6 +87,15 @@ string Text(Snapshot run)
             text.AppendLine($"    {card.Position}: {card.Name} [{Tiers.Items[card.Tier]} {card.Kind}] {card.Description.ReplaceLineEndings(" / ")} " +
                             string.Join(" ", card.Amounts.Select(a => $"{a.Key}={a.Value}")) +
                             (card.Price is { } price ? $" price={price}" : "") + (card.AtLimit ? " (at the game's limit)" : ""));
+        if (offer.Kind == ChoiceKind.Mixer)
+            text.AppendLine($"    {offer.Uses} uses left. Can come out: " + string.Join(", ", offer.Results.GroupBy(r => r.Tier).OrderBy(t => t.Key).Select(t => $"{t.Count()} {Tiers.Items[t.Key]}")));
+        if (offer.Booth is { } booth)
+        {
+            text.AppendLine($"    You hold {string.Join(", ", booth.Resources.Select(r => $"{r.Value} {r.Key}"))}" + (booth.LeftBehind ? ", and this map is behind you" : ""));
+            foreach (var item in booth.Items)
+                text.AppendLine($"    {item.Name}: rank {item.Rank}, owned {item.Owned}, first copy {item.Gold} gold, {string.Join(", ", item.Costs.Select(c => $"{c.Value} {c.Key}"))}; gives {string.Join(", ", item.Stats.Select(s => $"{s.Key} {s.Value:0.###}").Concat(item.Extras))}"
+                    + (item.Passive is { } passive ? $"; passive {passive}" : ""));
+        }
         // The app also leans towards the build you are closest to, so its pick can differ.
         var advice = advisor.Advise(offer, run);
         text.AppendLine($"    Advice without a build to aim for: {advice.Headline}. {advice.Confidence}");

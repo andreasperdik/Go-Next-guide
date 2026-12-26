@@ -11,7 +11,7 @@ public sealed record CatalogWeapon(string Type, string Name, string Description)
 public sealed record Catalog(IReadOnlyList<CatalogItem> Items, IReadOnlyList<CatalogWeapon> Weapons);
 
 /// <summary>Turns the game's memory into a <see cref="Snapshot"/>. Finds every object again on each read.</summary>
-public sealed class GameReader(IMemorySource source, ulong gameAssembly, GameLayout layout)
+public sealed partial class GameReader(IMemorySource source, ulong gameAssembly, GameLayout layout)
 {
     private const int BaseMaxLevel = 50;
     private const int MaxItems = 5000;
@@ -306,7 +306,7 @@ public sealed class GameReader(IMemorySource source, ulong gameAssembly, GameLay
     private Offer? OtherChoice()
     {
         ChoiceProblem = null;
-        foreach (var read in new Func<Offer?>[] { Chest, Merchant, Vault, Altar, Statue, Anvil })
+        foreach (var read in new Func<Offer?>[] { Chest, Merchant, Vault, Altar, Statue, Anvil, Mixer, PhoneBooth })
             try
             {
                 if (read() is { Cards.Count: > 0 } offer) return offer;

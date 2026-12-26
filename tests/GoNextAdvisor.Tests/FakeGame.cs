@@ -23,12 +23,25 @@ internal sealed class FakeGame : IMemorySource
         ulong slot = 0x1000;
         var classes = LayoutExtractor.Wanted.Concat(LayoutExtractor.Optional).ToDictionary(w => w.Class, w =>
         {
-            var offset = 0x20;
+            // The mixer reads more of an item than the rest does, so these fields come after the usual ones.
+            var offset = w.Class.StartsWith("Drop.") ? 0x200 : 0x20;
+            // These lie packed in a list, the way the real game has them.
+            var step = w.Class == "PrestigeLine" ? 4 : 8;
+            if (step == 4) offset = 0xC;
             var fields = w.Fields.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(f => f.Split(':')).ToDictionary(
-                f => f[0].TrimStart('@'), f => new FieldLayout(f[0].TrimStart('@'), f[1], w.Class == "Object" ? 0x10 : (offset += 8), false));
+                f => f[0].TrimStart('@'), f => new FieldLayout(f[0].TrimStart('@'), f[1], w.Class == "Object" ? 0x10 : (offset += step), false));
             return new ClassLayout(w.Class, w.Namespace, slot += 8, fields);
         });
-        Layout = new GameLayout(StaticFieldsOffset, classes, new Dictionary<int, string> { [21] = "Shotgun", [47] = "BloodCrescent" });
+        Layout = new GameLayout(StaticFieldsOffset, classes, new Dictionary<int, string> { [21] = "Shotgun", [47] = "BloodCrescent" })
+        {
+            Names = new Dictionary<string, IReadOnlyDictionary<int, string>>
+            {
+                ["ResourceType"] = new Dictionary<int, string> { [0] = "Cloth", [1] = "Fang", [2] = "Bone", [3] = "Wood", [4] = "Iron", [21] = "Diamond", [30] = "Crown" },
+                ["ArmorStatType"] = new Dictionary<int, string> { [4] = "Damage", [11] = "Regen", [2] = "MaxHp" },
+                ["PrestigeSpecial"] = new Dictionary<int, string> { [1] = "MoveSpeed", [6] = "ProjectileCount", [7] = "MaxHpMult", [12] = "TotemChargeSpeed" },
+                ["ArmorPassiveId"] = new Dictionary<int, string> { [11] = "TitanSlayer" },
+            },
+        };
         foreach (var cls in classes.Values) MarkUnused(cls.Name);
     }
 
@@ -153,6 +166,54 @@ internal sealed class FakeGame : IMemorySource
         Write(o + 0x18, slots);
         Write(o + 0x24, used);
         return o;
+    }
+
+    public ulong Ints(params int[] values)
+    {
+        var o = Allocate(0x20 + values.Length * 4);
+        Write(o + 0x18, (ulong)values.Length);
+        for (var i = 0; i < values.Length; i++) Write(o + 0x20 + (ulong)i * 4, values[i]);
+        return o;
+    }
+
+    /// <summary>A Dictionary with texts as keys. It starts with an entry that the game has freed.</summary>
+    public ulong Table<T>(params (string Key, T Value)[] values) where T : unmanaged
+    {
+        var (table, entries) = (Allocate(0x50), Allocate(0x20 + (values.Length + 1) * 24));
+        Write(entries + 0x18, (ulong)values.Length + 1);
+        Write(entries + 0x20, -1);
+        for (var i = 0; i < values.Length; i++)
+        {
+            var at = entries + 0x20 + (ulong)(i + 1) * 24;
+            Write(at, 5);
+            Write(at + 8, Text(values[i].Key));
+            Write(at + 16, values[i].Value);
+        }
+        Write(table + 0x18, entries);
+        Write(table + 0x20, values.Length + 1);
+        return table;
+    }
+
+    /// <summary>An item of the phone booth. Each line is a stat, a special bonus or 0, and an amount.</summary>
+    public ulong Crafted(string id, string name, int rank, int gold, int[] costs, ulong[] parts, params (int Stat, int Special, float Amount)[] lines)
+    {
+        var item = New("ForgeItem");
+        Set(item, "ForgeItem", "Id", Text(id));
+        Set(item, "ForgeItem", "Name", Text(name));
+        Set(item, "ForgeItem", "Tier", rank);
+        Set(item, "ForgeItem", "Gold", gold);
+        Set(item, "ForgeItem", "RoleCost", Ints(costs));
+        Set(item, "ForgeItem", "Children", Array(parts));
+        var array = Allocate(0x20 + lines.Length * 12);
+        Write(array + 0x18, (ulong)lines.Length);
+        for (var i = 0; i < lines.Length; i++)
+        {
+            Write(array + 0x20 + (ulong)i * 12, lines[i].Stat);
+            Write(array + 0x24 + (ulong)i * 12, lines[i].Special);
+            Write(array + 0x28 + (ulong)i * 12, lines[i].Amount);
+        }
+        Set(item, "ForgeItem", "Lines", array);
+        return item;
     }
 
     public ulong Bools(params bool[] values)

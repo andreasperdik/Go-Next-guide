@@ -17,4 +17,6 @@ public sealed record GameLayout(
 {
     /// <summary>Optional parts that this build of the game doesn't have, in words. Without them, some choices can't be read.</summary>
     public IReadOnlyList<string> Missing { get; init; } = [];
+    /// <summary>The game's own lists of names by number, such as the resources.</summary>
+    public IReadOnlyDictionary<string, IReadOnlyDictionary<int, string>> Names { get; init; } = new Dictionary<string, IReadOnlyDictionary<int, string>>();
 }

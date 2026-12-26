@@ -31,6 +31,8 @@ public sealed partial class Advisor
     {
         var build = BuildOf(run);
         var model = new DamageModel(run);
+        if (offer.Kind == ChoiceKind.Mixer && offer.Cards.Count > 0) return AdviseMixer(offer, run, model);
+        if (offer is { Kind: ChoiceKind.PhoneBooth, Booth: not null }) return AdviseBooth(offer, run, model);
         var advice = Conclude(offer.Cards.Select(card =>
         {
             var pick = card.Kind switch

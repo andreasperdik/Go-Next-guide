@@ -38,3 +38,6 @@ Use a solo run with "Upload score to Leaderboards" turned off. Results marked "l
 | 32 | Play the first ten minutes of a map with boss skulls and street lamps | Two answers stand above the page, on boss skulls and on difficulty, and give way to a choice. The time they expect for the next bosses is about right | Not run |
 | 33 | Hold Gluttony or Stockholm Syndrome, pause, and compare Damage, Attack speed and Thorns with the game's Stats panel | All three match. Speeding Ticket and Yeet Energy may add more in the game's panel | Not run |
 | 34 | Pick up Rage, and compare Damage and Attack speed with the game's Stats panel while it lasts | They match, and the advice stays the same as before Rage | Not run |
+| 36 | Walk up to the mixer (Loot Smoothie) with two of the same item, then blend | One pair is named to mix, or the advice is not to mix. Uses left and the price match the game. The advice changes after each blend | Not run |
+| 37 | Open the phone booth on a map you are on, and go through its tabs | The advice names what to forge. Costs, resources, bonuses and passives match the game's sheet for each item, and a world you haven't visited gives no advice | Not run |
+| 38 | Forge what the advice says, then open the booth again | The item counts as owned, its parts are gone, and the price of a second copy is 1.5 times as high | Not run |

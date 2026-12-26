@@ -68,6 +68,13 @@ public sealed class GameMemory(IMemorySource source)
         return Items<ulong>(array, (int)length);
     }
 
+    public int[] IntArray(ulong array, int limit)
+    {
+        var length = Read<ulong>(array + ArrayLength);
+        if (length > (ulong)limit) throw new UnreadableException("found a list with an impossible length");
+        return Items<int>(array, (int)length);
+    }
+
     public float[] FloatArray(ulong array, int limit)
     {
         var length = Read<ulong>(array + ArrayLength);
@@ -101,6 +108,27 @@ public sealed class GameMemory(IMemorySource source)
         {
             var at = slots + ArrayItems + (ulong)(i * slotSize);
             if (Read<int>(at) >= 0) values.Add(value(at));
+        }
+        return values;
+    }
+
+    // Dictionary<TKey, TValue>: like a HashSet, but each entry is a hash, the number of the next entry, the key and the value.
+    private const int MapEntries = 0x18, MapUsed = 0x20, MapEntrySize = 24;
+
+    /// <summary>A Dictionary with texts as keys.</summary>
+    /// <param name="value">Reads the value at an address.</param>
+    public Dictionary<string, T> TextMap<T>(ulong map, int limit, Func<ulong, T> value)
+    {
+        var used = Read<int>(map + MapUsed);
+        if (used < 0 || used > limit) throw new UnreadableException("found a table with an impossible size");
+        var values = new Dictionary<string, T>();
+        if (used == 0) return values;
+        var entries = Pointer(map + MapEntries);
+        if ((ulong)used > Read<ulong>(entries + ArrayLength)) throw new UnreadableException("found a table larger than its storage");
+        for (var i = 0; i < used; i++)
+        {
+            var at = entries + ArrayItems + (ulong)(i * MapEntrySize);
+            if (Read<int>(at) >= 0 && Text(Pointer(at + 8)) is { } key) values[key] = value(at + 16);
         }
         return values;
     }

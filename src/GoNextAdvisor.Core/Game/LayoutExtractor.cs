@@ -67,11 +67,35 @@ public static class LayoutExtractor
         ("WarboarBossSpawner", "", "s_bonusPerWave:int"),
         ("RunDifficulty", "", "EnemyHealthMult:float"),
         ("BossHealthBar", "", "@Instance:BossHealthBar _slots:List`1<Slot>"),
+        // The mixer has a small panel next to it and a full window. Both hold the machine.
+        ("SmoothieFloatUI", "", "@Instance:SmoothieFloatUI _machine:LootSmoothie"),
+        ("SmoothieMachineUI", "", "@Instance:SmoothieMachineUI machine:LootSmoothie open:bool"),
+        ("LootSmoothie", "", "costPerUse:int @UsesLeft:int"),
+        ("Drop.ItemDef", "", "BaseDropWeight:float OwnedDropWeightMult:float"),
+        ("PlayerUnlocks", "", "s_items:HashSet`1<string>"),
+        ("RunContentFilter", "", "s_itemsOff:HashSet`1<string> s_runItemsOff:HashSet`1<string>"),
+        ("ChestItems", "", "s_banished:HashSet`1<string>"),
+        // The phone booth. Its rows are the items on the tab that is open.
+        ("ForgeUI", "", "@Instance:ForgeUI open:bool world:int _rows:List`1<ForgeItem>[]"),
+        ("ForgeItem", "", "Id:string Name:string Map:int Tier:ForgeRank Gold:int RoleCost:int[] Children:ForgeItem[] Lines:PrestigeLine[]"),
+        ("PrestigeLine", "", "Stat:ArmorStatType Special:PrestigeSpecial Amount:float"),
+        ("ForgeState", "", "s_owned:Dictionary`2<string,int> s_visited:HashSet`1<int> s_dealt:Dictionary`2<string,ArmorPassiveId> " +
+                           "s_linesFrom:Dictionary`2<string,string> s_bossDealt:Dictionary`2<string,ResourceType>"),
+        ("ForgeCatalog", "", "s_all:ForgeItem[]"),
+        ("ResourceInventory", "", "s_counts:int[]"),
+        ("ResourceDropFx", "", "s_monRes:ResourceType[][]"),
+        ("ArmorPrestigeCosts", "", "kMapScenes:string[] kOffRouteScenes:string[]"),
+        ("MapResourceTable", "", "LocalSets:Set[]"),
+        ("MapResourceTable.Set", "", "Scene:string Tree:ResourceType Ore:ResourceType Special:ResourceType Monsters:ResourceType[]"),
         ("BossHealthBar.Slot", "", "inUse:bool superBoss:bool bossName:string lastCur:double lastMax:double"),
     ];
 
+    /// <summary>Lists of names that the phone booth's items refer to by number, with the first name in each.</summary>
+    internal static readonly (string Name, string First)[] Lists = [("ResourceType", "Cloth"), ("ArmorStatType", "Xp"), ("PrestigeSpecial", "None"), ("ArmorPassiveId", "Executioner")];
+
     // Classes whose static data is never read need no slot; their field offsets are enough.
-    private static readonly HashSet<string> NoSlotNeeded = ["Object", "ItemDef", "WeaponBase", "WeaponDef", "PowerUp", "VendorNPC", "Slot", "StatuePact", "Variant", "Tally", "BossHealthBar.Slot"];
+    private static readonly HashSet<string> NoSlotNeeded = ["Object", "ItemDef", "WeaponBase", "WeaponDef", "PowerUp", "VendorNPC", "Slot", "StatuePact", "Variant", "Tally", "BossHealthBar.Slot",
+        "LootSmoothie", "Drop.ItemDef", "ForgeItem", "PrestigeLine", "MapResourceTable.Set"];
 
     public static GameLayout Extract(string gameFolder) => Extract(
         ReadShared(GameFiles.Assembly(gameFolder)), ReadShared(GameFiles.Metadata(gameFolder)));
@@ -128,11 +152,16 @@ public static class LayoutExtractor
             classes[cls] = new ClassLayout(cls, ns, slot, fields);
         }
 
-        var weapons = metadata.FieldsOf(byName[("", "WeaponType")].Single())
+        Dictionary<int, string> Constants(Metadata.TypeDef type) => metadata.FieldsOf(type)
             .Select(f => (f.Name, Value: metadata.IntConstant(f.Index)))
             .Where(f => f.Value is not null && f.Name != "value__")
             .ToDictionary(f => f.Value!.Value, f => f.Name);
-        return new GameLayout(CheckObjectLayout(image), classes, weapons) { Missing = missing };
+        var names = new Dictionary<string, IReadOnlyDictionary<int, string>>();
+        foreach (var (name, first) in Lists)
+            // Other lists can share the name, so the one with the right first entry counts.
+            if (byName[("", name)].Select(Constants).Where(c => c.GetValueOrDefault(0) == first).ToList() is [var only]) names[name] = only;
+            else missing.Add($"the list {name} is different");
+        return new GameLayout(CheckObjectLayout(image), classes, Constants(byName[("", "WeaponType")].Single())) { Missing = missing, Names = names };
     }
 
     /// <summary>

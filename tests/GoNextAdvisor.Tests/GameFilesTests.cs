@@ -18,6 +18,8 @@ public class GameFilesTests
         Assert.Equal(0xB8, layout.StaticFieldsOffset);
         Assert.Equal("Shotgun", layout.WeaponTypes[21]);
         Assert.Equal(49, layout.WeaponTypes.Count);
+        // The phone booth's costs are numbers in this list.
+        Assert.Equal(["Iron", "Diamond", "Tesserite", "Stardust"], new[] { 4, 21, 82, 29 }.Select(n => layout.Names["ResourceType"][n]));
         Assert.True(layout.Classes["PlayerStats"].Fields["Instance"].IsStatic);
         Assert.Equal(104, layout.Classes["PlayerStats"].Fields["damageMult"].Offset);
     }
