@@ -71,14 +71,6 @@
         </StackPanel>
       </Border>
     </DataTemplate>
-    <DataTemplate x:Key="Note" x:DataType="v:NoteRow">
-      <Border Classes="row">
-        <StackPanel>
-          <TextBlock Text="{Binding Title}" Foreground="{Binding Colour}" FontWeight="SemiBold"/>
-          <TextBlock Text="{Binding Text}"/>
-        </StackPanel>
-      </Border>
-    </DataTemplate>
   </Window.Resources>
 
   <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="18,14,18,0">
@@ -106,99 +98,7 @@
     <v:PickPanel Grid.Row="2" Margin="0,12,0,0" IsVisible="{Binding HasPick}"/>
 
     <TabControl Grid.Row="3" SelectedIndex="{Binding Tab}" Margin="0,8,0,0" Padding="0,10,0,0">
-      <TabItem Header="Build">
-        <Panel>
-          <TextBlock IsVisible="{Binding NoRun}" Classes="quiet" MaxWidth="460" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
-                     Text="Your character, stats, weapons and items appear here once a solo run is loaded. Until then, you can plan a build in the library."/>
-          <Grid ColumnDefinitions="260,*" IsVisible="{Binding HasRun}">
-            <ScrollViewer>
-              <StackPanel Margin="0,0,14,14">
-                <TextBlock Classes="h2" Text="Stats"/>
-                <ItemsControl ItemsSource="{Binding StatRows}">
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="v:StatRow">
-                      <Border Classes="row" Classes.changed="{Binding Changed}">
-                        <DockPanel>
-                          <TextBlock DockPanel.Dock="Right" Text="{Binding Value}" Classes="num"/>
-                          <TextBlock Text="{Binding Name}" Classes="quiet"/>
-                        </DockPanel>
-                      </Border>
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-              </StackPanel>
-            </ScrollViewer>
-            <ScrollViewer Grid.Column="1">
-              <StackPanel Margin="10,0,14,14">
-                <TextBlock Classes="h2" Text="Weapons"/>
-                <ItemsControl ItemsSource="{Binding WeaponRows}">
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="v:WeaponRow">
-                      <Border Classes="row" Classes.changed="{Binding Changed}">
-                        <Grid ColumnDefinitions="24,*,Auto">
-                          <TextBlock Text="{Binding Slot}" Classes="quiet num"/>
-                          <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold"/>
-                          <TextBlock Grid.Column="2" Text="{Binding Level}" Classes="num"/>
-                        </Grid>
-                      </Border>
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-                <TextBlock Classes="h2" Text="{Binding ItemsTitle}" Margin="0,18,0,8"/>
-                <ItemsControl ItemsSource="{Binding ItemRows}">
-                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" ColumnSpacing="12"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="v:ItemRow">
-                      <Border Classes="row" Classes.changed="{Binding Changed}" ToolTip.Tip="{Binding Description}">
-                        <DockPanel>
-                          <TextBlock DockPanel.Dock="Right" Text="{Binding Count}" Classes="num"/>
-                          <TextBlock Text="{Binding Name}" Foreground="{Binding Colour}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
-                        </DockPanel>
-                      </Border>
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-              </StackPanel>
-            </ScrollViewer>
-          </Grid>
-        </Panel>
-      </TabItem>
-
-      <TabItem Header="Synergies">
-        <ScrollViewer>
-          <StackPanel Margin="0,0,14,14" Spacing="18">
-            <TextBlock Text="{Binding SynergySource}" Classes="quiet"/>
-            <StackPanel IsVisible="{Binding HasProblems}">
-              <TextBlock Classes="h2" Text="Working against you"/>
-              <ItemsControl ItemsSource="{Binding Problems}" ItemTemplate="{StaticResource Note}"/>
-            </StackPanel>
-            <StackPanel IsVisible="{Binding HasActive}">
-              <TextBlock Classes="h2" Text="Working together"/>
-              <ItemsControl ItemsSource="{Binding Active}">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="v:SynergyRow">
-                    <Border Classes="row">
-                      <Grid ColumnDefinitions="190,*,Auto">
-                        <TextBlock Text="{Binding Effect}" FontWeight="SemiBold" Margin="0,0,12,0"/>
-                        <TextBlock Grid.Column="1" Text="{Binding Text}"/>
-                        <TextBlock Grid.Column="2" Text="{Binding Label}" Classes="quiet small" Margin="14,2,0,0"/>
-                      </Grid>
-                    </Border>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-            </StackPanel>
-            <StackPanel IsVisible="{Binding HasOneAway}">
-              <TextBlock Classes="h2" Text="One item away"/>
-              <ItemsControl ItemsSource="{Binding OneAway}" ItemTemplate="{StaticResource Note}"/>
-            </StackPanel>
-            <StackPanel IsVisible="{Binding HasWeaponAway}">
-              <TextBlock Classes="h2" Text="One weapon away"/>
-              <ItemsControl ItemsSource="{Binding WeaponAway}" ItemTemplate="{StaticResource Note}"/>
-            </StackPanel>
-          </StackPanel>
-        </ScrollViewer>
-      </TabItem>
+      <TabItem Header="Build"><v:OverviewPage/></TabItem>
 
       <TabItem Header="Builds">
         <ScrollViewer>

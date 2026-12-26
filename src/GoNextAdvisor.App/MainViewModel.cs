@@ -6,9 +6,22 @@ using GoNextAdvisor.Core.Game;
 
 namespace GoNextAdvisor.App;
 
-public sealed record StatRow(string Name, string Value, bool Changed);
-public sealed record WeaponRow(int Slot, string Name, string Level, bool Changed);
-public sealed record ItemRow(string Name, string Count, string Rarity, IBrush Colour, string Description, bool Changed);
+public sealed record StatRow(string Name, string Value, bool Changed)
+{
+    /// <summary>One of the stats the build page says to raise.</summary>
+    public bool Raise { get; init; }
+}
+public sealed record WeaponRow(int Slot, string Name, string Level, bool Changed)
+{
+    /// <summary>For example "66% of your weapon damage", or empty.</summary>
+    public string Share { get; init; } = "";
+    public bool HasShare => Share != "";
+}
+public sealed record ItemRow(string Name, string Count, string Rarity, IBrush Colour, string Description, bool Changed)
+{
+    /// <summary>The whole name too, because a narrow column cuts it off.</summary>
+    public string Tip => $"{Name}\n\n{Description}";
+}
 public sealed record SynergyRow(string Effect, string Text, string Label);
 public sealed record NoteRow(string Title, string Text, IBrush Colour);
 /// <param name="Place">The number of the choice on the game's screen.</param>
@@ -82,6 +95,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private readonly SynergyEngine _engine;
     private readonly Advisor _advisor;
     private readonly BuildPlanner _planner;
+    private readonly BuildReviewer _reviewer;
     private readonly UnlockAdvisor _unlocks;
     private readonly UserData _userData;
     private readonly Action _tryUnknownBuild;
@@ -94,7 +108,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private Collection? _collection;
     private MonitorState _state = new("Starting");
     private int? _seenRun;
-    private string _buildKey = "", _offerKey = "";
+    private string _buildKey = "", _offerKey = "", _overviewKey = "";
+    private string? _firstStat;
     private IReadOnlyList<Thing> _build = [];
     private IReadOnlyList<InventedBuild> _ideas = [], _characterIdeas = [];
     private string _search = "", _rarity = AllRarities;
@@ -111,6 +126,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _planner = new BuildPlanner(knowledge, _engine);
         _unlocks = new UnlockAdvisor(knowledge);
         _advisor = new Advisor(knowledge, _engine) { Goal = userData.Settings.Goal, Creative = userData.Settings.Creative };
+        _reviewer = new BuildReviewer(knowledge, _engine, _planner, _advisor);
         Featured = knowledge.Builds.Select(FeaturedRow).ToList();
         _characters = [.. knowledge.Characters.Values];
         CharacterNames = _characters.Select(c => c.Name).ToList();
@@ -133,14 +149,14 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public IReadOnlyList<ItemRow> ItemRows { get; private set; } = [];
     public string ItemsTitle => _state.Run is { } r ? $"Items ({r.Items.Sum(i => i.Count)})" : "Items";
 
-    // Synergies page
-    public string SynergySource => HasRun ? "For your live build" : _planned.Count > 0 ? "For the build you planned" : "Start a run, or plan a build in the library, to see how its parts work together.";
+    /// <summary>What is missing and what to raise, for the live build or the plan.</summary>
+    public OverviewModel Overview { get; private set; } = OverviewModel.Empty;
+    public bool HasBuild => HasRun || _planned.Count > 0;
+    public string SynergySource => HasRun ? "For your live build" : _planned.Count > 0 ? "For the build you planned" : "Start a run, or plan a build in the library.";
     public IReadOnlyList<SynergyRow> Active { get; private set; } = [];
     public IReadOnlyList<NoteRow> OneAway { get; private set; } = [];
-    public IReadOnlyList<NoteRow> Problems { get; private set; } = [];
     public IReadOnlyList<NoteRow> WeaponAway { get; private set; } = [];
     public bool HasWeaponAway => WeaponAway.Count > 0;
-    public bool HasProblems => Problems.Count > 0;
     public bool HasActive => Active.Count > 0;
     public bool HasOneAway => OneAway.Count > 0;
 
@@ -200,9 +216,10 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
         var key = BuildKey();
         if (key != _buildKey) RebuildAdvice();
+        else ShowOverview();
         ShowPick(state.Run);
         foreach (var name in new[] { nameof(Status), nameof(Warning), nameof(HasWarning), nameof(CanTryUnknownBuild), nameof(HasRun), nameof(NoRun), nameof(RunTitle),
-                     nameof(RunFacts), nameof(StatRows), nameof(WeaponRows), nameof(ItemRows), nameof(ItemsTitle), nameof(HasPlan) }) Changed(name);
+                     nameof(RunFacts), nameof(StatRows), nameof(WeaponRows), nameof(ItemRows), nameof(ItemsTitle), nameof(HasPlan), nameof(HasBuild) }) Changed(name);
     }
 
     /// <summary>Takes in what the player has unlocked, each time the game saved it.</summary>
@@ -254,7 +271,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _planned.Clear();
         _planned.UnionWith(build.Parts);
         RebuildAdvice();
-        Tab = 1;
+        Tab = 0;
     }
 
     public void Judge(string key, bool worked)
@@ -281,7 +298,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _planned.Clear();
         _planned.UnionWith(_knowledge.StartOf(_characters[_character]));
         RebuildAdvice();
-        Tab = 1;
+        Tab = 0;
     }
 
     public void ClearPlan()
@@ -318,7 +335,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
 
         StatRows = Stats.All.Select(s => (s.Name, Value: s.Format(run.Shown.GetValueOrDefault(s.Key, run.Stats[s.Key])))).Select(s => new StatRow(s.Name, s.Value, Fresh("s:" + s.Name, s.Value))).ToList();
-        WeaponRows = run.Weapons.Select(w => new WeaponRow(w.Slot, w.Name, $"Level {w.Level} of {w.MaxLevel}", Fresh("w:" + w.Slot, w.Name + w.Level))).ToList();
+        var weaponDamage = run.Weapons.Sum(w => w.Damage);
+        WeaponRows = run.Weapons.Select(w => new WeaponRow(w.Slot, w.Name, $"Level {w.Level} of {w.MaxLevel}", Fresh("w:" + w.Slot, w.Name + w.Level))
+        {
+            Share = weaponDamage > 0 ? $"{100 * w.Damage / weaponDamage:0}% of your weapon damage" : "",
+        }).ToList();
         ItemRows = run.Items.OrderByDescending(i => i.Tier).ThenBy(i => i.Name).Select(i => new ItemRow(i.Name, $"x{i.Count}", Tiers.Items[i.Tier], Colour(i.Tier),
             _knowledge.Items.GetValueOrDefault(i.Name)?.Description ?? "This item is not in the library yet.", Fresh("i:" + i.Name, i.Count.ToString()))).ToList();
     }
@@ -341,15 +362,47 @@ public sealed class MainViewModel : INotifyPropertyChanged
             .Select(l => new SynergyRow(Capital(l.Tag.Name), l.Text, l.EvidenceLabel != "" ? l.EvidenceLabel : l.Sure ? "Likely" : "Wild idea")).ToList();
         OneAway = _engine.OneAway(_build, 8).Select(FitRow).ToList();
         WeaponAway = _build.Count(t => t.Kind == ThingKind.Weapon) < SynergyEngine.WeaponSlots ? _engine.OneAway(_build, 5, weapons: true).Select(FitRow).ToList() : [];
-        var bad = BadBrush;
-        Problems = _engine.ConflictsWithin(_build).Select(c => new NoteRow($"{c.A.Name} and {c.B.Name}", c.Explanation, bad))
-            .Concat(_build.Select(t => (Thing: t, Missing: _engine.MissingNeeds(t, _build))).Where(t => t.Missing.Count > 0)
-                .Select(t => new NoteRow(t.Thing.Name, $"Does nothing yet. It needs {string.Join(" and ", t.Missing)}.", bad))).ToList();
-        foreach (var name in new[] { nameof(SynergySource), nameof(Active), nameof(OneAway), nameof(Problems), nameof(HasProblems), nameof(HasActive), nameof(HasOneAway), nameof(WeaponAway), nameof(HasWeaponAway),
+        foreach (var name in new[] { nameof(SynergySource), nameof(Active), nameof(OneAway), nameof(HasActive), nameof(HasOneAway), nameof(WeaponAway), nameof(HasWeaponAway),
                      nameof(HasPlan), nameof(PlanText) }) Changed(name);
+        _overviewKey = "";
+        ShowOverview();
         SurpriseMe();
         ShowLibrary();
         ShowCharacter();
+    }
+
+    /// <summary>Reviews the build again when something changed that the advice depends on. Stats move all the time, so small steps don't count.</summary>
+    private void ShowOverview()
+    {
+        if (_state.Run is not { } live)
+        {
+            _firstStat = null;
+            Overview = _planned.Count == 0 ? OverviewModel.Empty : Look(BuildReviewer.AsRun(_planned));
+        }
+        else
+        {
+            var all = live.Weapons.Sum(w => w.Damage);
+            var key = $"{live.MaxHealth / 10}|{live.Level}|{string.Join(",", live.Stats.Values.Select(v => Math.Round(v, 1)))}|{string.Join(",", live.Weapons.Select(w => $"{w.Level}:{(all > 0 ? Math.Round(10 * w.Damage / all) : 0)}"))}";
+            if (key != _overviewKey)
+            {
+                _overviewKey = key;
+                Overview = Look(live);
+            }
+            var raise = Overview.Raise.Select(r => r.Name).ToHashSet();
+            StatRows = StatRows.Select(r => r with { Raise = raise.Contains(r.Name) }).ToList();
+        }
+        Changed(nameof(Overview));
+        Changed(nameof(HasBuild));
+    }
+
+    private OverviewModel Look(Snapshot run)
+    {
+        var review = _reviewer.Review(run, _firstStat);
+        if (HasRun) _firstStat = review.Raise.FirstOrDefault()?.Stat.Key;
+        // Not proven, and the page says so: this is what good players hold, or our own idea.
+        var source = review.Target is { } target ? _planner.Adapt(_knowledge.Characters[target.Character], PartsOf(target)).Swaps.Count > 0
+            ? "Changed to fit what you have unlocked. Nobody has tested this version." : SourceOf(target) : "";
+        return OverviewModel.Of(review, run, HasRun, source, t => t.Kind == ThingKind.Weapon ? Brushes.White : Colour(t.Tier), BadBrush);
     }
 
     private static NoteRow FitRow(Fit fit) => new(fit.Thing.Name,

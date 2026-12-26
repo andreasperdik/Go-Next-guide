@@ -55,8 +55,8 @@ public sealed class WindowTests : IDisposable
         Assert.Equal(["1", "2", "3"], model.Picks.Select(p => p.Place));
         Assert.Equal("Take 3: Judgment Arrow", model.PickHeadline);
         Assert.Equal("Take this", model.Picks.Single(p => p.Best).Badge);
-        Assert.Contains(model.Problems, p => p.Title.Contains("Brand New White Sneakers"));
-        Assert.Contains(model.Problems, p => p.Title.StartsWith("Double It"));
+        Assert.Contains(model.Overview.Problems, p => p.Title.Contains("Brand New White Sneakers"));
+        Assert.Contains(model.Overview.Problems, p => p.Title.StartsWith("Double It"));
 
         model.Show(new MonitorState("No run loaded"));
         Assert.Empty(model.ItemRows);
@@ -161,14 +161,14 @@ public sealed class WindowTests : IDisposable
         window.Show();
         Draw(window, "0-no-run");
         model.Show(new MonitorState("Live", Run()));
-        foreach (var (tab, name) in new[] { "1-build", "2-synergies", "3-builds", "4-library", "8-characters" }.Select((n, i) => (i, n)))
+        foreach (var (tab, name) in new[] { "1-build", "3-builds", "4-library", "8-characters" }.Select((n, i) => (i, n)))
         {
             model.Tab = tab;
             Draw(window, name);
         }
         // PROGRESS can name a real progress file, to look at the pages with it. The pictures then belong to that player.
         model.Show(SaveData.Parse(Environment.GetEnvironmentVariable("PROGRESS") is { } file ? File.ReadAllText(file) : Save)!);
-        foreach (var (tab, name) in new[] { (2, "9-builds-unlocked"), (4, "9-character-unlocked"), (5, "9-unlocks") })
+        foreach (var (tab, name) in new[] { (1, "9-builds-unlocked"), (3, "9-character-unlocked"), (4, "9-unlocks") })
         {
             model.Tab = tab;
             Draw(window, name);
