@@ -184,6 +184,7 @@ public class EvidenceTests
         Assert.Equal(["Lucky Penny"], report.LooseParts);
         Assert.Equal(["No such item"], report.Unknown);
         Assert.Contains("20:00", report.FadesBecause);
+        Assert.Null(Judge(report.Plan with { Character = "Gumi" }).FadesBecause);
     }
 
     [Theory]

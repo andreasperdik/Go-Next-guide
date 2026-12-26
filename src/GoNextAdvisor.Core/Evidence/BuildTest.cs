@@ -67,7 +67,7 @@ public sealed class BuildTest(Knowledge knowledge, IReadOnlyList<Evidence> evide
             : settled == 0 ? BuildVerdict.OnPaper
             : settled == things.Count ? BuildVerdict.Tested : BuildVerdict.PartlyTested;
         return new BuildReport(plan, verdict, problems, loose.Select(t => t.Name).ToList(), parts.Where(p => p.Thing is null).Select(p => p.Name).ToList(),
-            settled, things.Count, Fades(things, links), CheckNext(links, tested), InRuns(plan, things));
+            settled, things.Count, Fades(plan, things, links), CheckNext(links, tested), InRuns(plan, things));
     }
 
     private IEnumerable<(string Name, Thing? Thing)> Find(List<string>? names, ThingKind kind) =>
@@ -77,10 +77,11 @@ public sealed class BuildTest(Knowledge knowledge, IReadOnlyList<Evidence> evide
     private bool Good(Thing a, Thing b) => _evidence.GetValueOrDefault((a.Name, b.Name))?.Status is "code-confirmed" or "log-supported";
 
     // The game's own wiki: monsters resist slows from 7:00 on each map's clock and are immune at 20:00, or 15:00 in the Void.
-    private static string? Fades(List<Thing> things, IReadOnlyList<Link> links)
+    // Only the gravity field of Gumi's passive ignores that.
+    private static string? Fades(BuildPlan plan, List<Thing> things, IReadOnlyList<Link> links)
     {
         var slowed = links.Where(l => l.Tag.Id == "slow").Select(l => l.To).Distinct().ToList();
-        if (slowed.Count == 0) return null;
+        if (slowed.Count == 0 || plan.Character == "Gumi") return null;
         return $"{string.Join(", ", slowed.Select(t => t.Name))} ({slowed.Count} of {things.Count} parts) rely on slow. "
             + "Monsters resist it from 7:00 on a map and are immune at 20:00 (15:00 in the Void), and bosses always are.";
     }
