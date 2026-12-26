@@ -3,11 +3,11 @@
   "character": "Agent Bald",
   "name": "Long-Range Hitman",
   "label": "Likely",
-  "idea": "Crit from far away, set everything on fire, and let the fire make every other hit crit too.",
+  "idea": "Crit from far away into a crowd that is held in place, and later set it on fire so every hit crits.",
   "weapons": [
    "9mm",
    "Judgment Arrow",
-   "Fireball",
+   "Black Hole",
    "Web Shot"
   ],
   "items": [
@@ -31,11 +31,12 @@
   "steps": [
    "His passive adds crit chance every level and makes far crits hit up to x2 harder.",
    "Web Shot slows monsters, which keeps them at the distance he wants and switches on Brittle's +25%.",
+   "Black Hole holds a group together far from him, and Lock On shots pierce at least 3 of them.",
    "Squeaky Hammer and Sentient Calculator raise every crit, and Clanker Detector's range lets weapons fire earlier.",
-   "With Hot Take, each crit burns the target and every later hit on it crits, so Judgment Arrow and Fireball crit as well."
+   "With Hot Take, each crit burns the target and every later hit on it crits, from every weapon he holds."
   ],
   "play": "Keep more than 10 m away, set targeting to Farthest Enemy, and use Lock On when a boss or elite is in view.",
-  "weak": "Fast monsters that reach you take away his distance bonus.",
+  "weak": "Fast monsters that reach you take away his distance bonus. Slows weaken from 7:00 on each map, and Brittle's bonus with them.",
   "avoid": [
    "Hand Warmer",
    "Drill"
@@ -43,8 +44,8 @@
   "check": "Does the distance bonus apply to crits from all weapons or only the 9mm?",
   "why": {
    "9mm": "Lock On only works with the 9mm, so it is his boss weapon.",
-   "Judgment Arrow": "With Hot Take, each crit burns the target and every later hit on it crits, so Judgment Arrow and Fireball crit as well.",
-   "Fireball": "With Hot Take, each crit burns the target and every later hit on it crits, so Judgment Arrow and Fireball crit as well.",
+   "Judgment Arrow": "It bounces between the monsters Black Hole holds, and his crits get stronger with distance.",
+   "Black Hole": "Black Hole holds a group together far from him, and Lock On shots pierce at least 3 of them.",
    "Web Shot": "Web Shot slows monsters, which keeps them at the distance he wants and switches on Brittle's +25%.",
    "Clanker Detector": "Squeaky Hammer and Sentient Calculator raise every crit, and Clanker Detector's range lets weapons fire earlier.",
    "Granny's Glasses": "+10% crit chance on top of what he gains per level.",
@@ -52,7 +53,7 @@
    "Sentient Calculator": "Squeaky Hammer and Sentient Calculator raise every crit, and Clanker Detector's range lets weapons fire earlier.",
    "Reaper's Punch Card": "Every 10th hit is a sure crit until his own crit chance is high.",
    "Brittle": "Web Shot slows monsters, which keeps them at the distance he wants and switches on Brittle's +25%.",
-   "Hot Take": "With Hot Take, each crit burns the target and every later hit on it crits, so Judgment Arrow and Fireball crit as well.",
+   "Hot Take": "Each crit burns the target, and then every hit on it crits.",
    "Blessed RNG": "It rolls every crit twice, so his crit chance is worth more.",
    "Hand Warmer": "It only works while a monster is dangerously close, and his crits get no bonus within 1 m.",
    "Drill": "The Drill only hits at close range, where his distance bonus is smallest."
@@ -131,7 +132,7 @@
    "Pre-Workout (Expired)",
    "Participation Trophy",
    "Rage",
-   "Vampire Floss",
+   "Goblin Glue",
    "Porcupine Panic",
    "Resting Bitch Face"
   ],
@@ -141,19 +142,19 @@
   ],
   "stats": [
    "maxhp",
-   "lifesteal",
    "damage",
-   "attackspeed"
+   "attackspeed",
+   "projsize"
   ],
   "steps": [
    "Max HP items make room for more missing HP, and each missing point is +1% damage.",
    "Rage adds +2% damage per 1% of HP missing.",
    "Every hit she takes raises max HP through the Trophy, fires Porcupine Panic's spikes, and feeds Take It.",
    "Resting Bitch Face turns the same max HP into Thorns.",
-   "Lifesteal heals in between, so the HP can be lost again for her permanent bonus."
+   "Goblin Glue packs monsters around her, so Katana, Chainsaw and Olympus Fist hit many of them, and Take It hurts everything within 8 m."
   ],
   "play": "Stand in the crowd, use Take It when surrounded, and keep Last Stand ready before bosses.",
-  "weak": "One big hit after Last Stand is used up ends the run.",
+  "weak": "It has no healing on purpose, because healing lowers Rage's bonus. One big hit after Last Stand is used up ends the run. If you die too early, swap Porcupine Panic for Vampire Floss.",
   "avoid": [
    "Quicksave",
    "Brand New White Sneakers",
@@ -168,7 +169,7 @@
    "Pre-Workout (Expired)": "+30 max HP is up to 30 more HP to be missing, so up to +30% damage.",
    "Participation Trophy": "Every hit she takes adds 0.5% max HP, at most once every 5 s.",
    "Rage": "Rage adds +2% damage per 1% of HP missing.",
-   "Vampire Floss": "Lifesteal keeps her alive, and Last Stand doubles it.",
+   "Goblin Glue": "Goblin Glue packs monsters around her, so Katana, Chainsaw and Olympus Fist hit many of them, and Take It hurts everything within 8 m.",
    "Porcupine Panic": "Every hit she takes raises max HP through the Trophy, fires Porcupine Panic's spikes, and feeds Take It.",
    "Resting Bitch Face": "Resting Bitch Face turns the same max HP into Thorns.",
    "Terms and Conditions": "Double damage for half the HP she can be missing.",
@@ -246,7 +247,7 @@
   "weapons": [
    "Dragon Egg",
    "Radioactive Dust",
-   "Aura",
+   "Goblin Catapult",
    "Phantom Blades"
   ],
   "items": [
@@ -271,10 +272,11 @@
    "Each sprint gives x1.5 move and attack speed and heals 1% max HP.",
    "Ghost Pepper adds up to +100% speed in a crowd, and every 1% is +0.2% crit chance.",
    "Speeding Ticket turns the same speed into up to +60% damage.",
-   "Dragon Egg and Phantom Blades fight on their own while he runs, and Radioactive Dust poisons his trail."
+   "Dragon Egg, Goblin Catapult and Phantom Blades fight on their own while he runs, and Scepter of Annihilation makes all three stronger.",
+   "Radioactive Dust poisons his trail."
   ],
   "play": "Run circles through the crowd, and keep Panic Run for real danger.",
-  "weak": "Aura needs closeness while he runs fast, so replace it with any summon you find.",
+  "weak": "Most damage comes from summons, so upgrades for other weapons are wasted, and evasion works against the plan.",
   "avoid": [
    "Ghosting Energy",
    "Brand New White Sneakers",
@@ -282,10 +284,10 @@
   ],
   "check": "Does the Yo-Yo rebound start Chicken Sprint? Do summons get his crit chance?",
   "why": {
-   "Dragon Egg": "Dragon Egg and Phantom Blades fight on their own while he runs, and Radioactive Dust poisons his trail.",
-   "Radioactive Dust": "Dragon Egg and Phantom Blades fight on their own while he runs, and Radioactive Dust poisons his trail.",
-   "Aura": "It hurts whatever he runs through.",
-   "Phantom Blades": "Dragon Egg and Phantom Blades fight on their own while he runs, and Radioactive Dust poisons his trail.",
+   "Dragon Egg": "Dragon Egg, Goblin Catapult and Phantom Blades fight on their own while he runs, and Scepter of Annihilation makes all three stronger.",
+   "Radioactive Dust": "Radioactive Dust poisons his trail.",
+   "Goblin Catapult": "Dragon Egg, Goblin Catapult and Phantom Blades fight on their own while he runs, and Scepter of Annihilation makes all three stronger.",
+   "Phantom Blades": "Dragon Egg, Goblin Catapult and Phantom Blades fight on their own while he runs, and Scepter of Annihilation makes all three stronger.",
    "Cursed Yo-Yo": "Cursed Yo-Yo's 1-damage rebounds count as hits taken in the saved run logs, so the sprint should start without real danger.",
    "Ghost Pepper": "Ghost Pepper adds up to +100% speed in a crowd, and every 1% is +0.2% crit chance.",
    "Speeding Ticket": "Speeding Ticket turns the same speed into up to +60% damage.",
@@ -335,7 +337,7 @@
    "Smite rolls its 5% on every one of these hits."
   ],
   "play": "Stay near the pack so the Shurikens come back quickly. Use Shuriken Storm in the middle of it.",
-  "weak": "Little single-target damage against bosses. Level Shuriken first.",
+  "weak": "Little single-target damage against bosses, so level Shuriken first. Slows weaken from 7:00 on each map, and Brittle's bonus with them.",
   "avoid": [
    "Shockwave"
   ],
@@ -553,7 +555,7 @@
    "Corsair",
    "Schrodinger's Box",
    "Eat the Rich",
-   "Skeleton Key",
+   "Vampire Floss",
    "Gluttony"
   ],
   "rare": [
@@ -573,7 +575,8 @@
    "Each chest can flip his coin for one more item without paying a price raised by tails.",
    "Corsair gets +4% damage per chest, and every different item feeds Gluttony.",
    "Gold you don't spend makes Donation hit harder.",
-   "With Haunted Backpack every chest brings more elites, and Skeleton Key raises the luck of cursed chests."
+   "All In kills a gathered crowd on heads. On tails it costs 20% of his HP, which Vampire Floss brings back.",
+   "With Haunted Backpack every chest is cursed and brings more elites. Only then is Skeleton Key worth a place."
   ],
   "play": "Hunt elites first and buy chests only while they are cheap. Use All In on a gathered crowd at high HP.",
   "weak": "Tails makes chests dearer all run, and early elites are dangerous.",
@@ -588,9 +591,9 @@
    "Corsair": "Corsair gets +4% damage per chest, and every different item feeds Gluttony.",
    "Schrodinger's Box": "Schrodinger's Box brings more elites, and Eat the Rich kills them.",
    "Eat the Rich": "Schrodinger's Box brings more elites, and Eat the Rich kills them.",
-   "Skeleton Key": "With Haunted Backpack every chest brings more elites, and Skeleton Key raises the luck of cursed chests.",
+   "Vampire Floss": "All In kills a gathered crowd on heads. On tails it costs 20% of his HP, which Vampire Floss brings back.",
    "Gluttony": "Corsair gets +4% damage per chest, and every different item feeds Gluttony.",
-   "Haunted Backpack": "With Haunted Backpack every chest brings more elites, and Skeleton Key raises the luck of cursed chests.",
+   "Haunted Backpack": "With Haunted Backpack every chest is cursed and brings more elites. Only then is Skeleton Key worth a place.",
    "Hoarding": "One more item per chest, on top of his coin.",
    "Angel Investor": "Free purchases are worth most when tails has raised the price."
   }
@@ -634,7 +637,7 @@
    "Levels move the execution line up to 30%."
   ],
   "play": "Spread damage instead of focusing. Use Court in Session when many monsters are within 10 m.",
-  "weak": "Bosses are only executed below 5% HP, so she needs real damage too.",
+  "weak": "Bosses are only executed below 5% HP, so she needs real damage too. Slows weaken from 7:00 on each map, and Brittle's bonus with them.",
   "avoid": [
    "Skill Issue"
   ],
@@ -814,8 +817,8 @@
    "The hole explodes harder the more it pulled in and leaves a smaller one behind.",
    "100 blast kills make the next holes 2% bigger."
   ],
-  "play": "Fight at the edge of the hole. Use Exotic Matter to walk out when you are surrounded.",
-  "weak": "Bosses can't be slowed, and other monsters stop being slowed late in a map (from about 20:00).",
+  "play": "Fight at the edge of the hole. Use Exotic Matter only to escape, or right after a hole has exploded.",
+  "weak": "Exotic Matter pushes monsters away from him, so using it inside a Black Hole can empty the hole. Bosses can't be slowed. Other monsters resist slows from 7:00 and are immune at 20:00, so Brittle, Refrigerator and Ice Cube Tray fade late in each map.",
   "avoid": [
    "Shockwave",
    "Whip"
@@ -1137,13 +1140,13 @@
   "idea": "Fix the Drill on one tough target after another and let ten hits a second trigger everything.",
   "weapons": [
    "Drill",
-   "Aura",
+   "Black Hole",
    "Shotgun",
    "Web Shot"
   ],
   "items": [
    "Energy Drink",
-   "Granny's Glasses",
+   "Vampire Floss",
    "Reaper's Punch Card",
    "Eat the Rich",
    "Cross Necklace",
@@ -1166,10 +1169,11 @@
    "Reaper's Punch Card counts hits, so the Drill gives a crit about every second.",
    "Hot Take burns the target with a crit, and then every Drill hit crits.",
    "Smite rolls its 5% on every hit.",
-   "Web Shot keeps the target in reach, and Cross Necklace covers him up close."
+   "Web Shot keeps the target in reach, and Black Hole packs others around it, where the drill tip hits them too.",
+   "Vampire Floss heals him from ten hits a second, and Cross Necklace covers him up close."
   ],
   "play": "Go for elites and bosses, switch targets quickly, and use Overdrive on bosses.",
-  "weak": "Crowds. Aura and Shotgun must keep the small ones away.",
+  "weak": "Crowds. The drill tip and Shotgun must handle the small ones.",
   "avoid": [
    "Stinky Sock",
    "Whip",
@@ -1178,14 +1182,14 @@
   "check": "Do Drill ticks count as full hits for item chances?",
   "why": {
    "Drill": "More elites through Schrodinger's Box mean more tough targets, and each one the Drill kills is +0.075% damage for the run.",
-   "Aura": "It clears small monsters around him.",
+   "Black Hole": "Web Shot keeps the target in reach, and Black Hole packs others around it, where the drill tip hits them too.",
    "Shotgun": "10 pellets at close range, where he already stands.",
-   "Web Shot": "Web Shot keeps the target in reach, and Cross Necklace covers him up close.",
+   "Web Shot": "Web Shot keeps the target in reach, and Black Hole packs others around it, where the drill tip hits them too.",
    "Energy Drink": "Faster Drill hits stack his bonus faster.",
-   "Granny's Glasses": "More crits on ten hits a second.",
+   "Vampire Floss": "Vampire Floss heals him from ten hits a second, and Cross Necklace covers him up close.",
    "Reaper's Punch Card": "Reaper's Punch Card counts hits, so the Drill gives a crit about every second.",
    "Eat the Rich": "+25% damage to elites, his best targets.",
-   "Cross Necklace": "Web Shot keeps the target in reach, and Cross Necklace covers him up close.",
+   "Cross Necklace": "Vampire Floss heals him from ten hits a second, and Cross Necklace covers him up close.",
    "Schrodinger's Box": "More elites through Schrodinger's Box mean more tough targets, and each one the Drill kills is +0.075% damage for the run.",
    "Hot Take": "Hot Take burns the target with a crit, and then every Drill hit crits.",
    "Smite": "Smite rolls its 5% on every hit.",
@@ -1264,9 +1268,9 @@
   "idea": "Chain moves along walls and through the air, so meteors, lightning and damage bonuses all charge together.",
   "weapons": [
    "Meteor",
-   "Zeus Lightning",
-   "Dragon Egg",
-   "Phantom Blades"
+   "Radioactive Dust",
+   "Black Hole",
+   "Zeus Lightning"
   ],
   "items": [
    "Yeet Energy",
@@ -1291,7 +1295,8 @@
    "The same moves switch on Yeet Energy, charge Static Sweater and raise Edge of the Mirror.",
    "Rented Wings adds a jump and a glide, so he touches the ground less.",
    "Sick Combo rewards the same variety with up to +180% damage.",
-   "Dragon Egg, Phantom Blades and Zeus Lightning find targets by themselves while you move."
+   "He never stands still, so Radioactive Dust leaves a long poison trail.",
+   "Black Hole holds a crowd where the meteors land, and Zeus Lightning forks through it."
   ],
   "play": "Stay near walls and rocks, alternate moves, and never stop. Stampede gives 3 tricks at once.",
   "weak": "It needs practice and good terrain. On open ground he loses the chain.",
@@ -1301,9 +1306,9 @@
   "check": "Does gliding pause the loss of tricks?",
   "why": {
    "Meteor": "It is his start weapon and hits areas while he moves.",
-   "Zeus Lightning": "Dragon Egg, Phantom Blades and Zeus Lightning find targets by themselves while you move.",
-   "Dragon Egg": "Dragon Egg, Phantom Blades and Zeus Lightning find targets by themselves while you move.",
-   "Phantom Blades": "Dragon Egg, Phantom Blades and Zeus Lightning find targets by themselves while you move.",
+   "Radioactive Dust": "He never stands still, so Radioactive Dust leaves a long poison trail.",
+   "Black Hole": "Black Hole holds a crowd where the meteors land, and Zeus Lightning forks through it.",
+   "Zeus Lightning": "Black Hole holds a crowd where the meteors land, and Zeus Lightning forks through it.",
    "Yeet Energy": "The same moves switch on Yeet Energy, charge Static Sweater and raise Edge of the Mirror.",
    "Rented Wings": "Rented Wings adds a jump and a glide, so he touches the ground less.",
    "Static Sweater": "The same moves switch on Yeet Energy, charge Static Sweater and raise Edge of the Mirror.",
@@ -1411,7 +1416,7 @@
    "Hex Burst then hits every cursed monster within 35 m at once."
   ],
   "play": "Wait until the crowd is cursed, then use Hex Burst and let all weapons fire during its 6 s.",
-  "weak": "Her HP is the lowest of all at x0.80, so take defence early.",
+  "weak": "Her HP is the lowest of all at x0.80, so take defence early. Slows weaken from 7:00 on each map, and Brittle's bonus with them.",
   "avoid": [],
   "check": "Do her curse, Sticky Note and Brittle multiply or add?",
   "why": {
@@ -1466,7 +1471,7 @@
    "Black Hole and Goblin Glue hold the crowd inside the pop and slow it for Brittle."
   ],
   "play": "Use Bubble Up as soon as it is ready, inside a crowd.",
-  "weak": "If the 1-damage hits don't break shields, the plan needs real hits.",
+  "weak": "If the 1-damage hits don't break shields, the plan needs real hits. Slows weaken from 7:00 on each map, and Brittle's bonus with them.",
   "avoid": [
    "Bouncer's Badge",
    "Ghosting Energy"
