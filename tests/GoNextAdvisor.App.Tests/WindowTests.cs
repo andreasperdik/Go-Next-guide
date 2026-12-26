@@ -126,6 +126,29 @@ public sealed class WindowTests : IDisposable
         Assert.Null(model.Shown!.Top);
     }
 
+    // An invented player who has little.
+    private const string Save = """{"version":1,"entries":[{"k":"unlocks.weapons","v":"Black Hole|Aura"},{"k":"unlocks.items","v":"Lucky Penny|Brittle|Gluttony"},{"k":"unlocks.stat.souls","v":"12000"},{"k":"filter.weaponsOff","v":"Whip"}]}""";
+
+    [Fact]
+    public void Unlocks_shape_the_builds()
+    {
+        var model = Model();
+        Assert.False(model.HasCollection);
+        Assert.Empty(model.UnlockGroups);
+        model.CharacterIndex = model.CharacterNames.ToList().IndexOf("Verdicta");
+        Assert.Contains(model.Shown!.Builds[0].Weapons, w => w.Name == "Sword of Damocles");
+        model.Show(SaveData.Parse(Save)!);
+        Assert.Equal("Unlock these next", model.UnlockGroups[0].Title);
+        Assert.DoesNotContain(model.Shown!.Builds[0].Weapons, w => w.Name == "Sword of Damocles");
+        Assert.Contains(model.Shown.Builds[0].Swaps, s => s.Contains("Judgment Arrow instead of Sword of Damocles"));
+        Assert.False(model.Shown.IsLocked);
+        model.CharacterIndex = model.CharacterNames.ToList().IndexOf("Os");
+        Assert.True(model.Shown.IsLocked);
+        model.OnlyUnlocked = false;
+        model.CharacterIndex = model.CharacterNames.ToList().IndexOf("Verdicta");
+        Assert.Contains(model.Shown.Builds[0].Weapons, w => w.Name == "Sword of Damocles");
+    }
+
     /// <summary>Draws every page. Set SCREENSHOTS to a folder to keep the pictures.</summary>
     [Fact]
     public async Task Every_page_draws() => await Session.Dispatch(() =>
@@ -136,6 +159,13 @@ public sealed class WindowTests : IDisposable
         Draw(window, "0-no-run");
         model.Show(new MonitorState("Live", Run()));
         foreach (var (tab, name) in new[] { "1-build", "2-synergies", "3-builds", "4-library", "8-characters" }.Select((n, i) => (i, n)))
+        {
+            model.Tab = tab;
+            Draw(window, name);
+        }
+        // PROGRESS can name a real progress file, to look at the pages with it. The pictures then belong to that player.
+        model.Show(SaveData.Parse(Environment.GetEnvironmentVariable("PROGRESS") is { } file ? File.ReadAllText(file) : Save)!);
+        foreach (var (tab, name) in new[] { (2, "9-builds-unlocked"), (4, "9-character-unlocked"), (5, "9-unlocks") })
         {
             model.Tab = tab;
             Draw(window, name);

@@ -56,14 +56,18 @@ public sealed class Collection(Knowledge knowledge, SaveData save)
 
     public bool HasAstronomy(int bit) => (save.Astronomy >> bit & 1) == 1;
 
+    /// <summary>A character the player has who starts with this weapon, so it needs no unlock for them.</summary>
+    public string? StartsWith(Thing weapon) => knowledge.Characters.Values.FirstOrDefault(c => c.StartWeaponType == weapon.Key && CanPlay(c.Name))?.Name;
+
     /// <summary>How to get something that is still locked, in one or two sentences.</summary>
     public string HowTo(Thing thing)
     {
         if (thing.Kind == ThingKind.Weapon && thing.VariantOf is { } key)
         {
             var original = knowledge.Weapons[key];
-            return $"Buy it as a variant of {original.Name}, then equip it. It replaces {original.Name} in your runs."
-                + (Has(original) ? "" : $" You need {original.Name} first: {HowTo(original)}");
+            var starts = StartsWith(original);
+            return $"Buy it as a variant of {original.Name}, then equip it. It replaces {original.Name} in your runs." + (Has(original) ? ""
+                : starts is null ? $" You need {original.Name} first: {HowTo(original)}" : $" {starts} starts with {original.Name}. For other characters you also need {original.Name} itself: {HowTo(original)}");
         }
         if (knowledge.Unlocks.WeaponsWithCharacter.GetValueOrDefault(thing.Name) is { } owner) return $"It comes with {owner}. {GateOf(owner)?.How}";
         if (save.Tree.GetValueOrDefault((thing.Kind == ThingKind.Weapon ? "w|" : "i|") + thing.Name) is not { } map) return "Buy it in the upgrade tree.";
@@ -92,8 +96,8 @@ public sealed class UnlockAdvisor(Knowledge knowledge)
         foreach (var weapon in knowledge.Weapons.Values.Where(w => !mine.Has(w)))
         {
             var (score, why) = WeaponValue(weapon, weights);
-            // The original is also the way to its variant.
-            if (weapon.VariantOf is null && knowledge.Weapons.Values.FirstOrDefault(v => v.VariantOf == weapon.Key) is { } variant && WeaponValue(variant, weights) is var (better, _) && better * 0.9 > score)
+            // The original is also the way to its variant, unless a character brings it.
+            if (weapon.VariantOf is null && mine.StartsWith(weapon) is null && knowledge.Weapons.Values.FirstOrDefault(v => v.VariantOf == weapon.Key) is { } variant && WeaponValue(variant, weights) is var (better, _) && better * 0.9 > score)
                 (score, why) = (better * 0.9, [$"You need it for its variant {variant.Name}. {string.Join(" ", RunsOf(variant.Name))}".Trim(), .. why.Skip(RunsOf(weapon.Name).Count)]);
             tips.Add(new UnlockTip(weapon.VariantOf is null ? UnlockKind.Weapon : UnlockKind.Variant, weapon.Name, weapon.Description, score, why, mine.HowTo(weapon), weapon));
         }
@@ -142,7 +146,7 @@ public sealed class UnlockAdvisor(Knowledge knowledge)
         var fewer = top.Overall.WeaponsHeld.Where(h => int.Parse(h.Key) < mine.Save.WeaponSlots).Sum(h => h.Value);
         if (fewer * 3 >= top.Overall.Runs)
             tips.Add(new UnlockTip(UnlockKind.Weapon, $"You carry up to {mine.Save.WeaponSlots} weapons", "", (double)fewer / top.Overall.Runs,
-                [$"{fewer} of {top.Overall.Runs} strong runs ended with fewer, so that level-ups go to the weapons that matter."], "The game lets you choose under Unlocks, Weapons per run. Try 3 with a build you know."));
+                [$"{fewer} of {top.Overall.Runs} strong runs ended with fewer. Then each weapon gets more of your level-ups."], "The game lets you choose under Unlocks, Weapons per run. Try 3 with a build you know."));
         return tips.OrderByDescending(t => t.Score).ToList();
     }
 

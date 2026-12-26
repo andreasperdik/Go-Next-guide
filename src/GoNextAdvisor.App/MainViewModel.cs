@@ -427,7 +427,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         return RowOf(key, $"{build.Character}: {build.Name}", _userData.VerdictOn(key) ?? (build.Label == "Likely" ? Certainty.Likely : Certainty.WildIdea), character,
             parts, build.Rare.Select(n => _knowledge.Items[n]).Where(i => Limit?.CanAppear(i, character) != false), build.Stats, build.Why) with
         {
-            Source = SourceOf(build), Swaps = notes, Idea = build.Idea, Steps = steps, Play = build.Play, Weak = build.Weak, Avoid = string.Join(" ", build.Avoid.Select(a => build.Why?.GetValueOrDefault(a) is { } reason ? $"{a}: {reason}" : $"{a}.")), Check = build.Check,
+            Source = swaps.Count == 0 ? SourceOf(build) : build.Source == "Own idea" ? "Our own idea, changed to fit what you have unlocked." : "Based on what top players hold, changed to fit what you have unlocked. Nobody has tested this version.", Swaps = notes, Idea = build.Idea, Steps = steps, Play = build.Play, Weak = build.Weak, Avoid = string.Join(" ", build.Avoid.Select(a => build.Why?.GetValueOrDefault(a) is { } reason ? $"{a}: {reason}" : $"{a}.")), Check = build.Check,
         };
     }
 

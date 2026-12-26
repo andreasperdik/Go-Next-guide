@@ -22,4 +22,6 @@ Use a solo run with "Upload score to Leaderboards" turned off. Nothing here has 
 | 16 | Start a run and open Characters | Your character is selected, with the right passive, active and start weapon | Not run |
 | 17 | Equip a weapon variant, such as Circular Saw, and start a run | Build shows the variant's own name, not the original's | Not run |
 | 18 | Change the known hashes in `GameFiles.cs` | "Unknown game version", and no live data | Not run |
-| 19 | Play a 30-minute run with the app open | No stutter, no crash, no growing memory use | Not run |
+| 19 | Open Unlocks and compare the counts with the game's Unlocks screen | The same weapons, items, variants, characters and Astronomy modifiers | Not run |
+| 20 | Unlock something in the game while the app is open | It leaves the list after the game saves | Not run |
+| 21 | Play a 30-minute run with the app open | No stutter, no crash, no growing memory use | Not run |

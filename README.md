@@ -2,7 +2,7 @@
 
 A Windows companion for solo runs of [Go Next!](https://store.steampowered.com/app/5064170/Go_Next!/). Keep it open beside the game: it shows your build, how its parts work together, and which level-up card to take and why.
 
-It only reads. The app opens the game with the rights to read and to query (`PROCESS_VM_READ`, `PROCESS_QUERY_INFORMATION`), so Windows refuses any write. It works offline and sends nothing.
+It only reads. The app opens the game with the rights to read and to query (`PROCESS_VM_READ`, `PROCESS_QUERY_INFORMATION`), so Windows refuses any write. It opens the game's progress file for reading only. It works offline and sends nothing.
 
 **Status:** the live part has not been confirmed against the running game yet. Run the reading test first and go through [CHECKLIST.md](CHECKLIST.md).
 
@@ -13,6 +13,7 @@ It only reads. The app opens the game with the rights to read and to query (`PRO
 - **Synergies:** what works together, what works against you, and what is one item or weapon away.
 - **Builds:** the written build closest to your run with what is missing, and entire builds the app invents: character, 3 or 4 weapons, items, stat cards in order, how the parts feed each other, and the weak point. Each has a label, such as Likely or Wild idea.
 - **Characters:** passive, active, start weapon, what top players of the week hold, and entire builds for all 26 characters.
+- **Unlocks:** what to unlock next and why, and what you own but don't use. Builds use only what you have unlocked, unless you switch that off on the Builds page.
 - **Library:** all items and weapons, with search. With no run loaded, tick items to plan a build.
 
 ## Build
@@ -38,6 +39,7 @@ Set `GONEXT_FOLDER` to the game's folder to also test against the installed game
 | Characters | `Core/Data/characters.txt`, `characters.json` | The same marks for each passive and active, and the game's texts and numbers. |
 | Written advice | `Core/Data/character-synergies.json`, `character-builds.json` | Pairs and entire builds with reasons, written from the game's texts. A written pair replaces a computed link. |
 | Top players | `Core/Data/leaderboard-builds.json` | What strong solo runs held at their end, from the public leaderboard, without player names. Read it again with `python tools/leaderboard_builds.py <folder>`. Weapon picks and invented builds lean on it. See [docs/leaderboard-builds.md](docs/leaderboard-builds.md). |
+| Unlocks | `Core/Game/SaveFile.cs`, `Core/Advice/Unlocks.cs`, `Core/Data/unlocks.json` | Reads the game's `progress.json` and keeps only unlocks, switched-off parts and runs per character. Never put a real progress file in this repository. |
 | Evidence | `Core/Data/evidence.json` | What the game's code or finished runs say about a pair. See [SYNERGY-TESTS.md](SYNERGY-TESTS.md). |
 | Combo finder | `Core/Advice/SynergyEngine.cs` | Links effects into synergies and finds conflicts and unmet needs. |
 | Build planner | `Core/Advice/BuildPlanner.cs` | Invents entire builds, also around what you hold. |
