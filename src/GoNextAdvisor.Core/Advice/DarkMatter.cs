@@ -14,7 +14,7 @@ public sealed record DarkBuy(string Name, string Effect, string Where, int Cost,
     /// <summary>The measure that everything is compared by: percent of strength for 1,000 dark matter.</summary>
     public double PerThousand => Cost == 0 ? double.PositiveInfinity : 100 * Strength / Cost * 1000;
     public Thing? Thing { get; init; }
-    public string PercentText => $"+{100 * Strength:0.0#}%";
+    public string PercentText => Strength >= 0.01 ? $"+{100 * Strength:0}%" : $"+{100 * Strength:0.0#}%";
     /// <summary>How many times the plan buys it. Cost and strength are for all of them together.</summary>
     public int Times { get; init; } = 1;
 }
