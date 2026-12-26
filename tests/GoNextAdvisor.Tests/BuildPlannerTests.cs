@@ -92,14 +92,19 @@ public class BuildPlannerTests
     [Fact]
     public void Picks_follow_the_build_the_run_is_closest_to()
     {
-        var target = Known.CharacterBuilds.Single(b => b.Character == "Verdicta");
+        var target = Known.CharacterBuilds.First(b => b.Character == "Verdicta") with { Weapons = ["Judgment Arrow", "Arrow Rain"] };
         var advisor = new Advisor(Known, Engine) { Target = target };
-        var run = AdviceTests.Run([], null, Weapon(1, "JudgmentArrow"));
+        var run = AdviceTests.Run([], null, Weapon(1, "JudgmentArrow")) with { Character = null };
         var other = Known.Weapons.Values.First(w => !target.Weapons.Contains(w.Name)).Name;
         OfferedCard Card(string name) => new(name, "", 0, CardKind.Weapon, new Dictionary<string, double>());
         var picks = advisor.AdviseCards(new Offer([Card(other), Card(target.Weapons[1])], 0, 0), run).Picks;
         Assert.Equal(target.Weapons[1], picks[0].Name);
         Assert.Contains(picks[0].Reasons, r => r.Contains(target.Name));
+
+        // None of the top Verdicta runs lean on Arrow Rain, and that outranks a written guess.
+        var known = advisor.AdviseCards(new Offer([Card("Arrow Rain")], 0, 0), run with { Character = "Verdicta" }).Picks[0];
+        Assert.DoesNotContain(known.Reasons, r => r.Contains(target.Name));
+        Assert.Contains(known.Reasons, r => r.Contains("isn't among"));
     }
 
     [Fact]
