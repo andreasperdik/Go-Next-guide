@@ -84,11 +84,15 @@ public sealed class BuildPlanner(Knowledge knowledge, SynergyEngine engine)
         var words = gone.Select(g => $@"(?<!\w){Regex.Escape(g)}s?(?!\w)").Concat(gone.SelectMany(g => build.Words?.GetValueOrDefault(g) ?? []).Select(w => $@"\b{Regex.Escape(w)}")).ToList();
         bool Talks(string text) => words.Any(w => Regex.IsMatch(text, w, RegexOptions.IgnoreCase));
         string Without(string text) => string.Join(" ", Regex.Split(Advisor.ForPick(text), @"(?<=[.!?])\s+(?=[A-Z+\d])").Where(s => !Talks(s)));
+        // Texts about a locked key part are gone, and somebody may still choose the build.
+        var keyless = LockedKeys(build).Count > 0;
+        string Or(string text, string instead) => text == "" && keyless ? instead : text;
         return build with
         {
             Weapons = [.. parts.Where(p => p.Kind == ThingKind.Weapon).Select(p => p.Name)], Items = [.. parts.Where(p => p.Kind == ThingKind.Item).Select(p => p.Name)], Rare = rare,
             Avoid = [.. build.Avoid.Where(a => parts.All(p => p.Name != a))],
-            Idea = Without(build.Idea), Steps = [.. build.Steps.Select(Without).Where(s => s != "")], Play = Without(build.Play), Weak = Without(build.Weak), Check = Without(build.Check),
+            Idea = Or(Without(build.Idea), "What is left of the build until you unlock its main part."), Steps = [.. build.Steps.Select(Without).Where(s => s != "")], Play = Or(Without(build.Play), keyless && Meanwhile(build) is { } other ? $"Play it like {other.Name} until you unlock its main part. {ForPlayer(other).Play}" : ""),
+            Weak = Or(Without(build.Weak), "It misses the part that it is about."), Check = Without(build.Check),
             Why = build.Why?.Where(w => !gone.Contains(w.Key)).Select(w => KeyValuePair.Create(w.Key, Without(w.Value)))
                 // A part that was put in has no written reason, so it brings the one it was picked for.
                 .Concat(swaps.Where(s => s.Instead is not null && s.Why != "").Select(s => KeyValuePair.Create(s.Instead!.Name, s.Why)))

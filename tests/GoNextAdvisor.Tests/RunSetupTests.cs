@@ -147,6 +147,14 @@ public sealed class RunSetupTests
     }
 
     [Fact]
+    public void A_build_without_its_key_part_still_says_how_to_play_it()
+    {
+        // Nothing unlocked but what everybody starts with.
+        var planner = new BuildPlanner(Known, Engine) { Collection = Mine(("unlocks.weapons", ""), ("unlocks.items", ""), ("weapon.variants.owned", "")) };
+        Assert.All(Known.CharacterBuilds.Where(b => planner.LockedKeys(b).Count > 0).Select(planner.ForPlayer), b => Assert.True(b.Idea != "" && b.Play != "" && b.Weak != "", b.Name));
+    }
+
+    [Fact]
     public void A_locked_Curse_leaves_cursed_alone()
     {
         var build = Known.CharacterBuilds.First(b => b.Items.Contains("Curse")) with { Idea = "Open cursed chests. Curse them all." };
