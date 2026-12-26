@@ -94,14 +94,14 @@ public sealed class DarkMatterAdvisor(Knowledge knowledge, UnlockAdvisor unlocks
     });
 
     /// <summary>What the plan has bought so far. It starts with what the player has.</summary>
-    private sealed record State(IReadOnlySet<string> Owned, SingularityLevels? Hole, int Astronomy);
+    private sealed record State(IReadOnlySet<string> Owned, SingularityLevels? Hole, int Astronomy, IReadOnlyList<int> Bank);
     private sealed record Option(DarkBuy Buy, State After);
 
     public DarkAdvice Advise(Collection mine, IReadOnlyDictionary<string, WrittenBuild>? chosen, Goal goal)
     {
         var save = mine.Save;
         var scores = unlocks.Rank(mine, chosen).ToDictionary(t => (t.Kind, t.Name));
-        var state = new State(save.Branches.SelectMany(b => b.Entries).Where(e => Owns(mine, e)).ToHashSet(StringComparer.OrdinalIgnoreCase), save.Singularity, save.Astronomy);
+        var state = new State(save.Branches.SelectMany(b => b.Entries).Where(e => Owns(mine, e)).ToHashSet(StringComparer.OrdinalIgnoreCase), save.Singularity, save.Astronomy, save.Bank);
         var slots = ItemSlots(mine, chosen);
         var plan = new List<DarkBuy>();
         var free = new List<string>();
@@ -181,12 +181,12 @@ public sealed class DarkMatterAdvisor(Knowledge knowledge, UnlockAdvisor unlocks
                 if (state.Owned.Contains(branch.Entries[i]) || TipOf(branch.Entries[i]) is not { Score: > 0 } goal) continue;
                 var path = new List<int>();
                 for (var at = i; at >= 0 && !state.Owned.Contains(branch.Entries[at]); at = ParentOf(at)) path.Insert(0, at);
-                var bank = mine.Save.Bank.ToList();
+                var bank = state.Bank.ToList();
                 var steps = path.Select(at => (branch.Entries[at][2..], Pay(bank, Materials(branch, at)) ? 0 : TreePrice(at, branch.Entries.Count))).ToList();
                 // What lies on the way helps as well.
                 var strength = path.Sum(at => TipOf(branch.Entries[at]) is { } tip ? Strength(tip) : 0);
                 yield return new Option(new DarkBuy(goal.Name, goal.Text, $"{Tree}, branch {branch.Map}", steps.Sum(s => s.Item2), strength, goal.Why.FirstOrDefault() ?? "", steps) { Thing = goal.Thing },
-                    state with { Owned = state.Owned.Concat(path.Select(at => branch.Entries[at])).ToHashSet(StringComparer.OrdinalIgnoreCase) });
+                    state with { Owned = state.Owned.Concat(path.Select(at => branch.Entries[at])).ToHashSet(StringComparer.OrdinalIgnoreCase), Bank = bank });
             }
 
         UnlockTip? TipOf(string entry) => entry[0] == 'p' ? null : scores.GetValueOrDefault((entry[0] == 'w' ? UnlockKind.Weapon : UnlockKind.Item, entry[2..]));

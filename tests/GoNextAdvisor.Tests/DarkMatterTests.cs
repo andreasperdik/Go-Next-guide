@@ -87,6 +87,22 @@ public sealed class DarkMatterTests
     }
 
     [Fact]
+    public void Materials_pay_only_once()
+    {
+        const string two = "Tesseract\ti|Smite\nSynthcity\ti|Gluttony";
+        // Both maps ask for their own materials, so enough of each pays for both.
+        Assert.Equal(2, Advise(Mine(0, AllBought, two, maps: "Tesseract|Synthcity", materials: 100000), Wants("Smite", "Gluttony")).Free.Count);
+        var need = DarkMatterAdvisor.Materials(new TreeBranch("Tesseract", ["i|Smite"]), 0).Max(m => m.Amount);
+        const string same = "Tesseract\ti|Smite\nTesseract\ti|Gluttony";
+        var advice = Advise(Mine(0, AllBought, same, materials: need), Wants("Smite", "Gluttony"));
+        Assert.Single(advice.Free);
+        Assert.NotNull(advice.Next);
+    }
+
+    [Fact]
+    public void A_damaged_tree_does_not_stop_the_app() => Assert.NotNull(Advise(Mine(100, "", "Tesseract\t\ti\ti|Smite\t")));
+
+    [Fact]
     public void Astronomy_counts_only_once_it_is_open()
     {
         Assert.NotEqual("Planetary Alignment", Advise(Mine(0)).Next!.Name);

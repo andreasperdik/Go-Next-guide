@@ -125,7 +125,7 @@ public sealed class UnlockAdvisor(Knowledge knowledge)
             var (name, text) = knowledge.Unlocks.Astronomy[bit];
             // It helps every build in the same way: more cards.
             var cards = name == "Planetary Alignment";
-            tips.Add(new UnlockTip(UnlockKind.Astronomy, name, text, cards ? 0.3 : 0, cards ? ["Five levels give 7 cards instead of 5, whatever the build."] : [], "Buy it once in the Astronomy tab, which opens after you clear all 3 chapters."));
+            tips.Add(new UnlockTip(UnlockKind.Astronomy, name, text, cards ? 0.3 : 0, cards ? ["Five levels give 7 cards instead of 5, whatever the build."] : [], "Buy it once in the Astronomy tab, which opens once you clear chapter 1. The game's text says all 3 chapters, but its code checks only the first."));
         }
         return tips.OrderByDescending(t => t.Score).ThenBy(t => t.Name, StringComparer.Ordinal).ToList();
     }

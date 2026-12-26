@@ -75,13 +75,13 @@ public sealed record SaveData(IReadOnlySet<string> Weapons, IReadOnlySet<string>
                 Singularity = SingularityLevels.Parse(entries.GetValueOrDefault("singularity.v1") ?? ""),
             };
         }
-        catch (Exception e) when (e is JsonException or KeyNotFoundException or InvalidOperationException or FormatException) { return null; }
+        catch (Exception e) when (e is JsonException or KeyNotFoundException or InvalidOperationException or FormatException or ArgumentException) { return null; }
     }
 
     private static double Number(string? text) => double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? number : 0;
 
     private static List<TreeBranch> BranchesOf(string text) =>
-        text.Split('\n').Select(l => l.Trim('\r').Split('\t')).Where(l => l.Length > 1).Select(l => new TreeBranch(l[0], l[1..])).ToList();
+        text.Split('\n').Select(l => l.Trim('\r').Split('\t')).Where(l => l.Length > 1).Select(l => new TreeBranch(l[0], l[1..].Where(e => e.Length > 2).ToList())).ToList();
 
     private static Dictionary<string, string> TreeOf(string text)
     {
