@@ -87,6 +87,9 @@ public sealed record BuildRow(string Key, string Title, string Label, string Lab
     /// <summary>Which variants to equip, or empty.</summary>
     public string Before { get; init; } = "";
     public bool HasBefore => Before != "";
+    /// <summary>What to unlock before the build is worth playing, or empty.</summary>
+    public string Needs { get; init; } = "";
+    public bool HasNeeds => Needs != "";
     public bool Chosen { get; init; }
     public string ChooseText => Chosen ? "Your build" : "Choose this build";
     /// <summary>What the build rests on.</summary>
@@ -197,6 +200,10 @@ public sealed class MainViewModel : INotifyPropertyChanged
     /// <summary>A run is on, and the advisor doesn't know what to aim for.</summary>
     public bool NeedsChoice => HasRun && _advisor.Target is null;
     public bool NoPlan => !HasBuild;
+    /// <summary>The chosen build is about a part that is still locked.</summary>
+    public string KeyMissing { get; private set; } = "";
+    public string KeyMissingTitle { get; private set; } = "";
+    public bool HasKeyMissing => KeyMissing != "";
     /// <summary>What to switch on and off before the run.</summary>
     public SetupModel Setup { get; private set; } = SetupModel.Empty;
     public string RunFacts => _state.Run is { } r ? $"Level {r.Level}   Map {r.MapNumber}   {r.Health}/{r.MaxHealth} HP   {r.Gold:N0} gold   {r.Kills:N0} kills" : Status;
@@ -447,6 +454,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
         // The player decides what a run is for. Without a choice the page asks for one.
         _advisor.Target = ChosenFor(HasRun ? _state.Run!.Character : _planIsChoice ? _userData.Settings.Character : null) is { } chosen ? _planner.ForPlayer(chosen) : null;
+        KeyMissing = !HasRun && _planIsChoice && ChosenFor(_userData.Settings.Character) is { } next ? NeedsOf(next) : "";
+        KeyMissingTitle = HasKeyMissing ? $"{_advisor.Target!.Name} isn't ready for you yet" : "";
+        foreach (var name in new[] { nameof(KeyMissing), nameof(KeyMissingTitle), nameof(HasKeyMissing) }) Changed(name);
         ShowSetup();
 
         Active = EffectLine.Group(_engine.LinksWithin(_build)).OrderBy(l => l.From.Any(f => f.Kind == ThingKind.Player)).ThenByDescending(l => l.To.Count)
@@ -524,7 +534,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             "moveSpeed" => Percent("move speed", p.Value - 1), "luck" => Percent("luck", p.Value), "dashDistanceBonus" => Percent("dash distance", p.Value),
             "extraWeaponLevels" => p.Value > 0 ? $"weapons go {p.Value:0} levels higher" : null, _ => null,
         }).OfType<string>().ToList();
-        var written = _knowledge.CharacterBuilds.Where(b => b.Character == character.Name).Select(WrittenRow).ToList();
+        var written = _knowledge.CharacterBuilds.Where(b => b.Character == character.Name).Select(WrittenRow).OrderBy(r => r.HasNeeds).ToList();
         Shown = new CharacterCard(character.Name, _knowledge.Plans.GetValueOrDefault(character.Name)?.Idea ?? "", perks.Count > 0 ? Capital(string.Join(", ", perks)) : "No stat bonuses",
             _knowledge.StartWeapon(character.Name).Name, Knowledge.TitleCase(character.Passive.Name), character.Passive.Text, Knowledge.TitleCase(character.Active.Name), character.Active.Text,
             EffectLine.Group(_engine.LinksWithin(_knowledge.StartOf(character))).Select(l => new SynergyRow(Capital(l.Tag.Name), l.Text, l.EvidenceLabel != "" ? l.EvidenceLabel : l.Sure ? "Likely" : "Wild idea") { Icons = IconRow.Of(l.From.Concat(l.To)) }).ToList(),
@@ -566,6 +576,12 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     private IReadOnlyList<Thing> Adapted(WrittenBuild build) => _planner.Adapt(_knowledge.Characters[build.Character], PartsOf(build)).Parts;
 
+    /// <summary>A build without the part that it is about is another build, so the player hears what to unlock and what to play until then.</summary>
+    private string NeedsOf(WrittenBuild build) => _planner.LockedKeys(build) is { Count: > 0 } keys && _collection is { } mine
+        ? $"The build is about {string.Join(" and ", keys.Select(k => k.Name))}, and you still have to unlock {(keys.Count == 1 ? "it" : "them")}. {string.Join(" ", keys.Select(mine.HowTo).Distinct())}"
+            + (_planner.Meanwhile(build) is { } other ? $" Until then, play {other.Name}." : "")
+        : "";
+
     private BuildRow WrittenRow(WrittenBuild build)
     {
         var character = _knowledge.Characters[build.Character];
@@ -580,7 +596,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             parts, build.Rare.Select(n => _knowledge.Items[n]).Where(i => Limit?.CanAppear(i, character) != false), build.Stats, own.Why) with
         {
             Source = swaps.Count == 0 ? "Written from the game's texts, not tested." : "Changed to fit what you have unlocked. Nobody has tested this version.", Swaps = notes, Idea = own.Idea, Steps = own.Steps, Play = own.Play, Weak = own.Weak,
-            Avoid = string.Join(" ", own.Avoid.Select(a => own.Why?.GetValueOrDefault(a) is { } reason ? $"{a}: {reason}" : $"{a}.")), Check = own.Check,
+            Avoid = string.Join(" ", own.Avoid.Select(a => own.Why?.GetValueOrDefault(a) is { } reason ? $"{a}: {reason}" : $"{a}.")), Check = own.Check, Needs = NeedsOf(build),
             Before = string.Join(" ", parts.Where(p => p.VariantOf is not null).Select(p => $"Before the run, equip {p.Name} in place of {_knowledge.Weapons[p.VariantOf!].Name}.")),
         };
     }

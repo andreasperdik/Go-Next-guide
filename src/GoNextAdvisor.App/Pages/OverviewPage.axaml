@@ -17,6 +17,15 @@
       <StackPanel Margin="0,0,14,14" Spacing="12">
         <TextBlock Text="{Binding SynergySource}" Classes="quiet" IsVisible="{Binding NoRun}"/>
 
+        <!-- The chosen build is about something that is still locked -->
+        <Border Classes="card" IsVisible="{Binding HasKeyMissing}">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="h2" Text="{Binding KeyMissingTitle}" Margin="0"/>
+            <TextBlock Text="{Binding KeyMissing}"/>
+            <Button Classes="block gold" Content="Choose another build" Click="OnShowBuilds" HorizontalAlignment="Left"/>
+          </StackPanel>
+        </Border>
+
         <!-- Before the run: what to change in the game -->
         <Border Classes="card" IsVisible="{Binding Setup.Any}">
           <StackPanel Spacing="8">
@@ -34,7 +43,7 @@
                           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="0,3">
                             <v:IconSlot Of="{Binding Name}" IsWeapon="{Binding IsWeapon}" Size="40" VerticalAlignment="Top"/>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                              <TextBlock Text="{Binding Name}" Classes="name" Foreground="{Binding Colour}"/>
+                              <TextBlock Text="{Binding Label}" Classes="name" Foreground="{Binding Colour}"/>
                               <TextBlock Text="{Binding Why}"/>
                             </StackPanel>
                           </Grid>
@@ -46,7 +55,7 @@
                         <DataTemplate x:DataType="v:SetupRow">
                           <StackPanel Orientation="Horizontal" Spacing="7" Width="228" Margin="0,0,8,5" ToolTip.Tip="{Binding Why}">
                             <v:IconSlot Of="{Binding Name}" IsWeapon="{Binding IsWeapon}" Size="40"/>
-                            <TextBlock Text="{Binding Name}" Foreground="{Binding Colour}" VerticalAlignment="Center" MaxWidth="178"/>
+                            <TextBlock Text="{Binding Label}" Foreground="{Binding Colour}" VerticalAlignment="Center" MaxWidth="178"/>
                           </StackPanel>
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>

@@ -80,7 +80,8 @@ public sealed class BuildPlanner(Knowledge knowledge, SynergyEngine engine)
         var (parts, swaps) = Adapt(character, [.. build.Weapons.Select(n => knowledge.Weapons.Values.First(w => w.Name == n)), .. build.Items.Select(n => knowledge.Items[n])]);
         var rare = build.Rare.Where(n => Collection?.Has(knowledge.Items[n]) != false).ToList();
         var gone = swaps.Select(s => s.Locked.Name).Concat(build.Rare.Except(rare)).ToList();
-        bool Talks(string text) => gone.Any(g => text.Contains(g, StringComparison.OrdinalIgnoreCase));
+        var words = gone.SelectMany(g => build.Words?.GetValueOrDefault(g) ?? []).Select(w => $@"\b{Regex.Escape(w)}").ToList();
+        bool Talks(string text) => gone.Any(g => text.Contains(g, StringComparison.OrdinalIgnoreCase)) || words.Any(w => Regex.IsMatch(text, w, RegexOptions.IgnoreCase));
         string Without(string text) => string.Join(" ", Regex.Split(Advisor.ForPick(text), @"(?<=[.!?])\s+(?=[A-Z+\d])").Where(s => !Talks(s)));
         return build with
         {
@@ -90,6 +91,17 @@ public sealed class BuildPlanner(Knowledge knowledge, SynergyEngine engine)
             Why = build.Why?.Where(w => !gone.Contains(w.Key)).ToDictionary(w => w.Key, w => Without(w.Value)),
         };
     }
+
+    /// <summary>The parts that the build is about and that the player still has to unlock. Without them it plays like another build.</summary>
+    public IReadOnlyList<Thing> LockedKeys(WrittenBuild build) => Collection is not { } mine ? [] :
+        [.. (build.Key ?? []).Select(PartNamed).Where(p => !mine.Has(p, knowledge.Characters[build.Character]))];
+
+    /// <summary>What to play until a build's key part is unlocked: the build of the same character with the fewest locked parts.</summary>
+    public WrittenBuild? Meanwhile(WrittenBuild build) => knowledge.CharacterBuilds
+        .Where(b => b.Character == build.Character && b.Name != build.Name && LockedKeys(b).Count == 0)
+        .MinBy(b => Adapt(knowledge.Characters[b.Character], [.. b.Weapons.Concat(b.Items).Select(PartNamed)]).Swaps.Count);
+
+    private Thing PartNamed(string name) => knowledge.Items.GetValueOrDefault(name) ?? knowledge.Weapons.Values.First(w => w.Name == name);
 
     private Thing? Closest(Thing locked, IReadOnlyList<Thing> rest, Character character, Collection mine) =>
         (locked.Kind == ThingKind.Weapon ? knowledge.Weapons.Values : knowledge.Items.Values.Where(i => i.Tier <= Math.Max(locked.Tier, LastCommonTier)))

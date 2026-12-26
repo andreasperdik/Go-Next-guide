@@ -5,7 +5,13 @@ namespace GoNextAdvisor.Core.Advice;
 /// <summary>One thing to change in the game's menus before a run.</summary>
 /// <param name="Thing">The item or weapon, or null for an Astronomy modifier.</param>
 /// <param name="On">Switch it on, or off.</param>
-public sealed record Switch(string Name, Thing? Thing, bool On, string Why);
+public sealed record Switch(string Name, Thing? Thing, bool On, string Why)
+{
+    /// <summary>The variant that the player has equipped in its place. Both share the switch.</summary>
+    public string? Worn { get; init; }
+    /// <summary>It works against the build or does nothing in it, so it goes first.</summary>
+    public bool Harms { get; init; }
+}
 
 /// <summary>What to change in the game before a run with one build. Lists only what differs from the player's settings.</summary>
 /// <param name="Equip">Weapon variants to equip, or to take off again.</param>
@@ -27,6 +33,8 @@ public sealed class RunSetupAdvisor(Knowledge knowledge, SynergyEngine engine)
     // A build without these dies, so the best of them stay on even if the build doesn't name them.
     private const int HealingKept = 3, ProtectionKept = 3;
     private static readonly string[] Healing = ["heal"], Protection = ["shield", "armor", "evasion", "maxhp"];
+    // Each switch is a click for the player, so an item that is off must be this much better than one that is on to take its place.
+    private const double WorthSwitching = 0.1;
     // Weapons that hit around the player or right in front, by their texts.
     private static readonly HashSet<string> Close = ["Aura", "Pulse Aura", "Fallout", "Radioactive Dust", "Katana", "Whip", "Drill", "Chainsaw", "Circular Saw", "Claws", "Blood Crescent", "Solar System", "Asteroid Belt", "Burning Forge", "Olympus Fist", "Divine Claw"];
 
@@ -51,36 +59,43 @@ public sealed class RunSetupAdvisor(Knowledge knowledge, SynergyEngine engine)
         // What a part only might bring is no reason to switch something off.
         Conflict? Against(Thing i, IEnumerable<Thing> with) => with.Select(p => engine.FindConflict(p, i)).FirstOrDefault(c => c is not null && (c.Tag is null || c.B.Wants(c.Tag.Id) || c.B.Gives.ContainsKey(c.Tag.Id)));
         bool Harmful(Thing i) => build.Avoid.Contains(i.Name) || Against(i, parts) is not null || engine.MissingNeeds(i, parts.Concat(rare)).Count > 0;
-        var safe = ranked.Where(i => !Harmful(i)).ToList();
+        var safe = ranked.Select(r => r.Thing).Where(i => !Harmful(i)).ToList();
         var alive = safe.Where(i => Healing.Any(i.Gives.ContainsKey)).Take(HealingKept).Concat(safe.Where(i => Protection.Any(i.Gives.ContainsKey)).Take(ProtectionKept)).ToHashSet();
         var keep = items.Concat(rare).Concat(alive).ToHashSet();
         foreach (var tier in unlocked.GroupBy(i => i.Tier))
         {
             var missing = Math.Min(ItemsOn(tier.Key), tier.Count()) - tier.Count(keep.Contains);
-            keep.UnionWith(ranked.Where(i => i.Tier == tier.Key && !keep.Contains(i)).OrderBy(i => Harmful(i) ? 2 : Against(i, alive) is not null ? 1 : 0).Take(Math.Max(0, missing)));
+            keep.UnionWith(ranked.Where(r => r.Thing.Tier == tier.Key && !keep.Contains(r.Thing))
+                .OrderBy(r => Harmful(r.Thing) ? 2 : Against(r.Thing, alive) is not null ? 1 : 0).ThenByDescending(r => r.Pick.Score - (mine.IsOff(r.Thing) ? WorthSwitching : 0))
+                .Select(r => r.Thing).Take(Math.Max(0, missing)));
         }
         var itemChanges = new List<Switch>();
         foreach (var item in unlocked)
         {
             var on = keep.Contains(item);
             if (on != mine.IsOff(item)) { right++; continue; }
-            itemChanges.Add(new(item.Name, item, on, on ? WhyOn(item) : WhyOff(item)));
+            itemChanges.Add(new(item.Name, item, on, on ? WhyOn(item) : WhyOff(item)) { Harms = !on && Harmful(item) });
         }
 
-        // Weapons: a variant shares the switch of its original, and the signature weapon is always on.
+        // Weapons: a variant shares the switch of its original, and the signature weapon always comes up. The game's 8 are
+        // unlocked weapons that are on, so a signature weapon that only comes with the character isn't one of them.
         Thing Original(Thing w) => w.VariantOf is { } key ? knowledge.Weapons[key] : w;
         var signature = knowledge.Weapons[character.StartWeaponType];
         var owned = knowledge.Weapons.Values.Where(w => w.VariantOf is null && mine.Has(w, character)).ToList();
         var wanted = weapons.Select(Original).Append(signature).ToHashSet();
-        foreach (var weapon in Rank(owned.Where(w => !wanted.Contains(w)), CardKind.Weapon, run with { Weapons = [.. run.Weapons.Where(w => w.Name == (weapons.FirstOrDefault(signature.SameSlotAs) ?? signature).Name)] }).Take(Math.Max(0, WeaponsOn - owned.Count(wanted.Contains))).ToList()) wanted.Add(weapon);
+        var counted = owned.Count(w => wanted.Contains(w) && mine.Listed(w) && (w != signature || !mine.IsOff(w)));
+        // None of the others belongs to the build, so the ones that are on already do as well.
+        wanted.UnionWith(Rank(owned.Where(w => !wanted.Contains(w)), CardKind.Weapon, run with { Weapons = [.. run.Weapons.Where(w => w.Name == (weapons.FirstOrDefault(signature.SameSlotAs) ?? signature).Name)] })
+            .Select(r => r.Thing).OrderBy(mine.IsOff).Take(Math.Max(0, WeaponsOn - counted)).ToList());
         var weaponChanges = new List<Switch>();
         foreach (var weapon in owned.Where(w => w != signature))
         {
             var on = wanted.Contains(weapon);
             if (on != mine.IsOff(weapon)) { right++; continue; }
             var part = weapons.FirstOrDefault(weapon.SameSlotAs);
+            var worn = knowledge.Weapons.Values.FirstOrDefault(w => w.VariantOf == weapon.Key && mine.Save.VariantsOn.Contains(w.Key));
             weaponChanges.Add(new(weapon.Name, weapon, on, part is null ? on ? "Not a part of the build, but the game wants 8 weapons on, and this one fits better than the rest." : "Not a part of the build. Off, it can't take the place of a card you need."
-                : part == weapon ? "A weapon of the build." : $"{part.Name} takes its place in level-ups, and they share this switch."));
+                : part == weapon ? "A weapon of the build." : $"{part.Name} takes its place in level-ups, and they share this switch.") { Worn = part is null ? worn?.Name : null });
         }
 
         var equip = new List<Switch>();
@@ -104,11 +119,11 @@ public sealed class RunSetupAdvisor(Knowledge knowledge, SynergyEngine engine)
         return new RunSetup(equip, [.. weaponChanges.OrderByDescending(s => s.On).ThenBy(s => s.Name)], [.. itemChanges.OrderByDescending(s => s.On).ThenBy(s => s.Thing!.Tier).ThenBy(s => s.Name)], astronomy,
             mine.Save.WeaponSlots == weapons.Count ? null : weapons.Count, right);
 
-        List<Thing> Rank(IEnumerable<Thing> things, CardKind kind, Snapshot with)
+        List<(Thing Thing, RankedPick Pick)> Rank(IEnumerable<Thing> things, CardKind kind, Snapshot with)
         {
             var all = things.ToList();
             return advisor.Advise(new Offer(all.Select((t, i) => new OfferedCard(t.Name, t.Description, t.Tier, kind, new Dictionary<string, double>()) { Position = i + 1 }).ToList(), 0, 0) { Kind = ChoiceKind.Vault }, with)
-                .Picks.Select(p => all[p.Position - 1]).ToList();
+                .Picks.Select(p => (all[p.Position - 1], p)).ToList();
         }
         string WhyOn(Thing item) => items.Contains(item) ? "A part of the build." : rare.Contains(item) ? "The build wants it if you're lucky."
             : alive.Contains(item) ? "It keeps you alive, which every build needs." : "It fits better than the others of its rarity, and the game keeps a minimum on.";
@@ -117,7 +132,11 @@ public sealed class RunSetupAdvisor(Knowledge knowledge, SynergyEngine engine)
             if (build.Avoid.Contains(item.Name)) return build.Why?.GetValueOrDefault(item.Name) ?? "The build avoids it.";
             if (Against(item, parts) is { } conflict) return conflict.Explanation;
             if (engine.MissingNeeds(item, parts.Concat(rare)) is { Count: > 0 } needs) return $"It does nothing in this build, because it needs {string.Join(" and ", needs)}.";
-            return $"Others of its rarity do more for this build, and they come up more often without it.";
+            var pick = ranked.First(r => r.Thing == item).Pick;
+            // A player who sees the build's own stat on an item wants to know why it goes.
+            var raises = item.Stats.Where(s => s.Value > 0).Select(s => s.Key).Concat(Growth.Of(item.Name, run, new DamageModel(run))?.Stats ?? []).FirstOrDefault(build.Stats.Contains);
+            return pick.InBuild == BuildRole.Feeds && raises is not null ? $"It raises {Stats.ByKey[raises].Name.ToLowerInvariant()}, which the build wants, but others of its rarity do more for it."
+                : "Others of its rarity do more for this build, and they come up more often without it.";
         }
     }
 

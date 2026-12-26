@@ -40,6 +40,9 @@ public sealed class Collection(Knowledge knowledge, SaveData save)
         _ => true,
     };
 
+    /// <summary>The game's own list of unlocked weapons has it. One that a character brings along may be missing there.</summary>
+    public bool Listed(Thing weapon) => save.Weapons.Contains(weapon.Name) || knowledge.Unlocks.StarterWeapons.Contains(weapon.Name);
+
     /// <summary>A character always has the weapon they start with, also in a variant of it that is owned.</summary>
     public bool Has(Thing thing, Character character) => Has(thing) || (thing.Kind == ThingKind.Weapon
         && (thing.Key == character.StartWeaponType || (thing.VariantOf == character.StartWeaponType && save.Variants.Contains(thing.Key))));

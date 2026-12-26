@@ -75,9 +75,12 @@ public sealed record WrittenPlan(string Character, string Idea, IReadOnlyList<st
 /// <param name="Why">The reason for each weapon, item, rare item and thing to avoid.</param>
 /// <param name="Style">What it feels like to play, in a few words.</param>
 /// <param name="Starter">Its weapons and items need no unlock.</param>
+/// <param name="Key">The parts without which it is another build. The rest can be swapped.</param>
+/// <param name="Words">How the texts speak of a part without its name, such as "lure" for Bait. Each is the start of a word.</param>
 public sealed record WrittenBuild(string Character, string Name, IReadOnlyList<string> Weapons, IReadOnlyList<string> Items, IReadOnlyList<string> Rare, string Idea,
     IReadOnlyList<string> Stats, IReadOnlyList<string> Steps, string Play, string Weak, IReadOnlyList<string> Avoid, string Label, string Check = "", IReadOnlyDictionary<string, string>? Why = null,
-    string Source = "", BuildOnBoard? Board = null, string Style = "", bool Starter = false);
+    string Source = "", BuildOnBoard? Board = null, string Style = "", bool Starter = false,
+    IReadOnlyList<string>? Key = null, IReadOnlyDictionary<string, IReadOnlyList<string>>? Words = null);
 
 /// <param name="StrongRuns">The character's strong runs on the leaderboard.</param>
 /// <param name="AllWeapons">How many of them held every weapon of the build, variants counted.</param>

@@ -51,6 +51,7 @@
           </DockPanel>
           <TextBlock Text="{Binding Source}" IsVisible="{Binding HasSource}" Classes="quiet"/>
           <TextBlock Text="{Binding Idea}" IsVisible="{Binding HasIdea}"/>
+          <TextBlock Text="{Binding Needs}" IsVisible="{Binding HasNeeds}" FontWeight="SemiBold" Foreground="{StaticResource Accent}"/>
           <TextBlock Text="{Binding Before}" IsVisible="{Binding HasBefore}" FontWeight="SemiBold"/>
           <TextBlock Text="{Binding Progress}" IsVisible="{Binding HasProgress}" Foreground="{StaticResource Accent}"/>
           <ItemsControl ItemsSource="{Binding Swaps}" IsVisible="{Binding HasSwaps}">
@@ -175,6 +176,7 @@
                       <ItemsControl ItemsSource="{Binding Items}" ItemsPanel="{StaticResource Wrap}">
                         <ItemsControl.ItemTemplate><DataTemplate x:DataType="v:PartRow"><v:IconSlot Of="{Binding Icon}" Size="40" Margin="0,0,4,4" ToolTip.Tip="{Binding Name}"/></DataTemplate></ItemsControl.ItemTemplate>
                       </ItemsControl>
+                      <TextBlock Text="{Binding Needs}" IsVisible="{Binding HasNeeds}" Foreground="{StaticResource Accent}"/>
                       <TextBlock IsVisible="{Binding HasSwaps}" Classes="quiet small" Text="Some parts were swapped or are switched off for you. See below."/>
                       <Button Classes="block gold" Content="{Binding ChooseText}" IsEnabled="{Binding !Chosen}" Click="OnChooseBuild" HorizontalAlignment="Left"/>
                     </StackPanel>
