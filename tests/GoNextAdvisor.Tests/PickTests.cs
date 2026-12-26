@@ -107,6 +107,28 @@ public class PickTests
     }
 
     [Fact]
+    public void Low_health_without_healing_makes_survival_count_more()
+    {
+        var offer = new Offer([Card(1, "Power", "+10% Damage", 0, CardKind.Stat, new() { ["damage"] = 10 }), Card(2, "Mend", "+0.4 HP Regen", 0, CardKind.Stat, new() { ["regen"] = 0.4 })], 0, 0);
+        var run = Run(Weapon(1, "Shuriken")) with { MaxHealth = 90 };
+        Assert.Equal("Take 1: Power", Advisor.Advise(offer, run with { Health = 90 }).Headline);
+        Assert.Equal("Take 2: Mend", Advisor.Advise(offer, run with { Health = 8 }).Headline);
+        var healing = run with { Health = 8, Stats = new Dictionary<string, double>(run.Stats) { ["lifesteal"] = 0.1 } };
+        Assert.InRange(new DamageModel(healing).Urgency, 1.01, new DamageModel(run with { Health = 8 }).Urgency - 0.5);
+    }
+
+    [Fact]
+    public void Planetary_Alignment_means_take_every_card()
+    {
+        var offer = new Offer([Card(1, "Power", "+10% Damage", 0, CardKind.Stat, new() { ["damage"] = 10 }), Card(2, "Push", "+5% Knockback", 0, CardKind.Stat, new() { ["knockback"] = 5 })], 3, 0) { TakeAll = true };
+        var advice = Advisor.Advise(offer, Run(Weapon(1, "Shuriken")));
+        Assert.Equal("Take all 2 cards", advice.Headline);
+        Assert.EndsWith("Start with 1: Power.", advice.Confidence);
+        // The last one left is a normal pick.
+        Assert.Equal("Take 1: Power", Advisor.Advise(offer with { Cards = [offer.Cards[0]] }, Run(Weapon(1, "Shuriken"))).Headline);
+    }
+
+    [Fact]
     public void Crit_damage_counts_with_the_crit_chance_of_its_own_weapon()
     {
         var model = new DamageModel(Run(Weapon(1, "Shuriken")));

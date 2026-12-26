@@ -37,6 +37,8 @@ public sealed record Offer(IReadOnlyList<OfferedCard> Cards, int Rerolls, int Sk
     public ChoiceKind Kind { get; init; }
     /// <summary>Null if it can't be read.</summary>
     public int? Banishes { get; init; }
+    /// <summary>Every card can be taken, one after the other: every fifth level with Planetary Alignment.</summary>
+    public bool TakeAll { get; init; }
     /// <summary>The game also shows a face-down card. What it hides is not read.</summary>
     public bool HasMysteryCard { get; init; }
 }

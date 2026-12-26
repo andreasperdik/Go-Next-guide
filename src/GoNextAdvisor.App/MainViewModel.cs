@@ -582,7 +582,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private void ShowPick(Snapshot? run)
     {
         // Gold and weapon damage change all the time in a fight, but the game stands still during a choice.
-        var key = run?.Offer is { } o ? $"{_buildKey}|{o.Kind}|{o.Rerolls}|{run.Gold}|{string.Join("|", o.Cards.Select(c => $"{c.Position}{c.Name}{c.Tier}{c.Price}{c.Description}"))}" : "";
+        var key = run?.Offer is { } o ? $"{_buildKey}|{o.Kind}|{o.TakeAll}|{o.Rerolls}|{run.Gold}|{run.Health}/{run.MaxHealth}|{string.Join("|", o.Cards.Select(c => $"{c.Position}{c.Name}{c.Tier}{c.Price}{c.Description}"))}" : "";
         if (key == _offerKey && HasPick == (key != "")) return;
         _offerKey = key;
         HasPick = key != "";
@@ -598,11 +598,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
             // Shown in the game's order, so each number is the one to press.
             var best = advice.SuggestReroll || !advice.TakeOne ? null : advice.Picks[0];
             Picks = advice.Picks.OrderBy(p => p.Position).Select(p => new PickRow($"{p.Position}", p.Name, p.Kind is CardKind.HeldWeapon or CardKind.Pact ? "" : Tiers.Items[p.Tier],
-                p.Kind is CardKind.HeldWeapon or CardKind.Pact ? Brushes.White : Colour(p.Tier), p.Reasons, p.Basis, p == best)
+                p.Kind is CardKind.HeldWeapon or CardKind.Pact ? Brushes.White : Colour(p.Tier), p.Reasons, p.Basis, advice.TakeAll || p == best)
             {
                 IsWeapon = p.Kind is CardKind.Weapon or CardKind.HeldWeapon,
                 Price = p.Price switch { null => "", 0 => "Free", { } gold => $"{gold:N0} gold{(p.TooExpensive ? ", too expensive now" : "")}" },
-                Badge = p == best ? advice.IsGuess ? "Take this (a guess)" : "Take this" : "",
+                Badge = advice.TakeAll ? "Take this" : p == best ? advice.IsGuess ? "Take this (a guess)" : "Take this" : "",
             }).ToList();
         }
         else (PickPlace, PickHeadline, PickConfidence, PickIsGuess, PickExtras, Picks) = ("", "", "", false, "", []);

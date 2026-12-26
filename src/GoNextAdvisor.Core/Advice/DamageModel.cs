@@ -38,6 +38,7 @@ public sealed class DamageModel
         _weaponCritDamage = weapons.Count > 0 ? weapons.Average(w => w.CritDamage) : 0;
         _projectiles = 1 + Stat("projectiles", 0) + (weapons.Count > 0 ? weapons.Average(w => w.ExtraProjectiles) : 0);
         _health = Math.Max(50, run?.MaxHealth ?? 100);
+        Urgency = run is null ? 1 : UrgencyOf(run);
         // XP, gold and luck pay off over the rest of the run.
         _early = Math.Clamp(1 - (run?.Level ?? 1) / 120.0, 0.25, 1);
     }
@@ -57,6 +58,22 @@ public sealed class DamageModel
 
     /// <summary>The crit factor of one weapon, from its own crit chance and crit damage and the player's.</summary>
     public double CritOf(double chance, double damage) => CritFactor(chance + Stat("critchance", 0), StatSheet.BaseCrit + Stat("critdamage", 1) - 1 + damage);
+
+    /// <summary>How much more survival counts now: 1 when healthy, up to 3 near death when nothing brings health back.</summary>
+    public double Urgency { get; }
+
+    /// <summary>The worth of a gain for this goal, with survival weighed by the health that is left.</summary>
+    public double Worth(Gain gain, Goal goal) => (gain with { Defence = gain.Defence * Urgency }).Total(goal);
+
+    private static double UrgencyOf(Snapshot run)
+    {
+        const double fine = 0.6;
+        if (run.MaxHealth <= 0 || run.Health <= 0) return 1;
+        var missing = Math.Clamp(1 - run.Health / (fine * run.MaxHealth), 0, 1);
+        // Healing a quarter of the health within half a minute, or lifesteal, gets the player out of it.
+        var heals = run.Stats.GetValueOrDefault("lifesteal") > 0 || 30 * run.Stats.GetValueOrDefault("regen") >= 0.25 * run.MaxHealth;
+        return 1 + (heals ? 0.8 : 2) * missing;
+    }
 
     /// <summary>Projectiles that the player adds to every weapon.</summary>
     public double ExtraProjectiles => Stat("projectiles", 0);

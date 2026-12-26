@@ -25,6 +25,8 @@ public sealed record PickAdvice(string Headline, IReadOnlyList<RankedPick> Picks
     /// <summary>How sure the advice is, in one line.</summary>
     public string Confidence { get; init; } = "";
     public bool IsGuess { get; init; }
+    /// <summary>The game gives the player every choice, one after the other.</summary>
+    public bool TakeAll { get; init; }
     /// <summary>False if the advice is to leave all of them.</summary>
     public bool TakeOne { get; init; } = true;
 }
@@ -107,7 +109,7 @@ public sealed partial class Advisor(Knowledge knowledge, SynergyEngine engine)
         var counted = item.Conditional.Select(c => c.Tag).ToHashSet();
         var extra = fit.Links.Where(l => !(l.To == item && counted.Contains(l.Tag.Id))).ToList();
         var linkShare = fit.Links.Count == 0 ? 1 : (double)extra.Count / fit.Links.Count;
-        var score = gain.Total(Goal) + linkWeight * (fit.Value > 0 ? fit.Value * linkShare : fit.Value) + 0.01 * item.Tier;
+        var score = model.Worth(gain, Goal) + linkWeight * (fit.Value > 0 ? fit.Value * linkShare : fit.Value) + 0.01 * item.Tier;
         var reasons = Reasons(fit, gain, item.Stats);
         if (feedsGluttony) reasons.Insert(0, "Gluttony gives +6% damage for each different item, and this one is new.");
         return new(item.Name, item.Description, item.Tier, score, reasons.Take(3).ToList(), Basis(fit)) { Guess = item.Stats.Count == 0 && item.Conditional.Count == 0 };

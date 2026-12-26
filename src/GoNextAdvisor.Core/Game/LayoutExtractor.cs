@@ -30,7 +30,7 @@ public static class LayoutExtractor
         ("PowerUpCatalog", "", "Weapons:List`1<WeaponDef>"),
         ("WeaponDef", "", "Type:WeaponType Name:string Description:string"),
         ("LevelUpUI", "", "@Instance:LevelUpUI @IsShowing:bool currentPicks:List`1<PowerUp> rerollCharges:int skipCharges:int " +
-                         "glitchedSlots:HashSet`1<int> _mysteryPick:PowerUp"),
+                         "glitchedSlots:HashSet`1<int> _mysteryPick:PowerUp _alignmentDeal:bool"),
         ("PowerUp", "", "Name:string Description:string Tier:BookTier IsBook:bool IsWeapon:bool IsArmor:bool IsPassive:bool " +
                         "AutoPickStats:int AutoPickAmounts:float[]"),
         ("RankedMode", "", "@Active:bool @Coop:bool @Duel:bool"),

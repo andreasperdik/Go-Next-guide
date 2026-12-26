@@ -217,7 +217,7 @@ public sealed class GameReader(IMemorySource source, ulong gameAssembly, GameLay
         if (!Bool("LevelUpUI", "IsShowing") || cards.Count == 0) return null;
         return new Offer(cards, Int(ui, "LevelUpUI", "rerollCharges"), Int(ui, "LevelUpUI", "skipCharges"))
         {
-            Banishes = Banishes(), HasMysteryCard = _memory.Pointer(ui + Field("LevelUpUI", "_mysteryPick")) != 0,
+            TakeAll = Flag(ui, "LevelUpUI", "_alignmentDeal"), Banishes = Banishes(), HasMysteryCard = _memory.Pointer(ui + Field("LevelUpUI", "_mysteryPick")) != 0,
         };
     }
 

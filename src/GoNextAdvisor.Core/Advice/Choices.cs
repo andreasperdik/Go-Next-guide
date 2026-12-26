@@ -21,7 +21,7 @@ public sealed partial class Advisor
     {
         var build = BuildOf(run);
         var model = new DamageModel(run);
-        return Conclude(offer.Cards.Select(card =>
+        var advice = Conclude(offer.Cards.Select(card =>
         {
             var pick = card.Kind switch
             {
@@ -55,7 +55,7 @@ public sealed partial class Advisor
         var thing = new Thing { Key = "@card", Name = "This card", Kind = ThingKind.Card, Tier = card.Tier };
         foreach (var stat in amounts.Where(a => a.Value > 0 && StatTags.ContainsKey(a.Key))) knowledge.AddGives(thing.Gives, StatTags[stat.Key]);
         var fit = engine.FitFor(thing, build);
-        var score = (gain + new Gain(0, -0.5 * harder, 0)).Total(Goal) + LiveLink * Math.Min(2, fit.Value) + RandomStat * random;
+        var score = model.Worth(gain + new Gain(0, -0.5 * harder, 0), Goal) + LiveLink * Math.Min(2, fit.Value) + RandomStat * random;
 
         var reasons = new List<string>();
         if (WorthOf(amounts, gain) is { } worth) reasons.Add(worth);
@@ -225,7 +225,7 @@ public sealed partial class Advisor
         if (reasons is [NothingYet]) reasons = [unmeasured ? "Its effect can't be put into a number, so its rarity counts." : "Its bonus works part of the time, whatever else you hold."];
         if (item.Key == HalvesHealth)
         {
-            pick = pick with { Score = pick.Score + model.Of("maxhp", -0.5 * model.MaxHealth).Total(Goal) };
+            pick = pick with { Score = pick.Score + model.Worth(model.Of("maxhp", -0.5 * model.MaxHealth), Goal) };
             reasons.Insert(0, "It doubles your damage but halves your max HP.");
         }
         // A revive is gone once it has worked, so what runs held at their end says nothing about it.
@@ -253,7 +253,7 @@ public sealed partial class Advisor
         var known = card.Pact is { Up: not null, Down: not null };
         var reasons = new List<string> { $"{card.Name}: {EffectOf(plus)}.", $"{card.Description}: {EffectOf(minus)}." };
         if (!known) reasons.Add("The advisor can't value one of the two stats.");
-        return new(card.Name, card.Description, card.Tier, (plus + minus).Total(Goal) - (known ? 0 : 0.03), reasons, "The game's pact amounts, their worth is our estimate") { Guess = !known };
+        return new(card.Name, card.Description, card.Tier, model.Worth(plus + minus, Goal) - (known ? 0 : 0.03), reasons, "The game's pact amounts, their worth is our estimate") { Guess = !known };
     }
 
     private static RankedPick ScoreAnvil(OfferedCard card, Snapshot run)
@@ -271,6 +271,8 @@ public sealed partial class Advisor
         var ranked = picks.OrderBy(p => p.TooExpensive).ThenByDescending(p => p.Score).ThenBy(p => p.Position).ToList();
         if (ranked.Count == 0) return new("Nothing to compare", ranked, false) { TakeOne = false };
         var best = ranked[0];
+        if (offer.TakeAll && ranked.Count > 1)
+            return new($"Take all {ranked.Count} cards", ranked, false) { TakeAll = true, Confidence = $"Planetary Alignment gives you every card on this level. Start with {best.Position}: {best.Name}." };
         // The game numbers its choices, so the number says which one to press.
         var name = best.Position > 0 ? $"{best.Position}: {best.Name}" : best.Name;
         PickAdvice Take(string text) => new(text, ranked, false);
