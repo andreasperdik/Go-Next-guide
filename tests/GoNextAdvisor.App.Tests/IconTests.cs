@@ -21,6 +21,7 @@ public sealed class IconTests
         // The crafting ingredient called Mushroom is not the weapon.
         Assert.Single(pictures["mushroom"]);
         Assert.Contains((IconKind.Stat, "critdamage"), keys);
+        Assert.Equal(9, icons.Count(i => i.Key.Item1 == IconKind.Stat && known.Unlocks.Astronomy.Any(a => GameIcons.FileOf(a.Name) == i.Key.Item2)));
     }
 
     [Fact]

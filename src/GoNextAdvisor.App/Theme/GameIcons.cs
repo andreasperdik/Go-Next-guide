@@ -12,6 +12,7 @@ using Microsoft.Win32;
 
 namespace GoNextAdvisor.App;
 
+/// <summary>Stat is also for Astronomy modifiers. Their names don't clash.</summary>
 public enum IconKind { Item, Weapon, Stat }
 
 /// <param name="Rgba">4 bytes per pixel, straight alpha, top row first.</param>
@@ -29,11 +30,12 @@ public static class GameIcons
     // The icons are 32 to 64 pixels wide, and the ones for stats 500.
     private const int LargestIcon = 512, StatSize = 64;
 
-    // The game's file names for stats that its cards call something else.
+    // The game's file names for stats and Astronomy modifiers that it shows under another name.
     private static readonly Dictionary<string, string> StatFiles = new()
     {
         ["projectilecount"] = "projectiles", ["elitedamage"] = "vselites", ["damagevselites"] = "vselites", ["extramaxhp"] = "maxhp",
         ["extrajumps"] = "jump", ["jumps"] = "jump", ["extrajump"] = "jump", ["movementspeed"] = "movespeed", ["xp"] = "xpgain", ["gold"] = "goldgain",
+        ["hubbleexpansion"] = "hubble", ["lagrangepoint"] = "lagrange", ["planetaryalignment"] = "alignment", ["cosmicrays"] = "cosmicray",
     };
 
     private static Dictionary<(IconKind, string), Bitmap> _icons = [];
@@ -47,8 +49,10 @@ public static class GameIcons
     public static Bitmap? Find(IconKind kind, string name)
     {
         var key = Normalize(name);
-        return _icons.GetValueOrDefault((kind, key)) ?? (kind == IconKind.Stat && StatFiles.TryGetValue(key, out var file) ? _icons.GetValueOrDefault((kind, file)) : null);
+        return _icons.GetValueOrDefault((kind, kind == IconKind.Stat ? FileOf(name) : key));
     }
+
+    internal static string FileOf(string stat) => StatFiles.GetValueOrDefault(Normalize(stat), Normalize(stat));
 
     /// <summary>Reads the icons in the background. Without them, the window shows names.</summary>
     public static Task Load(string? gameFolder = null) => Task.Run(() =>
@@ -94,6 +98,7 @@ public static class GameIcons
     {
         var bundles = Path.Combine(gameFolder, "Go Next_Data", "StreamingAssets", "aa", "StandaloneWindows64");
         return ReadBundle(bundles, "items_assets_all_*.bundle", _ => IconKind.Item)
+            .Concat(ReadBundle(bundles, "astronomy_assets_all_*.bundle", _ => IconKind.Stat))
             .Concat(ReadBundle(bundles, "recapicons_assets_all_*.bundle", _ => IconKind.Stat))
             .Concat(ReadBundle(bundles, "defaultlocalgroup_assets_all_*.bundle", path => path.Contains("/reward/") ? IconKind.Stat : path == "" ? IconKind.Weapon : null));
     }

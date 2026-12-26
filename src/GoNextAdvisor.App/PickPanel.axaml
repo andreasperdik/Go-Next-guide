@@ -26,7 +26,7 @@
         <TextBlock DockPanel.Dock="Right" Text="{Binding PickExtras}" Classes="quiet num" VerticalAlignment="Top" Margin="14,0,0,0"/>
         <StackPanel>
           <TextBlock Text="{Binding PickPlace}" Classes="quiet"/>
-          <TextBlock Text="{Binding PickHeadline}" FontSize="30" FontWeight="Bold" Foreground="{StaticResource Accent}"/>
+          <TextBlock Text="{Binding PickHeadline}" FontFamily="{StaticResource Pixel}" FontSize="36" Foreground="{StaticResource Accent}"/>
           <TextBlock Text="{Binding PickConfidence}" FontWeight="SemiBold"/>
         </StackPanel>
       </DockPanel>
@@ -38,7 +38,10 @@
               <Border Classes="choice" Classes.best="{Binding Best}">
                 <StackPanel Spacing="4">
                   <Border Classes="badge" IsVisible="{Binding Best}"><TextBlock Text="{Binding Badge}" Foreground="#17110F" FontWeight="Bold"/></Border>
-                  <TextBlock FontSize="18" FontWeight="SemiBold" Foreground="{Binding Colour}"><Run Text="{Binding Place, Mode=OneTime}"/><Run Text=". "/><Run Text="{Binding Name, Mode=OneTime}"/></TextBlock>
+                  <WrapPanel>
+                  <v:IconSlot Of="{Binding Name}" IsWeapon="{Binding IsWeapon}" Frame="{Binding Colour}" Size="68" Margin="0,0,12,0"/>
+                  <TextBlock Classes="big" FontSize="24" LineHeight="24" VerticalAlignment="Center" Foreground="{Binding Colour}"><Run Text="{Binding Place, Mode=OneTime}"/><Run Text=". "/><Run Text="{Binding Name, Mode=OneTime}"/></TextBlock>
+                  </WrapPanel>
                   <TextBlock Text="{Binding Price}" IsVisible="{Binding HasPrice}" Classes="num" FontWeight="SemiBold"/>
                   <ItemsControl ItemsSource="{Binding Reasons}">
                     <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" Margin="0,1"/></DataTemplate></ItemsControl.ItemTemplate>

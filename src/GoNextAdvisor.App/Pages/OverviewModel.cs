@@ -5,12 +5,12 @@ using GoNextAdvisor.Core.Game;
 namespace GoNextAdvisor.App;
 
 /// <summary>One thing to do next, at the top of the page.</summary>
-public sealed record NextRow(string Label, string Name, string Why, IBrush Colour, bool IsWeapon = false);
-/// <param name="Icon">The item, weapon or stat to show, or empty.</param>
-public sealed record ProblemRow(string Icon, bool IsWeapon, string Title, string Text)
+public sealed record NextRow(string Label, string Name, string Why, IBrush Colour, bool IsWeapon = false)
 {
-    public bool HasIcon => Icon != "";
+    /// <summary>What to draw next to the name. By default that is the thing itself.</summary>
+    public IReadOnlyList<IconRow> Icons { get; init; } = [new(Name, IsWeapon)];
 }
+public sealed record ProblemRow(string Title, string Text, IReadOnlyList<IconRow> Icons);
 /// <summary>A part of the closest written build.</summary>
 public sealed record TargetPart(string Name, bool IsWeapon, bool Missing, IBrush Colour, string Tip);
 public sealed record RaiseRow(string Place, string Name, string Now, string Worth, string Why)
@@ -43,19 +43,22 @@ public sealed record OverviewModel(IReadOnlyList<NextRow> Next, IReadOnlyList<Ra
         IBrush ColourOf(RankedPick pick) => colour(new Thing { Key = pick.Name, Name = pick.Name, Kind = ThingKind.Item, Tier = pick.Tier });
         TargetPart Part(Thing t, bool missing) => new(t.Name, t.Kind == ThingKind.Weapon, missing, missing ? colour(t) : Brushes.Gray,
             string.Join("\n\n", new[] { missing ? $"{t.Name}, missing" : $"{t.Name}, you have it", review.Target?.Why?.GetValueOrDefault(t.Name), t.Description }.Where(x => !string.IsNullOrEmpty(x))));
-        string IconOf(Thing? t) => t is { Kind: ThingKind.Item or ThingKind.Weapon } ? t.Name : "";
 
-        var problems = review.Idle.Select(i => new ProblemRow(IconOf(i.Thing), i.Thing.Kind == ThingKind.Weapon, i.Thing.Name,
-                $"Does nothing yet. It needs {string.Join(" and ", i.Needs)}." + (i.Fix is null ? "" : $" {i.Fix.Name} would switch it on.")))
-            .Concat(review.Conflicts.Select(c => new ProblemRow(IconOf(c.A), c.A.Kind == ThingKind.Weapon, $"{c.A.Name} and {c.B.Name}", c.Explanation)))
-            .Concat(review.Gaps.Select(g => new ProblemRow(IconOf(g.Fix), false, g.Title, g.Fix is null ? g.Text : $"{g.Text} {g.Fix.Name} would help."))).ToList();
+        // A weapon and its variant share a slot, but they are not the same weapon, so the page names the one that is held.
+        string? InPlaceOf(Thing part) => part.Kind != ThingKind.Weapon || run.Weapons.Any(w => w.Name == part.Name) ? null
+            : run.Weapons.FirstOrDefault(w => w.Type == (part.VariantOf ?? part.Key) || w.Type == part.Key)?.Name;
+
+        var problems = review.Idle.Select(i => new ProblemRow(i.Thing.Name,
+                $"Does nothing yet. It needs {string.Join(" and ", i.Needs)}." + (i.Fix is null ? "" : $" {i.Fix.Name} would switch it on."), IconRow.Of([i.Thing])))
+            .Concat(review.Conflicts.Select(c => new ProblemRow($"{c.A.Name} and {c.B.Name}", c.Explanation, IconRow.Of([c.A, c.B]))))
+            .Concat(review.Gaps.Select(g => new ProblemRow(g.Title, g.Fix is null ? g.Text : $"{g.Text} {g.Fix.Name} would help.", g.Fix is null ? [] : IconRow.Of([g.Fix])))).ToList();
 
         var next = new List<NextRow>();
         if (review.Raise.FirstOrDefault() is { } stat) next.Add(new("Raise first", stat.Stat.Name, stat.Worth, Brushes.White));
         // Belonging to a written build is the weakest reason, because those builds are not proven.
         if (review.Items.FirstOrDefault() is { } item) next.Add(new("Look for", item.Name, item.Reasons.FirstOrDefault(r => !r.StartsWith("It is part of", StringComparison.Ordinal)) ?? item.Reasons[0], ColourOf(item)));
         if (review.Weapon is { } weapon) next.Add(new(weapon.IsNew ? "Get a second weapon" : "Level first", weapon.Name, weapon.Why, Brushes.White, true));
-        if (problems.FirstOrDefault() is { } problem) next.Add(new("Fix", problem.Title, problem.Text, bad, problem.IsWeapon));
+        if (problems.FirstOrDefault() is { } problem) next.Add(new("Fix", problem.Title, problem.Text, bad) { Icons = problem.Icons });
 
         return new OverviewModel(next,
             review.Raise.Select((r, i) => new RaiseRow($"{i + 1}", r.Stat.Name, Now(r.Stat), r.Worth, r.Why)).ToList(),
@@ -63,7 +66,8 @@ public sealed record OverviewModel(IReadOnlyList<NextRow> Next, IReadOnlyList<Ra
             review.Items.Select((p, i) => new LookForRow($"{i + 1}", p.Name, ColourOf(p), string.Join(" ", p.Reasons.Take(2)),
                 run.Items.FirstOrDefault(h => h.Name == p.Name)?.Count is { } count ? $"You hold {count}" : "", p.Description)).ToList(),
             problems, review.Target?.Name ?? "", review.Target is null ? "" : review.Progress.Need.Count == 0 ? "You have every part." : $"You have {review.Progress.Have.Count} of {review.TargetParts.Count} parts. Missing: {string.Join(", ", review.Progress.Need.Select(t => t.Name))}.", targetSource,
-            [.. review.Progress.Need.Select(t => Part(t, true)), .. review.Progress.Have.Select(t => Part(t, false))]);
+            [.. review.Progress.Need.Select(t => Part(t, true)), .. review.Progress.Have.Select(t => InPlaceOf(t) is { } held
+                ? new TargetPart(held, true, false, Brushes.White, $"You hold {held}. The build has {t.Name}, another version of the same weapon.") : Part(t, false))]);
     }
 
     private static string InSentence(string stat) => stat.StartsWith("HP", StringComparison.Ordinal) || stat.StartsWith("XP", StringComparison.Ordinal) ? stat : stat.ToLowerInvariant();

@@ -2,6 +2,11 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="using:GoNextAdvisor.App"
              x:Class="GoNextAdvisor.App.OverviewPage" x:DataType="v:MainViewModel">
+  <UserControl.Resources>
+    <ItemsPanelTemplate x:Key="Wrap"><WrapPanel/></ItemsPanelTemplate>
+    <DataTemplate x:Key="SmallIcon" x:DataType="v:IconRow"><v:IconSlot Of="{Binding Name}" IsWeapon="{Binding IsWeapon}" Size="40" Margin="0,0,4,4" ToolTip.Tip="{Binding Name}"/></DataTemplate>
+  </UserControl.Resources>
+
   <Panel>
     <TextBlock IsVisible="{Binding !HasBuild}" Classes="quiet" MaxWidth="460" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
                Text="Your whole build and what to do next appear here once a solo run is loaded. Until then, you can plan a build in the library."/>
@@ -18,7 +23,7 @@
                 <StackPanel Spacing="6">
                   <TextBlock Text="{Binding Label}" Classes="caution name"/>
                   <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-                    <v:IconSlot Of="{Binding Name}" IsWeapon="{Binding IsWeapon}" Size="40"/>
+                    <ItemsControl ItemsSource="{Binding Icons}" ItemTemplate="{StaticResource SmallIcon}"/>
                     <TextBlock Grid.Column="1" Text="{Binding Name}" Foreground="{Binding Colour}" Classes="h1" VerticalAlignment="Center"/>
                   </Grid>
                   <TextBlock Text="{Binding Why}"/>
@@ -105,7 +110,7 @@
                   <DataTemplate x:DataType="v:ProblemRow">
                     <Border Classes="row">
                       <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-                        <v:IconSlot Of="{Binding Icon}" IsWeapon="{Binding IsWeapon}" IsVisible="{Binding HasIcon}" Size="40" VerticalAlignment="Top"/>
+                        <ItemsControl ItemsSource="{Binding Icons}" ItemTemplate="{StaticResource SmallIcon}" MinWidth="44"/>
                         <StackPanel Grid.Column="1">
                           <TextBlock Text="{Binding Title}" Classes="name" Foreground="{StaticResource Bad}"/>
                           <TextBlock Text="{Binding Text}"/>
@@ -172,6 +177,7 @@
                           <TextBlock DockPanel.Dock="Right" Text="{Binding Label}" Classes="quiet small" Margin="10,2,0,0"/>
                           <TextBlock Text="{Binding Effect}" Classes="name"/>
                         </DockPanel>
+                        <ItemsControl ItemsSource="{Binding Icons}" ItemTemplate="{StaticResource SmallIcon}" ItemsPanel="{StaticResource Wrap}" Margin="0,4,0,0"/>
                         <TextBlock Text="{Binding Text}"/>
                       </StackPanel>
                     </Border>

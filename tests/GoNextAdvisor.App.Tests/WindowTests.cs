@@ -66,6 +66,15 @@ public sealed class WindowTests : IDisposable
     }
 
     [Fact]
+    public void The_closest_build_names_the_version_of_a_weapon_that_is_held()
+    {
+        var model = Model();
+        model.Show(new MonitorState("Live", Run()));
+        Assert.Contains(model.Overview.Parts, p => p is { Name: "Judgment Arrow", Missing: false } && p.Tip.Contains("Sword of Damocles"));
+        Assert.DoesNotContain(model.Overview.Parts, p => p.Name == "Sword of Damocles");
+    }
+
+    [Fact]
     public void Only_changes_are_highlighted_and_only_for_a_while()
     {
         var model = Model();
@@ -159,7 +168,15 @@ public sealed class WindowTests : IDisposable
 
     /// <summary>Draws every page. Set SCREENSHOTS to a folder to keep the pictures.</summary>
     [Fact]
-    public async Task Every_page_draws() => await Session.Dispatch(() =>
+    public async Task Every_page_draws()
+    {
+        // With GONEXT_FOLDER set, the pictures show the game's icons.
+        if (Environment.GetEnvironmentVariable("GONEXT_FOLDER") is { Length: > 0 } game)
+            await Session.Dispatch(async () => { await GameIcons.Load(game); return true; }, CancellationToken.None);
+        await Session.Dispatch(DrawEveryPage, CancellationToken.None);
+    }
+
+    private bool DrawEveryPage()
     {
         var model = Model();
         var window = new MainWindow { DataContext = model, Width = 1080, Height = 780 };
@@ -197,7 +214,7 @@ public sealed class WindowTests : IDisposable
         Draw(window, "7-unknown");
         window.Close();
         return true;
-    }, CancellationToken.None);
+    }
 
     private static void Draw(MainWindow window, string name)
     {

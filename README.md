@@ -13,7 +13,7 @@ It only reads. The app opens the game with the rights to read and to query (`PRO
 - **Builds:** the written build closest to your run with what is missing, and entire builds the app invents: character, 3 or 4 weapons, items, stat cards in order, how the parts feed each other, and the weak point. Each has a label, such as Likely or Wild idea.
 - **Characters:** passive, active, start weapon, what top players of the week hold, and entire builds for all 26 characters.
 - **Unlocks:** what to unlock next and why, and what you own but don't use. Builds use only what you have unlocked, unless you switch that off on the Builds page.
-- **Library:** all items and weapons, with search. With no run loaded, tick items to plan a build.
+- **Library:** all items and weapons as icons, with search and details beside them. With no run loaded, tick items to plan a build.
 
 ## Build
 
@@ -26,7 +26,7 @@ dotnet publish src/GoNextAdvisor.App -c Release -r win-x64 --self-contained -p:P
 dotnet publish src/GoNextAdvisor.ReadingTest -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o publish
 ```
 
-Set `GONEXT_FOLDER` to the game's folder to also test against the installed game files. Never commit those files.
+Set `GONEXT_FOLDER` to the game's folder to also test against the installed game files, and `SCREENSHOTS` to a folder to keep pictures of every page. Never commit those files.
 
 ## How it works
 
@@ -39,6 +39,8 @@ Set `GONEXT_FOLDER` to the game's folder to also test against the installed game
 | Written advice | `Core/Data/character-synergies.json`, `character-builds.json` | Pairs and entire builds with reasons, written from the game's texts. A written pair replaces a computed link. |
 | Top players | `Core/Data/leaderboard-builds.json` | What strong solo runs held at their end, from the public leaderboard, without player names. Read it again with `python tools/leaderboard_builds.py <folder>`. Weapon picks and invented builds lean on it. See [docs/leaderboard-builds.md](docs/leaderboard-builds.md). |
 | Unlocks | `Core/Game/SaveFile.cs`, `Core/Advice/Unlocks.cs`, `Core/Data/unlocks.json` | Reads the game's `progress.json` and keeps only unlocks, switched-off parts and runs per character. Never put a real progress file in this repository. |
+| Look | `App/App.axaml`, `App/Theme/` | The colors, fonts and blocks of Andreas's trainer. `IconSlot` shows an item, weapon, variant or stat by its name. |
+| Icons | `App/Theme/GameIcons.cs` | Reads the icons from the installed game at each start. They are the game maker's art, so **never commit them**. Without the game, names stand in. |
 | Evidence | `Core/Data/evidence.json` | What the game's code or finished runs say about a pair. See [SYNERGY-TESTS.md](SYNERGY-TESTS.md). |
 | Combo finder | `Core/Advice/SynergyEngine.cs` | Links effects into synergies and finds conflicts and unmet needs. |
 | Build planner | `Core/Advice/BuildPlanner.cs` | Invents entire builds, also around what you hold. |
