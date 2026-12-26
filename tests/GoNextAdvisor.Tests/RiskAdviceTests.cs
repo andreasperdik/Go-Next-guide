@@ -51,6 +51,40 @@ public class RiskAdviceTests
     public void Boss_health_matches_the_bars_of_a_live_run(double boss, double clock, double difficulty, double seen) =>
         Assert.Equal(1, BossWaves.Health(1, clock, difficulty, boss) / seen, 0.005);
 
+    [Theory]
+    [InlineData(180, 0.63, 576922)]
+    [InlineData(420, 0.81, 1051113)]
+    public void Boss_health_matches_on_the_second_map(double clock, double difficulty, double seen) =>
+        Assert.Equal(1, BossWaves.Health(2, clock, difficulty, 350) / seen, 0.005);
+
+    [Fact]
+    public void A_boss_fight_shows_strength_that_weak_monsters_hide()
+    {
+        // 600,000 health in 10 seconds on the first map, then a new map where the monsters have little health to lose.
+        var risk = new RiskAdvisor(_advisor);
+        BossBar[] Two(double left) => [new("King", left, 300_000, false), new("King", left, 300_000, false)];
+        RiskAdvice At(int map, double t, double total, params BossBar[] bosses) => risk.Look(Run(t, total, map) with { Kills = 3000, Difficulty = 0.5, Bosses = bosses });
+        for (var t = 780; t < 790; t++) At(1, t, 5_000_000, Two(300_000 - 30_000 * (t - 780)));
+        At(1, 790, 5_600_000);
+        RiskAdvice? advice = null;
+        for (var t = 60; t <= 115; t += 5) advice = At(2, t, 5_600_000 + 1000 * t);
+        Assert.True(advice!.Difficulty is { Yes: true, Guess: true });
+
+        // A fight that the player left says nothing, and neither does one of another run.
+        var left = new RiskAdvisor(_advisor);
+        for (var t = 780; t < 790; t++) left.Look(Run(t, 5_000_000) with { Bosses = Two(300_000 - 30_000 * (t - 780)) });
+        for (var t = 60; t <= 115; t += 5) advice = left.Look(Run(t, 5_600_000 + 1000 * t, 2) with { Difficulty = 0.5, Bosses = [] });
+        Assert.False(advice.Difficulty!.Yes);
+        // Neither does a boss whose bar goes away without a scratch.
+        var far = new RiskAdvisor(_advisor);
+        for (var t = 780; t < 790; t++) far.Look(Run(t, 5_000_000) with { Bosses = Two(300_000) });
+        far.Look(Run(790, 5_000_000) with { Bosses = [] });
+        for (var t = 60; t <= 115; t += 5) advice = far.Look(Run(t, 5_600_000 + 1000 * t, 2) with { Difficulty = 0.5, Bosses = [] });
+        Assert.False(advice.Difficulty!.Yes);
+        for (var t = 60; t <= 115; t += 5) advice = risk.Look(Run(t, 1000 * t, 2) with { RunId = 9, Difficulty = 0.5, Bosses = [] });
+        Assert.False(advice.Difficulty!.Yes);
+    }
+
     [Fact]
     public void From_ten_minutes_on_one_boss_is_the_superboss()
     {

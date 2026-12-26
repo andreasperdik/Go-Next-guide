@@ -33,16 +33,22 @@ public sealed class RiskAdvisor(Advisor advisor)
     private const double Loading = 5;
 
     private readonly DamageRate _rate = new();
+    private readonly BossFights _fights = new();
     private (int Run, int Map, double Wave) _last;
     private bool? _skull, _harder;
 
     public RiskAdvice Look(Snapshot run)
     {
         var (damage, measured) = _rate.Add(run, advisor.RunMinutes);
+        _fights.Add(run);
         // In its first moments a new map still has the wrong difficulty.
-        if (run.MapSeconds is not { } clock || clock < Loading || damage is not > 0) return new(null, null);
+        if (run.MapSeconds is not { } clock || clock < Loading) return new(null, null);
 
         var wave = BossWaves.Next(clock);
+        var expected = (damage ?? 0) * Math.Pow(BossWaves.DamageGrowth(run.MapNumber, clock), (wave - clock) / 60);
+        // Weak monsters hide how strong the player is, and an old fight does too, so the higher number counts.
+        if (_fights.Expected(run.MapNumber, wave, out var here) is { } fight && fight > expected) (expected, measured) = (fight, here);
+        if (expected <= 0) return new(null, null);
         // A new wave is a new question.
         if (_last != (run.RunId, run.MapNumber, wave)) (_last, _skull, _harder) = ((run.RunId, run.MapNumber, wave), null, null);
 
@@ -52,7 +58,6 @@ public sealed class RiskAdvisor(Advisor advisor)
         if (ownRules) return new(null, null);
 
         var hurt = new DamageModel(run).Urgency >= LowHealth;
-        var expected = damage.Value * Math.Pow(BossWaves.DamageGrowth(run.MapNumber, clock), (wave - clock) / 60);
         double SecondsFor(int bosses, double difficulty) => BossWaves.WaveHealth(run.MapNumber, wave, difficulty, bosses) / expected;
         var now = run.Difficulty ?? 0;
         var bosses = 1 + (run.BonusBosses ?? run.BossSkulls?.Used ?? 0);

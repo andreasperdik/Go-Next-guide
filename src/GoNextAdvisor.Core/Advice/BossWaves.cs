@@ -51,6 +51,55 @@ internal static class BossWaves
     public static double DamageGrowth(int map, double clock) => map > 1 ? 1.3 : clock < First ? 2.8 : clock < 360 ? 1.7 : 1.5;
 }
 
+/// <summary>
+/// Measures how fast the player's last boss fight went. The game counts only the health that a hit really takes away,
+/// so against weak monsters, as at the start of a map, the damage per second is far below what the player can do.
+/// Bosses have enough health to show it, and the player keeps that strength on the next map.
+/// </summary>
+internal sealed class BossFights
+{
+    private readonly Dictionary<(string Name, double MaxHealth), int> _seen = [];
+    private (int Run, int Map, double Clock)? _start;
+    // What the bosses had lost before the first read, what they have left, and when that was read.
+    private double _before, _left, _until;
+    private (int Run, int Map, double Clock, double PerSecond)? _last;
+
+    public void Add(Snapshot run)
+    {
+        if (_last is { } l && l.Run != run.RunId) _last = null;
+        if (run.MapSeconds is not { } clock || run.Bosses is not { } bosses) return;
+        // Leaving the map ends a fight without a win.
+        if (_start is { } s && (s.Run != run.RunId || s.Map != run.MapNumber || clock < s.Clock)) Forget();
+        if (bosses.Count > 0)
+        {
+            if (_start is null) (_start, _before) = ((run.RunId, run.MapNumber, clock), bosses.Sum(b => b.MaxHealth - b.Health));
+            (_left, _until) = (bosses.Sum(b => b.Health), clock);
+            foreach (var kind in bosses.GroupBy(b => (b.Name, b.MaxHealth))) _seen[kind.Key] = Math.Max(_seen.GetValueOrDefault(kind.Key), kind.Count());
+        }
+        else if (_start is { } start)
+        {
+            // Only what was seen counts. A bar can also go away because its boss is too far off.
+            var done = _seen.Sum(b => b.Key.MaxHealth * b.Value) - _before - _left;
+            if (done > 0 && _until > start.Clock) _last = (run.RunId, run.MapNumber, _until, done / (_until - start.Clock));
+            Forget();
+        }
+    }
+
+    /// <summary>The damage per second against bosses to expect at this time of the map, or null before the first fight of the run.</summary>
+    /// <param name="here">The fight was on this map. If not, the player is taken to be no stronger than then.</param>
+    public double? Expected(int map, double at, out bool here)
+    {
+        here = _last?.Map == map;
+        return _last is not { } last ? null : last.PerSecond * (here ? Math.Pow(BossWaves.DamageGrowth(map, last.Clock), Math.Max(0, at - last.Clock) / 60) : 1);
+    }
+
+    private void Forget()
+    {
+        _start = null;
+        _seen.Clear();
+    }
+}
+
 /// <summary>Works out the damage per second from one read to the next. It starts again on each map, because the monsters and the clock start again there.</summary>
 internal sealed class DamageRate
 {
