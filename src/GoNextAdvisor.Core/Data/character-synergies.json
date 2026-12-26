@@ -304,6 +304,28 @@
    "why": "Lock On lasts a fixed 6 s, so more attack speed means more guaranteed crits in it."
   },
   {
+   "a": "Agent Bald active",
+   "b": "9mm",
+   "works": true,
+   "label": "Likely",
+   "why": "Lock On only works on 9mm shots."
+  },
+  {
+   "a": "Agent Bald active",
+   "b": "Black Hole",
+   "works": true,
+   "label": "Likely",
+   "why": "Lock On shots pierce at least 3 monsters, and a hole lines up more of them."
+  },
+  {
+   "a": "Agent Bald passive",
+   "b": "Judgment Arrow",
+   "works": true,
+   "label": "Wild idea",
+   "why": "The text says \"his crits\", so its crits should get the distance bonus too.",
+   "check": "Does the distance bonus work for every weapon?"
+  },
+  {
    "a": "Frogita passive",
    "b": "BOGO Soul",
    "works": true,
@@ -451,6 +473,20 @@
    "why": "Grand Finale kills drop 2x gold, which pays the debt back faster."
   },
   {
+   "a": "Mustafa passive",
+   "b": "Refund Receipt",
+   "works": true,
+   "label": "Likely",
+   "why": "7% of purchases are refunded, and he buys chests more often than anyone."
+  },
+  {
+   "a": "Mustafa passive",
+   "b": "Gluttony",
+   "works": true,
+   "label": "Likely",
+   "why": "Cheaper and free chests bring more different items, each worth +6% damage."
+  },
+  {
    "a": "Cluckson passive",
    "b": "Ghost Pepper",
    "works": true,
@@ -492,6 +528,13 @@
    "works": true,
    "label": "Likely",
    "why": "Panic Run starts the x1.5 speed at will, without needing a hit."
+  },
+  {
+   "a": "Cluckson passive",
+   "b": "Sentient Calculator",
+   "works": true,
+   "label": "Likely",
+   "why": "His speed gives crit chance, and +30% Crit Damage makes each of those crits hit harder."
   },
   {
    "a": "Cynja passive",
@@ -587,6 +630,21 @@
    "works": true,
    "label": "Likely",
    "why": "It hits every monster he passes for 5x his Katana, so glued groups pay more."
+  },
+  {
+   "a": "Tenzai passive",
+   "b": "BIC Pen Springs",
+   "works": true,
+   "label": "Likely",
+   "why": "+20% dash distance on dashes that are already 2x longer, so each one cuts more monsters."
+  },
+  {
+   "a": "Tenzai passive",
+   "b": "Fresh Meat Detector",
+   "works": true,
+   "label": "Likely",
+   "why": "A dash is often the first hit on a monster, and the first hit gets +10% damage and 1% of max HP.",
+   "check": "Does the dash cut count as the first hit?"
   },
   {
    "a": "Nekage passive",
@@ -735,6 +793,27 @@
    "why": "Heads kills everything in 12 m, so gather the crowd first."
   },
   {
+   "a": "Al Pachinko passive",
+   "b": "Gluttony",
+   "works": true,
+   "label": "Likely",
+   "why": "Heads gives one more item per chest, and each different item is +6% damage."
+  },
+  {
+   "a": "Al Pachinko passive",
+   "b": "Donation",
+   "works": true,
+   "label": "Wild idea",
+   "why": "He prefers free chests, so gold piles up, and Donation gets stronger with gold held."
+  },
+  {
+   "a": "Al Pachinko active",
+   "b": "Black Hole",
+   "works": true,
+   "label": "Likely",
+   "why": "All In hits a 12 m area, so a held crowd means more kills on heads."
+  },
+  {
    "a": "Verdicta passive",
    "b": "Ratio'd",
    "works": true,
@@ -836,6 +915,13 @@
    "why": "Thunderclap grows with attack speed."
   },
   {
+   "a": "Zeus passive",
+   "b": "Diploma of brainrot",
+   "works": true,
+   "label": "Likely",
+   "why": "+8% XP from a common item, and every level is +1% damage and max HP."
+  },
+  {
    "a": "Plaguey passive",
    "b": "Goblin Glue",
    "works": true,
@@ -884,6 +970,13 @@
    "works": false,
    "label": "Wild idea",
    "why": "Rage wants missing HP, and the active heals him to full."
+  },
+  {
+   "a": "Plaguey passive",
+   "b": "Energy Drink",
+   "works": true,
+   "label": "Likely",
+   "why": "More strikes per second means more chances at +1 max HP and +0.05% damage."
   },
   {
    "a": "Dr. Singularity passive",
@@ -1043,6 +1136,42 @@
    "why": "His missiles fly 2x faster, which hides the 10% slowdown, and +60% damage makes up for their -30%."
   },
   {
+   "a": "Zorp active",
+   "b": "Discovery",
+   "works": true,
+   "label": "Likely",
+   "why": "+25% XP on triple-XP kills, and each level shortens the beam's cooldown and widens it."
+  },
+  {
+   "a": "Zorp active",
+   "b": "Tax Return",
+   "works": true,
+   "label": "Likely",
+   "why": "Levels cost less XP, and each one improves the beam."
+  },
+  {
+   "a": "Zorp active",
+   "b": "Web Shot",
+   "works": true,
+   "label": "Likely",
+   "why": "Slowed monsters stay under the beam longer."
+  },
+  {
+   "a": "Zorp active",
+   "b": "Black Hole",
+   "works": true,
+   "label": "Likely",
+   "why": "It pulls a crowd into one spot that the beam can cover."
+  },
+  {
+   "a": "Zorp active",
+   "b": "Stockholm Syndrome",
+   "works": true,
+   "label": "Wild idea",
+   "why": "One beam can kill a whole crowd. Its bonus stops at 1,000 kills per copy, so it is an early item.",
+   "check": "Do abductions count as kills?"
+  },
+  {
    "a": "Boingo passive",
    "b": "Yeet Energy",
    "works": true,
@@ -1190,6 +1319,20 @@
    "check": "Does rooted count as slowed?"
   },
   {
+   "a": "Gumi passive",
+   "b": "Solar System",
+   "works": true,
+   "label": "Likely",
+   "why": "His slowing field sits around its orbits."
+  },
+  {
+   "a": "Gumi passive",
+   "b": "Aura",
+   "works": true,
+   "label": "Likely",
+   "why": "Monsters near his orbits take x1.20 damage, and Aura hits exactly those around him."
+  },
+  {
    "a": "Professor Mole passive",
    "b": "Energy Drink",
    "works": true,
@@ -1239,6 +1382,27 @@
    "works": true,
    "label": "Likely",
    "why": "+50% damage and attack speed during a boss, together with x3 attack speed."
+  },
+  {
+   "a": "Professor Mole passive",
+   "b": "Web Shot",
+   "works": true,
+   "label": "Likely",
+   "why": "2 s without a Drill hit resets his bonus, and a slowed target stays in reach."
+  },
+  {
+   "a": "Professor Mole passive",
+   "b": "Black Hole",
+   "works": true,
+   "label": "Likely",
+   "why": "The drill tip hits everything around the target, so a packed crowd is drilled together."
+  },
+  {
+   "a": "Professor Mole passive",
+   "b": "Vampire Floss",
+   "works": true,
+   "label": "Likely",
+   "why": "He stands close and hits 10 times a second, which heals him all the time."
   },
   {
    "a": "Pink Zeppelin passive",
@@ -1341,6 +1505,27 @@
    "works": true,
    "label": "Likely",
    "why": "Stampede hits everything within 2 m of his path, so packed monsters lose 15% max HP together."
+  },
+  {
+   "a": "Auresaurus Jr. passive",
+   "b": "Edge of the Mirror",
+   "works": true,
+   "label": "Likely",
+   "why": "Wall runs count as tricks and also raise the mirror shield."
+  },
+  {
+   "a": "Auresaurus Jr. passive",
+   "b": "Black Hole",
+   "works": true,
+   "label": "Likely",
+   "why": "The giant meteor takes 30% of max HP, so a crowd held in one place pays most."
+  },
+  {
+   "a": "Auresaurus Jr. passive",
+   "b": "Radioactive Dust",
+   "works": true,
+   "label": "Likely",
+   "why": "He has to keep moving anyway, and it poisons his trail."
   },
   {
    "a": "TV Head passive",
@@ -1551,6 +1736,14 @@
    "works": true,
    "label": "Likely",
    "why": "It holds a crowd inside the 7 m slam and the magma pool."
+  },
+  {
+   "a": "Giggles passive",
+   "b": "Vampire Floss",
+   "works": true,
+   "label": "Likely",
+   "why": "Burn ticks heal through Lifesteal, and his magma doubles his fire damage.",
+   "check": "Does the doubled damage also double the healing?"
   }
  ]
 }
