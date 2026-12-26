@@ -82,7 +82,7 @@ public sealed class BuildTest(Knowledge knowledge, IReadOnlyList<Evidence> evide
     {
         var slowed = links.Where(l => l.Tag.Id == "slow").Select(l => l.To).Distinct().ToList();
         if (slowed.Count == 0 || plan.Character == "Gumi") return null;
-        return $"{string.Join(", ", slowed.Select(t => t.Name))} ({slowed.Count} of {things.Count} parts) rely on slow. "
+        return $"{string.Join(", ", slowed.Select(t => t.Name))} ({slowed.Count} of {things.Count} parts) need or use slow. "
             + "Monsters resist it from 7:00 on a map and are immune at 20:00 (15:00 in the Void), and bosses always are.";
     }
 
