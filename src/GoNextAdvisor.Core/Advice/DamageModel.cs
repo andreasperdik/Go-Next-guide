@@ -53,8 +53,10 @@ public sealed class DamageModel
     private double Chance => _weaponCrit + Stat("critchance", 0);
     private double Multiplier => StatSheet.BaseCrit + Stat("critdamage", 1) - 1 + _weaponCritDamage;
 
-    /// <summary>Damage after more crit chance and crit damage, divided by the damage before.</summary>
-    public double CritGain(double chance, double damage) => CritFactor(Chance + chance, Multiplier + damage) / CritFactor(Chance, Multiplier);
+    private double CritGain(double chance, double damage) => CritFactor(Chance + chance, Multiplier + damage) / CritFactor(Chance, Multiplier);
+
+    /// <summary>The crit factor of one weapon, from its own crit chance and crit damage and the player's.</summary>
+    public double CritOf(double chance, double damage) => CritFactor(chance + Stat("critchance", 0), StatSheet.BaseCrit + Stat("critdamage", 1) - 1 + damage);
 
     /// <summary>Projectiles that the player adds to every weapon.</summary>
     public double ExtraProjectiles => Stat("projectiles", 0);
