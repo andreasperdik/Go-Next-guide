@@ -17,7 +17,7 @@ public sealed record RaiseRow(string Place, string Name, string Now, string Wort
 {
     public bool HasWhy => Why != "";
 }
-/// <param name="Held">For example "You hold 2", or empty.</param>
+/// <param name="Held">For example "You hold 2" or "In your plan", or empty.</param>
 public sealed record LookForRow(string Place, string Name, IBrush Colour, string Why, string Held, string Description)
 {
     public bool HasHeld => Held != "";
@@ -42,7 +42,7 @@ public sealed record OverviewModel(IReadOnlyList<NextRow> Next, IReadOnlyList<Ra
         string Now(Stat s) => live ? $"now {s.Format(run.Shown.GetValueOrDefault(s.Key, run.Stats[s.Key]))}" : "";
         IBrush ColourOf(RankedPick pick) => colour(new Thing { Key = pick.Name, Name = pick.Name, Kind = ThingKind.Item, Tier = pick.Tier });
         TargetPart Part(Thing t, bool missing) => new(t.Name, t.Kind == ThingKind.Weapon, missing, missing ? colour(t) : Brushes.Gray,
-            string.Join("\n\n", new[] { missing ? $"{t.Name}, missing" : $"{t.Name}, you have it", review.Target?.Why?.GetValueOrDefault(t.Name), t.Description }.Where(x => !string.IsNullOrEmpty(x))));
+            string.Join("\n\n", new[] { missing ? $"{t.Name}, missing" : live ? $"{t.Name}, you have it" : $"{t.Name}, in your plan", review.Target?.Why?.GetValueOrDefault(t.Name), t.Description }.Where(x => !string.IsNullOrEmpty(x))));
 
         // A weapon and its variant are two weapons, and which one a run has is chosen before it. So the other one can't come up now.
         string? InPlaceOf(Thing part) => part.Kind != ThingKind.Weapon || run.Weapons.Any(w => w.Name == part.Name) ? null
@@ -64,7 +64,7 @@ public sealed record OverviewModel(IReadOnlyList<NextRow> Next, IReadOnlyList<Ra
             review.Raise.Select((r, i) => new RaiseRow($"{i + 1}", r.Stat.Name, Now(r.Stat), r.Worth, r.Why)).ToList(),
             review.LeaveStats.Count == 0 ? "" : $"Worth least to this build now: {string.Join(", ", review.LeaveStats.Select(InSentence))}.",
             review.Items.Select((p, i) => new LookForRow($"{i + 1}", p.Name, ColourOf(p), string.Join(" ", p.Reasons.Take(2)),
-                run.Items.FirstOrDefault(h => h.Name == p.Name)?.Count is { } count ? $"You hold {count}" : "", p.Description)).ToList(),
+                run.Items.FirstOrDefault(h => h.Name == p.Name)?.Count is { } count ? live ? $"You hold {count}" : "In your plan" : "", p.Description)).ToList(),
             problems, review.Target?.Name ?? "", review.Target is null ? "" : ProgressText(), targetSource,
             [.. review.Progress.Need.Where(t => InPlaceOf(t) is null).Select(t => Part(t, true)), .. review.Progress.Have.Select(t => Part(t, false))]);
 
@@ -72,7 +72,7 @@ public sealed record OverviewModel(IReadOnlyList<NextRow> Next, IReadOnlyList<Ra
         {
             var missing = review.Progress.Need.Where(t => InPlaceOf(t) is null).Select(t => t.Name).ToList();
             var swaps = review.Progress.Need.Where(t => InPlaceOf(t) is not null).Select(t => $" For a next run, equip {t.Name} in place of {InPlaceOf(t)}.");
-            return (review.Progress.Need.Count == 0 ? "You have every part." : $"You have {review.Progress.Have.Count} of {review.TargetParts.Count} parts.")
+            return (review.Progress.Need.Count == 0 ? $"{(live ? "You have" : "Your plan has")} every part." : $"{(live ? "You have" : "Your plan has")} {review.Progress.Have.Count} of {review.TargetParts.Count} parts.")
                 + (missing.Count == 0 ? "" : $" Missing: {string.Join(", ", missing)}.") + string.Concat(swaps);
         }
     }

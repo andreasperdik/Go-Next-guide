@@ -105,7 +105,10 @@ public sealed class WindowTests : IDisposable
         Assert.NotEmpty(model.Ideas);
         model.PlanBuild(model.Ideas[0]);
         Assert.NotEmpty(model.Active);
-        Assert.Contains("You have", model.Ideas[0].Progress);
+        // A plan is not something the player holds.
+        Assert.StartsWith("Your plan has", model.Ideas[0].Progress);
+        Assert.DoesNotContain("You have", model.Overview.TargetProgress);
+        Assert.DoesNotContain(model.Overview.LookFor, i => i.Held.StartsWith("You hold"));
         Assert.True(model.HasBuild);
         Assert.Equal(5, model.Overview.Raise.Count);
         Assert.All(model.Overview.Raise, r => Assert.Equal("", r.Now));

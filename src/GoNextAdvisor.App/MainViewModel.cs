@@ -553,7 +553,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         var (label, help) = LabelOf(certainty);
         var progress = _planner.ProgressOf(parts, _build);
         PartRow Part(Thing t) => new(t.Name, t.Kind == ThingKind.Weapon ? Brushes.White : Colour(t.Tier), why?.GetValueOrDefault(t.Name) is { } reason ? $"{reason}\n\n{t.Description}" : t.Description, _build.Contains(t)) { IsWeapon = t.Kind == ThingKind.Weapon };
-        return new BuildRow(key, title, label, help, "", progress.Have.Count == 0 ? "" : $"You have {progress.Have.Count} of {parts.Count}. Missing: {(progress.Need.Count == 0 ? "nothing" : string.Join(", ", progress.Need.Select(t => t.Name)))}{InPlace(progress.Need)}",
+        return new BuildRow(key, title, label, help, "", progress.Have.Count == 0 ? "" : $"{(HasRun ? "You have" : "Your plan has")} {progress.Have.Count} of {parts.Count}. Missing: {(progress.Need.Count == 0 ? "nothing" : string.Join(", ", progress.Need.Select(t => t.Name)))}{InPlace(progress.Need)}",
             parts.Where(p => p.Kind == ThingKind.Weapon).Select(Part).ToList(), parts.Where(p => p.Kind == ThingKind.Item).Select(Part).ToList(), rare.Select(Part).ToList(),
             string.Join(", then ", stats.Select(s => Stats.ByKey[s].Name.ToLowerInvariant())), [], "", "", "", "", "", [.. _knowledge.StartOf(character).Where(t => t.Kind == ThingKind.Character), .. parts]);
     }

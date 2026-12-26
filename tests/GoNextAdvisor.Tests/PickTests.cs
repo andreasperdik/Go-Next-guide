@@ -129,6 +129,21 @@ public class PickTests
     }
 
     [Fact]
+    public void An_unknown_second_weapon_does_not_beat_a_measured_upgrade()
+    {
+        // Levels 6 and 7 of the live run: the new Shuriken came first against upgrades worth about 31% and 14%.
+        PickAdvice Pick(string weapon, string upgrade, int level) =>
+            Advisor.Advise(new Offer([Card(1, weapon, "New"), Card(2, "Judgment Arrow", upgrade)], 0, 0), Run(Weapon(1, "JudgmentArrow", 5000)) with { Level = level });
+        Assert.Equal("Take 2: Judgment Arrow", Pick("Shuriken", "Damage: +0 → +3", 6).Headline);
+        Assert.Equal("Take 2: Judgment Arrow", Pick("Shuriken", "Damage: +6 → +8", 7).Headline);
+        // Whip was held by half of the strong runs, so it beats a small upgrade, and the reason says why.
+        var whip = Pick("Whip", "Damage: +6 → +8", 7);
+        Assert.Equal("Take 1: Whip", whip.Headline);
+        Assert.False(whip.Picks[0].Guess);
+        Assert.Contains(whip.Picks[0].Reasons, r => r.Contains("level 7 with one weapon"));
+    }
+
+    [Fact]
     public void Crit_damage_counts_with_the_crit_chance_of_its_own_weapon()
     {
         var model = new DamageModel(Run(Weapon(1, "Shuriken")));

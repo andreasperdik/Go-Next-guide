@@ -186,7 +186,11 @@ public sealed partial class Advisor
     }
 
     // What a further weapon is worth, by how many you hold. Long runs with 2 or 3 weapons were strong most often.
-    private static double WorthOfSlot(int held) => held switch { 0 => 0.5, 1 => 0.30, 2 => 0.12, 3 => 0.05, _ => 0.02 };
+    // A second one can wait for a good offer at first, and gets more pressing with every level.
+    private static double WorthOfSlot(int held, int level) => held switch { 0 => 0.5, 1 => Math.Clamp(0.18 + 0.01 * (level - 5), 0.18, 0.35), 2 => 0.12, 3 => 0.05, _ => 0.02 };
+    // A weapon counts as known from this many strong runs with it, for this character or for all.
+    private const int KnownHere = 5, KnownOverall = 40;
+    private const double UnknownWeapon = 0.6;
 
     private RankedPick ScoreNewWeapon(OfferedCard card, Snapshot run, IReadOnlyList<Thing> build)
     {
@@ -201,11 +205,12 @@ public sealed partial class Advisor
         var unpopular = enough && knowledge.Top!.WeaponShare(run.Character!, weapon.Name) < 0.03;
         // The written builds are guesses, so a weapon that top runs leave out gets nothing for being in one.
         var inTarget = !unpopular && Target is not null && Target.Weapons.Contains(weapon.Name);
+        var holders = enough ? top!.Weapons.FirstOrDefault(w => w.Name == weapon.Name)?.Runs ?? 0 : 0;
+        var known = holders >= KnownHere || !unpopular && (knowledge.Held?.Weapons.GetValueOrDefault(weapon.Name)?[0] ?? 0) >= KnownOverall;
         // An eighth of all strong runs is a lot for one of 70 weapons.
-        var score = WorthOfSlot(run.Weapons.Count) * Math.Clamp(share / 0.12, 0.15, 1) + LiveLink * Math.Min(2, fit.Value) + (inTarget ? 0.05 : 0);
+        var score = WorthOfSlot(run.Weapons.Count, run.Level) * (known ? 1 : UnknownWeapon) * Math.Clamp(share / 0.12, 0.15, 1) + LiveLink * Math.Min(2, fit.Value) + (inTarget ? 0.05 : 0);
 
         var reasons = new List<string>();
-        var holders = enough ? top!.Weapons.FirstOrDefault(w => w.Name == weapon.Name)?.Runs ?? 0 : 0;
         if (holders > 0) reasons.Add($"{holders} of {top!.Runs} top {run.Character} runs held it.");
         else if (unpopular) reasons.Add($"It isn't among the {top!.Weapons.Count} weapons that the {top.Runs} top {run.Character} runs held most.");
         else if (knowledge.Held is { } all) reasons.Add($"{all.Weapons.GetValueOrDefault(weapon.Name)?[0] ?? 0} of {all.Strong} strong runs held it.");
@@ -216,11 +221,11 @@ public sealed partial class Advisor
             score += 0.04 * (bonus - 0.5);
             reasons.Add($"It gets +1% damage per 30 gold you hold, so +{bonus * 100:0}% now.");
         }
-        if (run.Weapons.Count == 1) reasons.Add("You have one weapon, and nearly every strong run held 2 to 4.");
+        if (run.Weapons.Count == 1) reasons.Add($"You are at level {run.Level} with one weapon, and nearly every strong run held 2 to 4.");
         else if (run.Weapons.Count == 3) reasons.Add("A fourth weapon splits your upgrades. Long runs with 3 weapons were strong more often than with 4.");
         if (inTarget) reasons.Add($"It is part of {Target!.Name}, the build you are closest to.");
         reasons.AddRange(fit.Links.Take(1).Select(l => l.Explanation));
-        return new(card.Name, card.Description, card.Tier, score, reasons.Take(3).ToList(), basis) { Guess = holders < 5 };
+        return new(card.Name, card.Description, card.Tier, score, reasons.Take(3).ToList(), basis) { Guess = !known };
     }
 
     private RankedPick ScoreOfferedItem(OfferedCard card, Snapshot run, IReadOnlyList<Thing> build, DamageModel model)
