@@ -6,8 +6,9 @@ namespace GoNextAdvisor.Core.Advice;
 internal static class BossWaves
 {
     private const double First = 180, Second = 420, SuperBoss = 600, Every = 180;
-    // The Golem, the toughest regular boss. The Anvil Titan has 300 and the Warboar 360.
-    private const double Toughest = 520;
+    // Worked out from the health bars of seven bosses in two runs on the first map, all to within 0.2%. The King is the
+    // tougher regular boss, the Anvil Titan has 350. The game's files say 50 less for each, and why isn't known.
+    private const double King = 410, Golem = 570;
     private static readonly double[] MapHealth = [0.7, 11.9, 185.94, 2707.25];
     // On later maps the health clock starts at this many seconds.
     private static readonly double[] ClockFloor = [0, 326, 430, 517];
@@ -16,14 +17,18 @@ internal static class BossWaves
     public static double Next(double clock) => clock < First ? First : clock < Second ? Second : clock < SuperBoss ? SuperBoss
         : SuperBoss + Every * (Math.Floor((clock - SuperBoss) / Every) + 1);
 
+    /// <summary>The health of a whole wave, if every regular boss is the tougher one. From 10:00 on, one boss is the superboss.</summary>
+    public static double WaveHealth(int map, double clock, double difficulty, int bosses) =>
+        bosses * Health(map, clock, difficulty) + (clock < SuperBoss ? 0 : Health(map, clock, difficulty, Golem) - Health(map, clock, difficulty));
+
     /// <summary>The health of one boss that comes at this time.</summary>
     /// <param name="difficulty">0.08 for +8%.</param>
-    public static double Health(int map, double clock, double difficulty)
+    public static double Health(int map, double clock, double difficulty, double boss = King)
     {
         var m = Math.Clamp(map, 1, MapHealth.Length) - 1;
         var early = clock < SuperBoss;
         var bossBonus = m == 0 ? 1.2857 * (early ? 1.25 : 1) : 2.55;
-        return Toughest * MapHealth[m] * bossBonus * Growth(m, clock) * (1 + 6 * difficulty);
+        return boss * MapHealth[m] * bossBonus * Growth(m, clock) * (1 + 6 * difficulty);
     }
 
     private static double Growth(int m, double clock)

@@ -20,8 +20,9 @@ public sealed class RiskAdvisor(Advisor advisor)
 {
     /// <summary>A boss that dies within this many seconds leaves a gold chest.</summary>
     internal const double GoldChest = 30;
-    // Our choices. More difficulty lasts for the whole run, so it needs more to spare than a skull.
-    private const double SkullLimit = GoldChest, SkullLimitForBossBuild = 40, HarderLimit = 15, HarderLimitForCrowdBuild = 25;
+    // Our choices. Neither can be undone, and taking difficulty later makes the same bosses tougher, so a yes needs
+    // time to spare. More difficulty lasts for the whole run, so it needs more of it than a skull.
+    private const double SkullLimit = 20, SkullLimitForBossBuild = 25, HarderLimit = 15, HarderLimitForCrowdBuild = 25;
     // The most that one street lamp adds.
     private const double OneStep = 0.07;
     // An answer changes only once the estimate is clearly past the limit, so it doesn't flicker.
@@ -50,7 +51,7 @@ public sealed class RiskAdvisor(Advisor advisor)
 
         var hurt = new DamageModel(run).Urgency >= LowHealth;
         var expected = damage.Value * Math.Pow(BossWaves.DamageGrowth(run.MapNumber, clock), (wave - clock) / 60);
-        double SecondsFor(int bosses, double difficulty) => bosses * BossWaves.Health(run.MapNumber, wave, difficulty) / expected;
+        double SecondsFor(int bosses, double difficulty) => BossWaves.WaveHealth(run.MapNumber, wave, difficulty, bosses) / expected;
         var now = run.Difficulty ?? 0;
         var bosses = 1 + (run.BonusBosses ?? run.BossSkulls?.Used ?? 0);
         var thin = !measured || run.Difficulty is null;
@@ -62,18 +63,19 @@ public sealed class RiskAdvisor(Advisor advisor)
         {
             var time = SecondsFor(bosses + 1, now);
             var fan = Fan("bosses", 1) ?? Fan("chests", 1);
-            var limit = (fan is null ? SkullLimit : SkullLimitForBossBuild) * (_skull == true ? Hold : 1);
+            // A yes stands as long as the chests would still be gold.
+            var limit = _skull == true ? GoldChest : fan is null ? SkullLimit : SkullLimitForBossBuild;
             var fits = time <= limit;
             _skull = fits && !hurt;
             var guess = thin || Near(time, limit);
             var many = $"the {bosses + 1} bosses at {at}";
             if (hurt) return new(false, "Boss skull: not now", "Your health is low, so heal first.", $"Until you use it, each boss wave has one chest less. You have until {at} for the next one.", false);
             if (!fits)
-                return new(false, "Boss skull: not yet", $"With one more, {many} would take you about {Rounded(time)}. A boss leaves a gold chest only if it dies within {GoldChest:0} seconds.",
+                return new(false, "Boss skull: not yet", $"With one more, {many} would take you about {Rounded(time)}. {(time > GoldChest ? $"A boss leaves a gold chest only if it dies within {GoldChest:0} seconds." : $"That is too close to the {GoldChest:0} seconds in which a boss leaves a gold chest.")}",
                     "Waiting costs you one chest per boss wave. You can still use the skull later on this map.", guess);
             var why = fan is null ? "" : $" {fan.Name} also gets more out of {(fan.Wants("bosses") ? "bosses" : "chests")}.";
             return new(true, "Boss skull: yes, use one now", $"With one more, {many} should take you about {Rounded(time)}, and each one drops a chest.{why}",
-                "You can't undo it. Every boss wave on this map gets one more boss, and bosses gain health fast after 10:00.", guess);
+                "You can't undo it. Every boss wave on this map gets one more boss. Difficulty you take later makes them tougher, and so does staying past 10:00.", guess);
         }
 
         RiskAnswer Harder()
@@ -88,9 +90,9 @@ public sealed class RiskAdvisor(Advisor advisor)
             var them = bosses == 1 ? $"the boss at {at}" : $"the {bosses} bosses at {at}";
             if (hurt) return new(false, "More difficulty: not now", "Your health is low, so heal first.", wait, false);
             if (!fits)
-                return new(false, "More difficulty: not yet", $"With {OneStep * 100:0}% more, {them} would take you about {Rounded(time)}. That is too long for something that lasts the whole run.", wait, guess);
+                return new(false, "More difficulty: not yet", $"With {OneStep * 100:0}% more, the most one lamp adds, {them} would take you about {Rounded(time)}. That is too long for something that lasts the whole run.", wait, guess);
             var why = fan is null ? "" : $" {fan.Name} also gets more out of {(fan.Wants("crowd") ? "extra monsters" : "extra kills")}.";
-            return new(true, "More difficulty: yes, add one step", $"Even with {OneStep * 100:0}% more, {them} should take you about {Rounded(time)}. More monsters come, so you get more kills, XP and gold.{why}",
+            return new(true, "More difficulty: yes, add one step", $"Even with {OneStep * 100:0}% more, the most one lamp adds, {them} should take you about {Rounded(time)}. More monsters come, so you get more kills, XP and gold.{why}",
                 $"You can't undo it, and it lasts for the whole run. {OneStep * 100:0}% more difficulty gives bosses {100 * 6 * OneStep / (1 + 6 * now):0}% more health and other monsters {100 * 2 * OneStep / (1 + 2 * now):0}%.", guess);
         }
 

@@ -34,11 +34,37 @@ public class RiskAdviceTests
     [Fact]
     public void Boss_health_follows_the_games_rules()
     {
-        // 520 x 0.7 x 1.2857 x 1.25, times 1 + 149 x (420 / 1800)^1.796.
-        Assert.Equal(6976, BossWaves.Health(1, 420, 0), 30.0);
         Assert.Equal(1.6, BossWaves.Health(1, 420, 0.1) / BossWaves.Health(1, 420, 0), 6);
         // After 10:00 it doubles every minute on the first map, on top of the usual growth.
         Assert.InRange(BossWaves.Health(1, 660, 0) / BossWaves.Health(1, 600, 0), 2, 2.5);
+    }
+
+    [Theory]
+    [InlineData(410, 180, 0, 1559)]
+    [InlineData(350, 420, 0.23, 11160)]
+    [InlineData(410, 600, 0.29, 21944)]
+    [InlineData(350, 600, 0.29, 18733)]
+    [InlineData(570, 600, 0.29, 30614)]
+    public void Boss_health_matches_the_bars_of_a_live_run(double boss, double clock, double difficulty, double seen) =>
+        Assert.Equal(1, BossWaves.Health(1, clock, difficulty, boss) / seen, 0.005);
+
+    [Fact]
+    public void From_ten_minutes_on_one_boss_is_the_superboss()
+    {
+        Assert.Equal(2 * BossWaves.Health(1, 420, 0), BossWaves.WaveHealth(1, 420, 0, 2), 3);
+        Assert.Equal(BossWaves.Health(1, 600, 0, 570) + BossWaves.Health(1, 600, 0), BossWaves.WaveHealth(1, 600, 0, 2), 3);
+    }
+
+    [Fact]
+    public void A_skull_yes_never_stands_when_the_chests_would_not_be_gold()
+    {
+        // Difficulty from cards doubles the health of the bosses right after the yes, as in a live run.
+        var risk = new RiskAdvisor(_advisor);
+        RiskAnswer Ask(double t, double harder) => risk.Look(Run(t, 900 * t) with { Difficulty = harder }).Skull!;
+        for (var t = 370; t < 400; t += 5) Ask(t, 0);
+        Assert.True(Ask(400, 0).Yes);
+        Assert.True(Ask(401, 0.1).Yes);
+        Assert.False(Ask(402, 0.3).Yes);
     }
 
     [Fact]
@@ -113,16 +139,16 @@ public class RiskAdviceTests
         var other = Known.CharacterBuilds.First(b => !b.Items.Concat(b.Rare).Any(i => i is "Boss Music" or "Fresh Meat Detector"));
 
         _advisor.Target = other;
-        Assert.False(After(400, 330, Holding).Skull!.Yes);
-        Assert.False(After(400, 400, Holding).Difficulty!.Yes);
+        Assert.False(After(400, 350, Holding).Skull!.Yes);
+        Assert.False(After(400, 350, Holding).Difficulty!.Yes);
 
         _advisor.Target = other with { Items = [.. other.Items, "Boss Music", "Fresh Meat Detector"] };
-        var skull = After(400, 330, Holding).Skull!;
+        var skull = After(400, 350, Holding).Skull!;
         Assert.True(skull is { Yes: true, Guess: true });
         Assert.Contains("Boss Music", skull.Reason);
-        Assert.Contains("Fresh Meat Detector", After(400, 400, Holding).Difficulty!.Reason);
+        Assert.Contains("Fresh Meat Detector", After(400, 350, Holding).Difficulty!.Reason);
 
         // A part that the player doesn't hold yet can't profit from anything.
-        Assert.False(After(400, 330).Skull!.Yes);
+        Assert.False(After(400, 350).Skull!.Yes);
     }
 }
