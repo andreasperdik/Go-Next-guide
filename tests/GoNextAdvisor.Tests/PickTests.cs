@@ -93,6 +93,19 @@ public class PickTests
         Assert.Contains("2 random stats", advice.Picks[0].Reasons[0]);
     }
 
+    [Theory]
+    [InlineData("+5% Crit Chance\n+5% XP")]
+    [InlineData("+5% Crit Chance\n+5% Wisdom")]
+    public void A_card_whose_numbers_are_all_known_is_not_called_partly_unknown(string text)
+    {
+        var rope = Card(1, "Waist Rope", text, 0, CardKind.Armor, new() { ["critchance"] = 5, ["xp"] = 5 });
+        var pick = Advisor.Advise(new Offer([rope], 0, 0), Run(Weapon(1, "Shuriken"))).Picks[0];
+        Assert.StartsWith("Numbers from the card", pick.Basis);
+        Assert.False(pick.Guess);
+        var part = Card(1, "Waist Rope", "+5% Crit Chance\n+5% Wisdom", 0, CardKind.Armor, new() { ["critchance"] = 5 });
+        Assert.StartsWith("Part of this card", Advisor.Advise(new Offer([part], 0, 0), Run(Weapon(1, "Shuriken"))).Picks[0].Basis);
+    }
+
     [Fact]
     public void Crit_damage_counts_with_the_crit_chance_of_its_own_weapon()
     {

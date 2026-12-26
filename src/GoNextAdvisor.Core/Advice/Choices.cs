@@ -83,7 +83,10 @@ public sealed partial class Advisor
         var amounts = new Dictionary<string, double>();
         foreach (var (stat, amount) in card.Amounts)
             if (Confirm(stat, amount, card.Description) is { } real) amounts[stat] = real;
+        var confirmed = amounts.Count;
         var written = BonusesIn(card.Description, out unknown);
+        // The game's amounts already explain every number in the text, so an unusual name for a stat hides nothing.
+        if (confirmed > 0 && confirmed >= Bonus().Count(card.Description)) unknown.Clear();
         foreach (var (stat, amount) in written) amounts.TryAdd(stat, amount);
         unknown.AddRange(card.Amounts.Keys.Where(k => !amounts.ContainsKey(k)).Select(k => Stats.ByKey[k].Name.ToLowerInvariant()).Except(unknown).ToList());
         return amounts;
@@ -92,7 +95,7 @@ public sealed partial class Advisor
     private static readonly (string Name, string Key)[] BonusNames = Stats.All.Select(s => (s.Name, s.Key)).Concat(
     [
         ("Projectile Count", "projectiles"), ("Proj. Count", "projectiles"), ("Proj. Size", "projsize"), ("Proj. Speed", "projspeed"), ("Crit Dmg", "critdamage"), ("Max HP", "maxhp"),
-        ("HP Regen", "regen"), ("Elite Damage", "elitedamage"), ("Powerup Multiplier", "poweruppower"), ("Jump", "jumps"), ("Difficulty", Difficulty),
+        ("HP Regen", "regen"), ("Elite Damage", "elitedamage"), ("Powerup Multiplier", "poweruppower"), ("Jump", "jumps"), ("XP", "xp"), ("Gold", "gold"), ("Difficulty", Difficulty),
     ]).OrderByDescending(n => n.Item1.Length).ToArray();
 
     internal static Dictionary<string, double> BonusesIn(string text) => BonusesIn(text, out _);
