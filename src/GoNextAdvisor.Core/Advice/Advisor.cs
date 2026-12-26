@@ -6,16 +6,35 @@ namespace GoNextAdvisor.Core.Advice;
 
 /// <param name="Reasons">At most three, most important first.</param>
 /// <param name="Basis">What the advice rests on, for example "Based on the item text, not tested".</param>
-public sealed record RankedPick(string Name, string Description, int Tier, double Score, IReadOnlyList<string> Reasons, string Basis);
+public sealed record RankedPick(string Name, string Description, int Tier, double Score, IReadOnlyList<string> Reasons, string Basis)
+{
+    public CardKind Kind { get; init; }
+    /// <summary>Its place on the game's screen, from 1. 0 if it isn't on one.</summary>
+    public int Position { get; init; }
+    public int? Price { get; init; }
+    public bool TooExpensive { get; init; }
+    /// <summary>True if its score rests on little: no numbers, or an effect that the texts only hint at.</summary>
+    public bool Guess { get; init; }
+}
 
-/// <param name="Headline">The whole advice in one line.</param>
-public sealed record PickAdvice(string Headline, IReadOnlyList<RankedPick> Picks, bool SuggestReroll);
+/// <param name="Headline">What to do, in one line. It always names one choice.</param>
+/// <param name="Picks">Best first.</param>
+/// <param name="SuggestReroll">The headline says to reroll. The first pick is what to take after that, or without it.</param>
+public sealed record PickAdvice(string Headline, IReadOnlyList<RankedPick> Picks, bool SuggestReroll)
+{
+    /// <summary>How sure the advice is, in one line.</summary>
+    public string Confidence { get; init; } = "";
+    public bool IsGuess { get; init; }
+    /// <summary>False if the advice is to leave all of them.</summary>
+    public bool TakeOne { get; init; } = true;
+}
 
 /// <summary>Puts picks in order for a build and says why.</summary>
 public sealed partial class Advisor(Knowledge knowledge, SynergyEngine engine)
 {
-    // Below this, the first two picks are called equal.
-    private const double Close = 0.03;
+    // With a smaller lead than this, the first pick is a guess. With a larger one than Clear, it is a clear choice.
+    private const double Close = 0.02;
+    private const double Clear = 0.08;
     private const double Weak = 0.025;
     private const string Gluttony = "Gluttony";
     private const double GluttonyPerItem = 0.06;
@@ -60,21 +79,14 @@ public sealed partial class Advisor(Knowledge knowledge, SynergyEngine engine)
     /// <summary>The stat to take for an effect, or null if no stat card gives it.</summary>
     internal static string? StatFor(string tag) => StatTags.FirstOrDefault(s => s.Value == tag).Key;
 
-    public PickAdvice AdviseCards(Offer offer, Snapshot run)
-    {
-        var build = BuildOf(run);
-        var model = new DamageModel(run);
-        return Conclude(offer.Cards.Select(c => ScoreCard(c, run, build, model)), offer.Rerolls);
-    }
-
     /// <summary>Puts items in order for a build, for example for "what if" questions.</summary>
     public PickAdvice AdviseItems(IEnumerable<Thing> items, IReadOnlyCollection<Thing> build, Snapshot? run)
     {
         var model = new DamageModel(run);
-        return Conclude(items.Select(i => ScoreItem(i, build, model, run?.Items.FirstOrDefault(h => h.Name == i.Name)?.Count ?? 0, run)), 0);
+        return Conclude(items.Select(i => ScoreItem(i, build, model, run?.Items.FirstOrDefault(h => h.Name == i.Name)?.Count ?? 0, run, Creative ? 0.10 : 0.05)), new Offer([], 0, 0));
     }
 
-    private RankedPick ScoreItem(Thing item, IReadOnlyCollection<Thing> build, DamageModel model, int held, Snapshot? run)
+    private RankedPick ScoreItem(Thing item, IReadOnlyCollection<Thing> build, DamageModel model, int held, Snapshot? run, double linkWeight)
     {
         if (item.MaxUseful is { } max && held >= max)
             return new(item.Name, item.Description, item.Tier, -1, [$"You already hold {held}. More copies do nothing."], "Based on the item text");
@@ -94,10 +106,10 @@ public sealed partial class Advisor(Knowledge knowledge, SynergyEngine engine)
         var counted = item.Conditional.Select(c => c.Tag).ToHashSet();
         var extra = fit.Links.Where(l => !(l.To == item && counted.Contains(l.Tag.Id))).ToList();
         var linkShare = fit.Links.Count == 0 ? 1 : (double)extra.Count / fit.Links.Count;
-        var score = gain.Total(Goal) + (Creative ? 0.10 : 0.05) * (fit.Value > 0 ? fit.Value * linkShare : fit.Value) + 0.01 * item.Tier;
+        var score = gain.Total(Goal) + linkWeight * (fit.Value > 0 ? fit.Value * linkShare : fit.Value) + 0.01 * item.Tier;
         var reasons = Reasons(fit, gain, item.Stats);
         if (feedsGluttony) reasons.Insert(0, "Gluttony gives +6% damage for each different item, and this one is new.");
-        return new(item.Name, item.Description, item.Tier, score, reasons.Take(3).ToList(), Basis(fit));
+        return new(item.Name, item.Description, item.Tier, score, reasons.Take(3).ToList(), Basis(fit)) { Guess = item.Stats.Count == 0 && item.Conditional.Count == 0 };
     }
 
     /// <summary>The share of hits, or of time, in which a conditional bonus works.</summary>
@@ -107,63 +119,6 @@ public sealed partial class Advisor(Knowledge knowledge, SynergyEngine engine)
         var things = build.Append(item).ToList();
         if (things.Any(t => t.Gives.ContainsKey(tag))) return Math.Max(0.6, baseline);
         return things.Any(t => t.MaybeGives.ContainsKey(tag)) ? Math.Max(0.4, baseline) : baseline;
-    }
-
-    private RankedPick ScoreCard(OfferedCard card, Snapshot run, IReadOnlyList<Thing> build, DamageModel model)
-    {
-        if (card.Kind == CardKind.Weapon) return ScoreWeaponCard(card, run, build);
-
-        var amounts = new Dictionary<string, double>();
-        foreach (var (stat, amount) in card.Amounts)
-            if (Confirm(stat, amount, card.Description) is { } real) amounts[stat] = real;
-        if (amounts.Count == 0)
-            return new(card.Name, card.Description, card.Tier, 0.03 + 0.02 * card.Tier,
-                ["The advisor can't put a value on this card yet, so read its text."], "Ranked by rarity only");
-
-        var gain = amounts.Aggregate(new Gain(), (g, a) => g + model.Of(a.Key, a.Value));
-        var thing = new Thing { Key = "@card", Name = "This card", Kind = ThingKind.Card, Tier = card.Tier };
-        foreach (var stat in amounts.Where(a => a.Value > 0 && StatTags.ContainsKey(a.Key))) knowledge.AddGives(thing.Gives, StatTags[stat.Key]);
-        var fit = engine.FitFor(thing, build);
-        var score = gain.Total(Goal) + (Creative ? 0.04 : 0.02) * fit.Value;
-        var reasons = Reasons(fit, gain, amounts);
-        if (Target is { } target && amounts.FirstOrDefault(a => a.Value > 0 && target.Stats.Contains(a.Key)).Key is { } wanted)
-        {
-            // The first stat on the list matters most.
-            score += 0.03 / (1 + target.Stats.ToList().IndexOf(wanted));
-            reasons.Insert(0, $"{target.Name}, the build you are closest to, wants {Stats.ByKey[wanted].Name.ToLowerInvariant()}.");
-        }
-        var basis = amounts.Count < card.Amounts.Count ? "Part of this card could not be valued" : "Card numbers from the game, value estimated";
-        return new(card.Name, card.Description, card.Tier, score, reasons.Take(3).ToList(), basis);
-    }
-
-    private RankedPick ScoreWeaponCard(OfferedCard card, Snapshot run, IReadOnlyList<Thing> build)
-    {
-        var held = run.Weapons.FirstOrDefault(w => w.Name.Equals(card.Name, StringComparison.OrdinalIgnoreCase) || w.Type.Equals(card.Name.Replace(" ", ""), StringComparison.OrdinalIgnoreCase));
-        var count = Math.Max(1, run.Weapons.Count);
-        const string basis = "Weapon upgrades are not measured yet, so this is a rough estimate from rarity";
-        if (held is not null)
-        {
-            // Without measured damage, every weapon is assumed to do an equal share.
-            var score = Math.Log(1 + 0.12 * (1 + 0.6 * card.Tier) / count);
-            return new(card.Name, card.Description, card.Tier, score, [$"Levels up {held.Name}, now level {held.Level}."], basis);
-        }
-        var weapon = knowledge.Weapons.Values.FirstOrDefault(w => w.Name.Equals(card.Name, StringComparison.OrdinalIgnoreCase));
-        var fit = weapon is null ? null : engine.FitFor(weapon, build);
-        var reasons = new List<string> { run.Weapons.Count < 2 ? "A new weapon for a free slot." : run.Weapons.Count < 4 ? "A new weapon, though many strong runs stop at 2 or 3." : "A new weapon, but your slots look full." };
-        // Top runs count only when there are enough of them for this character.
-        var top = run.Character is { } name && weapon is not null ? knowledge.Top?.Characters.GetValueOrDefault(name) : null;
-        var enough = top is { EnoughRuns: true };
-        var share = enough ? knowledge.Top!.WeaponShare(run.Character!, weapon!.Name) : 0;
-        var holders = enough ? top!.Weapons.FirstOrDefault(w => w.Name == weapon!.Name)?.Runs ?? 0 : 0;
-        var unpopular = enough && share < 0.03;
-        // The written builds are guesses, so a weapon that top runs leave out gets nothing for being in one.
-        var inTarget = weapon is not null && !unpopular && Target is not null && Target.Weapons.Contains(weapon.Name);
-        if (holders > 0) reasons.Add($"{holders} of {top!.Runs} top {run.Character} runs held it.");
-        else if (unpopular) reasons.Add($"It isn't among the {top!.Weapons.Count} weapons that the {top.Runs} top {run.Character} runs held most.");
-        if (inTarget) reasons.Add($"It is part of {Target!.Name}, the build you are closest to.");
-        if (fit is not null) reasons.AddRange(fit.Links.Take(2).Select(l => l.Explanation));
-        return new(card.Name, card.Description, card.Tier,
-            (run.Weapons.Count < 4 ? (unpopular || count > 1 ? 0.3 : 0.6) * Math.Log((count + 1.0) / count) + 0.15 * share : 0.02) + (Creative ? 0.04 : 0.02) * (fit?.Value ?? 0) + (inTarget ? 0.05 : 0), reasons.Take(3).ToList(), basis);
     }
 
     /// <summary>
@@ -195,18 +150,6 @@ public sealed partial class Advisor(Knowledge knowledge, SynergyEngine engine)
     }
 
     private static string Basis(Fit fit) => fit.Links.Any(l => !l.Sure) ? "Partly a wild idea: the text doesn't say all of it" : "Based on the item text, not tested";
-
-    private static PickAdvice Conclude(IEnumerable<RankedPick> picks, int rerolls)
-    {
-        var ranked = picks.OrderByDescending(p => p.Score).ToList();
-        if (ranked.Count == 0) return new("Nothing to compare", ranked, false);
-        var weak = ranked[0].Score < Weak;
-        var headline = weak && rerolls > 0 ? "All weak: reroll"
-            : ranked.Count > 1 && ranked[0].Score - ranked[1].Score < Close ? $"About equal: {ranked[0].Name} or {ranked[1].Name}"
-            : weak ? $"All weak, {ranked[0].Name} is the least bad"
-            : $"Pick {ranked[0].Name}";
-        return new(headline, ranked, weak && rerolls > 0);
-    }
 
     [GeneratedRegex(@"[+-]?\d+(?:[.,]\d+)?")]
     private static partial Regex Numbers();

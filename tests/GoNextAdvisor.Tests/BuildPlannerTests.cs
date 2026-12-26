@@ -10,7 +10,7 @@ public class BuildPlannerTests
     private static readonly BuildPlanner Planner = new(Known, Engine);
     private static readonly Advisor Advisor = new(Known, Engine);
 
-    private static HeldWeapon Weapon(int slot, string type) => new(slot, type, Known.Weapons[type].Name, 5, 50, 10, 0.1, 1.5, 1, 0);
+    private static HeldWeapon Weapon(int slot, string type) => new(slot, type, Known.Weapons[type].Name, 5, 50, 10, 0.1, 0, 1, 0);
 
     [Theory]
     [InlineData(true)]
@@ -97,12 +97,12 @@ public class BuildPlannerTests
         var run = AdviceTests.Run([], null, Weapon(1, "JudgmentArrow")) with { Character = null };
         var other = Known.Weapons.Values.First(w => !target.Weapons.Contains(w.Name)).Name;
         OfferedCard Card(string name) => new(name, "", 0, CardKind.Weapon, new Dictionary<string, double>());
-        var picks = advisor.AdviseCards(new Offer([Card(other), Card(target.Weapons[1])], 0, 0), run).Picks;
+        var picks = advisor.Advise(new Offer([Card(other), Card(target.Weapons[1])], 0, 0), run).Picks;
         Assert.Equal(target.Weapons[1], picks[0].Name);
         Assert.Contains(picks[0].Reasons, r => r.Contains(target.Name));
 
         // None of the top Verdicta runs lean on Arrow Rain, and that outranks a written guess.
-        var known = advisor.AdviseCards(new Offer([Card("Arrow Rain")], 0, 0), run with { Character = "Verdicta" }).Picks[0];
+        var known = advisor.Advise(new Offer([Card("Arrow Rain")], 0, 0), run with { Character = "Verdicta" }).Picks[0];
         Assert.DoesNotContain(known.Reasons, r => r.Contains(target.Name));
         Assert.Contains(known.Reasons, r => r.Contains("isn't among"));
     }
@@ -117,7 +117,7 @@ public class BuildPlannerTests
                 Assert.Equal(plan.Weapons.Count, plan.Weapons.Select(w => w.VariantOf ?? w.Key).Distinct().Count());
 
         // The game keeps the original's type for a variant, so the name decides.
-        var build = Advisor.BuildOf(AdviceTests.Run([], null, new HeldWeapon(1, "Chainsaw", "Circular Saw", 5, 50, 10, 0.1, 1.5, 1, 0)));
+        var build = Advisor.BuildOf(AdviceTests.Run([], null, new HeldWeapon(1, "Chainsaw", "Circular Saw", 5, 50, 10, 0.1, 0, 1, 0)));
         Assert.Contains(Known.Weapons["CircularSaw"], build);
         Assert.Single(Planner.ProgressOf([Known.Weapons["Chainsaw"]], build).Have);
     }
@@ -127,7 +127,7 @@ public class BuildPlannerTests
     {
         var run = AdviceTests.Run([], null, Weapon(1, "Drill")) with { Character = "Professor Mole" };
         OfferedCard Card(string name) => new(name, "", 0, CardKind.Weapon, new Dictionary<string, double>());
-        var picks = Advisor.AdviseCards(new Offer([Card("Web Shot"), Card("Whip")], 0, 0), run).Picks;
+        var picks = Advisor.Advise(new Offer([Card("Web Shot"), Card("Whip")], 0, 0), run).Picks;
         Assert.Equal("Whip", picks[0].Name);
         Assert.Contains(picks[0].Reasons, r => r.Contains("32 of 40"));
     }

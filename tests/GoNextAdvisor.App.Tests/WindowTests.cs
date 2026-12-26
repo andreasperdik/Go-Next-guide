@@ -32,7 +32,7 @@ public sealed class WindowTests : IDisposable
         string[] items = ["Goblin Glue", "Resting Bitch Face", "Resting Bitch Face", "Cargo Shorts", "Energy Drink", "Energy Drink", "Energy Drink", "Granny's Glasses", "Holy Nova",
             "Pre-Workout (Expired)", "Brand New White Sneakers", "Lucky Penny", "Stinky Sock", "Personal Space", "Plot Armor", "Porcupine Panic", "Double It and Give It to the Next", .. extraItems];
         return new Snapshot(7, 2, 3120, "Verdicta", 31, 742, 148, 190, stats,
-            [new(1, "JudgmentArrow", "Judgment Arrow", 12, 50, 20, 0.2, 1.9, 1, 0), new(2, "Shotgun", "Shotgun", 7, 50, 12, 0.1, 1.6, 1.2, 1), new(3, "BloodCrescent", "Blood Crescent", 4, 50, 9, 0.1, 1.5, 1, 0)],
+            [new(1, "JudgmentArrow", "Judgment Arrow", 12, 50, 20, 0.2, 0.4, 1, 0) { Damage = 61000 }, new(2, "Shotgun", "Shotgun", 7, 50, 12, 0.1, 0.1, 1.2, 1) { Damage = 22000 }, new(3, "BloodCrescent", "Blood Crescent", 4, 50, 9, 0.1, 0, 1, 0) { Damage = 9000 }],
             items.GroupBy(i => i).Select(g => new HeldItem(g.Key, Known.Items[g.Key].Tier, g.Count())).ToList(), offer, null);
     }
 

@@ -14,6 +14,7 @@ public class GameFilesTests
         var folder = Environment.GetEnvironmentVariable("GONEXT_FOLDER");
         if (folder is null) return;
         var layout = LayoutExtractor.Extract(folder);
+        Assert.Empty(layout.Missing);
         Assert.Equal(0xB8, layout.StaticFieldsOffset);
         Assert.Equal("Shotgun", layout.WeaponTypes[21]);
         Assert.Equal(49, layout.WeaponTypes.Count);

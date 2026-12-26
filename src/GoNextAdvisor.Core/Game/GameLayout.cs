@@ -13,4 +13,8 @@ public sealed record ClassLayout(string Name, string Namespace, ulong Slot, IRea
 public sealed record GameLayout(
     int StaticFieldsOffset,
     IReadOnlyDictionary<string, ClassLayout> Classes,
-    IReadOnlyDictionary<int, string> WeaponTypes);
+    IReadOnlyDictionary<int, string> WeaponTypes)
+{
+    /// <summary>Optional parts that this build of the game doesn't have, in words. Without them, some choices can't be read.</summary>
+    public IReadOnlyList<string> Missing { get; init; } = [];
+}

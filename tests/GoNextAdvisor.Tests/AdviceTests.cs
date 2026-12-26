@@ -171,16 +171,16 @@ public class AdviceTests
     {
         var offer = new Offer([StatCard("Power", "+10% Damage", "damage", 0.10), StatCard("Focus", "+10% Crit Chance", "critchance", 0.10)], 0, 0);
         Snapshot Build(double damage, double critDamage) => Run([], new() { ["damage"] = damage, ["critchance"] = 0.3, ["critdamage"] = critDamage });
-        Assert.Equal("Power", _advisor.AdviseCards(offer, Build(1, 1)).Picks[0].Name);
-        Assert.Equal("Focus", _advisor.AdviseCards(offer, Build(4, 3)).Picks[0].Name);
+        Assert.Equal("Power", _advisor.Advise(offer, Build(1, 1)).Picks[0].Name);
+        Assert.Equal("Focus", _advisor.Advise(offer, Build(4, 3)).Picks[0].Name);
     }
 
     [Fact]
     public void Weak_cards_with_rerolls_left_mean_reroll()
     {
         var cards = new[] { StatCard("Push", "+5% Knockback", "knockback", 0.05), StatCard("Zip", "+5% Projectile Speed", "projspeed", 0.05) };
-        Assert.True(_advisor.AdviseCards(new Offer(cards, 1, 0), Run([])).SuggestReroll);
-        Assert.False(_advisor.AdviseCards(new Offer(cards, 0, 0), Run([])).SuggestReroll);
+        Assert.True(_advisor.Advise(new Offer(cards, 1, 0), Run([])).SuggestReroll);
+        Assert.False(_advisor.Advise(new Offer(cards, 0, 0), Run([])).SuggestReroll);
     }
 
     [Fact]

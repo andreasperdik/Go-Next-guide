@@ -21,7 +21,7 @@ internal sealed class FakeGame : IMemorySource
     public FakeGame()
     {
         ulong slot = 0x1000;
-        var classes = LayoutExtractor.Wanted.ToDictionary(w => w.Class, w =>
+        var classes = LayoutExtractor.Wanted.Concat(LayoutExtractor.Optional).ToDictionary(w => w.Class, w =>
         {
             var offset = 0x20;
             var fields = w.Fields.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(f => f.Split(':')).ToDictionary(
@@ -114,6 +114,81 @@ internal sealed class FakeGame : IMemorySource
         return o;
     }
 
+    /// <summary>A HashSet of texts. Every second slot is one that the game has freed.</summary>
+    public ulong TextSet(params string[] values)
+    {
+        var slots = Allocate(0x20 + values.Length * 32);
+        Write(slots + 0x18, (ulong)values.Length * 2);
+        for (var i = 0; i < values.Length; i++)
+        {
+            Write(slots + 0x20 + (ulong)i * 32, 5);
+            Write(slots + 0x28 + (ulong)i * 32, Text(values[i]));
+            Write(slots + 0x30 + (ulong)i * 32, -1);
+        }
+        return Set(slots, values.Length * 2);
+    }
+
+    public ulong IntSet(params int[] values)
+    {
+        var slots = Allocate(0x20 + values.Length * 12);
+        Write(slots + 0x18, (ulong)values.Length);
+        for (var i = 0; i < values.Length; i++) Write(slots + 0x28 + (ulong)i * 12, values[i]);
+        return Set(slots, values.Length);
+    }
+
+    private ulong Set(ulong slots, int used)
+    {
+        var o = Allocate(0x40);
+        Write(o + 0x18, slots);
+        Write(o + 0x24, used);
+        return o;
+    }
+
+    public ulong Bools(params bool[] values)
+    {
+        var o = Allocate(0x20 + values.Length);
+        Write(o + 0x18, (ulong)values.Length);
+        for (var i = 0; i < values.Length; i++) Write(o + 0x20 + (ulong)i, values[i]);
+        return o;
+    }
+
+    /// <summary>Opens a window of the game, which its class then points to.</summary>
+    public ulong Show(string cls)
+    {
+        var ui = New(cls);
+        Write(Static(cls, "Instance"), ui);
+        return ui;
+    }
+
+    public ulong Variant(string id, int baseType, string name, string description, string hero = "")
+    {
+        var v = New("Variant");
+        Set(v, "Variant", "Id", Text(id));
+        Set(v, "Variant", "Base", baseType);
+        Set(v, "Variant", "Name", Text(name));
+        Set(v, "Variant", "Description", Text(description));
+        Set(v, "Variant", "Hero", Text(hero));
+        return v;
+    }
+
+    /// <summary>A merchant or vault with these items. A price is the text on its label.</summary>
+    public ulong OpenShop(string window, (string Item, string Price, bool Sold)[] stock)
+    {
+        var (ui, vendor) = (Show(window), New("VendorNPC"));
+        Set(vendor, "VendorNPC", "inventory", Array(stock.Select(s => Item(s.Item)).ToArray()));
+        Set(vendor, "VendorNPC", "sold", Bools(stock.Select(s => s.Sold).ToArray()));
+        Set(ui, window, "activeVendor", vendor);
+        if (window != "VendorShopUI") return vendor;
+        Set(ui, window, "slots", Array(stock.Select(s =>
+        {
+            var (slot, label) = (New("Slot"), New("Text"));
+            Set(label, "Text", "m_Text", Text(s.Price));
+            Set(slot, "Slot", "priceText", label);
+            return slot;
+        }).ToArray()));
+        return vendor;
+    }
+
     public ulong Item(string name, int tier = 0)
     {
         if (_itemDefs.TryGetValue(name, out var item)) return item;
@@ -155,6 +230,8 @@ internal sealed class FakeGame : IMemorySource
             Write(Static(cls, "Instance"), New(cls));
         SetStat("luckMult", 1);
         SetStat("damageMult", 1);
+        SetStat("damageReductionMult", 1);
+        SetStat("maxHealthMult", 1);
         SetSlots(Weapon(21, "Shotgun", 1), 0, 0, 0);
         SetItems();
     }

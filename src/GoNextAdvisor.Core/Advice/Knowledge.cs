@@ -92,6 +92,7 @@ internal sealed record CharacterNotes(IReadOnlyList<WrittenPlan> Plans, IReadOnl
 [JsonSerializable(typeof(CharacterNotes))]
 [JsonSerializable(typeof(List<WrittenBuild>))]
 [JsonSerializable(typeof(Leaderboard))]
+[JsonSerializable(typeof(HeldInRuns))]
 [JsonSerializable(typeof(UnlockRules))]
 internal sealed partial class DataJson : JsonSerializerContext;
 
@@ -116,6 +117,8 @@ public sealed class Knowledge
     public IReadOnlyList<Evidence> Evidence { get; private init; } = [];
     /// <summary>What the top players of one week held, or null.</summary>
     public Leaderboard? Top { get; private init; }
+    /// <summary>How many strong and other runs held each part, or null.</summary>
+    public HeldInRuns? Held { get; private init; }
     /// <summary>How the game unlocks things.</summary>
     public UnlockRules Unlocks { get; private init; } = null!;
     public IReadOnlyList<WrittenBuild> CharacterBuilds { get; private init; } = [];
@@ -134,11 +137,12 @@ public sealed class Knowledge
             JsonSerializer.Deserialize(Resource("character-synergies.json"), DataJson.Default.CharacterNotes)!,
             JsonSerializer.Deserialize(Resource("character-builds.json"), DataJson.Default.ListWrittenBuild)!,
             JsonSerializer.Deserialize(Resource("leaderboard-builds.json"), DataJson.Default.Leaderboard)!,
-            JsonSerializer.Deserialize(Resource("unlocks.json"), DataJson.Default.UnlockRules)!);
+            JsonSerializer.Deserialize(Resource("unlocks.json"), DataJson.Default.UnlockRules)!,
+            JsonSerializer.Deserialize(Resource("held-in-runs.json"), DataJson.Default.HeldInRuns)!);
     }
 
     internal static Knowledge Parse(string effects, IEnumerable<ItemText> items, IEnumerable<WeaponText> weapons, IReadOnlyList<FeaturedBuild> builds,
-        IReadOnlyList<Character>? characters = null, string characterEffects = "", IReadOnlyList<Evidence>? evidence = null, CharacterNotes? notes = null, IReadOnlyList<WrittenBuild>? characterBuilds = null, Leaderboard? top = null, UnlockRules? unlocks = null)
+        IReadOnlyList<Character>? characters = null, string characterEffects = "", IReadOnlyList<Evidence>? evidence = null, CharacterNotes? notes = null, IReadOnlyList<WrittenBuild>? characterBuilds = null, Leaderboard? top = null, UnlockRules? unlocks = null, HeldInRuns? held = null)
     {
         var things = items.Select(i => new Thing { Key = i.Name, Name = i.Name, Kind = ThingKind.Item, Tier = i.Tier, Description = i.Description })
             .Concat(weapons.Select(w => new Thing { Key = w.Type, Name = w.Name, Kind = ThingKind.Weapon, Description = w.Description, VariantOf = w.VariantOf }))
@@ -150,6 +154,7 @@ public sealed class Knowledge
             Evidence = evidence ?? [],
             CharacterBuilds = characterBuilds ?? [],
             Top = top,
+            Held = held,
             Unlocks = unlocks ?? new UnlockRules([], [], new Dictionary<string, string>(), [], []),
             Pairs = notes?.Pairs ?? [],
             Plans = (notes?.Plans ?? []).ToDictionary(p => p.Character),

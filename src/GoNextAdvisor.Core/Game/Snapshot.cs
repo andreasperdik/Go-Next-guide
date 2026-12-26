@@ -3,16 +3,41 @@ using System.Text.RegularExpressions;
 namespace GoNextAdvisor.Core.Game;
 
 public sealed record HeldWeapon(int Slot, string Type, string Name, int Level, int MaxLevel,
-    double FlatDamage, double CritChance, double CritDamage, double AttackSpeed, int ExtraProjectiles);
+    double FlatDamage, double CritChance, double CritDamage, double AttackSpeed, int ExtraProjectiles)
+{
+    /// <summary>Damage this weapon did in this run, by the game's own count.</summary>
+    public double Damage { get; init; }
+}
 
 public sealed record HeldItem(string Name, int Tier, int Count);
 
 /// <param name="Amounts">Stat key to amount, as the game stores them. Empty for cards without plain stats.</param>
-public sealed record OfferedCard(string Name, string Description, int Tier, CardKind Kind, IReadOnlyDictionary<string, double> Amounts);
+public sealed record OfferedCard(string Name, string Description, int Tier, CardKind Kind, IReadOnlyDictionary<string, double> Amounts)
+{
+    /// <summary>Its place on the screen, from 1. That is also the key that picks it.</summary>
+    public int Position { get; init; }
+    /// <summary>A Glitched Cartridge made the card count twice.</summary>
+    public bool Doubled { get; init; }
+    /// <summary>In gold. Null if there is no price or it can't be read.</summary>
+    public int? Price { get; init; }
+    /// <summary>For a statue's pact: the stat keys that go up and down.</summary>
+    public (string? Up, string? Down) Pact { get; init; }
+}
 
-public enum CardKind { Stat, Weapon, Armor, Passive }
+public enum CardKind { Stat, Weapon, Armor, Passive, Item, Pact, HeldWeapon }
 
-public sealed record Offer(IReadOnlyList<OfferedCard> Cards, int Rerolls, int Skips);
+/// <summary>Where the game asks for a choice.</summary>
+public enum ChoiceKind { LevelUp, Merchant, Vault, Altar, Statue, Anvil, Chest }
+
+/// <summary>What the player can choose from right now.</summary>
+public sealed record Offer(IReadOnlyList<OfferedCard> Cards, int Rerolls, int Skips)
+{
+    public ChoiceKind Kind { get; init; }
+    /// <summary>Null if it can't be read.</summary>
+    public int? Banishes { get; init; }
+    /// <summary>The game also shows a face-down card. What it hides is not read.</summary>
+    public bool HasMysteryCard { get; init; }
+}
 
 /// <summary>Everything the player has at one moment.</summary>
 public sealed record Snapshot(
@@ -21,7 +46,11 @@ public sealed record Snapshot(
     IReadOnlyList<HeldWeapon> Weapons,
     IReadOnlyList<HeldItem> Items,
     Offer? Offer,
-    string? NotSoloReason);
+    string? NotSoloReason)
+{
+    /// <summary>Stats that the game's own stats page shows differently from the stored number.</summary>
+    public IReadOnlyDictionary<string, double> Shown { get; init; } = new Dictionary<string, double>();
+}
 
 public static partial class GameText
 {

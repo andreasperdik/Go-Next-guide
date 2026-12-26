@@ -11,7 +11,15 @@ public sealed record WeaponRow(int Slot, string Name, string Level, bool Changed
 public sealed record ItemRow(string Name, string Count, string Rarity, IBrush Colour, string Description, bool Changed);
 public sealed record SynergyRow(string Effect, string Text, string Label);
 public sealed record NoteRow(string Title, string Text, IBrush Colour);
-public sealed record PickRow(string Place, string Name, string Rarity, IBrush Colour, IReadOnlyList<string> Reasons, string Basis, bool Best);
+/// <param name="Place">The number of the choice on the game's screen.</param>
+public sealed record PickRow(string Place, string Name, string Rarity, IBrush Colour, IReadOnlyList<string> Reasons, string Basis, bool Best)
+{
+    /// <summary>For example "250 gold", or empty.</summary>
+    public string Price { get; init; } = "";
+    public bool HasPrice => Price != "";
+    /// <summary>What the best one is to the player, such as "Take this". Empty for the others.</summary>
+    public string Badge { get; init; } = "";
+}
 public sealed record LibraryRow(string Name, string Rarity, IBrush Colour, string Description, string Fit, bool Planned, bool CanPlan, Thing Thing);
 
 public sealed record PartRow(string Name, IBrush Colour, string Description, bool Held);
@@ -158,7 +166,12 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     // Pick panel
     public bool HasPick { get; private set; }
+    /// <summary>Where the game asks, such as "Level up" or "Vault".</summary>
+    public string PickPlace { get; private set; } = "";
     public string PickHeadline { get; private set; } = "";
+    /// <summary>How sure the pick is, in one line.</summary>
+    public string PickConfidence { get; private set; } = "";
+    public bool PickIsGuess { get; private set; }
     public string PickExtras { get; private set; } = "";
     public IReadOnlyList<PickRow> Picks { get; private set; } = [];
 
@@ -304,7 +317,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             return now - old.Since < HighlightTime;
         }
 
-        StatRows = Stats.All.Select(s => (s.Name, Value: s.Format(run.Stats[s.Key]))).Select(s => new StatRow(s.Name, s.Value, Fresh("s:" + s.Name, s.Value))).ToList();
+        StatRows = Stats.All.Select(s => (s.Name, Value: s.Format(run.Shown.GetValueOrDefault(s.Key, run.Stats[s.Key])))).Select(s => new StatRow(s.Name, s.Value, Fresh("s:" + s.Name, s.Value))).ToList();
         WeaponRows = run.Weapons.Select(w => new WeaponRow(w.Slot, w.Name, $"Level {w.Level} of {w.MaxLevel}", Fresh("w:" + w.Slot, w.Name + w.Level))).ToList();
         ItemRows = run.Items.OrderByDescending(i => i.Tier).ThenBy(i => i.Name).Select(i => new ItemRow(i.Name, $"x{i.Count}", Tiers.Items[i.Tier], Colour(i.Tier),
             _knowledge.Items.GetValueOrDefault(i.Name)?.Description ?? "This item is not in the library yet.", Fresh("i:" + i.Name, i.Count.ToString()))).ToList();
@@ -476,19 +489,31 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     private void ShowPick(Snapshot? run)
     {
-        var key = run?.Offer is { } o ? $"{_buildKey}|{o.Rerolls}|{string.Join("|", o.Cards.Select(c => c.Name + c.Tier + c.Description))}" : "";
+        // Gold and weapon damage change all the time in a fight, but the game stands still during a choice.
+        var key = run?.Offer is { } o ? $"{_buildKey}|{o.Kind}|{o.Rerolls}|{run.Gold}|{string.Join("|", o.Cards.Select(c => $"{c.Position}{c.Name}{c.Tier}{c.Price}{c.Description}"))}" : "";
         if (key == _offerKey && HasPick == (key != "")) return;
         _offerKey = key;
         HasPick = key != "";
         if (run?.Offer is { } offer)
         {
-            var advice = _advisor.AdviseCards(offer, run);
+            var advice = _advisor.Advise(offer, run);
+            PickPlace = offer.Kind switch { ChoiceKind.LevelUp => "Level up", ChoiceKind.Altar => "Altar blessing", _ => offer.Kind.ToString() };
             PickHeadline = advice.Headline;
-            PickExtras = $"Rerolls left: {offer.Rerolls}   Skips left: {offer.Skips}";
-            Picks = advice.Picks.Select((p, i) => new PickRow($"{i + 1}", p.Name, Tiers.Items[p.Tier], Colour(p.Tier), p.Reasons, p.Basis, i == 0 && !advice.SuggestReroll)).ToList();
+            PickConfidence = advice.Confidence;
+            PickIsGuess = advice.IsGuess;
+            PickExtras = string.Join("   ", new[] { (offer.Kind is ChoiceKind.LevelUp or ChoiceKind.Vault, $"Rerolls left: {offer.Rerolls}"), (offer.Kind == ChoiceKind.LevelUp, $"Skips left: {offer.Skips}"),
+                (offer.Banishes is not null, $"Banishes left: {offer.Banishes}"), (offer.HasMysteryCard, "There is also a face-down card") }.Where(e => e.Item1).Select(e => e.Item2));
+            // Shown in the game's order, so each number is the one to press.
+            var best = advice.SuggestReroll || !advice.TakeOne ? null : advice.Picks[0];
+            Picks = advice.Picks.OrderBy(p => p.Position).Select(p => new PickRow($"{p.Position}", p.Name, p.Kind is CardKind.HeldWeapon or CardKind.Pact ? "" : Tiers.Items[p.Tier],
+                p.Kind is CardKind.HeldWeapon or CardKind.Pact ? Brushes.White : Colour(p.Tier), p.Reasons, p.Basis, p == best)
+            {
+                Price = p.Price switch { null => "", 0 => "Free", { } gold => $"{gold:N0} gold{(p.TooExpensive ? ", too expensive now" : "")}" },
+                Badge = p == best ? advice.IsGuess ? "Take this (a guess)" : "Take this" : "",
+            }).ToList();
         }
-        else (PickHeadline, PickExtras, Picks) = ("", "", []);
-        foreach (var name in new[] { nameof(HasPick), nameof(PickHeadline), nameof(PickExtras), nameof(Picks) }) Changed(name);
+        else (PickPlace, PickHeadline, PickConfidence, PickIsGuess, PickExtras, Picks) = ("", "", "", false, "", []);
+        foreach (var name in new[] { nameof(HasPick), nameof(PickPlace), nameof(PickHeadline), nameof(PickConfidence), nameof(PickIsGuess), nameof(PickExtras), nameof(Picks) }) Changed(name);
     }
 
     private void ShowLibrary()

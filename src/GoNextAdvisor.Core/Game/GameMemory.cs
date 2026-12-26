@@ -75,6 +75,36 @@ public sealed class GameMemory(IMemorySource source)
         return Items<float>(array, (int)length);
     }
 
+    public bool[] BoolArray(ulong array, int limit)
+    {
+        var length = Read<ulong>(array + ArrayLength);
+        if (length > (ulong)limit) throw new UnreadableException("found a list with an impossible length");
+        return Items<byte>(array, (int)length).Select(b => b <= 1 ? b == 1 : throw new UnreadableException($"found {b} where a yes/no value should be")).ToArray();
+    }
+
+    // HashSet<T>: the buckets, then the slots, then the count and how many slots were ever used.
+    // A slot is a hash, the number of the next slot, and the value. A removed value has a negative hash.
+    private const int SetSlots = 0x18, SetLast = 0x24;
+
+    public IReadOnlyList<string> TextSet(ulong set, int limit) => SetValues(set, limit, 16, at => Text(Pointer(at + 8)) ?? "");
+    public IReadOnlyList<int> IntSet(ulong set, int limit) => SetValues(set, limit, 12, at => Read<int>(at + 8));
+
+    private List<T> SetValues<T>(ulong set, int limit, int slotSize, Func<ulong, T> value)
+    {
+        var used = Read<int>(set + SetLast);
+        if (used < 0 || used > limit) throw new UnreadableException("found a set with an impossible size");
+        var values = new List<T>();
+        if (used == 0) return values;
+        var slots = Pointer(set + SetSlots);
+        if ((ulong)used > Read<ulong>(slots + ArrayLength)) throw new UnreadableException("found a set larger than its storage");
+        for (var i = 0; i < used; i++)
+        {
+            var at = slots + ArrayItems + (ulong)(i * slotSize);
+            if (Read<int>(at) >= 0) values.Add(value(at));
+        }
+        return values;
+    }
+
     /// <summary>The objects in a List. Fails if the game changed the list during the read.</summary>
     public ulong[] ObjectList(ulong list, int limit)
     {

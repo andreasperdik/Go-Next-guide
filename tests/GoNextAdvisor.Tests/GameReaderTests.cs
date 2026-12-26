@@ -152,4 +152,122 @@ public class GameReaderTests
         Assert.Equal("text of Brittle", catalog.Items.Single().Description);
         Assert.Equal("Shotgun", catalog.Weapons.Single().Type);
     }
+
+    [Fact]
+    public void Max_hp_and_crit_damage_are_what_the_game_shows()
+    {
+        // The live run of 2026-12-26: the game showed 90/90 HP and 200% crit damage where 100 and 100% were stored.
+        _game.StartRun();
+        var health = _game.InstanceOf("PlayerHealth");
+        _game.Set(health, "PlayerHealth", "maxHealth", 100);
+        _game.Set(health, "PlayerHealth", "_authoredBase", 100);
+        _game.SetStat("maxHealthMult", 0.9f);
+        _game.SetStat("critDamageMult", 1);
+        Assert.Equal(90, Run().MaxHealth);
+        Assert.Equal(2, Run().Shown["critdamage"], 6);
+        Assert.Equal(1, Run().Stats["critdamage"], 6);
+
+        _game.Set(health, "PlayerHealth", "maxHealth", 130);
+        Assert.Equal(120, Run().MaxHealth);
+    }
+
+    private void PokerHand(bool active, string hero = "", bool off = false)
+    {
+        var def = _game.New("WeaponDef");
+        _game.Set(def, "WeaponDef", "Name", _game.Text("Playing Card"));
+        _game.Set(def, "WeaponDef", "Type", 21);
+        _game.Write(_game.Static("PowerUpCatalog", "Weapons"), _game.List(def));
+        _game.Write(_game.Static("WeaponVariants", "All"), _game.List(_game.Variant("poker", 21, "Poker Hand", "Cards form a hand", hero), _game.Variant("other", 47, "Other", "")));
+        _game.Write(_game.Static("WeaponVariants", "s_active"), _game.TextSet(active ? ["other", "poker"] : ["other"]));
+        _game.Write(_game.Static("WeaponVariants", "s_heroOff"), _game.TextSet(off ? ["poker"] : []));
+        _game.SetSlots(_game.Weapon(21, "Playing Card", 4), 0, 0, 0);
+        _game.ShowCards(_game.Card("Playing Card", "High Card: 10% → 20%", 0, "IsWeapon"), _game.Card("Playing Card", "Fires random cards", 0, "IsWeapon"));
+    }
+
+    [Theory]
+    [InlineData(true, "", false, "Poker Hand")]
+    [InlineData(false, "", false, "Playing Card")]
+    [InlineData(false, "Verdicta", false, "Poker Hand")]
+    [InlineData(true, "Verdicta", true, "Playing Card")]
+    public void A_variant_has_its_own_name_on_the_weapon_and_on_its_cards(bool active, string hero, bool off, string name)
+    {
+        _game.StartRun();
+        PokerHand(active, hero, off);
+        var run = Run();
+        Assert.Equal(name, run.Weapons.Single().Name);
+        Assert.All(run.Offer!.Cards, c => Assert.Equal(name, c.Name));
+        Assert.Equal([1, 2], run.Offer.Cards.Select(c => c.Position));
+        Assert.Equal("High Card: 10% → 20%", run.Offer.Cards[0].Description);
+        Assert.Equal(name == "Poker Hand" ? "Cards form a hand" : "Fires random cards", run.Offer.Cards[1].Description);
+    }
+
+    [Fact]
+    public void Weapon_damage_comes_from_the_games_count()
+    {
+        _game.StartRun();
+        ulong Tally(string name, int kind, double damage)
+        {
+            var t = _game.New("Tally");
+            _game.Set(t, "Tally", "Name", _game.Text(name));
+            _game.Set(t, "Tally", "Kind", kind);
+            _game.Set(t, "Tally", "Damage", damage);
+            return t;
+        }
+        _game.Write(_game.Static("RunStats", "s_tallies"), _game.List(Tally("Shotgun", 0, 1234), Tally("Shotgun", 1, 9)));
+        Assert.Equal(1234, Run().Weapons.Single().Damage);
+    }
+
+    [Fact]
+    public void Shows_what_a_merchant_and_a_vault_still_have()
+    {
+        _game.StartRun();
+        var vendor = _game.OpenShop("VendorShopUI", [("Brittle", "250", false), ("Lucky Penny", "90", true), ("Gluttony", "1200", false)]);
+        var offer = Run().Offer!;
+        Assert.Equal(ChoiceKind.Merchant, offer.Kind);
+        Assert.Equal([(1, "Brittle", 250), (3, "Gluttony", 1200)], offer.Cards.Select(c => (c.Position, c.Name, c.Price ?? -1)));
+        // One thing per merchant.
+        _game.Set(vendor, "VendorNPC", "hasPurchased", true);
+        Assert.Null(Run().Offer);
+
+        _game.OpenShop("VaultShopUI", [("Brittle", "", false), ("Gluttony", "", false), ("Lucky Penny", "", false)]);
+        offer = Run().Offer!;
+        Assert.Equal(ChoiceKind.Vault, offer.Kind);
+        Assert.Equal([0, 0, 0], offer.Cards.Select(c => c.Price ?? -1));
+    }
+
+    [Fact]
+    public void Shows_an_altar_only_while_it_is_open()
+    {
+        _game.StartRun();
+        var ui = _game.Show("AltarRewardUI");
+        _game.Set(ui, "AltarRewardUI", "options", _game.Array(_game.Card("Might", "+12% Damage\n+5% Luck", 1), _game.Card("Vigor", "+20 Max HP", 0)));
+        Assert.Null(Run().Offer);
+        _game.Set(ui, "AltarRewardUI", "open", true);
+        Assert.Equal(["Might", "Vigor"], Run().Offer!.Cards.Select(c => c.Name));
+        Assert.Equal(ChoiceKind.Altar, Run().Offer!.Kind);
+    }
+
+    [Fact]
+    public void A_chest_is_not_read_before_it_shows_its_item()
+    {
+        _game.StartRun();
+        var ui = _game.Show("ChestCinemaUI");
+        _game.Set(ui, "ChestCinemaUI", "_rolled", _game.Item("Brittle"));
+        _game.Set(ui, "ChestCinemaUI", "_phase", 4);
+        _game.Set(ui, "ChestCinemaUI", "_btnReady", true);
+        Assert.Null(Run().Offer);
+        _game.Set(ui, "ChestCinemaUI", "_phase", 10);
+        Assert.Equal("Brittle", Run().Offer!.Cards.Single().Name);
+    }
+
+    [Fact]
+    public void A_choice_that_cannot_be_read_does_not_hide_the_build()
+    {
+        _game.StartRun();
+        var ui = _game.Show("AltarRewardUI");
+        _game.Set(ui, "AltarRewardUI", "open", true);
+        _game.Set(ui, "AltarRewardUI", "options", 0x1234UL);
+        Assert.Null(Run().Offer);
+        Assert.Single(Run().Weapons);
+    }
 }

@@ -67,17 +67,41 @@ public sealed class GameReader(IMemorySource source, ulong gameAssembly, GameLay
         if (level == 0 || gold == 0 || health == 0) throw new UnreadableException("the run is still loading");
 
         var values = Stats.All.ToDictionary(s => s.Key, s => (double)_memory.Float(stats + Field("PlayerStats", s.Field)));
-        values["luck"] *= _memory.Float(stats + Field("PlayerStats", "luckMult"));
+        if (values["luck"] > 0) values["luck"] *= Math.Max(0, PlayerFloat(stats, "luckMult")) * HubbleLuck();
+        var character = Character();
+        var maxHealth = MaxHealth(health, stats);
 
         return new Snapshot(
             _memory.Read<int>(Static("RunSession", "RunId")),
             _memory.Read<int>(Static("RunSession", "MapDepth")) + 1,
             _memory.Read<int>(Static("RunSession", "Kills")),
-            Character(),
+            character,
             Int(level, "PlayerLevel", "level"), Int(gold, "PlayerGold", "Gold"),
-            Int(health, "PlayerHealth", "currentHealth"), Int(health, "PlayerHealth", "maxHealth"),
-            values, Weapons(), Items(), Offer(), NotSolo());
+            Int(health, "PlayerHealth", "currentHealth"), maxHealth,
+            values, Weapons(character), Items(), LevelUp(character) ?? OtherChoice(), NotSolo())
+        {
+            Shown = StatSheet.Shown(values, PlayerFloat(stats, "damageReductionMult")),
+        };
     }
+
+    private float PlayerFloat(ulong stats, string name) => _memory.Float(stats + Field("PlayerStats", name));
+
+    /// <summary>Max HP the way the game's own getter works it out. The stored number leaves out the multipliers.</summary>
+    private int MaxHealth(ulong health, ulong stats)
+    {
+        var stored = Int(health, "PlayerHealth", "maxHealth");
+        var authored = Int(health, "PlayerHealth", "_authoredBase") is >= 0 and var a ? a : stored;
+        var max = Math.Round(authored * Math.Max(0.01, PlayerFloat(stats, "maxHealthMult"))) + _memory.Read<int>(stats + Field("PlayerStats", "maxHealthBonus")) + stored - authored;
+        if (PlayerFloat(stats, "maxHealthPoolPct") is > 0 and var pool) max = Math.Round(max * (1 + pool));
+        // Terms and Conditions halves it up to 6 times, and each card from Buy Now, Pay Later takes 10%.
+        var pact = Math.Pow(0.5, Math.Clamp(PlayerFloat(stats, "termsHalvings"), 0, 6)) * Math.Pow(0.9, Math.Max(0, PlayerFloat(stats, "bnplCardsBought")));
+        if (pact < 1) max = Math.Max(1, Math.Round(max * pact));
+        if (PlayerFloat(stats, "supremePhoenixRebirths") is > 0 and var rebirths) max = Math.Round(max * (Math.Pow(2, Math.Min(rebirths, 6)) + Math.Max(0, rebirths - 6)));
+        return (int)Math.Clamp(max, 1, 1_000_000_000);
+    }
+
+    // The Astronomy modifier Hubble Expansion is the first bit.
+    private double HubbleLuck() => TryClass("AstronomyItems", out _) && (_memory.Read<int>(Static("AstronomyItems", "s_run")) & 1) != 0 ? 1.5 : 1;
 
     // RunBody is the body the run uses. Selected is the menu choice, for the moments when RunBody is empty.
     private string? Character()
@@ -88,26 +112,68 @@ public sealed class GameReader(IMemorySource source, ulong gameAssembly, GameLay
         return string.IsNullOrEmpty(selected) ? null : selected;
     }
 
-    private List<HeldWeapon> Weapons()
+    /// <summary>
+    /// The variant that replaces a weapon in this run. The game keeps the original's name on cards and
+    /// weapons, and swaps in the variant's name when it draws them.
+    /// </summary>
+    private (string Name, string Description)? VariantFor(int type, string? character)
+    {
+        if (!TryClass("WeaponVariants", out _)) return null;
+        var list = _memory.Pointer(Static("WeaponVariants", "All"));
+        if (list == 0) return null;
+        IReadOnlyList<string> Ids(string set) => _memory.Pointer(Static("WeaponVariants", set)) is not 0 and var s ? _memory.TextSet(s, 500) : [];
+        var ofType = _memory.ObjectList(list, 200).Where(v => Int(v, "Variant", "Base") == type).ToList();
+        string Id(ulong v) => RequiredText(v, "Variant", "Id");
+        // A hero's own variant is on unless the player switched it off, and then the hero gets no other one.
+        var own = ofType.FirstOrDefault(v => Text(v, "Variant", "Hero") is { Length: > 0 } hero && hero.Equals(character, StringComparison.OrdinalIgnoreCase));
+        var used = own != 0 ? Ids("s_heroOff").Contains(Id(own)) ? 0 : own
+            : ofType.Count == 0 ? 0 : Ids("s_active") is var active ? ofType.FirstOrDefault(v => active.Contains(Id(v))) : 0;
+        return used == 0 ? null : (GameText.Plain(RequiredText(used, "Variant", "Name")), GameText.Plain(Text(used, "Variant", "Description")));
+    }
+
+    /// <summary>Damage by weapon name, by the game's own count for its run summary.</summary>
+    private Dictionary<string, double> WeaponDamage()
+    {
+        var damage = new Dictionary<string, double>();
+        if (!TryClass("RunStats", out _) || _memory.Pointer(Static("RunStats", "s_tallies")) is not (not 0 and var list)) return damage;
+        try
+        {
+            foreach (var t in _memory.ObjectList(list, 2000).Where(t => t != 0 && Int(t, "Tally", "Kind") == 0))
+                if (_memory.Read<double>(t + Field("Tally", "Damage")) is >= 0 and < double.PositiveInfinity and var done)
+                    damage[Letters(Text(t, "Tally", "Name") ?? "")] = done;
+            return damage;
+        }
+        // The list changes during a fight. The next read gets it.
+        catch (UnreadableException) { return []; }
+    }
+
+    private static string Letters(string name) => new(name.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
+
+    private List<HeldWeapon> Weapons(string? character)
     {
         var manager = Instance("WeaponManager");
         if (manager == 0) throw new UnreadableException("the run is still loading");
         var slots = _memory.ObjectArray(_memory.Pointer(manager + Field("WeaponManager", "slots")), 16);
         var characterBonus = _memory.Read<int>(Static("CharacterPerks", "s_weaponLevelBonus"));
 
+        var damage = WeaponDamage();
         var weapons = new List<HeldWeapon>();
         for (var i = 0; i < slots.Length; i++)
         {
             var w = slots[i];
             if (w == 0 || IsDestroyed(w)) continue;
             var type = WeaponType(Int(w, "WeaponBase", "Type"));
-            var name = GameText.Plain(Text(w, "WeaponBase", "DisplayName"));
+            var stored = GameText.Plain(Text(w, "WeaponBase", "DisplayName"));
+            var name = VariantFor(Int(w, "WeaponBase", "Type"), character)?.Name ?? stored;
             var level = Int(w, "WeaponBase", "Level");
             if (level is < 0 or > 100_000) throw new UnreadableException("found a weapon with an impossible level");
             weapons.Add(new HeldWeapon(i + 1, type, name == "" ? type : name, level,
                 BaseMaxLevel + Int(w, "WeaponBase", "ForgeMaxLevelBonus") + characterBonus,
                 Float(w, "FlatDamage"), Float(w, "CritChance"), Float(w, "CritDamageMult"), Float(w, "AttackSpeedMult"),
-                Int(w, "WeaponBase", "ExtraProjectiles")));
+                Int(w, "WeaponBase", "ExtraProjectiles"))
+            {
+                Damage = new[] { name, stored, type }.Select(n => damage.GetValueOrDefault(Letters(n))).Max(),
+            });
         }
         return weapons;
     }
@@ -136,7 +202,7 @@ public sealed class GameReader(IMemorySource source, ulong gameAssembly, GameLay
         return items;
     }
 
-    private Offer? Offer()
+    private Offer? LevelUp(string? character)
     {
         // This class is first used at the first level-up.
         if (!TryClass("LevelUpUI", out _) || !Bool("LevelUpUI", "IsShowing")) return null;
@@ -145,12 +211,128 @@ public sealed class GameReader(IMemorySource source, ulong gameAssembly, GameLay
         // The mystery card is hidden by the game on purpose, so it is not read here.
         var picks = _memory.Pointer(ui + Field("LevelUpUI", "currentPicks"));
         if (picks == 0) return null;
-        var cards = _memory.ObjectList(picks, 16).Where(c => c != 0).Select(Card).ToList();
+        var doubled = _memory.Pointer(ui + Field("LevelUpUI", "glitchedSlots")) is not 0 and var set ? _memory.IntSet(set, 64) : [];
+        var cards = _memory.ObjectList(picks, 16).Select((c, i) => (Card: c, Index: i)).Where(c => c.Card != 0)
+            .Select(c => Card(c.Card, character) with { Position = c.Index + 1, Doubled = doubled.Contains(c.Index) }).ToList();
         if (!Bool("LevelUpUI", "IsShowing") || cards.Count == 0) return null;
-        return new Offer(cards, Int(ui, "LevelUpUI", "rerollCharges"), Int(ui, "LevelUpUI", "skipCharges"));
+        return new Offer(cards, Int(ui, "LevelUpUI", "rerollCharges"), Int(ui, "LevelUpUI", "skipCharges"))
+        {
+            Banishes = Banishes(), HasMysteryCard = _memory.Pointer(ui + Field("LevelUpUI", "_mysteryPick")) != 0,
+        };
     }
 
-    private OfferedCard Card(ulong card)
+    // The game adds one charge per Ctrl+Z held.
+    private int? Banishes() => TryClass("BanishCharges", out _)
+        ? Math.Max(0, _memory.Read<int>(Static("BanishCharges", "s_left")) + (Items().FirstOrDefault(i => i.Name == "Ctrl+Z")?.Count ?? 0)) : null;
+
+    /// <summary>
+    /// The choices other than a level-up. A window that can't be read is left out, because the rest of
+    /// the build is still right.
+    /// </summary>
+    private Offer? OtherChoice()
+    {
+        foreach (var read in new Func<Offer?>[] { Chest, Merchant, Vault, Altar, Statue, Anvil })
+            try
+            {
+                if (read() is { Cards.Count: > 0 } offer) return offer;
+            }
+            catch (Exception e) when (e is UnreadableException or NotReadyException) { }
+        return null;
+    }
+
+    /// <summary>The window behind a class's Instance, or 0 if this game has none or hasn't shown it yet.</summary>
+    private ulong Window(string cls) => TryClass(cls, out _) ? Instance(cls) : 0;
+    private bool Flag(ulong instance, string cls, string name) => _memory.Bool(instance + Field(cls, name));
+    private ulong Link(ulong instance, string cls, string name) => _memory.Pointer(instance + Field(cls, name));
+
+    private OfferedCard ItemCard(ulong item, int position, int? price = null) => new(RequiredText(item, "ItemDef", "Name"),
+        GameText.Plain(Text(item, "ItemDef", "Description")), Math.Clamp(Int(item, "ItemDef", "Tier"), 0, Tiers.Items.Length - 1), CardKind.Item, new Dictionary<string, double>())
+        { Position = position, Price = price };
+
+    // The item is read only once the chest shows it with its buttons, so nothing is spoiled.
+    private Offer? Chest()
+    {
+        const int final = 10;
+        var ui = Window("ChestCinemaUI");
+        bool Showing() => Int(ui, "ChestCinemaUI", "_phase") == final && Flag(ui, "ChestCinemaUI", "_btnReady");
+        if (ui == 0 || !Showing()) return null;
+        var cards = new[] { "_rolled", "_bonus" }.Select(f => Link(ui, "ChestCinemaUI", f)).Where(i => i != 0).Select((i, n) => ItemCard(i, n + 1)).ToList();
+        return Showing() ? new Offer(cards, 0, 0) { Kind = ChoiceKind.Chest, Banishes = Banishes() } : null;
+    }
+
+    private Offer? Merchant()
+    {
+        var ui = Window("VendorShopUI");
+        if (ui == 0) return null;
+        // The price is the text on the screen, because the game raises prices with time and rounds them.
+        var slots = Link(ui, "VendorShopUI", "slots") is not 0 and var s ? _memory.ObjectArray(s, 16) : [];
+        return Stock(ui, "VendorShopUI", ChoiceKind.Merchant, (vendor, i) =>
+        {
+            if (Flag(vendor, "VendorNPC", "IsWitch") || Flag(vendor, "VendorNPC", "IsExchange")) return 0;
+            if (i >= slots.Length || slots[i] == 0 || Link(slots[i], "Slot", "priceText") is not (not 0 and var label)) return null;
+            var digits = new string((Text(label, "Text", "m_Text") ?? "").Where(char.IsAsciiDigit).ToArray());
+            return int.TryParse(digits, out var price) ? price : null;
+        });
+    }
+
+    private Offer? Vault() => Window("VaultShopUI") is not 0 and var ui
+        ? Stock(ui, "VaultShopUI", ChoiceKind.Vault, (_, _) => 0) is { } offer
+            ? offer with { Rerolls = Window("LevelUpUI") is not 0 and var l ? Int(l, "LevelUpUI", "rerollCharges") : 0 } : null
+        : null;
+
+    // A merchant sells one thing, so after a purchase there is nothing left to choose.
+    private Offer? Stock(ulong ui, string cls, ChoiceKind kind, Func<ulong, int, int?> price)
+    {
+        var vendor = Link(ui, cls, "activeVendor");
+        if (vendor == 0 || IsDestroyed(vendor) || Flag(vendor, "VendorNPC", "hasPurchased")) return null;
+        if (Link(vendor, "VendorNPC", "inventory") is not (not 0 and var stock) || Link(vendor, "VendorNPC", "sold") is not (not 0 and var gone)) return null;
+        var sold = _memory.BoolArray(gone, 16);
+        var cards = _memory.ObjectArray(stock, 16).Select((item, i) => (item, i)).Where(x => x.item != 0 && !(x.i < sold.Length && sold[x.i]))
+            .Select(x => ItemCard(x.item, x.i + 1, price(vendor, x.i))).ToList();
+        return Link(ui, cls, "activeVendor") == vendor ? new Offer(cards, 0, 0) { Kind = kind } : null;
+    }
+
+    private Offer? Altar()
+    {
+        var ui = Window("AltarRewardUI");
+        if (ui == 0 || !Flag(ui, "AltarRewardUI", "open") || Link(ui, "AltarRewardUI", "options") is not (not 0 and var options)) return null;
+        var cards = _memory.ObjectArray(options, 16).Select((c, i) => (c, i)).Where(x => x.c != 0).Select(x => Card(x.c, null) with { Position = x.i + 1 }).ToList();
+        return Flag(ui, "AltarRewardUI", "open") ? new Offer(cards, 0, 0) { Kind = ChoiceKind.Altar } : null;
+    }
+
+    private Offer? Statue()
+    {
+        var ui = Window("StatueShrineUI");
+        if (ui == 0 || !Flag(ui, "StatueShrineUI", "open") || Link(ui, "StatueShrineUI", "pacts") is not (not 0 and var pacts)) return null;
+        // Pacts lie in the array itself, not behind pointers, so the 16 bytes of an object's header are missing.
+        const ulong header = 0x10, size = 48;
+        if (Field("StatuePact", "costIndex") != header + size - 4) throw new UnreadableException("a pact has a different size");
+        var count = _memory.Read<ulong>(pacts + GameMemory.ArrayLength);
+        if (count > 8) throw new UnreadableException("found a list with an impossible length");
+        var cards = Enumerable.Range(0, (int)count).Select(i =>
+        {
+            string Part(string name) => GameText.Plain(_memory.Text(_memory.Pointer(pacts + GameMemory.ArrayItems + (ulong)i * size + Field("StatuePact", name) - header)));
+            return new OfferedCard(Part("boostLabel"), Part("costLabel"), 0, CardKind.Pact, new Dictionary<string, double>())
+                { Position = i + 1, Pact = (Stats.FromGame(Part("boostIconKey")), Stats.FromGame(Part("costIconKey"))) };
+        }).Where(c => c.Name != "").ToList();
+        return Flag(ui, "StatueShrineUI", "open") ? new Offer(cards, 0, 0) { Kind = ChoiceKind.Statue } : null;
+    }
+
+    private Offer? Anvil()
+    {
+        var ui = Window("AnvilDepositUI");
+        if (ui == 0 || !Flag(ui, "AnvilDepositUI", "open") || Link(ui, "AnvilDepositUI", "weapons") is not (not 0 and var list)) return null;
+        var character = Character();
+        var held = Weapons(character);
+        var cards = _memory.ObjectList(list, 16).Select((w, i) => (w, i)).Where(x => x.w != 0 && !IsDestroyed(x.w)).Select(x =>
+        {
+            var name = VariantFor(Int(x.w, "WeaponBase", "Type"), character)?.Name ?? GameText.Plain(Text(x.w, "WeaponBase", "DisplayName"));
+            return new OfferedCard(name, $"Level {Int(x.w, "WeaponBase", "Level")}", 0, CardKind.HeldWeapon, new Dictionary<string, double>()) { Position = x.i + 1 };
+        }).ToList();
+        return Flag(ui, "AnvilDepositUI", "open") ? new Offer(cards, 0, 0) { Kind = ChoiceKind.Anvil } : null;
+    }
+
+    private OfferedCard Card(ulong card, string? character)
     {
         bool Flag(string name) => _memory.Bool(card + Field("PowerUp", name));
         var kind = Flag("IsWeapon") ? CardKind.Weapon : Flag("IsArmor") ? CardKind.Armor : Flag("IsPassive") ? CardKind.Passive : CardKind.Stat;
@@ -166,7 +348,11 @@ public sealed class GameReader(IMemorySource source, ulong gameAssembly, GameLay
                 if ((bits >> stat.CardIndex & 1) != 0 && stat.CardIndex < values.Length && float.IsFinite(values[stat.CardIndex]))
                     amounts[stat.Key] = values[stat.CardIndex];
         }
-        return new OfferedCard(GameText.Plain(RequiredText(card, "PowerUp", "Name")), GameText.Plain(Text(card, "PowerUp", "Description")),
+        var (name, text) = (GameText.Plain(RequiredText(card, "PowerUp", "Name")), GameText.Plain(Text(card, "PowerUp", "Description")));
+        if (kind == CardKind.Weapon && WeaponNumber(name) is { } type && VariantFor(type, character) is { } variant)
+            // An upgrade card lists numbers, which are right for the variant too. Only a new weapon's text is replaced.
+            (name, text) = (variant.Name, text.Contains('→') ? text : variant.Description);
+        return new OfferedCard(name, text,
             Tiers.FromCard(Int(card, "PowerUp", "Tier")), kind, amounts);
     }
 
@@ -190,6 +376,15 @@ public sealed class GameReader(IMemorySource source, ulong gameAssembly, GameLay
         {
             return $"the advisor can't tell if this is a solo run ({e.Message})";
         }
+    }
+
+    /// <summary>The type number of a weapon by its name on a card, or null.</summary>
+    private int? WeaponNumber(string name)
+    {
+        if (!TryClass("PowerUpCatalog", out _)) return null;
+        foreach (var w in _memory.ObjectList(_memory.Pointer(Static("PowerUpCatalog", "Weapons")), 500))
+            if (Text(w, "WeaponDef", "Name") == name) return Int(w, "WeaponDef", "Type");
+        return null;
     }
 
     private string WeaponType(int type) => layout.WeaponTypes.GetValueOrDefault(type) ?? throw new UnreadableException($"found unknown weapon type {type}");
@@ -227,7 +422,7 @@ public sealed class GameReader(IMemorySource source, ulong gameAssembly, GameLay
     private bool TryClass(string name, out ulong cls)
     {
         if (_classes.TryGetValue(name, out cls)) return true;
-        var wanted = layout.Classes[name];
+        if (!layout.Classes.TryGetValue(name, out var wanted)) return false;
         var value = _memory.Read<ulong>(gameAssembly + wanted.Slot);
         // An odd number is the class's number, not its address: the game has not needed the class yet.
         if (value == 0 || (value & 1) != 0) return false;

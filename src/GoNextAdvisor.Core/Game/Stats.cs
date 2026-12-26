@@ -43,4 +43,38 @@ public static class Stats
     ];
 
     public static readonly IReadOnlyDictionary<string, Stat> ByKey = All.ToDictionary(s => s.Key);
+
+    /// <summary>The names the game uses on its stats page, blessings and pacts, where they differ from ours.</summary>
+    private static readonly Dictionary<string, string> GameNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Projectile Count"] = "projectiles", ["Max HP"] = "maxhp", ["HP Regen"] = "regen", ["Elite Damage"] = "elitedamage", ["Powerup Multiplier"] = "poweruppower",
+    };
+
+    /// <summary>The key of a stat by the game's name for it, or null.</summary>
+    public static string? FromGame(string name) => GameNames.GetValueOrDefault(name) ?? All.FirstOrDefault(s => s.Name.Equals(name, StringComparison.OrdinalIgnoreCase))?.Key;
+}
+
+/// <summary>
+/// The numbers on the game's own stats page, where they differ from what the game stores. The formulas
+/// were read from the game's code, build 27672196. The advice uses the stored numbers.
+/// </summary>
+public static class StatSheet
+{
+    /// <summary>Every critical hit does this much before any bonus: twice the damage.</summary>
+    public const double BaseCrit = 2;
+
+    public static IReadOnlyDictionary<string, double> Shown(IReadOnlyDictionary<string, double> stored, double damageTaken)
+    {
+        double Of(string key) => stored.GetValueOrDefault(key);
+        var (evasion, drop, power) = (Of("evasion"), Of("chestdrop"), Of("poweruppower"));
+        return new Dictionary<string, double>
+        {
+            // Crit chance above 100% turns into crit damage.
+            ["critdamage"] = Math.Max(1, BaseCrit + Of("critdamage") - 1 + Math.Max(0, Of("critchance") - 1)),
+            ["armor"] = 1 - damageTaken,
+            ["evasion"] = evasion > 0 ? 0.995 * evasion / (evasion + 1) : evasion,
+            ["chestdrop"] = drop > 0 ? (0.02 - 0.0175 / (1 + drop / 7)) / 0.0025 - 1 : Math.Max(-1, drop),
+            ["poweruppower"] = power > 1 ? 1 + 2 * (power - 1) / (power + 1) : power,
+        };
+    }
 }

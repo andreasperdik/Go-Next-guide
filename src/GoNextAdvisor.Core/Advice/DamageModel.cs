@@ -35,7 +35,7 @@ public sealed class DamageModel
         _stats = run?.Stats ?? new Dictionary<string, double>();
         var weapons = run?.Weapons ?? [];
         _weaponCrit = weapons.Count > 0 ? weapons.Average(w => w.CritChance) : 0.05;
-        _weaponCritDamage = weapons.Count > 0 ? Math.Max(1, weapons.Average(w => w.CritDamage)) : 1.5;
+        _weaponCritDamage = weapons.Count > 0 ? weapons.Average(w => w.CritDamage) : 0;
         _projectiles = 1 + Stat("projectiles", 0) + (weapons.Count > 0 ? weapons.Average(w => w.ExtraProjectiles) : 0);
         _health = Math.Max(50, run?.MaxHealth ?? 100);
         // XP, gold and luck pay off over the rest of the run.
@@ -43,21 +43,32 @@ public sealed class DamageModel
     }
 
     /// <summary>
-    /// Average damage per hit compared with no crits: 1 + p(m - 1). Above 100% chance the game has
-    /// overcrits, and going on in a straight line is our guess.
+    /// Average damage per hit compared with no crits: 1 + p(m - 1). From 100% chance on every hit crits,
+    /// and the game adds what is above 100% to the crit damage.
     /// </summary>
-    public static double CritFactor(double chance, double multiplier) => 1 + Math.Max(0, chance) * (Math.Max(1, multiplier) - 1);
+    public static double CritFactor(double chance, double multiplier) =>
+        1 + Math.Clamp(chance, 0, 1) * (Math.Max(1, multiplier) - 1 + Math.Max(0, chance - 1));
+
+    // The game's own sum: a crit does twice the damage, plus the bonuses of the player and the weapon.
+    private double Chance => _weaponCrit + Stat("critchance", 0);
+    private double Multiplier => StatSheet.BaseCrit + Stat("critdamage", 1) - 1 + _weaponCritDamage;
+
+    /// <summary>Damage after more crit chance and crit damage, divided by the damage before.</summary>
+    public double CritGain(double chance, double damage) => CritFactor(Chance + chance, Multiplier + damage) / CritFactor(Chance, Multiplier);
+
+    /// <summary>Projectiles that the player adds to every weapon.</summary>
+    public double ExtraProjectiles => Stat("projectiles", 0);
+    public double Now(string stat) => _stats.GetValueOrDefault(stat);
+    public double MaxHealth => _health;
 
     public Gain Of(string stat, double amount)
     {
         double Grow(double fallback, double baseline = 0) => Ln((baseline + Stat(stat, fallback) + amount) / (baseline + Stat(stat, fallback)));
-        var chance = _weaponCrit + Stat("critchance", 0);
-        var multiplier = _weaponCritDamage + Stat("critdamage", 1) - 1;
         return stat switch
         {
             "damage" or "attackspeed" => new(Grow(1), 0, 0),
-            "critchance" => new(Ln(CritFactor(chance + amount, multiplier) / CritFactor(chance, multiplier)), 0, 0),
-            "critdamage" => new(Ln(CritFactor(chance, multiplier + amount) / CritFactor(chance, multiplier)), 0, 0),
+            "critchance" => new(Ln(CritGain(amount, 0)), 0, 0),
+            "critdamage" => new(Ln(CritGain(0, amount)), 0, 0),
             "projectiles" => new(0.8 * Ln((_projectiles + amount) / _projectiles), 0, 0),
             "elitedamage" => new(0.25 * Grow(1), 0, 0),
             "projsize" => new(0.3 * Grow(1), 0, 0),

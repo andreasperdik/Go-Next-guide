@@ -2,7 +2,8 @@ namespace GoNextAdvisor.Core.Game;
 
 /// <summary>
 /// Works out a <see cref="GameLayout"/> from the two game files on disk. Nothing in the running game
-/// is touched. Every field must exist with the expected type, or the whole layout is refused.
+/// is touched. Every wanted field must exist with the expected type, or the whole layout is refused.
+/// A missing optional class only switches off the feature that needs it.
 /// </summary>
 public static class LayoutExtractor
 {
@@ -14,10 +15,11 @@ public static class LayoutExtractor
         ("MainMenuScreen", "", "s_inMenu:bool"),
         ("RunSession", "", "@RunId:int @MapDepth:int @Kills:int"),
         ("CharacterSelection", "", "@Selected:string @RunBody:string"),
-        ("PlayerStats", "", "@Instance:PlayerStats luckMult:float " + string.Join(' ', Stats.All.Select(s => s.Field + ":float"))),
+        ("PlayerStats", "", "@Instance:PlayerStats luckMult:float damageReductionMult:float maxHealthMult:float maxHealthBonus:int " +
+                            "maxHealthPoolPct:float termsHalvings:float bnplCardsBought:float supremePhoenixRebirths:float " + string.Join(' ', Stats.All.Select(s => s.Field + ":float"))),
         ("PlayerLevel", "", "@Instance:PlayerLevel level:int"),
         ("PlayerGold", "", "@Instance:PlayerGold @Gold:int"),
-        ("PlayerHealth", "", "@Instance:PlayerHealth currentHealth:int maxHealth:int"),
+        ("PlayerHealth", "", "@Instance:PlayerHealth currentHealth:int maxHealth:int _authoredBase:int"),
         ("ItemInventory", "", "@Instance:ItemInventory @Owned:List`1<ItemDef> _ownedVersion:int"),
         ("ItemDef", "", "Name:string Description:string Tier:ItemTier MaxDropCopies:int"),
         ("ItemCatalog", "", "All:List`1<ItemDef>"),
@@ -27,7 +29,8 @@ public static class LayoutExtractor
         ("CharacterPerks", "", "s_weaponLevelBonus:int"),
         ("PowerUpCatalog", "", "Weapons:List`1<WeaponDef>"),
         ("WeaponDef", "", "Type:WeaponType Name:string Description:string"),
-        ("LevelUpUI", "", "@Instance:LevelUpUI @IsShowing:bool currentPicks:List`1<PowerUp> rerollCharges:int skipCharges:int"),
+        ("LevelUpUI", "", "@Instance:LevelUpUI @IsShowing:bool currentPicks:List`1<PowerUp> rerollCharges:int skipCharges:int " +
+                         "glitchedSlots:HashSet`1<int> _mysteryPick:PowerUp"),
         ("PowerUp", "", "Name:string Description:string Tier:BookTier IsBook:bool IsWeapon:bool IsArmor:bool IsPassive:bool " +
                         "AutoPickStats:int AutoPickAmounts:float[]"),
         ("RankedMode", "", "@Active:bool @Coop:bool @Duel:bool"),
@@ -37,8 +40,30 @@ public static class LayoutExtractor
         ("NetworkClient", "Mirror", "connectState:ConnectState"),
     ];
 
+    /// <summary>What the choices other than a level-up need, and the extras that make the advice better.</summary>
+    internal static readonly (string Class, string Namespace, string Fields)[] Optional =
+    [
+        ("VendorShopUI", "", "@Instance:VendorShopUI slots:Slot[] activeVendor:VendorNPC"),
+        ("VaultShopUI", "", "@Instance:VaultShopUI activeVendor:VendorNPC"),
+        ("VendorNPC", "", "inventory:ItemDef[] sold:bool[] hasPurchased:bool IsWitch:bool IsExchange:bool"),
+        // Several classes are called Slot. Only the merchant's has these fields.
+        ("Slot", "", "priceText:Text stampText:Text popRatio:float"),
+        ("Text", "UnityEngine.UI", "m_Text:string"),
+        ("AltarRewardUI", "", "@Instance:AltarRewardUI options:PowerUp[] open:bool"),
+        ("StatueShrineUI", "", "@Instance:StatueShrineUI pacts:StatuePact[] open:bool"),
+        ("StatuePact", "", "boostLabel:string costLabel:string boostIconKey:string costIconKey:string costIndex:int"),
+        ("AnvilDepositUI", "", "@Instance:AnvilDepositUI weapons:List`1<WeaponBase> open:bool"),
+        ("ChestCinemaUI", "", "Instance:ChestCinemaUI _phase:Phase _btnReady:bool _rolled:ItemDef _bonus:ItemDef"),
+        ("BanishCharges", "", "s_left:int"),
+        ("AstronomyItems", "", "s_run:int"),
+        ("WeaponVariants", "", "All:List`1<Variant> s_active:HashSet`1<string> s_heroOff:HashSet`1<string>"),
+        ("Variant", "", "Id:string Base:WeaponType Name:string Description:string Hero:string"),
+        ("RunStats", "", "s_tallies:List`1<Tally>"),
+        ("Tally", "", "Name:string Kind:Source Damage:double"),
+    ];
+
     // Classes whose static data is never read need no slot; their field offsets are enough.
-    private static readonly HashSet<string> NoSlotNeeded = ["Object", "ItemDef", "WeaponBase", "WeaponDef", "PowerUp"];
+    private static readonly HashSet<string> NoSlotNeeded = ["Object", "ItemDef", "WeaponBase", "WeaponDef", "PowerUp", "VendorNPC", "Slot", "Text", "StatuePact", "Variant", "Tally"];
 
     public static GameLayout Extract(string gameFolder) => Extract(
         ReadShared(GameFiles.Assembly(gameFolder)), ReadShared(GameFiles.Metadata(gameFolder)));
@@ -52,26 +77,35 @@ public static class LayoutExtractor
         var byName = metadata.TypeDefs.ToLookup(t => (t.Namespace, t.Name));
         var problems = new List<string>();
         var found = new List<(string Class, string Namespace, int Byval, Dictionary<string, FieldLayout> Fields)>();
-        foreach (var (cls, ns, wanted) in Wanted)
+        var missing = new List<string>();
+        foreach (var (cls, ns, wanted, isOptional) in Wanted.Select(w => (w.Class, w.Namespace, w.Fields, false)).Concat(Optional.Select(o => (o.Class, o.Namespace, o.Fields, true))))
         {
-            var matches = byName[(ns, cls)].ToList();
-            if (matches.Count != 1) { problems.Add($"class {cls}: found {matches.Count}"); continue; }
+            var matches = byName[(ns, cls)].Select(t => (Type: t, Read: FieldsOf(t, cls, wanted))).ToList();
+            // Classes inside other classes can share a name, so the one with the right fields counts.
+            var fitting = matches.Where(m => m.Read.Problems.Count == 0).ToList();
+            if (fitting.Count == 1) { found.Add((cls, ns, fitting[0].Type.ByvalType, fitting[0].Read.Fields)); continue; }
+            var wrong = matches.Count == 1 ? matches[0].Read.Problems : [$"class {cls}: found {matches.Count}"];
+            (isOptional ? missing : problems).AddRange(wrong);
+        }
+        if (problems.Count > 0) throw new InvalidDataException("This game version is different: " + string.Join("; ", problems));
 
-            var all = types.FieldsOf(matches[0]).ToLookup(f => f.Name);
+        (Dictionary<string, FieldLayout> Fields, List<string> Problems) FieldsOf(Metadata.TypeDef definition, string cls, string wanted)
+        {
+            var all = types.FieldsOf(definition).ToLookup(f => f.Name);
             var fields = new Dictionary<string, FieldLayout>();
+            var wrong = new List<string>();
             foreach (var entry in wanted.Split(' ', StringSplitOptions.RemoveEmptyEntries))
             {
                 var colon = entry.IndexOf(':');
                 var (name, type) = (entry[..colon], entry[(colon + 1)..]);
                 var real = name[0] == '@' ? $"<{name[1..]}>k__BackingField" : name;
                 var field = all[real].FirstOrDefault();
-                if (field is null) problems.Add($"{cls}.{real} is gone");
-                else if (field.Type != type) problems.Add($"{cls}.{real} is now {field.Type}, not {type}");
+                if (field is null) wrong.Add($"{cls}.{real} is gone");
+                else if (field.Type != type) wrong.Add($"{cls}.{real} is now {field.Type}, not {type}");
                 else fields[name.TrimStart('@')] = field;
             }
-            found.Add((cls, ns, matches[0].ByvalType, fields));
+            return (fields, wrong);
         }
-        if (problems.Count > 0) throw new InvalidDataException("This game version is different: " + string.Join("; ", problems));
 
         var slots = FindSlots(image, found.Where(c => !NoSlotNeeded.Contains(c.Class)).Select(c => c.Byval).ToHashSet());
         var classes = new Dictionary<string, ClassLayout>();
@@ -79,7 +113,10 @@ public static class LayoutExtractor
         {
             ulong slot = 0;
             if (!NoSlotNeeded.Contains(cls) && !slots.TryGetValue(byval, out slot))
+            {
+                if (Optional.Any(o => o.Class == cls)) { missing.Add($"nothing points to {cls}"); continue; }
                 throw new InvalidDataException($"This game version is different: nothing points to {cls}");
+            }
             classes[cls] = new ClassLayout(cls, ns, slot, fields);
         }
 
@@ -87,7 +124,7 @@ public static class LayoutExtractor
             .Select(f => (f.Name, Value: metadata.IntConstant(f.Index)))
             .Where(f => f.Value is not null && f.Name != "value__")
             .ToDictionary(f => f.Value!.Value, f => f.Name);
-        return new GameLayout(CheckObjectLayout(image), classes, weapons);
+        return new GameLayout(CheckObjectLayout(image), classes, weapons) { Missing = missing };
     }
 
     /// <summary>

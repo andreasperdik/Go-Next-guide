@@ -1,0 +1,269 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+using GoNextAdvisor.Core.Game;
+
+namespace GoNextAdvisor.Core.Advice;
+
+/// <summary>Advice for what the game offers right now: cards, shops, vaults, altars, statues, anvils and chests.</summary>
+public sealed partial class Advisor
+{
+    // Links between texts are guesses, so for a live choice they only break near-ties.
+    private double LiveLink => Creative ? 0.02 : 0.01;
+    private const string Difficulty = "difficulty";
+
+    /// <summary>Puts the choices in order and names one.</summary>
+    public PickAdvice Advise(Offer offer, Snapshot run)
+    {
+        var build = BuildOf(run);
+        var model = new DamageModel(run);
+        return Conclude(offer.Cards.Select(card =>
+        {
+            var pick = card.Kind switch
+            {
+                CardKind.Weapon => ScoreWeaponCard(card, run, build, model),
+                CardKind.Item => ScoreOfferedItem(card, run, build, model),
+                CardKind.Pact => ScorePact(card, model),
+                CardKind.HeldWeapon => ScoreAnvil(card, run),
+                _ => ScoreCard(card, build, model),
+            };
+            if (card.Doubled) pick = pick with { Score = pick.Score * (pick.Score > 0 ? 1.8 : 1), Reasons = [.. pick.Reasons.Take(2), "Glitched Cartridge makes it count twice."] };
+            return pick with { Position = card.Position, Price = card.Price, Kind = card.Kind, TooExpensive = card.Price > run.Gold };
+        }), offer);
+    }
+
+    private RankedPick ScoreCard(OfferedCard card, IReadOnlyList<Thing> build, DamageModel model)
+    {
+        var amounts = AmountsOf(card, out var allKnown);
+        var random = RandomStats().Match(card.Description) is { Success: true } r ? int.Parse(r.Groups[1].Value, CultureInfo.InvariantCulture) : 0;
+        if (amounts.Count == 0)
+            return random > 0
+                ? new(card.Name, card.Description, card.Tier, 0.02 * random * (1 + 0.3 * card.Tier), [$"Gives {random} random {(random == 1 ? "stat" : "stats")}, so it may not fit your build."], "An average, because the stats are random") { Guess = true }
+                : new(card.Name, card.Description, card.Tier, 0.03 + 0.02 * card.Tier, ["Its text has no number that the advisor can value."], "Ranked by rarity only") { Guess = true };
+
+        var harder = amounts.Remove(Difficulty, out var d) ? d : 0;
+        // A passive's bonus often has a condition that the advisor can't check, so it counts for half.
+        var share = card.Kind == CardKind.Passive ? 0.5 : 1;
+        var gain = amounts.Aggregate(new Gain(), (g, a) => g + model.Of(a.Key, a.Value)) * share + new Gain(0, -0.5 * harder, 0);
+        var thing = new Thing { Key = "@card", Name = "This card", Kind = ThingKind.Card, Tier = card.Tier };
+        foreach (var stat in amounts.Where(a => a.Value > 0 && StatTags.ContainsKey(a.Key))) knowledge.AddGives(thing.Gives, StatTags[stat.Key]);
+        var fit = engine.FitFor(thing, build);
+        var score = gain.Total(Goal) + LiveLink * Math.Min(2, fit.Value) + 0.015 * random;
+
+        var reasons = new List<string>();
+        if (WorthOf(amounts, gain) is { } worth) reasons.Add(worth);
+        if (Target is { } target && amounts.FirstOrDefault(a => a.Value > 0 && target.Stats.Contains(a.Key)).Key is { } wanted)
+        {
+            // The first stat on the list matters most.
+            score += 0.03 / (1 + target.Stats.ToList().IndexOf(wanted));
+            reasons.Add($"{target.Name}, the build you are closest to, wants {Stats.ByKey[wanted].Name.ToLowerInvariant()}.");
+        }
+        if (harder > 0) reasons.Add($"It also makes the game {harder * 100:0.#}% harder.");
+        reasons.AddRange(fit.Conflicts.Take(1).Select(c => c.Explanation));
+        reasons.AddRange(fit.Links.DistinctBy(l => l.Tag.Id).Take(2).Select(l => l.Explanation));
+        var basis = card.Kind == CardKind.Passive ? "Its bonus may have a condition, so it counts for half" : allKnown ? "Numbers from the card, their worth is our estimate" : "Part of this card has no known value";
+        return new(card.Name, card.Description, card.Tier, score, reasons.Take(3).ToList(), basis) { Guess = card.Kind == CardKind.Passive || !allKnown };
+    }
+
+    /// <summary>
+    /// What a card changes, by stat. The game's own amounts come first, where the text confirms them. The
+    /// text adds what the game doesn't list, which is everything on some blessings.
+    /// </summary>
+    internal static Dictionary<string, double> AmountsOf(OfferedCard card, out bool allKnown)
+    {
+        var amounts = new Dictionary<string, double>();
+        foreach (var (stat, amount) in card.Amounts)
+            if (Confirm(stat, amount, card.Description) is { } real) amounts[stat] = real;
+        var written = BonusesIn(card.Description);
+        foreach (var (stat, amount) in written) amounts.TryAdd(stat, amount);
+        allKnown = card.Amounts.Keys.All(amounts.ContainsKey);
+        return amounts;
+    }
+
+    private static readonly (string Name, string Key)[] BonusNames = Stats.All.Select(s => (s.Name, s.Key)).Concat(
+    [
+        ("Projectile Count", "projectiles"), ("Proj. Count", "projectiles"), ("Proj. Size", "projsize"), ("Proj. Speed", "projspeed"), ("Crit Dmg", "critdamage"), ("Max HP", "maxhp"),
+        ("HP Regen", "regen"), ("Elite Damage", "elitedamage"), ("Powerup Multiplier", "poweruppower"), ("Difficulty", Difficulty),
+    ]).OrderByDescending(n => n.Item1.Length).ToArray();
+
+    /// <summary>Bonuses written as "+7% Pickup Range", by stat.</summary>
+    internal static Dictionary<string, double> BonusesIn(string text)
+    {
+        var found = new Dictionary<string, double>();
+        foreach (Match m in Bonus().Matches(text))
+        {
+            var rest = text[(m.Index + m.Length)..];
+            // The longest name wins, so "Damage vs elites" isn't read as "Damage".
+            if (BonusNames.FirstOrDefault(n => rest.StartsWith(n.Name, StringComparison.OrdinalIgnoreCase)) is not { Name: not null } name) continue;
+            var number = double.Parse(m.Groups["n"].Value.Replace(',', '.'), CultureInfo.InvariantCulture) * (m.Groups["sign"].Value == "+" ? 1 : -1);
+            var percent = m.Groups["p"].Success;
+            // "+10% Max HP" is a share of something we'd have to guess, so only matching units count.
+            if (percent != (name.Key == Difficulty || Stats.ByKey[name.Key].Unit == StatUnit.Percent)) continue;
+            found.TryAdd(name.Key, percent ? number / 100 : number);
+        }
+        return found;
+    }
+
+    /// <summary>What the numbers do for this build, for example "+10% crit chance: about 9% more damage for your build."</summary>
+    private static string? WorthOf(IReadOnlyDictionary<string, double> stats, Gain gain)
+    {
+        if (stats.Count == 0) return null;
+        var plain = string.Join(", ", stats.Select(s => $"{(s.Value >= 0 ? "+" : "")}{Stats.ByKey[s.Key].Format(s.Value)} {Stats.ByKey[s.Key].Name.ToLowerInvariant()}"));
+        return $"{plain}: {EffectOf(gain)}.";
+    }
+
+    /// <summary>The largest part of a gain in words, for example "about 9% more damage".</summary>
+    internal static string EffectOf(Gain gain)
+    {
+        var (size, what) = new[] { (gain.Attack, "damage"), (gain.Defence, "survival"), (gain.Growth, "growth") }.MaxBy(g => Math.Abs(g.Item1));
+        var percent = (Math.Exp(Math.Abs(size)) - 1) * 100;
+        return percent < 0.5 ? "hardly any effect on your build" : $"about {percent:0}% {(size > 0 ? "more" : "less")} {what}";
+    }
+
+    private RankedPick ScoreWeaponCard(OfferedCard card, Snapshot run, IReadOnlyList<Thing> build, DamageModel model)
+    {
+        var held = run.Weapons.FirstOrDefault(w => w.Name.Equals(card.Name, StringComparison.OrdinalIgnoreCase))
+            ?? run.Weapons.FirstOrDefault(w => w.Type.Equals(card.Name.Replace(" ", ""), StringComparison.OrdinalIgnoreCase));
+        return held is not null ? ScoreUpgrade(card, held, run, model) : ScoreNewWeapon(card, run, build);
+    }
+
+    private static RankedPick ScoreUpgrade(OfferedCard card, HeldWeapon held, Snapshot run, DamageModel model)
+    {
+        var (measured, share) = ShareOf(held, run);
+        var lines = WeaponCard.Read(card.Description);
+        var better = lines.Count > 0 ? WeaponCard.Factor(lines, model) : 1 + 0.12 * (1 + 0.6 * card.Tier);
+        var score = Math.Log(Math.Max(0.1, 1 + share * (better - 1)));
+        var reasons = new List<string>();
+        if (lines.Count > 0) reasons.Add($"{Capital(string.Join(", ", lines.Take(3).Select(WeaponCard.Describe)))}: about {(better - 1) * 100:0}% more damage from {held.Name}.");
+        else reasons.Add($"Levels up {held.Name}, now level {held.Level}.");
+        if (measured > 0) reasons.Add($"{held.Name} did {measured * 100:0}% of your weapon damage so far.");
+        return new(card.Name, card.Description, card.Tier, score, reasons, lines.Count > 0 ? "Numbers from the card, their worth is our estimate" : "Ranked by rarity only") { Guess = lines.Count == 0 };
+    }
+
+    /// <summary>A weapon's measured share of the damage, and the share to expect from now on.</summary>
+    private static (double Measured, double Expected) ShareOf(HeldWeapon weapon, Snapshot run)
+    {
+        var all = run.Weapons.Sum(w => w.Damage);
+        var equal = 1.0 / Math.Max(1, run.Weapons.Count);
+        // A weapon that came late has done little yet, so an equal share counts for half.
+        return all > 0 ? (weapon.Damage / all, (weapon.Damage / all + equal) / 2) : (0, equal);
+    }
+
+    // What a further weapon is worth, by how many you hold. Long runs with 2 or 3 weapons were strong most often.
+    private static double WorthOfSlot(int held) => held switch { 0 => 0.5, 1 => 0.30, 2 => 0.12, 3 => 0.05, _ => 0.02 };
+
+    private RankedPick ScoreNewWeapon(OfferedCard card, Snapshot run, IReadOnlyList<Thing> build)
+    {
+        const string basis = "What strong leaderboard runs held, which isn't proof";
+        var weapon = knowledge.Weapons.Values.FirstOrDefault(w => w.Name.Equals(card.Name, StringComparison.OrdinalIgnoreCase));
+        if (weapon is null) return new(card.Name, card.Description, card.Tier, 0.02, ["The advisor doesn't know this weapon."], "No data") { Guess = true };
+
+        var fit = engine.FitFor(weapon, build);
+        var top = run.Character is { } name ? knowledge.Top?.Characters.GetValueOrDefault(name) : null;
+        var enough = top is { EnoughRuns: true };
+        var share = knowledge.Held?.WeaponShare(run.Character, weapon.Name) ?? 0;
+        var unpopular = enough && knowledge.Top!.WeaponShare(run.Character!, weapon.Name) < 0.03;
+        // The written builds are guesses, so a weapon that top runs leave out gets nothing for being in one.
+        var inTarget = !unpopular && Target is not null && Target.Weapons.Contains(weapon.Name);
+        // An eighth of all strong runs is a lot for one of 70 weapons.
+        var score = WorthOfSlot(run.Weapons.Count) * Math.Clamp(share / 0.12, 0.15, 1) + LiveLink * Math.Min(2, fit.Value) + (inTarget ? 0.05 : 0);
+
+        var reasons = new List<string>();
+        var holders = enough ? top!.Weapons.FirstOrDefault(w => w.Name == weapon.Name)?.Runs ?? 0 : 0;
+        if (holders > 0) reasons.Add($"{holders} of {top!.Runs} top {run.Character} runs held it.");
+        else if (unpopular) reasons.Add($"It isn't among the {top!.Weapons.Count} weapons that the {top.Runs} top {run.Character} runs held most.");
+        else if (knowledge.Held is { } all) reasons.Add($"{all.Weapons.GetValueOrDefault(weapon.Name)?[0] ?? 0} of {all.Strong} strong runs held it.");
+        if (weapon.Key == "Donation")
+        {
+            // Its text: +1% damage for each 30 gold, up to +300%.
+            var bonus = Math.Min(3, run.Gold / 3000.0);
+            score += 0.04 * (bonus - 0.5);
+            reasons.Add($"It gets +1% damage per 30 gold you hold, so +{bonus * 100:0}% now.");
+        }
+        if (run.Weapons.Count == 1) reasons.Add("You have one weapon, and nearly every strong run held 2 to 4.");
+        else if (run.Weapons.Count == 3) reasons.Add("A fourth weapon splits your upgrades. Long runs with 3 weapons were strong more often than with 4.");
+        if (inTarget) reasons.Add($"It is part of {Target!.Name}, the build you are closest to.");
+        reasons.AddRange(fit.Links.Take(1).Select(l => l.Explanation));
+        return new(card.Name, card.Description, card.Tier, score, reasons.Take(3).ToList(), basis) { Guess = holders < 5 };
+    }
+
+    private RankedPick ScoreOfferedItem(OfferedCard card, Snapshot run, IReadOnlyList<Thing> build, DamageModel model)
+    {
+        if (knowledge.Items.GetValueOrDefault(card.Name) is not { } item)
+            return new(card.Name, card.Description, card.Tier, 0.02 + 0.02 * card.Tier, ["The advisor doesn't know this item, so read its text."], "Ranked by rarity only") { Guess = true };
+
+        var pick = ScoreItem(item, build, model, run.Items.FirstOrDefault(i => i.Name == item.Name)?.Count ?? 0, run, LiveLink);
+        if (pick.Score <= -0.5 || knowledge.Held is not { } held) return pick;
+        var reasons = pick.Reasons.ToList();
+        var lift = held.ItemLift(item.Name);
+        if (held.Items.GetValueOrDefault(item.Name) is { } n)
+            reasons.Insert(Math.Min(1, reasons.Count), $"{n[0]} of {held.Strong} strong runs held it{(lift > 0.3 ? ", more often than other long runs" : lift < -0.3 ? ", less often than other long runs" : "")}.");
+        if (Target is { } target && target.Items.Contains(item.Name)) { pick = pick with { Score = pick.Score + 0.05 }; reasons.Insert(0, $"It is part of {target.Name}, the build you are closest to."); }
+        // Gold also buys chests, so of two equal items the cheaper one is better.
+        var cost = card.Price is > 0 and var price && run.Gold > 0 ? 0.03 * Math.Min(1, (double)price / run.Gold) : 0;
+        return pick with { Score = pick.Score + 0.08 * lift - cost, Reasons = reasons.Take(3).ToList() };
+    }
+
+    // The game multiplies the stat that goes up by 1.15 and the one that goes down by 0.87. Lifesteal gets 8% instead.
+    private RankedPick ScorePact(OfferedCard card, DamageModel model)
+    {
+        const double up = 0.15, down = -0.13, lifesteal = 0.08;
+        double Amount(string stat, double share) => stat switch
+        {
+            "maxhp" => share * model.MaxHealth,
+            "lifesteal" when share > 0 => lifesteal,
+            _ => share * model.Now(stat),
+        };
+        var plus = card.Pact.Up is { } u ? model.Of(u, Amount(u, up)) : default;
+        var minus = card.Pact.Down is { } d ? model.Of(d, Amount(d, down)) : default;
+        var known = card.Pact is { Up: not null, Down: not null };
+        var reasons = new List<string> { $"{card.Name}: {EffectOf(plus)}.", $"{card.Description}: {EffectOf(minus)}." };
+        if (!known) reasons.Add("The advisor can't value one of the two stats.");
+        return new(card.Name, card.Description, card.Tier, (plus + minus).Total(Goal) - (known ? 0 : 0.03), reasons, "The game's pact amounts, their worth is our estimate") { Guess = !known };
+    }
+
+    private static RankedPick ScoreAnvil(OfferedCard card, Snapshot run)
+    {
+        var weapon = run.Weapons.FirstOrDefault(w => w.Name == card.Name);
+        var (measured, share) = weapon is null ? (0, 0) : ShareOf(weapon, run);
+        var reasons = new List<string> { measured > 0 ? $"It did {measured * 100:0}% of your weapon damage so far, so levels help most here." : $"{card.Description}. There is no damage count for it yet." };
+        reasons.Add(run.Weapons.Count > 1 ? "You fight without it for a minute." : "It is your only weapon, and it is gone for a minute.");
+        return new(card.Name, card.Description, card.Tier, share + 0.001 * (weapon?.Level ?? 0), reasons, measured > 0 ? "The game's own damage count" : "Ranked by level") { Guess = measured == 0 };
+    }
+
+    /// <summary>Always names one choice, because that is what the player has to make.</summary>
+    private static PickAdvice Conclude(IEnumerable<RankedPick> picks, Offer offer)
+    {
+        var ranked = picks.OrderBy(p => p.TooExpensive).ThenByDescending(p => p.Score).ThenBy(p => p.Position).ToList();
+        if (ranked.Count == 0) return new("Nothing to compare", ranked, false) { TakeOne = false };
+        var best = ranked[0];
+        // The game numbers its choices, so the number says which one to press.
+        var name = best.Position > 0 && offer.Kind != ChoiceKind.Chest ? $"{best.Position}: {best.Name}" : best.Name;
+        PickAdvice Take(string text) => new(text, ranked, false);
+        PickAdvice Leave(string text, string why) => new(text, ranked, false) { TakeOne = false, Confidence = why };
+
+        if (best.TooExpensive) return Leave($"Leave. {ranked.MaxBy(p => p.Score)!.Name} is best, but you can't afford it", "You can't afford any of these now.");
+        if (offer.Kind == ChoiceKind.Statue && best.Score <= 0) return Leave("Leave the statue", "Every pact costs your build more than it gives.");
+        if (offer.Kind == ChoiceKind.Merchant && best.Score < 0) return Leave("Buy nothing", "None of these helps your build. Keep the gold.");
+        if (offer.Kind == ChoiceKind.Chest && ranked.Count == 1 && best.Score < 0 && offer.Banishes > 0)
+            return Leave($"Banish {best.Name}", $"It doesn't help your build, and you have {offer.Banishes} {(offer.Banishes == 1 ? "banish" : "banishes")} left.");
+
+        var next = ranked.Skip(1).FirstOrDefault(p => !p.TooExpensive);
+        var lead = next is null ? double.PositiveInfinity : best.Score - next.Score;
+        // Anvil scores are shares of damage, not gains.
+        var isGuess = offer.Kind is not (ChoiceKind.Chest or ChoiceKind.Anvil) && (best.Guess || lead < Close) || offer.Kind == ChoiceKind.Anvil && best.Guess;
+        var confidence = next is null ? "" : best.Guess ? "A guess: there is little to go on for this one."
+            : lead < Close ? $"A guess: it is only slightly ahead of {next.Name}." : lead >= Clear ? "A clear choice." : $"Better than {next.Name} for your build.";
+
+        if (offer.Kind is ChoiceKind.LevelUp or ChoiceKind.Vault && best.Score < Weak && offer.Rerolls > 0)
+            return new("Reroll", ranked, true) { Confidence = $"All of these are weak for your build. If you keep them, take {name}." };
+        var verb = offer.Kind switch { ChoiceKind.Merchant when best.Price > 0 => "Buy", ChoiceKind.Anvil => "Forge", _ => "Take" };
+        return Take($"{verb} {name}") with { Confidence = confidence, IsGuess = isGuess };
+    }
+
+    private static string Capital(string text) => text == "" ? "" : char.ToUpperInvariant(text[0]) + text[1..];
+
+    [GeneratedRegex(@"(?<sign>[+\-−])\s*(?<n>\d+(?:[.,]\d+)?)\s*(?<p>%)?\s*")]
+    private static partial Regex Bonus();
+    [GeneratedRegex(@"random stats?\s*[×x]\s*(\d+)", RegexOptions.IgnoreCase)]
+    private static partial Regex RandomStats();
+}
