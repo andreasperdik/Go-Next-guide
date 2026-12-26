@@ -31,7 +31,7 @@ public sealed class RiskAdvisor(Advisor advisor)
     private const double SureYes = 1.6, SureNo = 3;
     private const double LowHealth = 1.5;
     private const double Loading = 5;
-    private const string Measuring = "Your damage on this map isn't measured yet. That takes about 20 seconds of play.";
+    private const string Measuring = "Your damage on this map isn't measured yet. That takes about 20 seconds of play without Rage.";
 
     private readonly DamageRate _rate = new();
     private readonly BossFights _fights = new();

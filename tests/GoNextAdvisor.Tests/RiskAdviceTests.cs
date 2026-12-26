@@ -173,6 +173,42 @@ public class RiskAdviceTests
     }
 
     [Fact]
+    public void Damage_while_Rage_is_on_is_not_lasting_strength()
+    {
+        // 700 a second gets a no with twice the difficulty. Four times that for 25 seconds must not change it.
+        var risk = new RiskAdvisor(_advisor);
+        RiskAdvice? advice = null;
+        double total = 0;
+        for (var t = 340; t <= 400; t++)
+        {
+            var rage = t is >= 365 and < 390;
+            advice = risk.Look(Run(t, total) with { Difficulty = 0.8, Boosts = rage ? ["Rage"] : [] });
+            Assert.False(advice.Skull!.Yes, $"at {t}");
+            total += rage ? 2800 : 700;
+        }
+        // Haste only makes the player run faster.
+        var fast = After(400, 20_000, r => r with { Boosts = ["Haste"] });
+        Assert.True(fast.Skull!.Yes);
+        // Nothing but Rage is nothing to go on.
+        Assert.True(After(400, 20_000, r => r with { Boosts = ["Rage"] }).Skull is { Yes: false, Guess: true });
+    }
+
+    [Fact]
+    public void A_boss_fight_with_Rage_counts_as_a_longer_one()
+    {
+        double With(int rage)
+        {
+            var fights = new BossFights();
+            for (var t = 0; t <= 20; t++)
+                fights.Add(Run(780 + t, 1e6 * t, 2) with { Boosts = t > 0 && t <= rage ? ["Rage"] : [], Bosses = t == 20 ? [] : [new("The Oracle", 20e6 - 1e6 * t, 20e6, true)] });
+            return fights.Expected(2, 800, out _)!.Value;
+        }
+        Assert.Equal(1e6, With(0), 1);
+        // Rage does 1.55 times the damage 1.9 times as often. One more second counts, because it can end between two reads.
+        Assert.Equal(20e6 / (9 + 11 * 1.55 * 1.9), With(10), 1);
+    }
+
+    [Fact]
     public void The_player_keeps_getting_stronger_on_the_next_map()
     {
         var fights = new BossFights();

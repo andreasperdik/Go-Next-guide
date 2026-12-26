@@ -71,12 +71,19 @@ internal sealed class BossFights
     private double? _total;
     private (int Run, int Map, double Clock)? _read;
     private double _growth = 1;
+    // How much stronger a powerup made the player at the last read, and the seconds that the fight would have taken longer without it.
+    private double _boost = 1, _extra;
     private (int Run, int Map, double PerSecond)? _last;
 
     public void Add(Snapshot run)
     {
         if (_last is { } l && l.Run != run.RunId) _last = null;
         if (run.MapSeconds is not { } clock) return;
+        // A powerup such as Rage lasts seconds and may not be there for the next bosses.
+        var boost = Boosts.DamageTimes(run);
+        if (_start is { } f && f.Run == run.RunId && f.Map == run.MapNumber && _read is { } b4 && clock > b4.Clock)
+            _extra += (clock - b4.Clock) * (Math.Max(boost, _boost) - 1);
+        _boost = boost;
         // The player keeps getting stronger on the next map, but the time between two maps doesn't count.
         if (_read is { } r && r.Run == run.RunId && r.Map == run.MapNumber && clock > r.Clock)
             _growth *= Math.Pow(BossWaves.DamageGrowth(run.MapNumber, clock), (clock - r.Clock) / 60);
@@ -116,7 +123,7 @@ internal sealed class BossFights
             // Leaving the map also takes the bars away. A few seconds that leave the bosses most of their health are only a burst.
             var time = _until - start.Clock;
             var enough = time >= LongEnough || done >= _seen.Sum(b => b.Key.MaxHealth * b.Value) / 2;
-            if (done > 0 && time > 0 && enough) (_last, _growth) = ((run.RunId, run.MapNumber, done / time), Math.Pow(BossWaves.DamageGrowth(run.MapNumber, clock), (clock - _until) / 60));
+            if (done > 0 && time > 0 && enough) (_last, _growth) = ((run.RunId, run.MapNumber, done / (time + _extra)), Math.Pow(BossWaves.DamageGrowth(run.MapNumber, clock), (clock - _until) / 60));
             Forget();
         }
     }
@@ -133,6 +140,7 @@ internal sealed class BossFights
     private void Forget()
     {
         _start = null;
+        _extra = 0;
         _seen.Clear();
         _bars = [];
         _escaped.Clear();
@@ -147,7 +155,8 @@ internal sealed class DamageRate
 
     private readonly Queue<(double Time, double Damage)> _reads = new();
     private (int Run, int Map, double Clock, double Damage)? _last;
-    private double _time;
+    private double _time, _skipped;
+    private bool _boosted;
 
     /// <summary>The rate now, or null until there are enough reads on this map.</summary>
     public double? Add(Snapshot run)
@@ -155,15 +164,19 @@ internal sealed class DamageRate
         // The damage of the weapons is most of the total.
         var total = run.TotalDamage ?? run.Weapons.Sum(w => w.Damage);
         if (run.MapSeconds is not { } clock) return null;
+        var boosted = Boosts.DamageTimes(run) > 1;
         if (_last is not { } last || last.Run != run.RunId || last.Map != run.MapNumber || total < last.Damage || clock < last.Clock) _reads.Clear();
+        // A powerup such as Rage lasts seconds, so what the player does in them isn't lasting strength.
+        else if (boosted || _boosted) _skipped += total - last.Damage;
         else _time += clock - last.Clock;
+        _boosted = boosted;
         _last = (run.RunId, run.MapNumber, clock, total);
 
         // The clock stands still while the game shows a choice.
-        if (_reads.Count == 0 || _time > _reads.Last().Time) _reads.Enqueue((_time, total));
+        if (_reads.Count == 0 || _time > _reads.Last().Time) _reads.Enqueue((_time, total - _skipped));
         while (_reads.Count > 2 && _time - _reads.ElementAt(1).Time >= Window) _reads.Dequeue();
 
         var from = _reads.Peek();
-        return _time - from.Time >= Enough ? (total - from.Damage) / (_time - from.Time) : null;
+        return _time - from.Time >= Enough ? (total - _skipped - from.Damage) / (_time - from.Time) : null;
     }
 }

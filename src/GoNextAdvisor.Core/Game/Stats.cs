@@ -131,6 +131,13 @@ internal static class Boosts
     private static readonly (string Boost, string Stat, double Times)[] Effects =
         [("Rage", "damage", 1.55), ("Rage", "attackspeed", 1.9), ("Haste", "movespeed", 1.8), ("Homerun", "gold", 2.2)];
 
+    /// <summary>How many times the usual damage per second the player does at most: more damage per hit, and more hits.</summary>
+    public static double DamageTimes(Snapshot run)
+    {
+        var power = StatSheet.PowerupPower(Math.Max(0.01, run.Stats.GetValueOrDefault("poweruppower", 1)));
+        return Effects.Where(e => e.Stat is "damage" or "attackspeed" && run.Boosts.Contains(e.Boost)).Aggregate(1.0, (all, e) => all * Math.Max(1, e.Times * power));
+    }
+
     /// <summary>What the player gained since the powerup started is divided as well. That is little.</summary>
     public static void TakeOut(Dictionary<string, double> stats, IReadOnlyList<string> active)
     {
