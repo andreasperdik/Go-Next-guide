@@ -133,7 +133,7 @@ Clanker Detector: range=0.2 +range
 Corsair: ~chests +bighit
 Credit Card Debt: +gold +chests
 Cross Necklace: +unhurt ~gethit
-# In a finished run, hits taken rose from about 2.5 to 85 a minute after this pickup.
+# In finished runs, hits taken rose from 0-3 to 80-361 a minute after this pickup (4 of 4 runs).
 Cursed Yo-Yo: damage=0.25 +gethit +bighit
 Discovery: xp=0.25 +xp
 Evade Window: evasion=0.17 +evasion +unhurt ~dash
