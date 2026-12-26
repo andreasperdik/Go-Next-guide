@@ -4747,7 +4747,7 @@
    "Lucky Penny",
    "Magnetism",
    "Anvil Polish",
-   "Skeleton Key"
+   "Schrodinger's Box"
   ],
   "rare": [
    "Angel Investor",
@@ -4764,8 +4764,8 @@
    "Prospector drops about double the gold from every kill and sometimes ore.",
    "Hungry Mimic bites what comes close and burps out more gold and XP.",
    "Corsair turns every chest into +4% damage, and Refund Receipt pays some of them back.",
-   "Magnetism collects free chests from elites and bosses.",
-   "Lucky Penny makes the chests better, and Skeleton Key helps with cursed ones, whose elites the drill likes.",
+   "Schrodinger's Box brings more elites, and Magnetism collects the free chests they drop.",
+   "Lucky Penny makes the chests better.",
    "Anvil Polish makes anvils pay more, and Whip keeps the crowd off him while he shops."
   ],
   "play": "Equip Prospector and Hungry Mimic before the run. Drill small monsters for gold first and buy the chest next to you, not the best one.",
@@ -4782,10 +4782,10 @@
    "Whip": "Anvil Polish makes anvils pay more, and Whip keeps the crowd off him while he shops.",
    "Corsair": "Corsair turns every chest into +4% damage, and Refund Receipt pays some of them back.",
    "Refund Receipt": "Corsair turns every chest into +4% damage, and Refund Receipt pays some of them back.",
-   "Lucky Penny": "Lucky Penny makes the chests better, and Skeleton Key helps with cursed ones, whose elites the drill likes.",
-   "Magnetism": "Magnetism collects free chests from elites and bosses.",
+   "Lucky Penny": "Lucky Penny makes the chests better.",
+   "Magnetism": "Schrodinger's Box brings more elites, and Magnetism collects the free chests they drop.",
    "Anvil Polish": "Anvil Polish makes anvils pay more, and Whip keeps the crowd off him while he shops.",
-   "Skeleton Key": "Lucky Penny makes the chests better, and Skeleton Key helps with cursed ones, whose elites the drill likes.",
+   "Schrodinger's Box": "Schrodinger's Box brings more elites, and Magnetism collects the free chests they drop.",
    "Angel Investor": "Every 3rd purchase is free and brings a bonus item.",
    "Hoarding": "One more item in every chest.",
    "Haunted Backpack": "Every item is one rarity better, and the elites that come with it are drill targets.",
@@ -4804,7 +4804,7 @@
     "Lucky Penny": 36,
     "Magnetism": 37,
     "Anvil Polish": 29,
-    "Skeleton Key": 26,
+    "Schrodinger's Box": 29,
     "Angel Investor": 13,
     "Hoarding": 6,
     "Haunted Backpack": 6
