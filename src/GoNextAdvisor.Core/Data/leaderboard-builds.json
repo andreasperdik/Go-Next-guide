@@ -1,0 +1,4152 @@
+{
+ "source": "https://gonextgame.com",
+ "read": "2026-12-26 12:34 UTC",
+ "board": "solo, full game, this week",
+ "playersOnBoard": 1563,
+ "strongRun": "at least 50 minutes and 100,000 kills",
+ "variants": {
+  "Akimbo": "9mm",
+  "Puffball": "Mushroom",
+  "Hot Potato": "Firecracker",
+  "Adult Dragon": "Dragon Egg",
+  "Sword of Damocles": "Judgment Arrow",
+  "Zeus Cloud": "Zeus Lightning",
+  "Poker Hand": "Playing Card",
+  "Asteroid Belt": "Solar System",
+  "Prospector": "Drill",
+  "Bouncing Comet": "Meteor",
+  "Void Tentacles": "Void Rain",
+  "Pulse Aura": "Aura",
+  "Future Shotgun": "Shotgun",
+  "Circular Saw": "Chainsaw",
+  "Lasso": "Whip",
+  "D20": "Dice Roll",
+  "Goblin Jockey": "Goblin Catapult",
+  "Hungry Mimic": "Mysterious Trap",
+  "Chain Reaction": "Implosion",
+  "Fallout": "Radioactive Dust",
+  "Super Combo": "Combo Counter"
+ },
+ "overall": {
+  "runs": 192,
+  "medianKills": 448581,
+  "medianMinutes": 70,
+  "weapons": [
+   {
+    "name": "Whip",
+    "runs": 89,
+    "of": 192
+   },
+   {
+    "name": "Circular Saw",
+    "runs": 44,
+    "of": 192
+   },
+   {
+    "name": "Drill",
+    "runs": 41,
+    "of": 192
+   },
+   {
+    "name": "Phantom Blades",
+    "runs": 33,
+    "of": 192
+   },
+   {
+    "name": "Void Tentacles",
+    "runs": 26,
+    "of": 192
+   },
+   {
+    "name": "Plague",
+    "runs": 25,
+    "of": 192
+   },
+   {
+    "name": "Sword of Damocles",
+    "runs": 25,
+    "of": 192
+   },
+   {
+    "name": "Shuriken",
+    "runs": 23,
+    "of": 192
+   }
+  ],
+  "weaponsHeld": {
+   "1": 4,
+   "2": 59,
+   "3": 40,
+   "4": 89
+  },
+  "mostCopied": [
+   {
+    "name": "Gluttony",
+    "shareOfCopies": 0.049,
+    "runs": 187
+   },
+   {
+    "name": "Sick Combo",
+    "shareOfCopies": 0.044,
+    "runs": 130
+   },
+   {
+    "name": "Wombo Combo",
+    "shareOfCopies": 0.04,
+    "runs": 132
+   },
+   {
+    "name": "Block Party",
+    "shareOfCopies": 0.038,
+    "runs": 144
+   },
+   {
+    "name": "Sentient Calculator",
+    "shareOfCopies": 0.034,
+    "runs": 149
+   },
+   {
+    "name": "Lucky Penny",
+    "shareOfCopies": 0.033,
+    "runs": 181
+   },
+   {
+    "name": "Diploma of brainrot",
+    "shareOfCopies": 0.032,
+    "runs": 171
+   },
+   {
+    "name": "Totem Fast Pass",
+    "shareOfCopies": 0.03,
+    "runs": 167
+   },
+   {
+    "name": "Rusty Spoon",
+    "shareOfCopies": 0.027,
+    "runs": 167
+   },
+   {
+    "name": "Energy Drink",
+    "shareOfCopies": 0.027,
+    "runs": 167
+   }
+  ],
+  "damageShare": [
+   {
+    "name": "Character passive",
+    "share": 0.176
+   },
+   {
+    "name": "Wombo Combo",
+    "share": 0.121
+   },
+   {
+    "name": "Whip",
+    "share": 0.107
+   },
+   {
+    "name": "Supernova (Astronomy)",
+    "share": 0.049
+   },
+   {
+    "name": "Holy Nova",
+    "share": 0.046
+   },
+   {
+    "name": "Plague",
+    "share": 0.035
+   }
+  ],
+  "characters": [
+   {
+    "name": "Professor Mole",
+    "runs": 40,
+    "of": 192
+   },
+   {
+    "name": "Plaguey",
+    "runs": 25,
+    "of": 192
+   },
+   {
+    "name": "Cynja",
+    "runs": 22,
+    "of": 192
+   },
+   {
+    "name": "Mustafa",
+    "runs": 12,
+    "of": 192
+   },
+   {
+    "name": "Vivitch",
+    "runs": 12,
+    "of": 192
+   },
+   {
+    "name": "Mister Jackpot",
+    "runs": 9,
+    "of": 192
+   },
+   {
+    "name": "Zeus",
+    "runs": 9,
+    "of": 192
+   },
+   {
+    "name": "Agent Bald",
+    "runs": 9,
+    "of": 192
+   },
+   {
+    "name": "Giggles",
+    "runs": 7,
+    "of": 192
+   },
+   {
+    "name": "Verdicta",
+    "runs": 6,
+    "of": 192
+   }
+  ],
+  "astronomy": [
+   {
+    "name": "Planetary Alignment",
+    "runs": 162,
+    "of": 192
+   },
+   {
+    "name": "Supernova",
+    "runs": 156,
+    "of": 192
+   },
+   {
+    "name": "Hubble Expansion",
+    "runs": 150,
+    "of": 192
+   },
+   {
+    "name": "Lagrange Point",
+    "runs": 16,
+    "of": 192
+   },
+   {
+    "name": "Solar Gravity",
+    "runs": 10,
+    "of": 192
+   },
+   {
+    "name": "Spaghettification",
+    "runs": 8,
+    "of": 192
+   },
+   {
+    "name": "Cosmic Rays",
+    "runs": 7,
+    "of": 192
+   },
+   {
+    "name": "Pulsar",
+    "runs": 7,
+    "of": 192
+   },
+   {
+    "name": "Equinox",
+    "runs": 4,
+    "of": 192
+   }
+  ],
+  "itemsThatSetThemApart": [
+   {
+    "name": "Collector",
+    "strong": 0.81,
+    "others": 0.06
+   },
+   {
+    "name": "Magnetism",
+    "strong": 0.93,
+    "others": 0.2
+   },
+   {
+    "name": "Answered Prayers",
+    "strong": 0.74,
+    "others": 0.02
+   },
+   {
+    "name": "Over-Tailored",
+    "strong": 0.76,
+    "others": 0.04
+   },
+   {
+    "name": "Crit Inception",
+    "strong": 0.92,
+    "others": 0.2
+   },
+   {
+    "name": "Boss Music",
+    "strong": 0.79,
+    "others": 0.09
+   },
+   {
+    "name": "Block Party",
+    "strong": 0.75,
+    "others": 0.07
+   },
+   {
+    "name": "Slot Machine",
+    "strong": 0.73,
+    "others": 0.05
+   },
+   {
+    "name": "Smite",
+    "strong": 0.67,
+    "others": 0.01
+   },
+   {
+    "name": "Wombo Combo",
+    "strong": 0.69,
+    "others": 0.03
+   },
+   {
+    "name": "Hot Take",
+    "strong": 0.67,
+    "others": 0.02
+   },
+   {
+    "name": "Notched Whetstone",
+    "strong": 0.73,
+    "others": 0.08
+   },
+   {
+    "name": "Overforge",
+    "strong": 0.8,
+    "others": 0.16
+   },
+   {
+    "name": "Sentient Calculator",
+    "strong": 0.78,
+    "others": 0.14
+   },
+   {
+    "name": "Plot Armor",
+    "strong": 0.68,
+    "others": 0.05
+   }
+  ]
+ },
+ "characters": {
+  "Agent Bald": {
+   "runs": 9,
+   "medianKills": 255231,
+   "medianMinutes": 62,
+   "weapons": [
+    {
+     "name": "9mm",
+     "runs": 6,
+     "of": 9
+    },
+    {
+     "name": "Phantom Blades",
+     "runs": 5,
+     "of": 9
+    },
+    {
+     "name": "Akimbo",
+     "runs": 3,
+     "of": 9
+    },
+    {
+     "name": "Mjolnir",
+     "runs": 2,
+     "of": 9
+    },
+    {
+     "name": "Arrow Rain",
+     "runs": 2,
+     "of": 9
+    },
+    {
+     "name": "Chain Reaction",
+     "runs": 2,
+     "of": 9
+    },
+    {
+     "name": "Zeus Lightning",
+     "runs": 2,
+     "of": 9
+    },
+    {
+     "name": "Void Tentacles",
+     "runs": 1,
+     "of": 9
+    }
+   ],
+   "weaponsHeld": {
+    "2": 1,
+    "3": 2,
+    "4": 6
+   },
+   "mostCopied": [
+    {
+     "name": "Lucky Penny",
+     "shareOfCopies": 0.049,
+     "runs": 9
+    },
+    {
+     "name": "Gluttony",
+     "shareOfCopies": 0.045,
+     "runs": 9
+    },
+    {
+     "name": "Diploma of brainrot",
+     "shareOfCopies": 0.04,
+     "runs": 6
+    },
+    {
+     "name": "Wombo Combo",
+     "shareOfCopies": 0.036,
+     "runs": 6
+    },
+    {
+     "name": "Sentient Calculator",
+     "shareOfCopies": 0.035,
+     "runs": 6
+    },
+    {
+     "name": "Totem Fast Pass",
+     "shareOfCopies": 0.034,
+     "runs": 7
+    },
+    {
+     "name": "Rusty Spoon",
+     "shareOfCopies": 0.03,
+     "runs": 7
+    },
+    {
+     "name": "Crit Inception",
+     "shareOfCopies": 0.029,
+     "runs": 9
+    },
+    {
+     "name": "Big Red Button",
+     "shareOfCopies": 0.028,
+     "runs": 7
+    },
+    {
+     "name": "Full Metal Jacket",
+     "shareOfCopies": 0.028,
+     "runs": 8
+    }
+   ],
+   "damageShare": [
+    {
+     "name": "Character passive",
+     "share": 0.301
+    },
+    {
+     "name": "Holy Nova",
+     "share": 0.134
+    },
+    {
+     "name": "Supernova (Astronomy)",
+     "share": 0.058
+    },
+    {
+     "name": "Future Shotgun",
+     "share": 0.045
+    },
+    {
+     "name": "Spike Protein",
+     "share": 0.035
+    },
+    {
+     "name": "Wombo Combo",
+     "share": 0.035
+    }
+   ],
+   "enoughRuns": true,
+   "bestRuns": [
+    {
+     "kills": 666368,
+     "minutes": 79,
+     "weapons": {
+      "9mm": 75,
+      "Void Tentacles": 60,
+      "Phantom Blades": 67,
+      "Implosion": 83
+     }
+    },
+    {
+     "kills": 585649,
+     "minutes": 69,
+     "weapons": {
+      "9mm": 67,
+      "Phantom Blades": 101
+     }
+    },
+    {
+     "kills": 548150,
+     "minutes": 75,
+     "weapons": {
+      "9mm": 68,
+      "Future Shotgun": 71,
+      "Phantom Blades": 79
+     }
+    }
+   ],
+   "writtenWeapons": {
+    "9mm": 9,
+    "Judgment Arrow": 1,
+    "Black Hole": 0,
+    "Web Shot": 0
+   }
+  },
+  "Frogita": {
+   "runs": 6,
+   "medianKills": 282394,
+   "medianMinutes": 63,
+   "weapons": [
+    {
+     "name": "Void Tentacles",
+     "runs": 4,
+     "of": 6
+    },
+    {
+     "name": "Mushroom",
+     "runs": 3,
+     "of": 6
+    },
+    {
+     "name": "Puffball",
+     "runs": 3,
+     "of": 6
+    },
+    {
+     "name": "Water Drop",
+     "runs": 2,
+     "of": 6
+    },
+    {
+     "name": "Aura",
+     "runs": 1,
+     "of": 6
+    },
+    {
+     "name": "Whip",
+     "runs": 1,
+     "of": 6
+    },
+    {
+     "name": "Web Shot",
+     "runs": 1,
+     "of": 6
+    },
+    {
+     "name": "Snowball",
+     "runs": 1,
+     "of": 6
+    }
+   ],
+   "weaponsHeld": {
+    "4": 6
+   },
+   "mostCopied": [
+    {
+     "name": "Boss Music",
+     "shareOfCopies": 0.036,
+     "runs": 6
+    },
+    {
+     "name": "Granny's Glasses",
+     "shareOfCopies": 0.035,
+     "runs": 6
+    },
+    {
+     "name": "Gluttony",
+     "shareOfCopies": 0.034,
+     "runs": 6
+    },
+    {
+     "name": "Full Metal Jacket",
+     "shareOfCopies": 0.032,
+     "runs": 6
+    },
+    {
+     "name": "Wombo Combo",
+     "shareOfCopies": 0.032,
+     "runs": 4
+    },
+    {
+     "name": "Lucky Penny",
+     "shareOfCopies": 0.031,
+     "runs": 6
+    },
+    {
+     "name": "Sentient Calculator",
+     "shareOfCopies": 0.027,
+     "runs": 5
+    },
+    {
+     "name": "Sick Combo",
+     "shareOfCopies": 0.025,
+     "runs": 5
+    },
+    {
+     "name": "Holy Nova",
+     "shareOfCopies": 0.025,
+     "runs": 5
+    },
+    {
+     "name": "Ten Thousand Bees",
+     "shareOfCopies": 0.024,
+     "runs": 5
+    }
+   ],
+   "damageShare": [
+    {
+     "name": "Wombo Combo",
+     "share": 0.194
+    },
+    {
+     "name": "Void Tentacles",
+     "share": 0.16
+    },
+    {
+     "name": "Aura",
+     "share": 0.09
+    },
+    {
+     "name": "Puffball",
+     "share": 0.077
+    },
+    {
+     "name": "Ten Thousand Bees",
+     "share": 0.075
+    },
+    {
+     "name": "Mjolnir",
+     "share": 0.054
+    }
+   ],
+   "enoughRuns": true,
+   "bestRuns": [
+    {
+     "kills": 744528,
+     "minutes": 85,
+     "weapons": {
+      "Mushroom": 71,
+      "Void Tentacles": 79,
+      "Aura": 95,
+      "Whip": 76
+     }
+    },
+    {
+     "kills": 499772,
+     "minutes": 72,
+     "weapons": {
+      "Puffball": 99,
+      "Web Shot": 68,
+      "Snowball": 70,
+      "Katana": 73
+     }
+    },
+    {
+     "kills": 286816,
+     "minutes": 60,
+     "weapons": {
+      "Puffball": 89,
+      "Burning Forge": 61,
+      "Zeus Cloud": 70,
+      "Water Drop": 72
+     }
+    }
+   ],
+   "writtenWeapons": {
+    "Mushroom": 6,
+    "Radioactive Dust": 0,
+    "Coronabirus": 0,
+    "Black Hole": 0
+   }
+  },
+  "Freaky Panda": {
+   "runs": 3,
+   "medianKills": 503401,
+   "medianMinutes": 71,
+   "weapons": [
+    {
+     "name": "Whip",
+     "runs": 3,
+     "of": 3
+    },
+    {
+     "name": "Black Hole",
+     "runs": 2,
+     "of": 3
+    },
+    {
+     "name": "Circular Saw",
+     "runs": 2,
+     "of": 3
+    },
+    {
+     "name": "Heads or Tails",
+     "runs": 1,
+     "of": 3
+    },
+    {
+     "name": "Super Combo",
+     "runs": 1,
+     "of": 3
+    }
+   ],
+   "weaponsHeld": {
+    "2": 1,
+    "3": 1,
+    "4": 1
+   },
+   "mostCopied": [
+    {
+     "name": "Rusty Spoon",
+     "shareOfCopies": 0.035,
+     "runs": 3
+    },
+    {
+     "name": "Refrigerator",
+     "shareOfCopies": 0.035,
+     "runs": 3
+    },
+    {
+     "name": "Block Party",
+     "shareOfCopies": 0.034,
+     "runs": 3
+    },
+    {
+     "name": "Gluttony",
+     "shareOfCopies": 0.033,
+     "runs": 3
+    },
+    {
+     "name": "Mood Ring",
+     "shareOfCopies": 0.033,
+     "runs": 3
+    },
+    {
+     "name": "Sick Combo",
+     "shareOfCopies": 0.032,
+     "runs": 3
+    },
+    {
+     "name": "Hot Skull",
+     "shareOfCopies": 0.032,
+     "runs": 3
+    },
+    {
+     "name": "Full Metal Jacket",
+     "shareOfCopies": 0.03,
+     "runs": 3
+    },
+    {
+     "name": "Boss Music",
+     "shareOfCopies": 0.03,
+     "runs": 3
+    },
+    {
+     "name": "Diploma of brainrot",
+     "shareOfCopies": 0.028,
+     "runs": 3
+    }
+   ],
+   "damageShare": [
+    {
+     "name": "Whip",
+     "share": 0.284
+    },
+    {
+     "name": "Character passive",
+     "share": 0.245
+    },
+    {
+     "name": "Black Hole",
+     "share": 0.181
+    },
+    {
+     "name": "Wombo Combo",
+     "share": 0.096
+    },
+    {
+     "name": "Circular Saw",
+     "share": 0.05
+    },
+    {
+     "name": "Smite",
+     "share": 0.033
+    }
+   ],
+   "enoughRuns": false,
+   "bestRuns": [
+    {
+     "kills": 582159,
+     "minutes": 73,
+     "weapons": {
+      "Whip": 90,
+      "Black Hole": 65,
+      "Heads or Tails": 60
+     }
+    },
+    {
+     "kills": 503401,
+     "minutes": 71,
+     "weapons": {
+      "Whip": 63,
+      "Super Combo": 65,
+      "Circular Saw": 78,
+      "Black Hole": 100
+     }
+    },
+    {
+     "kills": 128803,
+     "minutes": 59,
+     "weapons": {
+      "Whip": 80,
+      "Circular Saw": 62
+     }
+    }
+   ],
+   "writtenWeapons": {
+    "Whip": 3,
+    "Katana": 0,
+    "Chainsaw": 2,
+    "Olympus Fist": 0
+   }
+  },
+  "Mustafa": {
+   "runs": 12,
+   "medianKills": 645662,
+   "medianMinutes": 78,
+   "weapons": [
+    {
+     "name": "Firecracker",
+     "runs": 7,
+     "of": 12
+    },
+    {
+     "name": "Whip",
+     "runs": 7,
+     "of": 12
+    },
+    {
+     "name": "Hot Potato",
+     "runs": 5,
+     "of": 12
+    },
+    {
+     "name": "Circular Saw",
+     "runs": 4,
+     "of": 12
+    },
+    {
+     "name": "Phantom Blades",
+     "runs": 3,
+     "of": 12
+    },
+    {
+     "name": "Future Shotgun",
+     "runs": 2,
+     "of": 12
+    },
+    {
+     "name": "Solar System",
+     "runs": 1,
+     "of": 12
+    },
+    {
+     "name": "Shuriken",
+     "runs": 1,
+     "of": 12
+    }
+   ],
+   "weaponsHeld": {
+    "3": 7,
+    "4": 5
+   },
+   "mostCopied": [
+    {
+     "name": "Sick Combo",
+     "shareOfCopies": 0.074,
+     "runs": 10
+    },
+    {
+     "name": "Wombo Combo",
+     "shareOfCopies": 0.07,
+     "runs": 9
+    },
+    {
+     "name": "Sentient Calculator",
+     "shareOfCopies": 0.048,
+     "runs": 11
+    },
+    {
+     "name": "Gluttony",
+     "shareOfCopies": 0.048,
+     "runs": 11
+    },
+    {
+     "name": "Block Party",
+     "shareOfCopies": 0.047,
+     "runs": 10
+    },
+    {
+     "name": "Lucky Penny",
+     "shareOfCopies": 0.038,
+     "runs": 12
+    },
+    {
+     "name": "Rusty Spoon",
+     "shareOfCopies": 0.037,
+     "runs": 11
+    },
+    {
+     "name": "Totem Fast Pass",
+     "shareOfCopies": 0.037,
+     "runs": 12
+    },
+    {
+     "name": "Diploma of brainrot",
+     "shareOfCopies": 0.036,
+     "runs": 11
+    },
+    {
+     "name": "Energy Drink",
+     "shareOfCopies": 0.031,
+     "runs": 10
+    }
+   ],
+   "damageShare": [
+    {
+     "name": "Character passive",
+     "share": 0.474
+    },
+    {
+     "name": "Whip",
+     "share": 0.167
+    },
+    {
+     "name": "Wombo Combo",
+     "share": 0.099
+    },
+    {
+     "name": "Arrow Rain",
+     "share": 0.034
+    },
+    {
+     "name": "Goblin Catapult",
+     "share": 0.027
+    },
+    {
+     "name": "Black Hole",
+     "share": 0.019
+    }
+   ],
+   "enoughRuns": true,
+   "bestRuns": [
+    {
+     "kills": 1103406,
+     "minutes": 92,
+     "weapons": {
+      "Firecracker": 81,
+      "Solar System": 144,
+      "Circular Saw": 91
+     }
+    },
+    {
+     "kills": 841017,
+     "minutes": 88,
+     "weapons": {
+      "Hot Potato": 83,
+      "Phantom Blades": 112,
+      "Whip": 91
+     }
+    },
+    {
+     "kills": 827561,
+     "minutes": 88,
+     "weapons": {
+      "Hot Potato": 82,
+      "Shuriken": 91,
+      "Whip": 103
+     }
+    }
+   ],
+   "writtenWeapons": {
+    "Firecracker": 12,
+    "Black Hole": 1,
+    "Meteor": 0,
+    "Arrow Rain": 1
+   }
+  },
+  "Cluckson": {
+   "runs": 4,
+   "medianKills": 521835,
+   "medianMinutes": 72,
+   "weapons": [
+    {
+     "name": "Phantom Blades",
+     "runs": 3,
+     "of": 4
+    },
+    {
+     "name": "Hungry Mimic",
+     "runs": 3,
+     "of": 4
+    },
+    {
+     "name": "Adult Dragon",
+     "runs": 2,
+     "of": 4
+    },
+    {
+     "name": "Dragon Egg",
+     "runs": 2,
+     "of": 4
+    },
+    {
+     "name": "Goblin Catapult",
+     "runs": 2,
+     "of": 4
+    },
+    {
+     "name": "Goblin Jockey",
+     "runs": 1,
+     "of": 4
+    },
+    {
+     "name": "Chain Reaction",
+     "runs": 1,
+     "of": 4
+    }
+   ],
+   "weaponsHeld": {
+    "2": 1,
+    "4": 3
+   },
+   "mostCopied": [
+    {
+     "name": "Sentient Calculator",
+     "shareOfCopies": 0.056,
+     "runs": 4
+    },
+    {
+     "name": "Gluttony",
+     "shareOfCopies": 0.053,
+     "runs": 4
+    },
+    {
+     "name": "Mood Ring",
+     "shareOfCopies": 0.053,
+     "runs": 2
+    },
+    {
+     "name": "Wombo Combo",
+     "shareOfCopies": 0.047,
+     "runs": 3
+    },
+    {
+     "name": "Lucky Penny",
+     "shareOfCopies": 0.044,
+     "runs": 4
+    },
+    {
+     "name": "Sick Combo",
+     "shareOfCopies": 0.041,
+     "runs": 3
+    },
+    {
+     "name": "Block Party",
+     "shareOfCopies": 0.04,
+     "runs": 3
+    },
+    {
+     "name": "Full Metal Jacket",
+     "shareOfCopies": 0.036,
+     "runs": 3
+    },
+    {
+     "name": "Scepter of Annihilation",
+     "shareOfCopies": 0.029,
+     "runs": 3
+    },
+    {
+     "name": "Hand Warmer",
+     "shareOfCopies": 0.027,
+     "runs": 3
+    }
+   ],
+   "damageShare": [
+    {
+     "name": "Wombo Combo",
+     "share": 0.293
+    },
+    {
+     "name": "Goblin Catapult",
+     "share": 0.232
+    },
+    {
+     "name": "Adult Dragon",
+     "share": 0.175
+    },
+    {
+     "name": "Goblin Jockey",
+     "share": 0.073
+    },
+    {
+     "name": "Character passive",
+     "share": 0.056
+    },
+    {
+     "name": "Hungry Mimic",
+     "share": 0.049
+    }
+   ],
+   "enoughRuns": false,
+   "bestRuns": [
+    {
+     "kills": 569351,
+     "minutes": 78,
+     "weapons": {
+      "Adult Dragon": 62,
+      "Phantom Blades": 125,
+      "Goblin Jockey": 72,
+      "Hungry Mimic": 60
+     }
+    },
+    {
+     "kills": 566205,
+     "minutes": 75,
+     "weapons": {
+      "Dragon Egg": 101,
+      "Goblin Catapult": 58,
+      "Hungry Mimic": 72,
+      "Phantom Blades": 62
+     }
+    },
+    {
+     "kills": 477466,
+     "minutes": 68,
+     "weapons": {
+      "Dragon Egg": 61,
+      "Goblin Catapult": 64,
+      "Phantom Blades": 93,
+      "Hungry Mimic": 56
+     }
+    }
+   ],
+   "writtenWeapons": {
+    "Dragon Egg": 4,
+    "Radioactive Dust": 0,
+    "Goblin Catapult": 3,
+    "Phantom Blades": 3
+   }
+  },
+  "Cynja": {
+   "runs": 22,
+   "medianKills": 361152,
+   "medianMinutes": 65,
+   "weapons": [
+    {
+     "name": "Shuriken",
+     "runs": 22,
+     "of": 22
+    },
+    {
+     "name": "Whip",
+     "runs": 8,
+     "of": 22
+    },
+    {
+     "name": "Circular Saw",
+     "runs": 6,
+     "of": 22
+    },
+    {
+     "name": "Phantom Blades",
+     "runs": 5,
+     "of": 22
+    },
+    {
+     "name": "Shotgun",
+     "runs": 3,
+     "of": 22
+    },
+    {
+     "name": "Water Drop",
+     "runs": 2,
+     "of": 22
+    },
+    {
+     "name": "Sword of Damocles",
+     "runs": 2,
+     "of": 22
+    },
+    {
+     "name": "Zeus Lightning",
+     "runs": 2,
+     "of": 22
+    }
+   ],
+   "weaponsHeld": {
+    "1": 2,
+    "2": 7,
+    "3": 6,
+    "4": 7
+   },
+   "mostCopied": [
+    {
+     "name": "Gluttony",
+     "shareOfCopies": 0.049,
+     "runs": 22
+    },
+    {
+     "name": "Wombo Combo",
+     "shareOfCopies": 0.048,
+     "runs": 19
+    },
+    {
+     "name": "Sick Combo",
+     "shareOfCopies": 0.043,
+     "runs": 12
+    },
+    {
+     "name": "Lucky Penny",
+     "shareOfCopies": 0.036,
+     "runs": 22
+    },
+    {
+     "name": "Diploma of brainrot",
+     "shareOfCopies": 0.033,
+     "runs": 22
+    },
+    {
+     "name": "Block Party",
+     "shareOfCopies": 0.029,
+     "runs": 13
+    },
+    {
+     "name": "Full Metal Jacket",
+     "shareOfCopies": 0.027,
+     "runs": 19
+    },
+    {
+     "name": "Totem Fast Pass",
+     "shareOfCopies": 0.027,
+     "runs": 19
+    },
+    {
+     "name": "Energy Drink",
+     "shareOfCopies": 0.025,
+     "runs": 19
+    },
+    {
+     "name": "Holy Nova",
+     "shareOfCopies": 0.025,
+     "runs": 14
+    }
+   ],
+   "damageShare": [
+    {
+     "name": "Shuriken",
+     "share": 0.265
+    },
+    {
+     "name": "Character passive",
+     "share": 0.242
+    },
+    {
+     "name": "Wombo Combo",
+     "share": 0.131
+    },
+    {
+     "name": "Holy Nova",
+     "share": 0.048
+    },
+    {
+     "name": "Whip",
+     "share": 0.046
+    },
+    {
+     "name": "Supernova (Astronomy)",
+     "share": 0.043
+    }
+   ],
+   "enoughRuns": true,
+   "bestRuns": [
+    {
+     "kills": 1198572,
+     "minutes": 95,
+     "weapons": {
+      "Shuriken": 86,
+      "Solar System": 104,
+      "Water Drop": 88
+     }
+    },
+    {
+     "kills": 918895,
+     "minutes": 88,
+     "weapons": {
+      "Shuriken": 80,
+      "Phantom Blades": 119
+     }
+    },
+    {
+     "kills": 741039,
+     "minutes": 82,
+     "weapons": {
+      "Shuriken": 101,
+      "Phantom Blades": 77
+     }
+    }
+   ],
+   "writtenWeapons": {
+    "Shuriken": 22,
+    "Black Hole": 1,
+    "Arrow Rain": 1,
+    "Snowball": 0
+   }
+  },
+  "Tenzai": {
+   "runs": 2,
+   "medianKills": 507454,
+   "medianMinutes": 71,
+   "weapons": [
+    {
+     "name": "Katana",
+     "runs": 2,
+     "of": 2
+    },
+    {
+     "name": "Phantom Blades",
+     "runs": 1,
+     "of": 2
+    },
+    {
+     "name": "Whip",
+     "runs": 1,
+     "of": 2
+    }
+   ],
+   "weaponsHeld": {
+    "2": 2
+   },
+   "mostCopied": [
+    {
+     "name": "Wombo Combo",
+     "shareOfCopies": 0.091,
+     "runs": 2
+    },
+    {
+     "name": "Gluttony",
+     "shareOfCopies": 0.055,
+     "runs": 2
+    },
+    {
+     "name": "Sick Combo",
+     "shareOfCopies": 0.051,
+     "runs": 1
+    },
+    {
+     "name": "Granny's Glasses",
+     "shareOfCopies": 0.04,
+     "runs": 2
+    },
+    {
+     "name": "Lucky Penny",
+     "shareOfCopies": 0.039,
+     "runs": 2
+    },
+    {
+     "name": "Full Metal Jacket",
+     "shareOfCopies": 0.038,
+     "runs": 2
+    },
+    {
+     "name": "Overclocked GPU",
+     "shareOfCopies": 0.037,
+     "runs": 2
+    },
+    {
+     "name": "Totem Fast Pass",
+     "shareOfCopies": 0.034,
+     "runs": 2
+    },
+    {
+     "name": "Hand Warmer",
+     "shareOfCopies": 0.032,
+     "runs": 2
+    },
+    {
+     "name": "Rusty Spoon",
+     "shareOfCopies": 0.03,
+     "runs": 2
+    }
+   ],
+   "damageShare": [
+    {
+     "name": "Katana",
+     "share": 0.377
+    },
+    {
+     "name": "Wombo Combo",
+     "share": 0.223
+    },
+    {
+     "name": "Whip",
+     "share": 0.095
+    },
+    {
+     "name": "Holy Nova",
+     "share": 0.07
+    },
+    {
+     "name": "Supernova (Astronomy)",
+     "share": 0.049
+    },
+    {
+     "name": "Pocket Black Hole",
+     "share": 0.036
+    }
+   ],
+   "enoughRuns": false,
+   "bestRuns": [
+    {
+     "kills": 611657,
+     "minutes": 73,
+     "weapons": {
+      "Katana": 102,
+      "Phantom Blades": 101
+     }
+    },
+    {
+     "kills": 403252,
+     "minutes": 70,
+     "weapons": {
+      "Katana": 73,
+      "Whip": 89
+     }
+    }
+   ],
+   "writtenWeapons": {
+    "Katana": 2,
+    "Black Hole": 0,
+    "Blood Crescent": 0,
+    "Olympus Fist": 0
+   }
+  },
+  "Nekage": {
+   "runs": 3,
+   "medianKills": 586857,
+   "medianMinutes": 71,
+   "weapons": [
+    {
+     "name": "Blood Crescent",
+     "runs": 3,
+     "of": 3
+    },
+    {
+     "name": "Whip",
+     "runs": 2,
+     "of": 3
+    },
+    {
+     "name": "Shotgun",
+     "runs": 1,
+     "of": 3
+    },
+    {
+     "name": "Sword of Damocles",
+     "runs": 1,
+     "of": 3
+    },
+    {
+     "name": "Zeus Lightning",
+     "runs": 1,
+     "of": 3
+    },
+    {
+     "name": "Void Tentacles",
+     "runs": 1,
+     "of": 3
+    },
+    {
+     "name": "Circular Saw",
+     "runs": 1,
+     "of": 3
+    }
+   ],
+   "weaponsHeld": {
+    "3": 2,
+    "4": 1
+   },
+   "mostCopied": [
+    {
+     "name": "Sick Combo",
+     "shareOfCopies": 0.065,
+     "runs": 3
+    },
+    {
+     "name": "Overclocked GPU",
+     "shareOfCopies": 0.056,
+     "runs": 3
+    },
+    {
+     "name": "Lucky Penny",
+     "shareOfCopies": 0.054,
+     "runs": 3
+    },
+    {
+     "name": "Rusty Spoon",
+     "shareOfCopies": 0.051,
+     "runs": 3
+    },
+    {
+     "name": "Diploma of brainrot",
+     "shareOfCopies": 0.046,
+     "runs": 3
+    },
+    {
+     "name": "Energy Drink",
+     "shareOfCopies": 0.046,
+     "runs": 3
+    },
+    {
+     "name": "Gluttony",
+     "shareOfCopies": 0.04,
+     "runs": 3
+    },
+    {
+     "name": "Sentient Calculator",
+     "shareOfCopies": 0.039,
+     "runs": 3
+    },
+    {
+     "name": "Wombo Combo",
+     "shareOfCopies": 0.038,
+     "runs": 2
+    },
+    {
+     "name": "Totem Fast Pass",
+     "shareOfCopies": 0.037,
+     "runs": 3
+    }
+   ],
+   "damageShare": [
+    {
+     "name": "Whip",
+     "share": 0.263
+    },
+    {
+     "name": "Blood Crescent",
+     "share": 0.121
+    },
+    {
+     "name": "Zeus Lightning",
+     "share": 0.09
+    },
+    {
+     "name": "Shotgun",
+     "share": 0.086
+    },
+    {
+     "name": "Circular Saw",
+     "share": 0.073
+    },
+    {
+     "name": "Supernova (Astronomy)",
+     "share": 0.069
+    }
+   ],
+   "enoughRuns": false,
+   "bestRuns": [
+    {
+     "kills": 746828,
+     "minutes": 83,
+     "weapons": {
+      "Blood Crescent": 82,
+      "Shotgun": 82,
+      "Whip": 94
+     }
+    },
+    {
+     "kills": 586857,
+     "minutes": 71,
+     "weapons": {
+      "Blood Crescent": 90,
+      "Sword of Damocles": 4,
+      "Zeus Lightning": 67,
+      "Void Tentacles": 68
+     }
+    },
+    {
+     "kills": 490146,
+     "minutes": 68,
+     "weapons": {
+      "Blood Crescent": 69,
+      "Circular Saw": 68,
+      "Whip": 95
+     }
+    }
+   ],
+   "writtenWeapons": {
+    "Blood Crescent": 3,
+    "Black Hole": 0,
+    "Katana": 0,
+    "Mjolnir": 0
+   }
+  },
+  "Lillia": {
+   "runs": 2,
+   "medianKills": 282488,
+   "medianMinutes": 125,
+   "weapons": [
+    {
+     "name": "Coronabirus",
+     "runs": 2,
+     "of": 2
+    },
+    {
+     "name": "Sword of Damocles",
+     "runs": 1,
+     "of": 2
+    },
+    {
+     "name": "Mjolnir",
+     "runs": 1,
+     "of": 2
+    },
+    {
+     "name": "Web Shot",
+     "runs": 1,
+     "of": 2
+    },
+    {
+     "name": "Puffball",
+     "runs": 1,
+     "of": 2
+    },
+    {
+     "name": "Whip",
+     "runs": 1,
+     "of": 2
+    },
+    {
+     "name": "Circular Saw",
+     "runs": 1,
+     "of": 2
+    }
+   ],
+   "weaponsHeld": {
+    "4": 2
+   },
+   "mostCopied": [
+    {
+     "name": "Block Party",
+     "shareOfCopies": 0.101,
+     "runs": 2
+    },
+    {
+     "name": "Gluttony",
+     "shareOfCopies": 0.049,
+     "runs": 2
+    },
+    {
+     "name": "Full Metal Jacket",
+     "shareOfCopies": 0.044,
+     "runs": 2
+    },
+    {
+     "name": "Big Red Button",
+     "shareOfCopies": 0.043,
+     "runs": 2
+    },
+    {
+     "name": "Ten Thousand Bees",
+     "shareOfCopies": 0.037,
+     "runs": 2
+    },
+    {
+     "name": "Refrigerator",
+     "shareOfCopies": 0.036,
+     "runs": 2
+    },
+    {
+     "name": "Lucky Penny",
+     "shareOfCopies": 0.035,
+     "runs": 2
+    },
+    {
+     "name": "Energy Drink",
+     "shareOfCopies": 0.031,
+     "runs": 2
+    },
+    {
+     "name": "Doomsday Yapper",
+     "shareOfCopies": 0.031,
+     "runs": 1
+    },
+    {
+     "name": "Granny's Glasses",
+     "shareOfCopies": 0.025,
+     "runs": 2
+    }
+   ],
+   "damageShare": [
+    {
+     "name": "Wombo Combo",
+     "share": 0.281
+    },
+    {
+     "name": "Whip",
+     "share": 0.173
+    },
+    {
+     "name": "Coronabirus",
+     "share": 0.17
+    },
+    {
+     "name": "Ten Thousand Bees",
+     "share": 0.122
+    },
+    {
+     "name": "Mjolnir",
+     "share": 0.096
+    },
+    {
+     "name": "Web Shot",
+     "share": 0.04
+    }
+   ],
+   "enoughRuns": false,
+   "bestRuns": [
+    {
+     "kills": 413917,
+     "minutes": 68,
+     "weapons": {
+      "Coronabirus": 62,
+      "Sword of Damocles": 60,
+      "Mjolnir": 90,
+      "Web Shot": 65
+     }
+    },
+    {
+     "kills": 151060,
+     "minutes": 182,
+     "weapons": {
+      "Coronabirus": 54,
+      "Puffball": 59,
+      "Whip": 62,
+      "Circular Saw": 88
+     }
+    }
+   ],
+   "writtenWeapons": {
+    "Coronabirus": 2,
+    "Radioactive Dust": 0,
+    "Mushroom": 1,
+    "Black Hole": 0
+   }
+  },
+  "Al Pachinko": {
+   "runs": 2,
+   "medianKills": 519133,
+   "medianMinutes": 75,
+   "weapons": [
+    {
+     "name": "Heads or Tails",
+     "runs": 2,
+     "of": 2
+    },
+    {
+     "name": "Drill",
+     "runs": 1,
+     "of": 2
+    },
+    {
+     "name": "Whip",
+     "runs": 1,
+     "of": 2
+    },
+    {
+     "name": "Katana",
+     "runs": 1,
+     "of": 2
+    },
+    {
+     "name": "Void Tentacles",
+     "runs": 1,
+     "of": 2
+    },
+    {
+     "name": "Sword of Damocles",
+     "runs": 1,
+     "of": 2
+    },
+    {
+     "name": "Super Combo",
+     "runs": 1,
+     "of": 2
+    }
+   ],
+   "weaponsHeld": {
+    "4": 2
+   },
+   "mostCopied": [
+    {
+     "name": "Totem Fast Pass",
+     "shareOfCopies": 0.089,
+     "runs": 2
+    },
+    {
+     "name": "Block Party",
+     "shareOfCopies": 0.075,
+     "runs": 2
+    },
+    {
+     "name": "Hand Warmer",
+     "shareOfCopies": 0.073,
+     "runs": 1
+    },
+    {
+     "name": "Holy Nova",
+     "shareOfCopies": 0.059,
+     "runs": 2
+    },
+    {
+     "name": "Sentient Calculator",
+     "shareOfCopies": 0.054,
+     "runs": 2
+    },
+    {
+     "name": "Wombo Combo",
+     "shareOfCopies": 0.043,
+     "runs": 1
+    },
+    {
+     "name": "Mood Ring",
+     "shareOfCopies": 0.04,
+     "runs": 1
+    },
+    {
+     "name": "Sick Combo",
+     "shareOfCopies": 0.04,
+     "runs": 1
+    },
+    {
+     "name": "Gluttony",
+     "shareOfCopies": 0.039,
+     "runs": 2
+    },
+    {
+     "name": "Pre-Workout (Expired)",
+     "shareOfCopies": 0.027,
+     "runs": 2
+    }
+   ],
+   "damageShare": [
+    {
+     "name": "Whip",
+     "share": 0.464
+    },
+    {
+     "name": "Supernova (Astronomy)",
+     "share": 0.151
+    },
+    {
+     "name": "Holy Nova",
+     "share": 0.109
+    },
+    {
+     "name": "Void Tentacles",
+     "share": 0.074
+    },
+    {
+     "name": "Sword of Damocles",
+     "share": 0.066
+    },
+    {
+     "name": "Smite",
+     "share": 0.062
+    }
+   ],
+   "enoughRuns": false,
+   "bestRuns": [
+    {
+     "kills": 591765,
+     "minutes": 75,
+     "weapons": {
+      "Heads or Tails": 1,
+      "Drill": 1,
+      "Whip": 91,
+      "Katana": 1
+     }
+    },
+    {
+     "kills": 446501,
+     "minutes": 74,
+     "weapons": {
+      "Heads or Tails": 60,
+      "Void Tentacles": 73,
+      "Sword of Damocles": 63,
+      "Super Combo": 67
+     }
+    }
+   ],
+   "writtenWeapons": {
+    "Heads or Tails": 2,
+    "Donation": 0,
+    "Dice Roll": 0,
+    "Black Hole": 0
+   }
+  },
+  "Verdicta": {
+   "runs": 6,
+   "medianKills": 400972,
+   "medianMinutes": 67,
+   "weapons": [
+    {
+     "name": "Sword of Damocles",
+     "runs": 6,
+     "of": 6
+    },
+    {
+     "name": "Whip",
+     "runs": 3,
+     "of": 6
+    },
+    {
+     "name": "Circular Saw",
+     "runs": 3,
+     "of": 6
+    },
+    {
+     "name": "Pulse Aura",
+     "runs": 1,
+     "of": 6
+    },
+    {
+     "name": "Void Tentacles",
+     "runs": 1,
+     "of": 6
+    },
+    {
+     "name": "Katana",
+     "runs": 1,
+     "of": 6
+    },
+    {
+     "name": "Mjolnir",
+     "runs": 1,
+     "of": 6
+    },
+    {
+     "name": "Shotgun",
+     "runs": 1,
+     "of": 6
+    }
+   ],
+   "weaponsHeld": {
+    "3": 3,
+    "4": 3
+   },
+   "mostCopied": [
+    {
+     "name": "Gluttony",
+     "shareOfCopies": 0.053,
+     "runs": 6
+    },
+    {
+     "name": "Holy Nova",
+     "shareOfCopies": 0.043,
+     "runs": 4
+    },
+    {
+     "name": "Sentient Calculator",
+     "shareOfCopies": 0.039,
+     "runs": 5
+    },
+    {
+     "name": "Energy Drink",
+     "shareOfCopies": 0.039,
+     "runs": 6
+    },
+    {
+     "name": "Lucky Penny",
+     "shareOfCopies": 0.035,
+     "runs": 6
+    },
+    {
+     "name": "Diploma of brainrot",
+     "shareOfCopies": 0.035,
+     "runs": 5
+    },
+    {
+     "name": "Rusty Spoon",
+     "shareOfCopies": 0.034,
+     "runs": 6
+    },
+    {
+     "name": "Boss Music",
+     "shareOfCopies": 0.033,
+     "runs": 6
+    },
+    {
+     "name": "Full Metal Jacket",
+     "shareOfCopies": 0.033,
+     "runs": 6
+    },
+    {
+     "name": "Block Party",
+     "shareOfCopies": 0.033,
+     "runs": 4
+    }
+   ],
+   "damageShare": [
+    {
+     "name": "Wombo Combo",
+     "share": 0.149
+    },
+    {
+     "name": "Whip",
+     "share": 0.122
+    },
+    {
+     "name": "Character passive",
+     "share": 0.112
+    },
+    {
+     "name": "Sword of Damocles",
+     "share": 0.085
+    },
+    {
+     "name": "Katana",
+     "share": 0.063
+    },
+    {
+     "name": "Smite",
+     "share": 0.06
+    }
+   ],
+   "enoughRuns": true,
+   "bestRuns": [
+    {
+     "kills": 752798,
+     "minutes": 85,
+     "weapons": {
+      "Sword of Damocles": 67,
+      "Pulse Aura": 76,
+      "Whip": 131,
+      "Circular Saw": 63
+     }
+    },
+    {
+     "kills": 420499,
+     "minutes": 64,
+     "weapons": {
+      "Sword of Damocles": 70,
+      "Void Tentacles": 58,
+      "Katana": 76,
+      "Mjolnir": 67
+     }
+    },
+    {
+     "kills": 415000,
+     "minutes": 70,
+     "weapons": {
+      "Sword of Damocles": 67,
+      "Whip": 113,
+      "Shotgun": 68
+     }
+    }
+   ],
+   "writtenWeapons": {
+    "Judgment Arrow": 6,
+    "Arrow Rain": 0,
+    "Solar System": 0,
+    "Black Hole": 0
+   }
+  },
+  "Zeus": {
+   "runs": 9,
+   "medianKills": 288556,
+   "medianMinutes": 68,
+   "weapons": [
+    {
+     "name": "Zeus Lightning",
+     "runs": 8,
+     "of": 9
+    },
+    {
+     "name": "Sword of Damocles",
+     "runs": 3,
+     "of": 9
+    },
+    {
+     "name": "Wheel of Fortune",
+     "runs": 2,
+     "of": 9
+    },
+    {
+     "name": "Hungry Mimic",
+     "runs": 1,
+     "of": 9
+    },
+    {
+     "name": "Circular Saw",
+     "runs": 1,
+     "of": 9
+    },
+    {
+     "name": "Spiritual spear",
+     "runs": 1,
+     "of": 9
+    },
+    {
+     "name": "Fallout",
+     "runs": 1,
+     "of": 9
+    },
+    {
+     "name": "Water Drop",
+     "runs": 1,
+     "of": 9
+    }
+   ],
+   "weaponsHeld": {
+    "2": 3,
+    "4": 6
+   },
+   "mostCopied": [
+    {
+     "name": "Gluttony",
+     "shareOfCopies": 0.06,
+     "runs": 9
+    },
+    {
+     "name": "Sick Combo",
+     "shareOfCopies": 0.041,
+     "runs": 6
+    },
+    {
+     "name": "Mood Ring",
+     "shareOfCopies": 0.035,
+     "runs": 6
+    },
+    {
+     "name": "Boss Music",
+     "shareOfCopies": 0.031,
+     "runs": 8
+    },
+    {
+     "name": "Lucky Penny",
+     "shareOfCopies": 0.03,
+     "runs": 9
+    },
+    {
+     "name": "Lazy Bullets",
+     "shareOfCopies": 0.029,
+     "runs": 5
+    },
+    {
+     "name": "Wombo Combo",
+     "shareOfCopies": 0.027,
+     "runs": 4
+    },
+    {
+     "name": "Block Party",
+     "shareOfCopies": 0.027,
+     "runs": 8
+    },
+    {
+     "name": "Rusty Spoon",
+     "shareOfCopies": 0.027,
+     "runs": 9
+    },
+    {
+     "name": "Diploma of brainrot",
+     "shareOfCopies": 0.027,
+     "runs": 9
+    }
+   ],
+   "damageShare": [
+    {
+     "name": "Holy Nova",
+     "share": 0.155
+    },
+    {
+     "name": "Zeus Lightning",
+     "share": 0.153
+    },
+    {
+     "name": "Wombo Combo",
+     "share": 0.152
+    },
+    {
+     "name": "Katana",
+     "share": 0.083
+    },
+    {
+     "name": "Pocket Black Hole",
+     "share": 0.065
+    },
+    {
+     "name": "Hungry Mimic",
+     "share": 0.052
+    }
+   ],
+   "enoughRuns": true,
+   "bestRuns": [
+    {
+     "kills": 1093210,
+     "minutes": 99,
+     "weapons": {
+      "Zeus Lightning": 123,
+      "Hungry Mimic": 167
+     }
+    },
+    {
+     "kills": 507401,
+     "minutes": 77,
+     "weapons": {
+      "Zeus Lightning": 83,
+      "Circular Saw": 54,
+      "Sword of Damocles": 61,
+      "Spiritual spear": 65
+     }
+    },
+    {
+     "kills": 460833,
+     "minutes": 68,
+     "weapons": {
+      "Zeus Lightning": 63,
+      "Fallout": 62,
+      "Water Drop": 91,
+      "Aura": 64
+     }
+    }
+   ],
+   "writtenWeapons": {
+    "Zeus Lightning": 9,
+    "Black Hole": 0,
+    "Aura": 2,
+    "Mysterious Trap": 1
+   }
+  },
+  "Plaguey": {
+   "runs": 25,
+   "medianKills": 406383,
+   "medianMinutes": 73,
+   "weapons": [
+    {
+     "name": "Plague",
+     "runs": 25,
+     "of": 25
+    },
+    {
+     "name": "Circular Saw",
+     "runs": 8,
+     "of": 25
+    },
+    {
+     "name": "Whip",
+     "runs": 8,
+     "of": 25
+    },
+    {
+     "name": "Phantom Blades",
+     "runs": 6,
+     "of": 25
+    },
+    {
+     "name": "Future Shotgun",
+     "runs": 5,
+     "of": 25
+    },
+    {
+     "name": "Sword of Damocles",
+     "runs": 5,
+     "of": 25
+    },
+    {
+     "name": "Coronabirus",
+     "runs": 3,
+     "of": 25
+    },
+    {
+     "name": "Void Tentacles",
+     "runs": 3,
+     "of": 25
+    }
+   ],
+   "weaponsHeld": {
+    "2": 7,
+    "3": 3,
+    "4": 15
+   },
+   "mostCopied": [
+    {
+     "name": "Block Party",
+     "shareOfCopies": 0.046,
+     "runs": 19
+    },
+    {
+     "name": "Gluttony",
+     "shareOfCopies": 0.039,
+     "runs": 24
+    },
+    {
+     "name": "Diploma of brainrot",
+     "shareOfCopies": 0.034,
+     "runs": 22
+    },
+    {
+     "name": "Totem Fast Pass",
+     "shareOfCopies": 0.034,
+     "runs": 19
+    },
+    {
+     "name": "Sick Combo",
+     "shareOfCopies": 0.033,
+     "runs": 17
+    },
+    {
+     "name": "Sentient Calculator",
+     "shareOfCopies": 0.029,
+     "runs": 18
+    },
+    {
+     "name": "Wombo Combo",
+     "shareOfCopies": 0.027,
+     "runs": 12
+    },
+    {
+     "name": "Boss Music",
+     "shareOfCopies": 0.025,
+     "runs": 21
+    },
+    {
+     "name": "Energy Drink",
+     "shareOfCopies": 0.025,
+     "runs": 20
+    },
+    {
+     "name": "Mood Ring",
+     "shareOfCopies": 0.024,
+     "runs": 18
+    }
+   ],
+   "damageShare": [
+    {
+     "name": "Plague",
+     "share": 0.27
+    },
+    {
+     "name": "Wombo Combo",
+     "share": 0.129
+    },
+    {
+     "name": "Supernova (Astronomy)",
+     "share": 0.068
+    },
+    {
+     "name": "Ten Thousand Bees",
+     "share": 0.05
+    },
+    {
+     "name": "Mom's Spaghetti",
+     "share": 0.05
+    },
+    {
+     "name": "Holy Nova",
+     "share": 0.04
+    }
+   ],
+   "enoughRuns": true,
+   "bestRuns": [
+    {
+     "kills": 1060101,
+     "minutes": 88,
+     "weapons": {
+      "Plague": 81,
+      "Coronabirus": 118
+     }
+    },
+    {
+     "kills": 1024562,
+     "minutes": 96,
+     "weapons": {
+      "Plague": 71,
+      "Future Shotgun": 78,
+      "Aura": 134,
+      "Phantom Blades": 83
+     }
+    },
+    {
+     "kills": 835756,
+     "minutes": 99,
+     "weapons": {
+      "Plague": 73,
+      "Circular Saw": 84,
+      "Phantom Blades": 87
+     }
+    }
+   ],
+   "writtenWeapons": {
+    "Plague": 25,
+    "Black Hole": 0,
+    "Mushroom": 1,
+    "Pyromaniac": 0
+   }
+  },
+  "Dr. Singularity": {
+   "runs": 4,
+   "medianKills": 576743,
+   "medianMinutes": 77,
+   "weapons": [
+    {
+     "name": "Black Hole",
+     "runs": 4,
+     "of": 4
+    },
+    {
+     "name": "Whip",
+     "runs": 2,
+     "of": 4
+    },
+    {
+     "name": "Pulse Aura",
+     "runs": 1,
+     "of": 4
+    },
+    {
+     "name": "Void Tentacles",
+     "runs": 1,
+     "of": 4
+    },
+    {
+     "name": "Future Shotgun",
+     "runs": 1,
+     "of": 4
+    },
+    {
+     "name": "Circular Saw",
+     "runs": 1,
+     "of": 4
+    },
+    {
+     "name": "Heads or Tails",
+     "runs": 1,
+     "of": 4
+    },
+    {
+     "name": "Drill",
+     "runs": 1,
+     "of": 4
+    }
+   ],
+   "weaponsHeld": {
+    "3": 1,
+    "4": 3
+   },
+   "mostCopied": [
+    {
+     "name": "Lucky Penny",
+     "shareOfCopies": 0.047,
+     "runs": 4
+    },
+    {
+     "name": "Totem Fast Pass",
+     "shareOfCopies": 0.044,
+     "runs": 4
+    },
+    {
+     "name": "Block Party",
+     "shareOfCopies": 0.042,
+     "runs": 4
+    },
+    {
+     "name": "Sick Combo",
+     "shareOfCopies": 0.038,
+     "runs": 3
+    },
+    {
+     "name": "Overclocked GPU",
+     "shareOfCopies": 0.036,
+     "runs": 4
+    },
+    {
+     "name": "Holy Nova",
+     "shareOfCopies": 0.03,
+     "runs": 4
+    },
+    {
+     "name": "Boss Music",
+     "shareOfCopies": 0.03,
+     "runs": 4
+    },
+    {
+     "name": "Refrigerator",
+     "shareOfCopies": 0.029,
+     "runs": 4
+    },
+    {
+     "name": "Wombo Combo",
+     "shareOfCopies": 0.028,
+     "runs": 3
+    },
+    {
+     "name": "Existential Mirror",
+     "shareOfCopies": 0.028,
+     "runs": 4
+    }
+   ],
+   "damageShare": [
+    {
+     "name": "Character passive",
+     "share": 0.34
+    },
+    {
+     "name": "Black Hole",
+     "share": 0.214
+    },
+    {
+     "name": "Wombo Combo",
+     "share": 0.109
+    },
+    {
+     "name": "Whip",
+     "share": 0.06
+    },
+    {
+     "name": "Pulse Aura",
+     "share": 0.036
+    },
+    {
+     "name": "Holy Nova",
+     "share": 0.035
+    }
+   ],
+   "enoughRuns": false,
+   "bestRuns": [
+    {
+     "kills": 664645,
+     "minutes": 82,
+     "weapons": {
+      "Black Hole": 59,
+      "Whip": 106,
+      "Pulse Aura": 69,
+      "Void Tentacles": 61
+     }
+    },
+    {
+     "kills": 623275,
+     "minutes": 78,
+     "weapons": {
+      "Black Hole": 129,
+      "Future Shotgun": 67,
+      "Circular Saw": 66,
+      "Heads or Tails": 68
+     }
+    },
+    {
+     "kills": 530211,
+     "minutes": 77,
+     "weapons": {
+      "Black Hole": 79,
+      "Drill": 76,
+      "Spiritual spear": 65,
+      "Blood Crescent": 64
+     }
+    }
+   ],
+   "writtenWeapons": {
+    "Black Hole": 4,
+    "Firecracker": 0,
+    "Meteor": 0,
+    "Arrow Rain": 0
+   }
+  },
+  "Kaiju-Kun": {
+   "runs": 3,
+   "medianKills": 196787,
+   "medianMinutes": 61,
+   "weapons": [
+    {
+     "name": "Pyromaniac",
+     "runs": 2,
+     "of": 3
+    },
+    {
+     "name": "Circular Saw",
+     "runs": 2,
+     "of": 3
+    },
+    {
+     "name": "Hungry Mimic",
+     "runs": 1,
+     "of": 3
+    },
+    {
+     "name": "Spiritual spear",
+     "runs": 1,
+     "of": 3
+    },
+    {
+     "name": "Fallout",
+     "runs": 1,
+     "of": 3
+    },
+    {
+     "name": "Black Hole",
+     "runs": 1,
+     "of": 3
+    },
+    {
+     "name": "Snowball",
+     "runs": 1,
+     "of": 3
+    },
+    {
+     "name": "Burning Forge",
+     "runs": 1,
+     "of": 3
+    }
+   ],
+   "weaponsHeld": {
+    "2": 1,
+    "4": 2
+   },
+   "mostCopied": [
+    {
+     "name": "Sick Combo",
+     "shareOfCopies": 0.038,
+     "runs": 3
+    },
+    {
+     "name": "Gluttony",
+     "shareOfCopies": 0.034,
+     "runs": 3
+    },
+    {
+     "name": "Mood Ring",
+     "shareOfCopies": 0.034,
+     "runs": 3
+    },
+    {
+     "name": "Block Party",
+     "shareOfCopies": 0.033,
+     "runs": 2
+    },
+    {
+     "name": "Energy Drink",
+     "shareOfCopies": 0.032,
+     "runs": 3
+    },
+    {
+     "name": "Pre-Workout (Expired)",
+     "shareOfCopies": 0.032,
+     "runs": 3
+    },
+    {
+     "name": "Refrigerator",
+     "shareOfCopies": 0.031,
+     "runs": 2
+    },
+    {
+     "name": "Participation Trophy",
+     "shareOfCopies": 0.031,
+     "runs": 3
+    },
+    {
+     "name": "Lucky Penny",
+     "shareOfCopies": 0.028,
+     "runs": 2
+    },
+    {
+     "name": "Totem Fast Pass",
+     "shareOfCopies": 0.026,
+     "runs": 3
+    }
+   ],
+   "damageShare": [
+    {
+     "name": "Wombo Combo",
+     "share": 0.364
+    },
+    {
+     "name": "Pyromaniac",
+     "share": 0.14
+    },
+    {
+     "name": "Black Hole",
+     "share": 0.096
+    },
+    {
+     "name": "Ice Cube Tray",
+     "share": 0.057
+    },
+    {
+     "name": "Burning Forge",
+     "share": 0.051
+    },
+    {
+     "name": "Circular Saw",
+     "share": 0.043
+    }
+   ],
+   "enoughRuns": false,
+   "bestRuns": [
+    {
+     "kills": 783007,
+     "minutes": 79,
+     "weapons": {
+      "Pyromaniac": 71,
+      "Circular Saw": 100
+     }
+    },
+    {
+     "kills": 196787,
+     "minutes": 53,
+     "weapons": {
+      "Hungry Mimic": 60,
+      "Spiritual spear": 58,
+      "Fallout": 69,
+      "Black Hole": 67
+     }
+    },
+    {
+     "kills": 192352,
+     "minutes": 61,
+     "weapons": {
+      "Pyromaniac": 60,
+      "Circular Saw": 69,
+      "Snowball": 63,
+      "Burning Forge": 62
+     }
+    }
+   ],
+   "writtenWeapons": {
+    "Pyromaniac": 2,
+    "Burning Forge": 1,
+    "Aura": 0,
+    "Olympus Fist": 0
+   }
+  },
+  "Zorp": {
+   "runs": 0,
+   "enoughRuns": false,
+   "bestRuns": [],
+   "writtenWeapons": {
+    "Guided Missile": 0,
+    "Black Hole": 0,
+    "Web Shot": 0,
+    "Zeus Lightning": 0
+   }
+  },
+  "Boingo": {
+   "runs": 2,
+   "medianKills": 611446,
+   "medianMinutes": 77,
+   "weapons": [
+    {
+     "name": "Playing Card",
+     "runs": 1,
+     "of": 2
+    },
+    {
+     "name": "Hungry Mimic",
+     "runs": 1,
+     "of": 2
+    },
+    {
+     "name": "Donation",
+     "runs": 1,
+     "of": 2
+    },
+    {
+     "name": "Whip",
+     "runs": 1,
+     "of": 2
+    },
+    {
+     "name": "Poker Hand",
+     "runs": 1,
+     "of": 2
+    },
+    {
+     "name": "Void Tentacles",
+     "runs": 1,
+     "of": 2
+    },
+    {
+     "name": "Dragon Egg",
+     "runs": 1,
+     "of": 2
+    },
+    {
+     "name": "Black Hole",
+     "runs": 1,
+     "of": 2
+    }
+   ],
+   "weaponsHeld": {
+    "4": 2
+   },
+   "mostCopied": [
+    {
+     "name": "Overclocked GPU",
+     "shareOfCopies": 0.105,
+     "runs": 2
+    },
+    {
+     "name": "Smite",
+     "shareOfCopies": 0.093,
+     "runs": 2
+    },
+    {
+     "name": "Granny's Glasses",
+     "shareOfCopies": 0.044,
+     "runs": 2
+    },
+    {
+     "name": "Energy Drink",
+     "shareOfCopies": 0.042,
+     "runs": 2
+    },
+    {
+     "name": "Lucky Penny",
+     "shareOfCopies": 0.041,
+     "runs": 2
+    },
+    {
+     "name": "Rusty Spoon",
+     "shareOfCopies": 0.039,
+     "runs": 2
+    },
+    {
+     "name": "Sick Combo",
+     "shareOfCopies": 0.037,
+     "runs": 2
+    },
+    {
+     "name": "Pocket Black Hole",
+     "shareOfCopies": 0.033,
+     "runs": 2
+    },
+    {
+     "name": "Block Party",
+     "shareOfCopies": 0.033,
+     "runs": 2
+    },
+    {
+     "name": "Boss Music",
+     "shareOfCopies": 0.032,
+     "runs": 2
+    }
+   ],
+   "damageShare": [
+    {
+     "name": "Wombo Combo",
+     "share": 0.168
+    },
+    {
+     "name": "Donation",
+     "share": 0.111
+    },
+    {
+     "name": "Dragon Egg",
+     "share": 0.11
+    },
+    {
+     "name": "Hungry Mimic",
+     "share": 0.101
+    },
+    {
+     "name": "Void Tentacles",
+     "share": 0.083
+    },
+    {
+     "name": "Whip",
+     "share": 0.074
+    }
+   ],
+   "enoughRuns": false,
+   "bestRuns": [
+    {
+     "kills": 833896,
+     "minutes": 87,
+     "weapons": {
+      "Playing Card": 68,
+      "Hungry Mimic": 66,
+      "Donation": 68,
+      "Whip": 99
+     }
+    },
+    {
+     "kills": 388997,
+     "minutes": 66,
+     "weapons": {
+      "Poker Hand": 61,
+      "Void Tentacles": 57,
+      "Dragon Egg": 78,
+      "Black Hole": 61
+     }
+    }
+   ],
+   "writtenWeapons": {
+    "Playing Card": 2,
+    "Tornado": 0,
+    "Gravity Cannon": 0,
+    "Meteor": 0
+   }
+  },
+  "Mister Jackpot": {
+   "runs": 9,
+   "medianKills": 463660,
+   "medianMinutes": 71,
+   "weapons": [
+    {
+     "name": "Wheel of Fortune",
+     "runs": 9,
+     "of": 9
+    },
+    {
+     "name": "Mjolnir",
+     "runs": 5,
+     "of": 9
+    },
+    {
+     "name": "Whip",
+     "runs": 4,
+     "of": 9
+    },
+    {
+     "name": "Circular Saw",
+     "runs": 3,
+     "of": 9
+    },
+    {
+     "name": "Goblin Jockey",
+     "runs": 2,
+     "of": 9
+    },
+    {
+     "name": "Shotgun",
+     "runs": 1,
+     "of": 9
+    },
+    {
+     "name": "Zeus Lightning",
+     "runs": 1,
+     "of": 9
+    },
+    {
+     "name": "Water Drop",
+     "runs": 1,
+     "of": 9
+    }
+   ],
+   "weaponsHeld": {
+    "3": 3,
+    "4": 6
+   },
+   "mostCopied": [
+    {
+     "name": "Block Party",
+     "shareOfCopies": 0.058,
+     "runs": 8
+    },
+    {
+     "name": "Gluttony",
+     "shareOfCopies": 0.041,
+     "runs": 9
+    },
+    {
+     "name": "Wombo Combo",
+     "shareOfCopies": 0.04,
+     "runs": 6
+    },
+    {
+     "name": "Sick Combo",
+     "shareOfCopies": 0.038,
+     "runs": 6
+    },
+    {
+     "name": "Diploma of brainrot",
+     "shareOfCopies": 0.037,
+     "runs": 9
+    },
+    {
+     "name": "Lucky Penny",
+     "shareOfCopies": 0.034,
+     "runs": 9
+    },
+    {
+     "name": "Full Metal Jacket",
+     "shareOfCopies": 0.033,
+     "runs": 8
+    },
+    {
+     "name": "Smite",
+     "shareOfCopies": 0.031,
+     "runs": 7
+    },
+    {
+     "name": "Energy Drink",
+     "shareOfCopies": 0.03,
+     "runs": 7
+    },
+    {
+     "name": "Pocket Black Hole",
+     "shareOfCopies": 0.029,
+     "runs": 5
+    }
+   ],
+   "damageShare": [
+    {
+     "name": "Mjolnir",
+     "share": 0.21
+    },
+    {
+     "name": "Wombo Combo",
+     "share": 0.208
+    },
+    {
+     "name": "Whip",
+     "share": 0.104
+    },
+    {
+     "name": "Wheel of Fortune",
+     "share": 0.081
+    },
+    {
+     "name": "Goblin Jockey",
+     "share": 0.059
+    },
+    {
+     "name": "Circular Saw",
+     "share": 0.048
+    }
+   ],
+   "enoughRuns": true,
+   "bestRuns": [
+    {
+     "kills": 1163041,
+     "minutes": 100,
+     "weapons": {
+      "Wheel of Fortune": 138,
+      "Circular Saw": 73,
+      "Mjolnir": 84
+     }
+    },
+    {
+     "kills": 965029,
+     "minutes": 95,
+     "weapons": {
+      "Wheel of Fortune": 93,
+      "Mjolnir": 115,
+      "Circular Saw": 90
+     }
+    },
+    {
+     "kills": 739740,
+     "minutes": 76,
+     "weapons": {
+      "Wheel of Fortune": 78,
+      "Circular Saw": 85,
+      "Whip": 86
+     }
+    }
+   ],
+   "writtenWeapons": {
+    "Wheel of Fortune": 9,
+    "Black Hole": 1,
+    "Dice Roll": 0,
+    "Aura": 0
+   }
+  },
+  "Gumi": {
+   "runs": 1,
+   "medianKills": 302917,
+   "medianMinutes": 62,
+   "weapons": [
+    {
+     "name": "Solar System",
+     "runs": 1,
+     "of": 1
+    },
+    {
+     "name": "Fallout",
+     "runs": 1,
+     "of": 1
+    },
+    {
+     "name": "Void Tentacles",
+     "runs": 1,
+     "of": 1
+    },
+    {
+     "name": "Implosion",
+     "runs": 1,
+     "of": 1
+    }
+   ],
+   "weaponsHeld": {
+    "4": 1
+   },
+   "mostCopied": [
+    {
+     "name": "Gluttony",
+     "shareOfCopies": 0.054,
+     "runs": 1
+    },
+    {
+     "name": "Cargo Shorts",
+     "shareOfCopies": 0.047,
+     "runs": 1
+    },
+    {
+     "name": "Wombo Combo",
+     "shareOfCopies": 0.047,
+     "runs": 1
+    },
+    {
+     "name": "Boss Music",
+     "shareOfCopies": 0.047,
+     "runs": 1
+    },
+    {
+     "name": "Granny's Glasses",
+     "shareOfCopies": 0.044,
+     "runs": 1
+    },
+    {
+     "name": "Participation Trophy",
+     "shareOfCopies": 0.04,
+     "runs": 1
+    },
+    {
+     "name": "Existential Mirror",
+     "shareOfCopies": 0.04,
+     "runs": 1
+    },
+    {
+     "name": "Doomsday Yapper",
+     "shareOfCopies": 0.04,
+     "runs": 1
+    },
+    {
+     "name": "Resting Bitch Face",
+     "shareOfCopies": 0.037,
+     "runs": 1
+    },
+    {
+     "name": "Energy Drink",
+     "shareOfCopies": 0.037,
+     "runs": 1
+    }
+   ],
+   "damageShare": [
+    {
+     "name": "Void Tentacles",
+     "share": 0.599
+    },
+    {
+     "name": "Solar System",
+     "share": 0.152
+    },
+    {
+     "name": "Implosion",
+     "share": 0.117
+    },
+    {
+     "name": "Wombo Combo",
+     "share": 0.064
+    },
+    {
+     "name": "Supernova (Astronomy)",
+     "share": 0.017
+    },
+    {
+     "name": "Smite",
+     "share": 0.01
+    }
+   ],
+   "enoughRuns": false,
+   "bestRuns": [
+    {
+     "kills": 302917,
+     "minutes": 62,
+     "weapons": {
+      "Solar System": 56,
+      "Fallout": 66,
+      "Void Tentacles": 106,
+      "Implosion": 60
+     }
+    }
+   ],
+   "writtenWeapons": {
+    "Solar System": 1,
+    "Aura": 0,
+    "Radioactive Dust": 1,
+    "Olympus Fist": 0
+   }
+  },
+  "Professor Mole": {
+   "runs": 40,
+   "medianKills": 566766,
+   "medianMinutes": 74,
+   "weapons": [
+    {
+     "name": "Drill",
+     "runs": 36,
+     "of": 40
+    },
+    {
+     "name": "Whip",
+     "runs": 32,
+     "of": 40
+    },
+    {
+     "name": "Circular Saw",
+     "runs": 4,
+     "of": 40
+    },
+    {
+     "name": "Prospector",
+     "runs": 4,
+     "of": 40
+    },
+    {
+     "name": "Pulse Aura",
+     "runs": 2,
+     "of": 40
+    },
+    {
+     "name": "Hungry Mimic",
+     "runs": 2,
+     "of": 40
+    },
+    {
+     "name": "Dragon Egg",
+     "runs": 2,
+     "of": 40
+    },
+    {
+     "name": "Lasso",
+     "runs": 1,
+     "of": 40
+    }
+   ],
+   "weaponsHeld": {
+    "1": 2,
+    "2": 31,
+    "3": 4,
+    "4": 3
+   },
+   "mostCopied": [
+    {
+     "name": "Sick Combo",
+     "shareOfCopies": 0.064,
+     "runs": 27
+    },
+    {
+     "name": "Gluttony",
+     "shareOfCopies": 0.06,
+     "runs": 39
+    },
+    {
+     "name": "Sentient Calculator",
+     "shareOfCopies": 0.049,
+     "runs": 33
+    },
+    {
+     "name": "Wombo Combo",
+     "shareOfCopies": 0.046,
+     "runs": 28
+    },
+    {
+     "name": "Diploma of brainrot",
+     "shareOfCopies": 0.036,
+     "runs": 37
+    },
+    {
+     "name": "Block Party",
+     "shareOfCopies": 0.036,
+     "runs": 26
+    },
+    {
+     "name": "Totem Fast Pass",
+     "shareOfCopies": 0.036,
+     "runs": 37
+    },
+    {
+     "name": "Lucky Penny",
+     "shareOfCopies": 0.029,
+     "runs": 36
+    },
+    {
+     "name": "Rusty Spoon",
+     "shareOfCopies": 0.028,
+     "runs": 35
+    },
+    {
+     "name": "Energy Drink",
+     "shareOfCopies": 0.028,
+     "runs": 35
+    }
+   ],
+   "damageShare": [
+    {
+     "name": "Character passive",
+     "share": 0.376
+    },
+    {
+     "name": "Whip",
+     "share": 0.195
+    },
+    {
+     "name": "Drill",
+     "share": 0.088
+    },
+    {
+     "name": "Supernova (Astronomy)",
+     "share": 0.064
+    },
+    {
+     "name": "Holy Nova",
+     "share": 0.041
+    },
+    {
+     "name": "Spike Protein",
+     "share": 0.035
+    }
+   ],
+   "enoughRuns": true,
+   "bestRuns": [
+    {
+     "kills": 1661044,
+     "minutes": 117,
+     "weapons": {
+      "Drill": 126,
+      "Whip": 150
+     }
+    },
+    {
+     "kills": 1224635,
+     "minutes": 110,
+     "weapons": {
+      "Drill": 135,
+      "Whip": 111
+     }
+    },
+    {
+     "kills": 1132342,
+     "minutes": 98,
+     "weapons": {
+      "Drill": 103,
+      "Whip": 117
+     }
+    }
+   ],
+   "writtenWeapons": {
+    "Drill": 40,
+    "Black Hole": 0,
+    "Shotgun": 0,
+    "Web Shot": 0
+   }
+  },
+  "Pink Zeppelin": {
+   "runs": 0,
+   "enoughRuns": false,
+   "bestRuns": [],
+   "writtenWeapons": {
+    "Claws": 0,
+    "Tornado": 0,
+    "Shotgun": 0,
+    "Zeus Lightning": 0
+   }
+  },
+  "Auresaurus Jr.": {
+   "runs": 3,
+   "medianKills": 450661,
+   "medianMinutes": 65,
+   "weapons": [
+    {
+     "name": "Meteor",
+     "runs": 2,
+     "of": 3
+    },
+    {
+     "name": "Whip",
+     "runs": 2,
+     "of": 3
+    },
+    {
+     "name": "Circular Saw",
+     "runs": 1,
+     "of": 3
+    },
+    {
+     "name": "Chainsaw",
+     "runs": 1,
+     "of": 3
+    },
+    {
+     "name": "Arrow Rain",
+     "runs": 1,
+     "of": 3
+    },
+    {
+     "name": "Divine Claw",
+     "runs": 1,
+     "of": 3
+    }
+   ],
+   "weaponsHeld": {
+    "2": 1,
+    "3": 2
+   },
+   "mostCopied": [
+    {
+     "name": "Sentient Calculator",
+     "shareOfCopies": 0.048,
+     "runs": 3
+    },
+    {
+     "name": "Sick Combo",
+     "shareOfCopies": 0.042,
+     "runs": 3
+    },
+    {
+     "name": "Wanderer's Boots",
+     "shareOfCopies": 0.036,
+     "runs": 2
+    },
+    {
+     "name": "Wombo Combo",
+     "shareOfCopies": 0.036,
+     "runs": 2
+    },
+    {
+     "name": "Gluttony",
+     "shareOfCopies": 0.035,
+     "runs": 3
+    },
+    {
+     "name": "Totem Fast Pass",
+     "shareOfCopies": 0.034,
+     "runs": 3
+    },
+    {
+     "name": "Hand Warmer",
+     "shareOfCopies": 0.032,
+     "runs": 3
+    },
+    {
+     "name": "Pre-Workout (Expired)",
+     "shareOfCopies": 0.032,
+     "runs": 3
+    },
+    {
+     "name": "Boss Music",
+     "shareOfCopies": 0.03,
+     "runs": 3
+    },
+    {
+     "name": "Lucky Penny",
+     "shareOfCopies": 0.026,
+     "runs": 3
+    }
+   ],
+   "damageShare": [
+    {
+     "name": "Whip",
+     "share": 0.199
+    },
+    {
+     "name": "Character passive",
+     "share": 0.196
+    },
+    {
+     "name": "Wombo Combo",
+     "share": 0.181
+    },
+    {
+     "name": "Claws",
+     "share": 0.137
+    },
+    {
+     "name": "Meteor",
+     "share": 0.105
+    },
+    {
+     "name": "Arrow Rain",
+     "share": 0.068
+    }
+   ],
+   "enoughRuns": false,
+   "bestRuns": [
+    {
+     "kills": 496117,
+     "minutes": 65,
+     "weapons": {
+      "Meteor": 62,
+      "Whip": 100
+     }
+    },
+    {
+     "kills": 450661,
+     "minutes": 79,
+     "weapons": {
+      "Meteor": 80,
+      "Whip": 66,
+      "Circular Saw": 60
+     }
+    },
+    {
+     "kills": 276782,
+     "minutes": 64,
+     "weapons": {
+      "Chainsaw": 61,
+      "Arrow Rain": 75,
+      "Divine Claw": 64
+     }
+    }
+   ],
+   "writtenWeapons": {
+    "Meteor": 2,
+    "Radioactive Dust": 0,
+    "Black Hole": 0,
+    "Zeus Lightning": 0
+   }
+  },
+  "TV Head": {
+   "runs": 1,
+   "medianKills": 845155,
+   "medianMinutes": 92,
+   "weapons": [
+    {
+     "name": "Electrostatic Generator",
+     "runs": 1,
+     "of": 1
+    },
+    {
+     "name": "Future Shotgun",
+     "runs": 1,
+     "of": 1
+    },
+    {
+     "name": "Drill",
+     "runs": 1,
+     "of": 1
+    }
+   ],
+   "weaponsHeld": {
+    "3": 1
+   },
+   "mostCopied": [
+    {
+     "name": "Sick Combo",
+     "shareOfCopies": 0.153,
+     "runs": 1
+    },
+    {
+     "name": "Diploma of brainrot",
+     "shareOfCopies": 0.093,
+     "runs": 1
+    },
+    {
+     "name": "Rusty Spoon",
+     "shareOfCopies": 0.092,
+     "runs": 1
+    },
+    {
+     "name": "Totem Fast Pass",
+     "shareOfCopies": 0.077,
+     "runs": 1
+    },
+    {
+     "name": "Lucky Penny",
+     "shareOfCopies": 0.074,
+     "runs": 1
+    },
+    {
+     "name": "Block Party",
+     "shareOfCopies": 0.07,
+     "runs": 1
+    },
+    {
+     "name": "Gluttony",
+     "shareOfCopies": 0.055,
+     "runs": 1
+    },
+    {
+     "name": "Sentient Calculator",
+     "shareOfCopies": 0.055,
+     "runs": 1
+    },
+    {
+     "name": "Wombo Combo",
+     "shareOfCopies": 0.036,
+     "runs": 1
+    },
+    {
+     "name": "Holy Nova",
+     "shareOfCopies": 0.036,
+     "runs": 1
+    }
+   ],
+   "damageShare": [
+    {
+     "name": "Wombo Combo",
+     "share": 0.259
+    },
+    {
+     "name": "Future Shotgun",
+     "share": 0.232
+    },
+    {
+     "name": "Electrostatic Generator",
+     "share": 0.16
+    },
+    {
+     "name": "Drill",
+     "share": 0.141
+    },
+    {
+     "name": "Holy Nova",
+     "share": 0.108
+    },
+    {
+     "name": "Blood Moon",
+     "share": 0.021
+    }
+   ],
+   "enoughRuns": false,
+   "bestRuns": [
+    {
+     "kills": 845155,
+     "minutes": 92,
+     "weapons": {
+      "Electrostatic Generator": 109,
+      "Future Shotgun": 93,
+      "Drill": 138
+     }
+    }
+   ],
+   "writtenWeapons": {
+    "Electrostatic Generator": 1,
+    "Black Hole": 0,
+    "Aura": 0,
+    "Meteor": 0
+   }
+  },
+  "Vivitch": {
+   "runs": 12,
+   "medianKills": 208849,
+   "medianMinutes": 64,
+   "weapons": [
+    {
+     "name": "Void Tentacles",
+     "runs": 8,
+     "of": 12
+    },
+    {
+     "name": "Whip",
+     "runs": 5,
+     "of": 12
+    },
+    {
+     "name": "Circular Saw",
+     "runs": 4,
+     "of": 12
+    },
+    {
+     "name": "Pulse Aura",
+     "runs": 3,
+     "of": 12
+    },
+    {
+     "name": "Sword of Damocles",
+     "runs": 3,
+     "of": 12
+    },
+    {
+     "name": "Void Rain",
+     "runs": 3,
+     "of": 12
+    },
+    {
+     "name": "Implosion",
+     "runs": 2,
+     "of": 12
+    },
+    {
+     "name": "Mjolnir",
+     "runs": 2,
+     "of": 12
+    }
+   ],
+   "weaponsHeld": {
+    "2": 1,
+    "3": 1,
+    "4": 10
+   },
+   "mostCopied": [
+    {
+     "name": "Gluttony",
+     "shareOfCopies": 0.045,
+     "runs": 10
+    },
+    {
+     "name": "Full Metal Jacket",
+     "shareOfCopies": 0.035,
+     "runs": 10
+    },
+    {
+     "name": "Lucky Penny",
+     "shareOfCopies": 0.032,
+     "runs": 11
+    },
+    {
+     "name": "Crit Inception",
+     "shareOfCopies": 0.031,
+     "runs": 12
+    },
+    {
+     "name": "Boss Music",
+     "shareOfCopies": 0.03,
+     "runs": 11
+    },
+    {
+     "name": "Sentient Calculator",
+     "shareOfCopies": 0.029,
+     "runs": 9
+    },
+    {
+     "name": "Energy Drink",
+     "shareOfCopies": 0.029,
+     "runs": 11
+    },
+    {
+     "name": "Rusty Spoon",
+     "shareOfCopies": 0.028,
+     "runs": 10
+    },
+    {
+     "name": "Totem Fast Pass",
+     "shareOfCopies": 0.028,
+     "runs": 11
+    },
+    {
+     "name": "Wombo Combo",
+     "shareOfCopies": 0.026,
+     "runs": 7
+    }
+   ],
+   "damageShare": [
+    {
+     "name": "Void Tentacles",
+     "share": 0.115
+    },
+    {
+     "name": "Character passive",
+     "share": 0.095
+    },
+    {
+     "name": "Whip",
+     "share": 0.089
+    },
+    {
+     "name": "Wombo Combo",
+     "share": 0.072
+    },
+    {
+     "name": "Holy Nova",
+     "share": 0.06
+    },
+    {
+     "name": "Sword of Damocles",
+     "share": 0.056
+    }
+   ],
+   "enoughRuns": true,
+   "bestRuns": [
+    {
+     "kills": 691037,
+     "minutes": 82,
+     "weapons": {
+      "Void Tentacles": 63,
+      "Pulse Aura": 73,
+      "Whip": 82,
+      "Circular Saw": 77
+     }
+    },
+    {
+     "kills": 474957,
+     "minutes": 79,
+     "weapons": {
+      "Void Tentacles": 82,
+      "Implosion": 69,
+      "Mjolnir": 88,
+      "Sword of Damocles": 72
+     }
+    },
+    {
+     "kills": 413688,
+     "minutes": 71,
+     "weapons": {
+      "Void Tentacles": 68,
+      "Phantom Blades": 67,
+      "Dragon Egg": 83,
+      "Water Drop": 62
+     }
+    }
+   ],
+   "writtenWeapons": {
+    "Void Rain": 11,
+    "Arrow Rain": 0,
+    "Black Hole": 0,
+    "Solar System": 0
+   }
+  },
+  "Os": {
+   "runs": 5,
+   "medianKills": 316699,
+   "medianMinutes": 66,
+   "weapons": [
+    {
+     "name": "Water Drop",
+     "runs": 5,
+     "of": 5
+    },
+    {
+     "name": "Whip",
+     "runs": 4,
+     "of": 5
+    },
+    {
+     "name": "Phantom Blades",
+     "runs": 3,
+     "of": 5
+    },
+    {
+     "name": "Tornado",
+     "runs": 1,
+     "of": 5
+    },
+    {
+     "name": "Hungry Mimic",
+     "runs": 1,
+     "of": 5
+    },
+    {
+     "name": "Aura",
+     "runs": 1,
+     "of": 5
+    },
+    {
+     "name": "Arrow Rain",
+     "runs": 1,
+     "of": 5
+    },
+    {
+     "name": "Wheel of Fortune",
+     "runs": 1,
+     "of": 5
+    }
+   ],
+   "weaponsHeld": {
+    "2": 1,
+    "4": 4
+   },
+   "mostCopied": [
+    {
+     "name": "Gluttony",
+     "shareOfCopies": 0.077,
+     "runs": 5
+    },
+    {
+     "name": "Sentient Calculator",
+     "shareOfCopies": 0.06,
+     "runs": 5
+    },
+    {
+     "name": "Block Party",
+     "shareOfCopies": 0.048,
+     "runs": 5
+    },
+    {
+     "name": "Wombo Combo",
+     "shareOfCopies": 0.046,
+     "runs": 5
+    },
+    {
+     "name": "Hot Skull",
+     "shareOfCopies": 0.037,
+     "runs": 4
+    },
+    {
+     "name": "Crit Inception",
+     "shareOfCopies": 0.034,
+     "runs": 5
+    },
+    {
+     "name": "Diploma of brainrot",
+     "shareOfCopies": 0.03,
+     "runs": 4
+    },
+    {
+     "name": "Full Metal Jacket",
+     "shareOfCopies": 0.03,
+     "runs": 3
+    },
+    {
+     "name": "Energy Drink",
+     "shareOfCopies": 0.026,
+     "runs": 5
+    },
+    {
+     "name": "Lucky Penny",
+     "shareOfCopies": 0.025,
+     "runs": 4
+    }
+   ],
+   "damageShare": [
+    {
+     "name": "Wombo Combo",
+     "share": 0.292
+    },
+    {
+     "name": "Whip",
+     "share": 0.154
+    },
+    {
+     "name": "Supernova (Astronomy)",
+     "share": 0.085
+    },
+    {
+     "name": "Water Drop",
+     "share": 0.071
+    },
+    {
+     "name": "Smite",
+     "share": 0.067
+    },
+    {
+     "name": "Pocket Black Hole",
+     "share": 0.058
+    }
+   ],
+   "enoughRuns": true,
+   "bestRuns": [
+    {
+     "kills": 446211,
+     "minutes": 65,
+     "weapons": {
+      "Water Drop": 76,
+      "Tornado": 88
+     }
+    },
+    {
+     "kills": 387503,
+     "minutes": 70,
+     "weapons": {
+      "Water Drop": 88,
+      "Phantom Blades": 64,
+      "Hungry Mimic": 63,
+      "Whip": 56
+     }
+    },
+    {
+     "kills": 316699,
+     "minutes": 66,
+     "weapons": {
+      "Water Drop": 58,
+      "Aura": 74,
+      "Arrow Rain": 60,
+      "Whip": 62
+     }
+    }
+   ],
+   "writtenWeapons": {
+    "Water Drop": 5,
+    "Black Hole": 0,
+    "Snowball": 0,
+    "Aura": 1
+   }
+  },
+  "Giggles": {
+   "runs": 7,
+   "medianKills": 756042,
+   "medianMinutes": 81,
+   "weapons": [
+    {
+     "name": "Burning Forge",
+     "runs": 6,
+     "of": 7
+    },
+    {
+     "name": "Whip",
+     "runs": 3,
+     "of": 7
+    },
+    {
+     "name": "Phantom Blades",
+     "runs": 3,
+     "of": 7
+    },
+    {
+     "name": "Circular Saw",
+     "runs": 2,
+     "of": 7
+    },
+    {
+     "name": "Guided Missile",
+     "runs": 1,
+     "of": 7
+    },
+    {
+     "name": "Coronabirus",
+     "runs": 1,
+     "of": 7
+    },
+    {
+     "name": "Pulse Aura",
+     "runs": 1,
+     "of": 7
+    },
+    {
+     "name": "Prospector",
+     "runs": 1,
+     "of": 7
+    }
+   ],
+   "weaponsHeld": {
+    "2": 2,
+    "3": 4,
+    "4": 1
+   },
+   "mostCopied": [
+    {
+     "name": "Overclocked GPU",
+     "shareOfCopies": 0.068,
+     "runs": 6
+    },
+    {
+     "name": "Gluttony",
+     "shareOfCopies": 0.065,
+     "runs": 7
+    },
+    {
+     "name": "Block Party",
+     "shareOfCopies": 0.051,
+     "runs": 5
+    },
+    {
+     "name": "Lucky Penny",
+     "shareOfCopies": 0.048,
+     "runs": 7
+    },
+    {
+     "name": "Wombo Combo",
+     "shareOfCopies": 0.048,
+     "runs": 7
+    },
+    {
+     "name": "Sick Combo",
+     "shareOfCopies": 0.047,
+     "runs": 5
+    },
+    {
+     "name": "Diploma of brainrot",
+     "shareOfCopies": 0.044,
+     "runs": 7
+    },
+    {
+     "name": "Smite",
+     "shareOfCopies": 0.043,
+     "runs": 6
+    },
+    {
+     "name": "Energy Drink",
+     "shareOfCopies": 0.041,
+     "runs": 7
+    },
+    {
+     "name": "Rusty Spoon",
+     "shareOfCopies": 0.034,
+     "runs": 6
+    }
+   ],
+   "damageShare": [
+    {
+     "name": "Wombo Combo",
+     "share": 0.235
+    },
+    {
+     "name": "Whip",
+     "share": 0.19
+    },
+    {
+     "name": "Burning Forge",
+     "share": 0.173
+    },
+    {
+     "name": "Supernova (Astronomy)",
+     "share": 0.109
+    },
+    {
+     "name": "Shotgun",
+     "share": 0.084
+    },
+    {
+     "name": "Smite",
+     "share": 0.034
+    }
+   ],
+   "enoughRuns": true,
+   "bestRuns": [
+    {
+     "kills": 1059511,
+     "minutes": 93,
+     "weapons": {
+      "Guided Missile": 81,
+      "Whip": 152,
+      "Coronabirus": 73
+     }
+    },
+    {
+     "kills": 852059,
+     "minutes": 90,
+     "weapons": {
+      "Burning Forge": 91,
+      "Whip": 137,
+      "Circular Saw": 67
+     }
+    },
+    {
+     "kills": 850039,
+     "minutes": 106,
+     "weapons": {
+      "Burning Forge": 112,
+      "Pulse Aura": 128
+     }
+    }
+   ],
+   "writtenWeapons": {
+    "Burning Forge": 6,
+    "Pyromaniac": 0,
+    "Fireball": 0,
+    "Black Hole": 0
+   }
+  }
+ }
+}
