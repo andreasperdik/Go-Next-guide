@@ -59,8 +59,11 @@ public static class LayoutExtractor
         ("RankedRandomAll", "", "s_latched:bool"),
         ("WeaponVariants", "", "All:List`1<Variant> s_active:HashSet`1<string> s_heroOff:HashSet`1<string>"),
         ("Variant", "", "Id:string Base:WeaponType Name:string Description:string Hero:string"),
-        ("RunStats", "", "s_tallies:List`1<Tally>"),
+        ("RunStats", "", "s_tallies:List`1<Tally> @TotalDamageDealt:double"),
         ("Tally", "", "Name:string Kind:Source Damage:double"),
+        ("PrestigeObjectives", "", "s_skullTotal:int s_skullsUsed:int s_lampTotal:int s_lampsUsed:int"),
+        ("WarboarBossSpawner", "", "s_bonusPerWave:int"),
+        ("RunDifficulty", "", "EnemyHealthMult:float"),
     ];
 
     // Classes whose static data is never read need no slot; their field offsets are enough.

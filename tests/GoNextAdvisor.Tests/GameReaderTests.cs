@@ -233,6 +233,29 @@ public class GameReaderTests
     }
 
     [Fact]
+    public void Reads_skulls_lamps_and_difficulty_when_the_game_has_them()
+    {
+        _game.StartRun();
+        Assert.Equal((null, null, null, null), (Run().BossSkulls, Run().StreetLamps, Run().BonusBosses, Run().Difficulty));
+        Assert.Null(Run().TotalDamage);
+        _game.Write(_game.Static("PrestigeObjectives", "s_skullTotal"), 4);
+        _game.Write(_game.Static("PrestigeObjectives", "s_skullsUsed"), 1);
+        _game.Write(_game.Static("PrestigeObjectives", "s_lampTotal"), -1);
+        _game.Write(_game.Static("WarboarBossSpawner", "s_bonusPerWave"), 2);
+        _game.Write(_game.Static("RunDifficulty", "EnemyHealthMult"), 1.08f);
+        _game.Write(_game.Static("RunStats", "TotalDamageDealt"), 1234.5);
+        var run = Run();
+        Assert.Equal((1, 4), run.BossSkulls);
+        Assert.Null(run.StreetLamps);
+        Assert.Equal(2, run.BonusBosses);
+        Assert.Equal(0.08, run.Difficulty!.Value, 5);
+        Assert.Equal(1234.5, run.TotalDamage);
+        // Hubble Expansion makes all difficulty count half again.
+        _game.Write(_game.Static("AstronomyItems", "s_run"), 1);
+        Assert.Equal(0.12, Run().Difficulty!.Value, 5);
+    }
+
+    [Fact]
     public void Reads_the_clock_of_the_map_when_there_is_one()
     {
         _game.StartRun();

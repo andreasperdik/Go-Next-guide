@@ -14,7 +14,7 @@ public sealed partial class Advisor
     private (WrittenBuild? Build, IReadOnlyList<Thing> Parts) _chosen;
 
     /// <summary>The chosen build's weapons, items and rare items, with what its character can do.</summary>
-    private IReadOnlyList<Thing> ChosenParts()
+    internal IReadOnlyList<Thing> ChosenParts()
     {
         if (Target is not { } build) return [];
         if (_chosen.Build == build) return _chosen.Parts;

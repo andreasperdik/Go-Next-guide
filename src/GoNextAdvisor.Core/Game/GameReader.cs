@@ -68,7 +68,7 @@ public sealed class GameReader(IMemorySource source, ulong gameAssembly, GameLay
         if (level == 0 || gold == 0 || health == 0) throw new UnreadableException("the run is still loading");
 
         var values = Stats.All.ToDictionary(s => s.Key, s => (double)_memory.Float(stats + Field("PlayerStats", s.Field)));
-        if (values["luck"] > 0) values["luck"] *= Math.Max(0, PlayerFloat(stats, "luckMult")) * HubbleLuck();
+        if (values["luck"] > 0) values["luck"] *= Math.Max(0, PlayerFloat(stats, "luckMult")) * Hubble();
         var character = Character();
         var maxHealth = MaxHealth(health, stats);
 
@@ -83,6 +83,11 @@ public sealed class GameReader(IMemorySource source, ulong gameAssembly, GameLay
         {
             Shown = StatSheet.Shown(values, PlayerFloat(stats, "damageReductionMult")),
             MapSeconds = MapSeconds(),
+            BossSkulls = Goal("s_skullsUsed", "s_skullTotal"),
+            StreetLamps = Goal("s_lampsUsed", "s_lampTotal"),
+            BonusBosses = Extra<int>("WarboarBossSpawner", "s_bonusPerWave") is >= 0 and <= 100 and var bonus ? bonus : null,
+            Difficulty = Extra<float>("RunDifficulty", "EnemyHealthMult") is >= 1 and < 1000 and var harder ? (harder - 1) * Hubble() : null,
+            TotalDamage = Extra<double>("RunStats", "TotalDamageDealt") is >= 0 and < double.PositiveInfinity and var dealt ? dealt : null,
             Ranked = Bool("RankedMode", "Active"),
             // The ranked mode with a random hero always has every slot, whatever "Weapons per run" says.
             WeaponSlots = TryClass("RankedRandomAll", out _) && Bool("RankedMode", "Active") && Bool("RankedRandomAll", "s_latched") ? SynergyEngine.WeaponSlots : null,
@@ -96,6 +101,17 @@ public sealed class GameReader(IMemorySource source, ulong gameAssembly, GameLay
         // The clock only sharpens the advice, so the build counts without it.
         catch (UnreadableException) { return null; }
     }
+
+    /// <summary>A static value that only sharpens the advice: null if this game has none or it can't be read.</summary>
+    private T? Extra<T>(string cls, string name) where T : unmanaged
+    {
+        try { return TryClass(cls, out _) ? _memory.Read<T>(Static(cls, name)) : null; }
+        catch (UnreadableException) { return null; }
+    }
+
+    // The game counts a map's skulls and lamps shortly after it loads, and has -1 until then.
+    private (int Used, int Total)? Goal(string used, string total) =>
+        Extra<int>("PrestigeObjectives", used) is >= 0 and <= 1000 and var u && Extra<int>("PrestigeObjectives", total) is >= 0 and <= 1000 and var t ? (u, t) : null;
 
     private float PlayerFloat(ulong stats, string name) => _memory.Float(stats + Field("PlayerStats", name));
 
@@ -114,7 +130,7 @@ public sealed class GameReader(IMemorySource source, ulong gameAssembly, GameLay
     }
 
     // The Astronomy modifier Hubble Expansion is the first bit.
-    private double HubbleLuck() => TryClass("AstronomyItems", out _) && (_memory.Read<int>(Static("AstronomyItems", "s_run")) & 1) != 0 ? 1.5 : 1;
+    private double Hubble() => TryClass("AstronomyItems", out _) && (_memory.Read<int>(Static("AstronomyItems", "s_run")) & 1) != 0 ? 1.5 : 1;
 
     // RunBody is the body the run uses. Selected is the menu choice, for the moments when RunBody is empty.
     private string? Character()

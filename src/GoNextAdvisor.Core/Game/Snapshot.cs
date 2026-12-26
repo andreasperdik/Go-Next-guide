@@ -60,6 +60,16 @@ public sealed record Snapshot(
     public IReadOnlyDictionary<string, double> Shown { get; init; } = new Dictionary<string, double>();
     /// <summary>What the clock of this map shows. Null if it can't be read.</summary>
     public double? MapSeconds { get; init; }
+    /// <summary>The boss skulls of this map, as the game's list of goals counts them. Null if it can't be read or isn't counted yet.</summary>
+    public (int Used, int Total)? BossSkulls { get; init; }
+    /// <summary>The street lamps of this map, counted the same way.</summary>
+    public (int Used, int Total)? StreetLamps { get; init; }
+    /// <summary>Bosses that the skulls used on this map add to each wave. Null if it can't be read.</summary>
+    public int? BonusBosses { get; init; }
+    /// <summary>The difficulty that counts for monster health: 0.08 for +8%. Null if it can't be read.</summary>
+    public double? Difficulty { get; init; }
+    /// <summary>All damage dealt in this run. Null if it can't be read.</summary>
+    public double? TotalDamage { get; init; }
 }
 
 public static partial class GameText
