@@ -275,6 +275,8 @@ public sealed class WindowTests : IDisposable
         Assert.Contains(model.Shown!.Builds[0].Weapons, w => w.Name == "Sword of Damocles");
         model.Show(SaveData.Parse(Save)!);
         Assert.Equal("Unlock these next", model.UnlockGroups[0].Title);
+        // This player has no dark matter yet.
+        Assert.StartsWith("Save up for ", Assert.Single(model.DarkCards).Headline);
         // It is about a weapon that is still locked, so it comes after the ones that can be played.
         var court = model.Shown!.Written.Single(b => b.Name == "Supreme Court");
         Assert.StartsWith("The build is about Sword of Damocles", court.Needs);

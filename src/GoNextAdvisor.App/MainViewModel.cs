@@ -70,6 +70,11 @@ public sealed record UnlockRow(string Name, IBrush Colour, string Kind, string T
     public bool HasIcon => IsWeapon || Kind is nameof(UnlockKind.Item) or nameof(UnlockKind.Astronomy);
 }
 public sealed record RiskRow(string Headline, string Reason, string Risk, IBrush Colour);
+/// <summary>What to buy next with dark matter.</summary>
+public sealed record DarkCard(string Headline, IBrush Colour, string Icon, bool HasIcon, bool IsWeapon, IReadOnlyList<string> Lines, string Where, IReadOnlyList<string> Later, IReadOnlyList<string> Free)
+{
+    public bool HasLater => Later.Count > 0;
+}
 public sealed record UnlockGroup(string Title, IReadOnlyList<UnlockRow> Rows);
 
 /// <summary>A whole build, written by hand or invented.</summary>
@@ -141,6 +146,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private readonly BuildPlanner _planner;
     private readonly BuildReviewer _reviewer;
     private readonly UnlockAdvisor _unlocks;
+    private readonly DarkMatterAdvisor _darkMatter;
     private readonly UserData _userData;
     private readonly Action _tryUnknownBuild;
     private readonly Random _random;
@@ -180,6 +186,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _engine = new SynergyEngine(knowledge);
         _planner = new BuildPlanner(knowledge, _engine);
         _unlocks = new UnlockAdvisor(knowledge);
+        _darkMatter = new DarkMatterAdvisor(knowledge, _unlocks);
         _setups = new RunSetupAdvisor(knowledge, _engine);
         _advisor = new Advisor(knowledge, _engine) { Goal = userData.Settings.Goal, Creative = userData.Settings.Creative };
         _risk = new RiskAdvisor(_advisor);
@@ -252,6 +259,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     // Unlocks page
     public string UnlocksSource { get; private set; } = "The game's progress file wasn't found on this PC, so builds use everything in the game.";
     public IReadOnlyList<UnlockGroup> UnlockGroups { get; private set; } = [];
+    /// <summary>None or one.</summary>
+    public IReadOnlyList<DarkCard> DarkCards { get; private set; } = [];
     public bool HasCollection => _collection is not null;
     /// <summary>Builds only use what the player has unlocked.</summary>
     public bool OnlyUnlocked { get => _userData.Settings.OnlyUnlocked; set => Set(_userData.Settings with { OnlyUnlocked = value }); }
@@ -341,7 +350,10 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     private void ShowUnlocks(Collection mine)
     {
-        var tips = _unlocks.Rank(mine, _characters.Select(c => ChosenFor(c.Name)).OfType<WrittenBuild>().ToDictionary(b => b.Character));
+        var chosen = _characters.Select(c => ChosenFor(c.Name)).OfType<WrittenBuild>().ToDictionary(b => b.Character);
+        DarkCards = [CardOf(_darkMatter.Advise(mine, chosen, _advisor.Goal))];
+        Changed(nameof(DarkCards));
+        var tips = _unlocks.Rank(mine, chosen);
         int Count(UnlockKind kind, int all) => all - tips.Count(t => t.Kind == kind);
         string Part(UnlockKind kind, int all, string name) => $"{Count(kind, all)} of {all} {name}";
         var variants = _knowledge.Weapons.Values.Count(w => w.VariantOf is not null);
@@ -360,6 +372,15 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }.Where(g => g.Rows.Count > 0).ToList();
         Changed(nameof(UnlocksSource));
         Changed(nameof(UnlockGroups));
+    }
+
+    private static DarkCard CardOf(DarkAdvice advice)
+    {
+        var next = advice.Next;
+        string Row(DarkBuy b) => $"{b.Name}{(b.Times > 1 ? $" ×{b.Times}" : "")}: {b.Cost:N0} dark matter for about {b.PercentText}, or {b.PerThousand:0.0}% for each 1,000";
+        return new DarkCard(advice.Headline, advice.BuyNow ? YesBrush : Brushes.White, next?.Thing?.Name ?? "", next?.Thing is not null, next?.Thing?.Kind == ThingKind.Weapon,
+            new[] { next?.Effect ?? "", next?.Why ?? "", advice.Order, advice.Numbers }.Where(l => l != "").ToList(), next is null ? "" : $"Where: {next.Where}.", advice.Later.Select(Row).ToList(),
+            [.. advice.Free.Take(5).Select(f => $"{f} costs no dark matter: you have the materials for it in the upgrade tree."), .. advice.FreeChange is { } change ? new[] { change } : []]);
     }
 
     public void TryUnknownBuild() => _tryUnknownBuild();
@@ -450,6 +471,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _offerKey = "";
         ShowPick(_state.Run);
         _characterIdeas = [];
+        if (_collection is { } mine) ShowUnlocks(mine);
         RebuildAdvice();
         foreach (var name in new[] { nameof(GoalIndex), nameof(Creative), nameof(KeepOnTop), nameof(OnlyUnlocked) }) Changed(name);
     }

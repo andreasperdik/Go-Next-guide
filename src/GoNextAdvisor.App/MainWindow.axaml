@@ -349,6 +349,35 @@
       <TabItem Header="Unlocks">
         <ScrollViewer>
           <StackPanel Margin="0,0,14,14" Spacing="18">
+            <ItemsControl ItemsSource="{Binding DarkCards}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="v:DarkCard">
+                  <StackPanel>
+                    <TextBlock Classes="h2" Text="Best buy with dark matter"/>
+                    <Border Classes="card">
+                      <DockPanel>
+                        <v:IconSlot DockPanel.Dock="Left" Of="{Binding Icon}" IsWeapon="{Binding IsWeapon}" Size="68" Margin="0,0,14,0" VerticalAlignment="Top" IsVisible="{Binding HasIcon}"/>
+                        <StackPanel Spacing="3">
+                          <TextBlock Text="{Binding Headline}" Foreground="{Binding Colour}" Classes="h1" TextWrapping="Wrap"/>
+                          <ItemsControl ItemsSource="{Binding Lines}">
+                            <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" TextWrapping="Wrap"/></DataTemplate></ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                          <TextBlock Text="{Binding Where}" Classes="quiet" TextWrapping="Wrap"/>
+                          <ItemsControl ItemsSource="{Binding Free}">
+                            <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" Foreground="{StaticResource Accent}" TextWrapping="Wrap"/></DataTemplate></ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                          <TextBlock Text="After that, in this order:" Margin="0,8,0,0" IsVisible="{Binding HasLater}"/>
+                          <ItemsControl ItemsSource="{Binding Later}">
+                            <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" TextWrapping="Wrap"/></DataTemplate></ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                          <TextBlock Classes="quiet small" Margin="0,8,0,0" TextWrapping="Wrap" Text="Prices are from the game's code. Strength is our estimate of how much stronger an ordinary run of 30 minutes gets. Forge passives, Portal Sweep, Wide Eyes, boss skulls and most Astronomy modifiers aren't ranked, because we can't put a gain on them. The list below goes by use alone, without the price."/>
+                        </StackPanel>
+                      </DockPanel>
+                    </Border>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
             <TextBlock Text="{Binding UnlocksSource}" Classes="quiet"/>
             <ItemsControl ItemsSource="{Binding UnlockGroups}">
               <ItemsControl.ItemTemplate>

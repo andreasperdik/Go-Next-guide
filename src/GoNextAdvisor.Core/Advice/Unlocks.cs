@@ -130,6 +130,9 @@ public sealed class UnlockAdvisor(Knowledge knowledge)
         return tips.OrderByDescending(t => t.Score).ThenBy(t => t.Name, StringComparer.Ordinal).ToList();
     }
 
+    /// <summary>The same score as in <see cref="Rank"/>, also for something the player already has.</summary>
+    public (double Score, IReadOnlyList<string> Why) Worth(Thing part, Collection mine, IReadOnlyDictionary<string, WrittenBuild>? chosen) => ValueOf(part, Weights(mine), chosen);
+
     /// <summary>Every character that can be played counts the same. The builds the player chose count more, in <see cref="ValueOf"/>.</summary>
     private Dictionary<string, double> Weights(Collection mine)
     {
