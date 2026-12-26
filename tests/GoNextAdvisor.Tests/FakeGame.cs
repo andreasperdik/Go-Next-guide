@@ -194,6 +194,17 @@ internal sealed class FakeGame : IMemorySource
         return table;
     }
 
+    /// <summary>A Dictionary with these numbers as keys.</summary>
+    public ulong NumberTable(params int[] keys)
+    {
+        var (table, entries) = (Allocate(0x50), Allocate(0x20 + keys.Length * 24));
+        Write(entries + 0x18, (ulong)keys.Length);
+        for (var i = 0; i < keys.Length; i++) Write(entries + 0x20 + (ulong)i * 24 + 8, keys[i]);
+        Write(table + 0x18, entries);
+        Write(table + 0x20, keys.Length);
+        return table;
+    }
+
     /// <summary>An item of the phone booth. Each line is a stat, a special bonus or 0, and an amount.</summary>
     public ulong Crafted(string id, string name, int rank, int gold, int[] costs, ulong[] parts, params (int Stat, int Special, float Amount)[] lines)
     {
