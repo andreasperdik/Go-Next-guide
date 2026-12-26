@@ -54,6 +54,8 @@ public sealed record Snapshot(
 {
     /// <summary>Stats that the game's own stats page shows differently from the stored number.</summary>
     public IReadOnlyDictionary<string, double> Shown { get; init; } = new Dictionary<string, double>();
+    /// <summary>What the clock of this map shows. Null if it can't be read.</summary>
+    public double? MapSeconds { get; init; }
 }
 
 public static partial class GameText

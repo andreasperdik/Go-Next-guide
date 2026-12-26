@@ -15,6 +15,8 @@ public sealed record RankedPick(string Name, string Description, int Tier, doubl
     public bool TooExpensive { get; init; }
     /// <summary>True if its score rests on little: no numbers, or an effect that the texts only hint at.</summary>
     public bool Guess { get; init; }
+    /// <summary>The share of strong runs that held it, from 0 to 1. Only used between equals.</summary>
+    public double HeldShare { get; init; }
 }
 
 /// <param name="Headline">What to do, in one line. It always names one choice.</param>

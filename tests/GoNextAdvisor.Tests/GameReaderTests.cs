@@ -218,6 +218,18 @@ public class GameReaderTests
     }
 
     [Fact]
+    public void Reads_the_clock_of_the_map_when_there_is_one()
+    {
+        _game.StartRun();
+        Assert.Null(Run().MapSeconds);
+        var timer = _game.Show("GameTimer");
+        _game.Set(timer, "GameTimer", "Elapsed", 312.5f);
+        Assert.Equal(312.5, Run().MapSeconds);
+        _game.Set(timer, "GameTimer", "Elapsed", float.NaN);
+        Assert.Null(Run().MapSeconds);
+    }
+
+    [Fact]
     public void Shows_what_a_merchant_and_a_vault_still_have()
     {
         _game.StartRun();

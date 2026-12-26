@@ -158,4 +158,84 @@ public class ChoiceTests
         Assert.Contains(" 1: ", advice.Headline);
         Assert.True(advice.IsGuess);
     }
+
+    private static Snapshot Verdicta(int level, int kills, int gold, int map = 1, double? minutes = null) => AdviceTests.Run([], null, Shotgun) with
+        { Character = "Verdicta", Level = level, Kills = kills, Gold = gold, MapNumber = map, MapSeconds = minutes * 60, Health = 100, MaxHealth = 100 };
+
+    [Fact]
+    public void The_first_live_shop_is_judged_by_the_numbers_in_the_texts()
+    {
+        var shop = Shop(ChoiceKind.Merchant, Item("Last-Minute Essay", 1, 155), Item("Stockholm Syndrome", 2, 140), Item("Tax Return", 3, 175));
+        var advice = _advisor.Advise(shop, Verdicta(1, 0, 18));
+        Assert.Equal("Save up for 2: Stockholm Syndrome", advice.Headline);
+        Assert.Contains("122 more gold", advice.Confidence);
+        Assert.DoesNotContain(advice.Picks, p => p.Reasons.Any(r => r.Contains("no number")));
+        Assert.Equal(3, advice.Picks.Select(p => Math.Round(p.Score, 3)).Distinct().Count());
+    }
+
+    [Fact]
+    public void Items_that_grow_are_worth_less_when_little_is_left()
+    {
+        double Score(string item, Snapshot run) => _advisor.Advise(Shop(ChoiceKind.Vault, Item(item, 1, 0)), run).Picks[0].Score;
+        foreach (var item in new[] { "Snowball", "Corsair", "Bootleg Excalibur", "Full Metal Jacket", "Wanderer's Boots", "Participation Trophy", "Glitched Cartridge", "Overforge", "Pocket Lint" })
+            Assert.True(Score(item, Verdicta(1, 0, 0)) > Score(item, Verdicta(90, 11900, 0, 3)), item);
+        // The essay counts the minutes that are already on the map's clock.
+        Assert.True(Score("Last-Minute Essay", Verdicta(33, 2300, 0, 1, 12)) > Score("Last-Minute Essay", Verdicta(3, 40, 0, 1, 1)));
+    }
+
+    [Fact]
+    public void Equals_are_decided_by_what_strong_runs_held_and_then_by_price()
+    {
+        var same = _advisor.Advise(Shop(ChoiceKind.Merchant, Item("Rusty Spoon", 1, 300), Item("Rusty Spoon", 2, 200)), Run(100_000));
+        Assert.Equal("Buy 2: Rusty Spoon", same.Headline);
+        Assert.True(same.IsGuess);
+    }
+
+    [Fact]
+    public void An_unknown_effect_does_not_beat_healing_when_health_is_low()
+    {
+        var vault = Shop(ChoiceKind.Vault, Item("Participation Trophy", 1, 0), Item("Loaf of Bread", 2, 0), Item("BIC Pen Springs", 3, 0)) with { Rerolls = 3 };
+        var advice = _advisor.Advise(vault, Verdicta(3, 40, 0) with { Health = 8, MaxHealth = 90 });
+        Assert.Equal("Take 2: Loaf of Bread", advice.Headline);
+    }
+
+    [Fact]
+    public void A_part_of_a_jump_waits_for_the_next_whole_one()
+    {
+        var altar = Altar("+8% Range\n+0.9 Jump", "+9% Crit Damage\n+9% Pickup Range", "+11% Damage vs Elites\n+9% Gold Gain");
+        var advice = _advisor.Advise(altar, Verdicta(2, 30, 0));
+        Assert.Equal("Take 3: +11% Damage vs Elites, +9% Gold Gain", advice.Headline);
+        Assert.Contains("damage", advice.Picks[0].Reasons[0].Split(": ")[1]);
+        Assert.Contains("growth", advice.Picks[0].Reasons[0].Split(": ")[1]);
+        Assert.Contains(advice.Picks.Single(p => p.Position == 1).Reasons, r => r.Contains("next whole number"));
+        // With 0.2 of a jump already held, the same blessing completes one.
+        var close = AdviceTests.Run([], new() { ["jumps"] = 0.2 }, Shotgun);
+        Assert.DoesNotContain(_advisor.Advise(altar, close).Picks.Single(p => p.Position == 1).Reasons, r => r.Contains("next whole number"));
+    }
+
+    [Fact]
+    public void The_only_weapon_is_not_forged()
+    {
+        var card = new OfferedCard("Shotgun", "Level 5", 0, CardKind.HeldWeapon, new Dictionary<string, double>()) { Position = 1 };
+        var anvil = new Offer([card], 0, 0) { Kind = ChoiceKind.Anvil };
+        var alone = _advisor.Advise(anvil, Run());
+        Assert.Equal("Don't forge yet", alone.Headline);
+        Assert.False(alone.TakeOne);
+        var two = AdviceTests.Run([], null, Shotgun, Shotgun with { Slot = 2, Type = "Whip", Name = "Whip" });
+        Assert.StartsWith("Forge 1", _advisor.Advise(anvil, two).Headline);
+    }
+
+    [Fact]
+    public void Every_item_with_its_own_value_exists_and_gives_a_finite_number()
+    {
+        var run = Verdicta(20, 1000, 0);
+        var measured = Known.Items.Values.Where(i => Growth.Of(i.Name, run, new DamageModel(run)) is not null).ToList();
+        Assert.Equal(35, measured.Count);
+        foreach (var kills in new[] { 0, 500, 5000, 60_000, 500_000 })
+            foreach (var item in measured)
+            {
+                var later = run with { Kills = kills, MapNumber = 2 };
+                Assert.True(double.IsFinite(Growth.Of(item.Name, later, new DamageModel(later))!.Average.Total(Goal.Balanced)), item.Name);
+            }
+    }
 }

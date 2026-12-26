@@ -1,0 +1,181 @@
+using GoNextAdvisor.Core.Game;
+
+namespace GoNextAdvisor.Core.Advice;
+
+/// <summary>
+/// How far a run is and what is likely still to come. The curve is the average of two long runs in the game's own logs,
+/// and half of all runs on the public board end within 30 minutes.
+/// </summary>
+public sealed class RunPace
+{
+    private const double UsualEnd = 30, AtLeastLeft = 10, MapMinutes = 15;
+    private static readonly double[] Minutes = [0, 1, 4, 7, 10, 13, 16, 19, 22, 25, 28, 31, 34, 37, 40, 60];
+    private static readonly double[] KillsBy = [0, 40, 380, 1150, 2300, 3800, 4300, 5200, 6900, 9100, 11900, 12900, 14400, 16900, 19600, 39000];
+
+    private static readonly double[] LevelBy = [1, 3, 12, 22, 33, 40, 43, 47, 61, 71, 87, 93, 102, 116, 123, 170];
+
+    private readonly double _mapMinutes;
+
+    public RunPace(Snapshot run)
+    {
+        // The clock starts again on each map, so later maps go by the kills.
+        Now = run is { MapNumber: 1, MapSeconds: { } first } ? first / 60 : Between(KillsBy, Minutes, run.Kills);
+        End = Math.Max(UsualEnd, Now + AtLeastLeft);
+        _mapMinutes = run.MapSeconds / 60 ?? Now % MapMinutes;
+    }
+
+    /// <summary>In minutes from the start of the run.</summary>
+    public double Now { get; }
+    public double End { get; }
+
+    /// <summary>Kills from now until that minute.</summary>
+    public double KillsUntil(double minute) => Between(Minutes, KillsBy, minute) - Between(Minutes, KillsBy, Now);
+
+    /// <summary>Level-ups from now until that minute.</summary>
+    public double LevelsUntil(double minute) => Between(Minutes, LevelBy, minute) - Between(Minutes, LevelBy, Now);
+
+    /// <summary>What the map's clock shows at that minute, if each map takes a quarter of an hour.</summary>
+    public double MapClockAt(double minute)
+    {
+        var passed = minute - Now;
+        var left = Math.Max(1, MapMinutes - _mapMinutes);
+        return passed < left ? _mapMinutes + passed : (passed - left) % MapMinutes;
+    }
+
+    /// <summary>The average of a bonus from now until the end of the run.</summary>
+    public double Average(Func<double, double> bonusAt)
+    {
+        const int steps = 60;
+        return Enumerable.Range(0, steps).Average(i => bonusAt(Now + (End - Now) * (i + 0.5) / steps));
+    }
+
+    private static double Between(double[] from, double[] to, double at)
+    {
+        var i = Math.Clamp(Array.FindIndex(from, f => f > at), 1, from.Length - 1);
+        if (at >= from[^1]) i = from.Length - 1;
+        return to[i - 1] + (to[i] - to[i - 1]) * (at - from[i - 1]) / (from[i] - from[i - 1]);
+    }
+}
+
+/// <param name="Now">What the item gives at once.</param>
+/// <param name="Average">What it gives on average over the rest of the run.</param>
+/// <param name="Rough">The amount depends on something that we had to assume.</param>
+/// <param name="Partly">The item does more than this number says.</param>
+public sealed record ItemWorth(Gain Now, Gain Average, string Reason, bool Rough, bool Partly);
+
+/// <summary>
+/// Items whose text has numbers, but no fixed bonus to a stat: they grow with time or kills, or work on a share of the hits.
+/// The rules come from the item texts and the game's code, build 27672196.
+/// </summary>
+public static class Growth
+{
+    // Long runs gave a hit taken outside its 5 second pause, an opened chest and a jacket proc about this often per minute.
+    private const double HitsTaken = 2.5, Chests = 1, JacketProcs = 4;
+    // Walking and dashing. The boots stand still when the player does.
+    private const double MetresPerMinute = 300;
+    // Our estimate of what one level-up card is worth, averaged over a run.
+    private const double Card = 0.02;
+    // Max HP in the middle of a long run. Health that builds up later adds to that, and not to what the player starts with.
+    private const double LaterHealth = 250;
+    private static readonly string[] MoodStats = Stats.All.Where(s => s.Unit == StatUnit.Percent).Select(s => s.Key).ToArray();
+
+    /// <summary>Null for an item without a number that can be compared.</summary>
+    public static ItemWorth? Of(string item, Snapshot run, DamageModel model)
+    {
+        var pace = new RunPace(run);
+        ItemWorth Grows(string rule, Func<double, double> bonusAt, bool rough, params (string Stat, double PerPoint)[] stats)
+        {
+            Gain At(double size) => stats.Aggregate(new Gain(), (g, s) => g + model.Of(s.Stat, size * s.PerPoint * (s.Stat == "maxhp" ? Math.Min(1, model.MaxHealth / LaterHealth) : 1)));
+            var average = pace.Average(bonusAt);
+            var plain = string.Join(" and ", stats.Select(s => Amount(s.Stat, average * s.PerPoint)));
+            return new(At(bonusAt(pace.Now)), At(average), $"{rule}: about {plain} on average over the rest of a normal run.", rough, false);
+        }
+        ItemWorth Fixed(string reason, Gain gain, bool rough = false, bool partly = false) => new(gain, gain, reason, rough, partly);
+        ItemWorth ShareOfDamage(string reason, double share) => Fixed(reason, new Gain(Math.Log(1 + share), 0, 0), rough: true);
+        Gain OnAverage(double amount) => MoodStats.Aggregate(new Gain(), (g, s) => g + model.Of(s, amount)) * (1.0 / MoodStats.Length);
+        double Since(double minute) => minute - pace.Now;
+
+        switch (item)
+        {
+            // The code: minutes on the map's clock count once up to 10 and twice after that, also the ones before you got it.
+            case "Last-Minute Essay":
+                double Essay(double minute) => pace.MapClockAt(minute) is var m ? 0.03 * (Math.Min(m, 10) + 2 * Math.Max(0, m - 10)) : 0;
+                return Grows("+3% damage per minute on the map, and it starts again on the next map", Essay, false, ("damage", 1));
+            case "Stockholm Syndrome":
+                return Grows("+0.1% damage per kill, up to +100%", t => Math.Min(1, 0.001 * pace.KillsUntil(t)), false, ("damage", 1));
+            case "Snowball":
+                return Grows("+3 max HP and +0.5% damage per 100 kills", t => Math.Min(100, pace.KillsUntil(t) / 100), false, ("damage", 0.005), ("maxhp", 3));
+            case "Bootleg Excalibur":
+                return Grows("+4% crit damage per 400 kills", t => pace.KillsUntil(t) / 400, false, ("critdamage", 0.04));
+            case "Corsair":
+                return Grows("+4% damage per chest", t => Chests * Since(t), true, ("damage", 0.04));
+            // The code: 0.1% per metre, and each copy stops at 2,000 metres.
+            case "Wanderer's Boots":
+                return Grows("+0.1% damage per metre you travel, up to +200%", t => Math.Min(2, 0.001 * MetresPerMinute * Since(t)), true, ("damage", 1));
+            case "Participation Trophy":
+                return Grows("+0.5% max HP per hit you take", t => Math.Min(5, 0.005 * HitsTaken * Since(t)), true, ("maxhp", Math.Max(LaterHealth, model.MaxHealth)));
+            case "Full Metal Jacket":
+                return Grows("+1% attack speed for hits on groups, once per 10 s", t => 0.01 * JacketProcs * Since(t), true, ("attackspeed", 1));
+
+            case "Pocket Lint":
+                var levels = pace.Average(pace.LevelsUntil);
+                return Fixed("+1% to a random stat on every level-up.", OnAverage(0.01 * levels), rough: true) with { Now = default };
+            // One of about three cards is doubled in 15% of the level-ups, and the player takes it two times in three.
+            case "Glitched Cartridge":
+                return Fixed("15% of level-ups double one of the cards, and there are many level-ups to come.", new Gain(Card * 0.1 * pace.Average(pace.LevelsUntil), 0, 0), rough: true) with { Now = default };
+            // About half of the cards are weapon upgrades, and a third line makes one half as good again.
+            case "Overforge":
+                return Fixed("Every weapon upgrade gets one more stat line.", new Gain(Card * 0.25 * pace.Average(pace.LevelsUntil), 0, 0), rough: true) with { Now = default };
+            // Heals only while the player stands still, which we count as a tenth of the time.
+            case "Mental Health Day":
+                return Fixed("Heals 5 HP a second while you stand still.", model.Of("regen", 0.5), rough: true);
+            case "Bubble Wrap":
+                return Fixed("Takes 10 damage off a hit every 8 seconds.", model.Of("regen", 0.5), rough: true);
+
+            case "Tax Return":
+                return Fixed("Each level needs 5% less XP, which is like +5.3% XP gain.", model.Of("xp", 1 / 0.95 - 1));
+            case "BOGO Soul":
+                return Fixed("6% of kills drop a second crystal, which is like +6% XP gain.", model.Of("xp", 0.06));
+            case "Refund Receipt":
+                return Fixed("7% of purchases are free, which is like +7.5% gold.", model.Of("gold", 1 / 0.93 - 1));
+            case "Mood Ring":
+                var mood = OnAverage(0.5);
+                return Fixed($"+50% to a random stat, a new one every 10 s: on average {Advisor.EffectOf(mood)}.", mood, rough: true);
+            case "Plot Armor":
+                var armor = Math.Max(0, model.Now("armor"));
+                var blocked = 2 * armor / (2 * armor + DamageModel.ArmorHalf);
+                return Fixed($"Doubles your armor and gives +{200 * blocked:0}% damage with the armor you have.", model.Of("armor", armor) + model.Of("damage", 2 * blocked));
+            case "Guardian Angel":
+                return Fixed("Your luck counts 1.5 times, also what you gain later.", model.Of("luck", 0.5 * Math.Max(0.5, model.Now("luck"))), rough: true);
+            case "Resting Bitch Face":
+                return Fixed($"+{0.15 * model.MaxHealth:0} thorns, from your max HP.", model.Of("thorns", 0.15 * model.MaxHealth));
+            case "Reaper's Punch Card":
+                return Fixed("Every 10th hit is a crit.", model.Of("critchance", 0.1 * Math.Max(0, 1 - model.CritChance)));
+            case "Skill Issue":
+                return Fixed("Enemies die at 30% HP, so they need 30% less damage.", new Gain(-Math.Log(1 - 0.3), 0, 0));
+            case "Hyperdrive":
+                var speed = 0.5 * Math.Max(0, model.Now("movespeed") - 1);
+                return Fixed($"{(speed > 0 ? $"+{100 * speed:0}% damage from your move speed, and its" : "Its")} warp lane erases enemies.", model.Of("damage", speed), partly: true);
+            // A hit of 100 times the damage mostly lands on something that one hit would have killed, so it counts for a quarter.
+            case "Manifesting Damage":
+                return Fixed("0.4% of hits do 100 times the damage. Most of that is wasted, except on bosses.", model.Of("damage", 0.25 * 0.004 * 99), rough: true);
+            case "Smite":
+                return ShareOfDamage("5% of hits send two bolts for 250% of the hit, about a quarter more damage.", 0.05 * 2 * 2.5);
+            // Shares of all damage per copy, from the damage lists of long runs.
+            case "Wombo Combo": return ShareOfDamage("It did about 3% of all damage per copy in a real long run.", 0.03);
+            case "Hot Skull": return ShareOfDamage("It did about 1% of all damage per copy in real long runs.", 0.01);
+            case "Ice Cube Tray": return ShareOfDamage("It did about 2% of all damage in a real long run.", 0.017);
+            case "Bowling Ball": return ShareOfDamage("It did less than 1% of all damage in a real long run.", 0.002);
+            case "Porcupine Panic": return ShareOfDamage("It did less than 1% of all damage in a real long run.", 0.001);
+            case "Banana Phone": return ShareOfDamage("It did less than 1% of all damage in a real long run.", 0.001);
+            // The chance times the size of the effect, on a group of three.
+            case "Ignition": return ShareOfDamage("3% of hits burn for a small part of the hit, about 1% more damage.", 0.013);
+            case "Shockwave": return ShareOfDamage("3% of hits send a wave for 15% of the hit, about 1% more damage.", 0.0135);
+            case "Spike Protein": return ShareOfDamage("10% of hits poison for 1% of the hit per tick, about 1% more damage.", 0.01);
+            case "Zombie Missile": return ShareOfDamage("15% of kills send a missile for 15% of a hit, about 2% more damage.", 0.02);
+            default: return null;
+        }
+    }
+
+    private static string Amount(string stat, double value) => $"+{Stats.ByKey[stat].Format(stat == "maxhp" ? Math.Round(value) : Math.Round(value, 2))} {(stat == "maxhp" ? "max HP" : Stats.ByKey[stat].Name.ToLowerInvariant())}";
+}

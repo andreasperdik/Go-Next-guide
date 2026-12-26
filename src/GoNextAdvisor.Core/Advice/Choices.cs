@@ -15,6 +15,11 @@ public sealed partial class Advisor
     private const double Refused = -2;
     // About the average worth of one stat on the Common armor cards of a live run.
     private const double RandomStat = 0.012;
+    // Scores this close are equal, as far as our numbers go.
+    private const double Tie = 0.005;
+    // The game rounds these down, so a part of one waits for the next.
+    private static readonly string[] Whole = ["projectiles", "jumps"];
+    private static readonly string[] Protects = ["heal", "shield", "unhurt", "maxhp", "evasion", "armor"];
 
     /// <summary>Puts the choices in order and names one.</summary>
     public PickAdvice Advise(Offer offer, Snapshot run)
@@ -34,6 +39,8 @@ public sealed partial class Advisor
             if (card.Doubled) pick = pick with { Score = pick.Score * (pick.Score > 0 ? 1.8 : 1), Reasons = [.. pick.Reasons.Take(2), "Glitched Cartridge makes it count twice."] };
             return pick with { Position = card.Position, Price = card.Price, Kind = card.Kind, TooExpensive = card.Price > run.Gold };
         }), offer, run.Gold);
+        if (offer.Kind == ChoiceKind.Anvil && run.Weapons.Count == 1 && advice.TakeOne)
+            return advice with { Headline = "Don't forge yet", TakeOne = false, IsGuess = false, Confidence = $"{run.Weapons[0].Name} is your only weapon, and the anvil keeps it for a minute. Come back with a second weapon." };
         return model.Urgency < 1.5 || advice.TakeAll || !advice.TakeOne ? advice
             : advice with { Confidence = $"{advice.Confidence} Your health is low, so survival counts more.".Trim() };
     }
@@ -53,7 +60,7 @@ public sealed partial class Advisor
         var harder = amounts.Remove(Difficulty, out var d) ? d : 0;
         // A passive's bonus often has a condition that the advisor can't check, so it counts for half.
         var share = card.Kind == CardKind.Passive ? 0.5 : 1;
-        var gain = amounts.Aggregate(new Gain(), (g, a) => g + model.Of(a.Key, a.Value)) * share;
+        var gain = amounts.Aggregate(new Gain(), (g, a) => g + model.Of(a.Key, Counting(a.Key, a.Value, model))) * share;
         var thing = new Thing { Key = "@card", Name = "This card", Kind = ThingKind.Card, Tier = card.Tier };
         foreach (var stat in amounts.Where(a => a.Value > 0 && StatTags.ContainsKey(a.Key))) knowledge.AddGives(thing.Gives, StatTags[stat.Key]);
         var fit = engine.FitFor(thing, build);
@@ -67,6 +74,8 @@ public sealed partial class Advisor
             score += 0.03 / (1 + target.Stats.ToList().IndexOf(wanted));
             reasons.Add($"{target.Name}, the build you are closest to, wants {Stats.ByKey[wanted].Name.ToLowerInvariant()}.");
         }
+        foreach (var (stat, amount) in amounts.Where(a => Whole.Contains(a.Key) && WholeOnes(a.Key, a.Value, model) < 1 && a.Value > 0))
+            reasons.Add($"+{amount:0.##} {Stats.ByKey[stat].Name.ToLowerInvariant()} does nothing until your total reaches the next whole number, so it counts for half.");
         if (!allKnown && card.Kind == CardKind.Stat) reasons.Add($"The advisor can't value {string.Join(" or ", unknown)}, so that part doesn't count.");
         if (harder > 0) reasons.Add($"It also makes the game {harder * 100:0.#}% harder.");
         reasons.AddRange(fit.Conflicts.Take(1).Select(c => c.Explanation));
@@ -74,6 +83,11 @@ public sealed partial class Advisor
         var basis = card.Kind == CardKind.Passive ? "Its bonus may have a condition, so it counts for half" : allKnown ? "Numbers from the card, their worth is our estimate" : "Part of this card has no known value";
         return new(card.Name, card.Description, card.Tier, score, reasons.Take(3).ToList(), basis) { Guess = card.Kind == CardKind.Passive || !allKnown };
     }
+
+    private static double WholeOnes(string stat, double amount, DamageModel model) => Math.Floor(model.Now(stat) + amount + 1e-6) - Math.Floor(model.Now(stat) + 1e-6);
+
+    /// <summary>Half of what the player gets at once, and half of what it adds up to with later bonuses.</summary>
+    private static double Counting(string stat, double amount, DamageModel model) => Whole.Contains(stat) ? (WholeOnes(stat, amount, model) + amount) / 2 : amount;
 
     /// <summary>
     /// What a card changes, by stat. The game's own amounts come first, where the text confirms them. The
@@ -133,12 +147,13 @@ public sealed partial class Advisor
         return $"{plain}: {EffectOf(gain)}.";
     }
 
-    /// <summary>The largest part of a gain in words, for example "about 9% more damage".</summary>
+    /// <summary>A gain in words, largest part first, for example "about 9% more damage and 2% more survival".</summary>
     internal static string EffectOf(Gain gain)
     {
-        var (size, what) = new[] { (gain.Attack, "damage"), (gain.Defence, "survival"), (gain.Growth, "growth") }.MaxBy(g => Math.Abs(g.Item1));
-        var percent = (Math.Exp(Math.Abs(size)) - 1) * 100;
-        return percent < 0.5 ? "hardly any effect on your build" : $"about {percent:0}% {(size > 0 ? "more" : "less")} {what}";
+        var parts = new[] { (Size: gain.Attack, What: "damage"), (Size: gain.Defence, What: "survival"), (Size: gain.Growth, What: "growth") }
+            .Select(g => (Percent: (Math.Exp(Math.Abs(g.Size)) - 1) * 100, Text: $"{(g.Size > 0 ? "more" : "less")} {g.What}")).Where(g => g.Percent >= 0.5)
+            .OrderByDescending(g => g.Percent).Select(g => $"{g.Percent:0}% {g.Text}").ToList();
+        return parts.Count == 0 ? "hardly any effect on your build" : "about " + (parts.Count == 3 ? $"{parts[0]}, {parts[1]} and {parts[2]}" : string.Join(" and ", parts));
     }
 
     private RankedPick ScoreWeaponCard(OfferedCard card, Snapshot run, IReadOnlyList<Thing> build, DamageModel model)
@@ -218,13 +233,25 @@ public sealed partial class Advisor
         var pick = ScoreItem(item, build, model, run.Items.FirstOrDefault(i => i.Name == item.Name)?.Count ?? 0, run, LiveLink);
         if (pick.Score <= -0.5 || knowledge.Held is not { } held) return pick;
         var reasons = pick.Reasons.ToList();
-        var unmeasured = item.Stats.Count == 0 && item.Conditional.Count == 0 && item.Key != Gluttony;
-        if (unmeasured)
+        var numberless = item.Stats.Count == 0 && item.Conditional.Count == 0 && item.Key != Gluttony;
+        var worth = numberless ? Growth.Of(item.Name, run, model) : null;
+        if (worth is not null)
         {
-            // An effect without a number is still worth something, and more so on a rarer item.
-            pick = pick with { Score = pick.Score + 0.04 + 0.015 * item.Tier, Basis = "Rarity and what strong runs held, because its effect has no number to compare" };
+            // Protection that only builds up later doesn't help a player who is low on health now.
+            var (now, later) = (worth.Now.Defence, worth.Average.Defence);
+            var gain = worth.Average with { Defence = now + (later - now) / (model.Urgency * model.Urgency) };
+            pick = pick with { Score = pick.Score + model.Worth(gain, Goal), Guess = worth.Rough, Basis = "Numbers from the item text and the game's code, how the run goes on is our estimate" };
+            if (reasons is [NothingYet]) reasons = [];
+            reasons.Insert(0, worth.Reason);
         }
-        if (reasons is [NothingYet]) reasons = [unmeasured ? "Its effect can't be put into a number, so its rarity counts." : "Its bonus works part of the time, whatever else you hold."];
+        if (numberless && worth is not { Partly: false })
+        {
+            // Rarity says a little about an effect without a number. It must not beat a known effect just by being unknown.
+            var protects = Protects.Any(item.Gives.ContainsKey) ? model.Worth(new Gain(0, 0.02, 0), Goal) : 0;
+            pick = pick with { Score = pick.Score + 0.015 * item.Tier + protects, Guess = true };
+            if (worth is null) pick = pick with { Basis = "Rarity and what strong runs held, because its effect has no number to compare" };
+        }
+        if (reasons is [NothingYet]) reasons = [numberless ? "Its text has no number that the advisor can compare, so its rarity counts a little." : "Its bonus works part of the time, whatever else you hold."];
         if (item.Key == HalvesHealth)
         {
             pick = pick with { Score = pick.Score + model.Worth(model.Of("maxhp", -0.5 * model.MaxHealth), Goal) };
@@ -237,7 +264,7 @@ public sealed partial class Advisor
         if (Target is { } target && target.Items.Contains(item.Name)) { pick = pick with { Score = pick.Score + 0.05 }; reasons.Insert(0, $"It is part of {target.Name}, the build you are closest to."); }
         // Gold also buys chests, so of two equal items the cheaper one is better.
         var cost = card.Price is > 0 and var price && run.Gold > 0 ? 0.03 * Math.Min(1, (double)price / run.Gold) : 0;
-        return pick with { Score = pick.Score + 0.08 * lift - cost, Reasons = reasons.Take(3).ToList() };
+        return pick with { Score = pick.Score + 0.05 * lift - cost, HeldShare = (double)(held.Items.GetValueOrDefault(item.Name)?[0] ?? 0) / held.Strong, Reasons = reasons.Take(3).ToList() };
     }
 
     // The game multiplies the stat that goes up by 1.15 and the one that goes down by 0.87. Lifesteal gets 8% instead.
@@ -267,10 +294,18 @@ public sealed partial class Advisor
         return new(card.Name, card.Description, card.Tier, share + 0.001 * (weapon?.Level ?? 0), reasons, measured > 0 ? "The game's own damage count" : "Ranked by level") { Guess = measured == 0 };
     }
 
+    /// <summary>The highest score. Between equals, what more strong runs held, then the cheaper one, then the first on the screen.</summary>
+    private static RankedPick? BestOf(IEnumerable<RankedPick> picks)
+    {
+        var all = picks.ToList();
+        return all.Where(p => p.Score > all.Max(o => o.Score) - Tie).OrderByDescending(p => p.HeldShare).ThenBy(p => p.Price ?? 0).ThenByDescending(p => p.Score).ThenBy(p => p.Position).FirstOrDefault();
+    }
+
     /// <summary>Always names one choice, because that is what the player has to make.</summary>
     private static PickAdvice Conclude(IEnumerable<RankedPick> picks, Offer offer, int gold = 0)
     {
         var ranked = picks.OrderBy(p => p.TooExpensive).ThenByDescending(p => p.Score).ThenBy(p => p.Position).ToList();
+        if (BestOf(ranked.Where(p => p.TooExpensive == ranked[0].TooExpensive)) is { } first) ranked = [first, .. ranked.Where(p => p != first)];
         if (ranked.Count == 0) return new("Nothing to compare", ranked, false) { TakeOne = false };
         var best = ranked[0];
         if (offer.TakeAll && ranked.Count > 1)
@@ -282,9 +317,10 @@ public sealed partial class Advisor
 
         if (offer.Kind == ChoiceKind.Chest) return ConcludeChest(ranked, offer);
         if (best.Score <= Refused && !ranked.Any(p => p.Score > Refused)) return Leave("Leave", "You hold as many of each as the game allows.");
-        var dream = ranked.Where(p => p.TooExpensive).MaxBy(p => p.Score);
+        var dream = BestOf(ranked.Where(p => p.TooExpensive));
+        var unsure = dream is not null && (dream.Guess || ranked.Any(p => p != dream && p.TooExpensive && dream.Score - p.Score < Close));
         if (best.TooExpensive || best.Score < 0 && dream?.Score > 0)
-            return dream!.Score > 0 ? Leave($"Save up for {dream.Position}: {dream.Name}", $"You need {dream.Price - gold:N0} more gold. Prices rise with time.")
+            return dream!.Score > 0 ? Leave($"Save up for {dream.Position}: {dream.Name}", $"You need {dream.Price - gold:N0} more gold. Prices rise with time.{(unsure ? " This is a guess." : "")}") with { IsGuess = unsure }
                 : Leave("Buy nothing", "None of these helps your build. Keep the gold.");
         if (offer.Kind == ChoiceKind.Statue && best.Score <= 0) return Leave("Leave the statue", "Every pact costs your build more than it gives.");
         if (offer.Kind == ChoiceKind.Merchant && best.Score < 0) return Leave("Buy nothing", "None of these helps your build. Keep the gold.");

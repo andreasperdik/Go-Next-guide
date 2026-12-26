@@ -81,7 +81,16 @@ public sealed class GameReader(IMemorySource source, ulong gameAssembly, GameLay
             values, Weapons(character), Items(), LevelUp(character) ?? OtherChoice(), NotSolo())
         {
             Shown = StatSheet.Shown(values, PlayerFloat(stats, "damageReductionMult")),
+            MapSeconds = MapSeconds(),
         };
+    }
+
+    private double? MapSeconds()
+    {
+        if (!TryClass("GameTimer", out _)) return null;
+        try { return Instance("GameTimer") is not 0 and var timer && _memory.Float(timer + Field("GameTimer", "Elapsed")) is >= 0 and < 86_400 and var seconds ? seconds : null; }
+        // The clock only sharpens the advice, so the build counts without it.
+        catch (UnreadableException) { return null; }
     }
 
     private float PlayerFloat(ulong stats, string name) => _memory.Float(stats + Field("PlayerStats", name));

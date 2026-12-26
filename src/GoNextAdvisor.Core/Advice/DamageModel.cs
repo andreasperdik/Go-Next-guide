@@ -25,7 +25,7 @@ public readonly record struct Gain(double Attack, double Defence, double Growth)
 public sealed class DamageModel
 {
     // Fits the armor and damage taken in three of the game's own run logs to within 1%.
-    private const double ArmorHalf = 0.805;
+    internal const double ArmorHalf = 0.805;
 
     private readonly IReadOnlyDictionary<string, double> _stats;
     private readonly double _weaponCrit, _weaponCritDamage, _projectiles, _health, _early;
@@ -51,10 +51,10 @@ public sealed class DamageModel
         1 + Math.Clamp(chance, 0, 1) * (Math.Max(1, multiplier) - 1 + Math.Max(0, chance - 1));
 
     // The game's own sum: a crit does twice the damage, plus the bonuses of the player and the weapon.
-    private double Chance => _weaponCrit + Stat("critchance", 0);
+    public double CritChance => _weaponCrit + Stat("critchance", 0);
     private double Multiplier => StatSheet.BaseCrit + Stat("critdamage", 1) - 1 + _weaponCritDamage;
 
-    private double CritGain(double chance, double damage) => CritFactor(Chance + chance, Multiplier + damage) / CritFactor(Chance, Multiplier);
+    private double CritGain(double chance, double damage) => CritFactor(CritChance + chance, Multiplier + damage) / CritFactor(CritChance, Multiplier);
 
     /// <summary>The crit factor of one weapon, from its own crit chance and crit damage and the player's.</summary>
     public double CritOf(double chance, double damage) => CritFactor(chance + Stat("critchance", 0), StatSheet.BaseCrit + Stat("critdamage", 1) - 1 + damage);

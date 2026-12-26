@@ -54,6 +54,7 @@ public static class LayoutExtractor
         ("AnvilDepositUI", "", "@Instance:AnvilDepositUI weapons:List`1<WeaponBase> open:bool"),
         ("ChestCinemaUI", "", "Instance:ChestCinemaUI _phase:Phase _btnReady:bool _rolled:ItemDef _bonus:ItemDef"),
         ("BanishCharges", "", "s_left:int"),
+        ("GameTimer", "", "@Instance:GameTimer @Elapsed:float"),
         ("AstronomyItems", "", "s_run:int"),
         ("WeaponVariants", "", "All:List`1<Variant> s_active:HashSet`1<string> s_heroOff:HashSet`1<string>"),
         ("Variant", "", "Id:string Base:WeaponType Name:string Description:string Hero:string"),
