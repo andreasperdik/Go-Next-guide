@@ -25,7 +25,7 @@ public class BuildPlannerTests
             foreach (var plan in plans)
             {
                 List<Thing> parts = [Known.Abilities[plan.Character.PassiveKey], Known.Abilities[plan.Character.ActiveKey], .. plan.Weapons, .. plan.Items];
-                Assert.Equal(SynergyEngine.WeaponSlots, plan.Weapons.Count);
+                Assert.InRange(plan.Weapons.Count, 3, SynergyEngine.WeaponSlots);
                 Assert.Equal(plan.Character.StartWeaponType, plan.Weapons[0].Key);
                 Assert.InRange(plan.Items.Count, 6, 10);
                 Assert.Equal(parts.Count, parts.Distinct().Count());

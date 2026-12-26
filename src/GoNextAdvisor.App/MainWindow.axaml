@@ -39,6 +39,7 @@
             <TextBlock DockPanel.Dock="Right" Text="{Binding Label}" Classes="quiet" ToolTip.Tip="{Binding LabelHelp}"/>
             <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="SemiBold"/>
           </DockPanel>
+          <TextBlock Text="{Binding Source}" IsVisible="{Binding HasSource}" Classes="quiet"/>
           <TextBlock Text="{Binding Idea}" IsVisible="{Binding HasIdea}"/>
           <TextBlock Text="{Binding Progress}" IsVisible="{Binding HasProgress}" Foreground="{StaticResource Accent}"/>
           <Grid ColumnDefinitions="90,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6">

@@ -149,7 +149,7 @@ public sealed partial class Advisor(Knowledge knowledge, SynergyEngine engine)
         }
         var weapon = knowledge.Weapons.Values.FirstOrDefault(w => w.Name.Equals(card.Name, StringComparison.OrdinalIgnoreCase));
         var fit = weapon is null ? null : engine.FitFor(weapon, build);
-        var reasons = new List<string> { run.Weapons.Count < 4 ? "A new weapon for a free slot." : "A new weapon, but your slots look full." };
+        var reasons = new List<string> { run.Weapons.Count < 2 ? "A new weapon for a free slot." : run.Weapons.Count < 4 ? "A new weapon, though many strong runs stop at 2 or 3." : "A new weapon, but your slots look full." };
         // Top runs count only when there are enough of them for this character.
         var top = run.Character is { } name && weapon is not null ? knowledge.Top?.Characters.GetValueOrDefault(name) : null;
         var enough = top is { EnoughRuns: true };
@@ -163,7 +163,7 @@ public sealed partial class Advisor(Knowledge knowledge, SynergyEngine engine)
         if (inTarget) reasons.Add($"It is part of {Target!.Name}, the build you are closest to.");
         if (fit is not null) reasons.AddRange(fit.Links.Take(2).Select(l => l.Explanation));
         return new(card.Name, card.Description, card.Tier,
-            (run.Weapons.Count < 4 ? (unpopular ? 0.3 : 0.6) * Math.Log((count + 1.0) / count) + 0.15 * share : 0.02) + (Creative ? 0.04 : 0.02) * (fit?.Value ?? 0) + (inTarget ? 0.05 : 0), reasons.Take(3).ToList(), basis);
+            (run.Weapons.Count < 4 ? (unpopular || count > 1 ? 0.3 : 0.6) * Math.Log((count + 1.0) / count) + 0.15 * share : 0.02) + (Creative ? 0.04 : 0.02) * (fit?.Value ?? 0) + (inTarget ? 0.05 : 0), reasons.Take(3).ToList(), basis);
     }
 
     /// <summary>

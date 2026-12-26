@@ -20,6 +20,9 @@ public sealed record PartRow(string Name, IBrush Colour, string Description, boo
 public sealed record BuildRow(string Key, string Title, string Label, string LabelHelp, string Idea, string Progress, IReadOnlyList<PartRow> Weapons, IReadOnlyList<PartRow> Items,
     IReadOnlyList<PartRow> Rare, string Stats, IReadOnlyList<string> Steps, string Loop, string Play, string Weak, string Avoid, string Check, IReadOnlyList<Thing> Parts)
 {
+    /// <summary>What the leaderboard says about a written build.</summary>
+    public string Source { get; init; } = "";
+    public bool HasSource => Source != "";
     public bool HasIdea => Idea != "";
     public bool HasProgress => Progress != "";
     public bool HasRare => Rare.Count > 0;
@@ -319,7 +322,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             top.MostCopied.Select(i => Part(i.Name, i.Name, $"Held in {i.Runs} of {top.Runs} runs.")).ToList(),
             string.Join(", ", top.DamageShare.Select(d => $"{d.Name} {d.Share * 100:0}%")),
             best is null ? "" : $"{best.Kills:N0} kills in {best.Minutes} minutes with {string.Join(", ", best.Weapons.Select(w => $"{w.Key} (level {w.Value})"))}",
-            unused.Count == 0 ? "" : $"These runs rarely hold {string.Join(", ", unused)}, which the written build below uses. Trust the top players here.");
+            unused.Count == 0 ? "" : $"These runs rarely hold {string.Join(", ", unused)}, which the written build below uses.");
     }
 
     private void ShowIdeas()
@@ -340,6 +343,14 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private List<Thing> PartsOf(WrittenBuild build) =>
         [.. build.Weapons.Select(n => _knowledge.Weapons.Values.First(w => w.Name == n)), .. build.Items.Select(n => _knowledge.Items[n])];
 
+    private static string SourceOf(WrittenBuild build) => (build.Source, build.Board) switch
+    {
+        ("Top players", { } b) => $"Made from what top players hold. {b.AllWeapons} of {b.StrongRuns} strong runs held all of these weapons.",
+        ("Few runs", { } b) => $"Only {b.StrongRuns} strong {(b.StrongRuns == 1 ? "run" : "runs")} to learn from, so this is partly our own idea.",
+        ("Own idea", _) => "Our own idea. The leaderboard doesn't back it.",
+        _ => "",
+    };
+
     private BuildRow WrittenRow(WrittenBuild build)
     {
         var parts = PartsOf(build);
@@ -347,7 +358,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         return RowOf(key, $"{build.Character}: {build.Name}", _userData.VerdictOn(key) ?? (build.Label == "Likely" ? Certainty.Likely : Certainty.WildIdea), _knowledge.Characters[build.Character],
             parts, build.Rare.Select(n => _knowledge.Items[n]), build.Stats, build.Why) with
         {
-            Idea = build.Idea, Steps = build.Steps, Play = build.Play, Weak = build.Weak, Avoid = string.Join(" ", build.Avoid.Select(a => build.Why?.GetValueOrDefault(a) is { } reason ? $"{a}: {reason}" : $"{a}.")), Check = build.Check,
+            Source = SourceOf(build), Idea = build.Idea, Steps = build.Steps, Play = build.Play, Weak = build.Weak, Avoid = string.Join(" ", build.Avoid.Select(a => build.Why?.GetValueOrDefault(a) is { } reason ? $"{a}: {reason}" : $"{a}.")), Check = build.Check,
         };
     }
 

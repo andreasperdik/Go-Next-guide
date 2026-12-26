@@ -11,7 +11,7 @@ It only reads. The app opens the game with the rights to read and to query (`PRO
 - **Pick panel:** appears while level-up cards are shown, and puts them in order with reasons.
 - **Build:** character, stats, weapons with levels, items with amounts. What changed last is highlighted.
 - **Synergies:** what works together, what works against you, and what is one item or weapon away.
-- **Builds:** the written build closest to your run with what is missing, and entire builds the app invents: character, 4 weapons, items, stat cards in order, how the parts feed each other, and the weak point. Each has a label, such as Likely or Wild idea.
+- **Builds:** the written build closest to your run with what is missing, and entire builds the app invents: character, 3 or 4 weapons, items, stat cards in order, how the parts feed each other, and the weak point. Each has a label, such as Likely or Wild idea.
 - **Characters:** passive, active, start weapon, what top players of the week hold, and entire builds for all 26 characters.
 - **Library:** all items and weapons, with search. With no run loaded, tick items to plan a build.
 

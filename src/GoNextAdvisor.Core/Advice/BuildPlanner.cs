@@ -30,6 +30,8 @@ public sealed record Progress(IReadOnlyList<Thing> Have, IReadOnlyList<Thing> Ne
 /// <summary>Invents whole builds, and compares builds with what the player holds.</summary>
 public sealed class BuildPlanner(Knowledge knowledge, SynergyEngine engine)
 {
+    // On the leaderboard, runs with 2 or 3 weapons are strong more often than runs with 4, so a build does not fill every slot.
+    private const int WeaponGoal = 3;
     public const int CoreItems = 6;
     private const int LastCommonTier = 3; // Legendary
     private static readonly string[] Survival = ["heal", "shield", "unhurt", "evasion", "armor", "maxhp", "death"];
@@ -90,7 +92,7 @@ public sealed class BuildPlanner(Knowledge knowledge, SynergyEngine engine)
         var themes = common.Where(i => !parts.Contains(i) && Allowed(i, parts) && Links(i, parts, creative).Any()).ToList();
         if (core.Count < CoreItems - 1 && themes.Count > 0) Add(core, themes[random.Next(themes.Count)]);
         while (core.Count < 3 && Best(common, parts, stats, creative, random) is { } item) Add(core, item);
-        while (weapons.Count < SynergyEngine.WeaponSlots && Best(knowledge.Weapons.Values, parts, stats, creative, random) is { } weapon) Add(weapons, weapon);
+        while (weapons.Count < WeaponGoal && Best(knowledge.Weapons.Values, parts, stats, creative, random) is { } weapon) Add(weapons, weapon);
         while (core.Count < CoreItems && Best(common, parts, stats, creative, random) is { } item) Add(core, item);
 
         var support = new List<Thing>();
@@ -106,7 +108,7 @@ public sealed class BuildPlanner(Knowledge knowledge, SynergyEngine engine)
             support.Remove(useless);
             parts.Remove(useless);
         }
-        if (weapons.Count < SynergyEngine.WeaponSlots || core.Count < 4) return null;
+        if (weapons.Count < WeaponGoal || core.Count < 4) return null;
 
         var rare = new List<Thing>();
         while (rare.Count < 3 && Best(knowledge.Items.Values.Where(i => i.Tier > LastCommonTier && !rare.Contains(i)), [.. parts, .. rare], stats, creative, random) is { } item) rare.Add(item);
