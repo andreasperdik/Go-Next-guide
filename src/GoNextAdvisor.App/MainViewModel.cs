@@ -251,6 +251,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _buildKey = BuildKey();
         _build = _state.Run is { } run ? _advisor.BuildOf(run) : _planned.ToList();
 
+        // Only a run has a target: a plan is one already. Without a held part of it, any build would do.
+        _advisor.Target = _state.Run?.Character is { } playing
+            ? _knowledge.CharacterBuilds.Where(b => b.Character == playing).MaxBy(b => _planner.ProgressOf(PartsOf(b), _build).Share)
+            : null;
+
         Active = EffectLine.Group(_engine.LinksWithin(_build)).OrderBy(l => l.From.Any(f => f.Kind == ThingKind.Player)).ThenByDescending(l => l.To.Count)
             .Select(l => new SynergyRow(Capital(l.Tag.Name), l.Text, l.EvidenceLabel != "" ? l.EvidenceLabel : l.Sure ? "Likely" : "Wild idea")).ToList();
         OneAway = _engine.OneAway(_build, 8).Select(FitRow).ToList();

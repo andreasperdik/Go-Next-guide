@@ -30,7 +30,9 @@ public class BuildPlannerTests
                 Assert.InRange(plan.Items.Count, 6, 10);
                 Assert.Equal(parts.Count, parts.Distinct().Count());
                 Assert.All(parts, p => Assert.Empty(Engine.MissingNeeds(p, parts)));
-                Assert.Empty(Engine.ConflictsWithin(parts));
+                // What a character starts with can clash with itself: Dr. Singularity's active may push monsters out of his Black Holes.
+                var start = Known.StartOf(plan.Character);
+                Assert.All(Engine.ConflictsWithin(parts), c => Assert.True(start.Contains(c.A) && start.Contains(c.B), c.Explanation));
                 Assert.All(plan.Items, i => Assert.True(i.Tier <= 3));
                 Assert.All(plan.Rare, i => Assert.True(i.Tier > 3));
                 Assert.InRange(plan.Steps.Count, 3, 7);
@@ -85,5 +87,18 @@ public class BuildPlannerTests
             Assert.All(b.Items.Concat(b.Rare), i => Assert.Contains(i, Known.Items.Keys));
             Assert.All(b.Stats, s => Assert.Contains(s, Stats.ByKey.Keys));
         });
+    }
+
+    [Fact]
+    public void Picks_follow_the_build_the_run_is_closest_to()
+    {
+        var target = Known.CharacterBuilds.Single(b => b.Character == "Verdicta");
+        var advisor = new Advisor(Known, Engine) { Target = target };
+        var run = AdviceTests.Run([], null, Weapon(1, "JudgmentArrow"));
+        var other = Known.Weapons.Values.First(w => !target.Weapons.Contains(w.Name)).Name;
+        OfferedCard Card(string name) => new(name, "", 0, CardKind.Weapon, new Dictionary<string, double>());
+        var picks = advisor.AdviseCards(new Offer([Card(other), Card(target.Weapons[1])], 0, 0), run).Picks;
+        Assert.Equal(target.Weapons[1], picks[0].Name);
+        Assert.Contains(picks[0].Reasons, r => r.Contains(target.Name));
     }
 }

@@ -23,6 +23,8 @@ public sealed record EffectLine(Tag Tag, IReadOnlyList<Thing> From, IReadOnlyLis
         }
         var from = g.DistinctBy(l => l.From).ToList();
         var to = g.Select(l => l.To).Distinct().ToList();
+        if (g.Key.Tag.Id.StartsWith(Knowledge.WeaponTag, StringComparison.Ordinal))
+            return new EffectLine(g.Key.Tag, [from[0].From], to, g.All(l => l.Sure), $"{Join(to.Select(t => t.Name))} {(to.Count == 1 ? "works" : "work")} through {from[0].From.Name}.", from[0].Evidence?.Label ?? "");
         var givers = Join(from.Select(l => l.Via is null ? l.From.Name : $"{l.From.Name} (through {l.Via.Name})"));
         // "Your current stats give", but "Goblin Glue gives".
         var many = from.Count > 1 || from[0].From.Kind == ThingKind.Player;
@@ -112,6 +114,11 @@ public sealed class SynergyEngine
                 var via = source == tag ? null : _knowledge.Tags[source];
                 var verb = kind switch { LinkKind.Needs => "needs", LinkKind.Spreads => "builds on", _ => guessedUse ? "probably uses" : "uses" };
                 var verbGives = (from.Kind == ThingKind.Player, said) switch { (true, _) => "give", (_, true) => "gives", _ => "probably gives" };
+                if (tag.StartsWith(Knowledge.WeaponTag, StringComparison.Ordinal))
+                {
+                    yield return new Link(from, to, what, kind, sure, null, $"{EffectLine.Capital(to.Name)} works through {from.Name}.", checkedLink);
+                    continue;
+                }
                 yield return new Link(from, to, what, kind, sure, via,
                     $"{EffectLine.Capital(from.Name)} {verbGives} {what.Name}{(via is null ? "" : $" (through {via.Name})")}, which {to.Name} {verb}.", checkedLink);
             }

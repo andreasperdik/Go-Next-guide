@@ -221,15 +221,18 @@
       <TabItem Header="Builds">
         <ScrollViewer>
           <StackPanel Margin="0,0,14,14">
-            <DockPanel Margin="0,0,0,12">
-              <Button DockPanel.Dock="Right" Content="Surprise me" Click="OnSurprise" Classes="accent"/>
-              <TextBlock Text="{Binding IdeasSource}" Classes="quiet" VerticalAlignment="Center"/>
-            </DockPanel>
-            <ItemsControl ItemsSource="{Binding Ideas}" ItemTemplate="{StaticResource Build}"/>
             <StackPanel IsVisible="{Binding HasClosest}">
-              <TextBlock Classes="h2" Text="Written builds closest to yours" Margin="0,14,0,8"/>
+              <TextBlock Classes="h2" Text="Written builds closest to yours"/>
               <ItemsControl ItemsSource="{Binding Closest}" ItemTemplate="{StaticResource Build}"/>
             </StackPanel>
+            <DockPanel Margin="0,0,0,12">
+              <Button DockPanel.Dock="Right" Content="Surprise me" Click="OnSurprise" Classes="accent"/>
+              <StackPanel>
+                <TextBlock Classes="h2" Text="Invented builds" Margin="0"/>
+                <TextBlock Text="{Binding IdeasSource}" Classes="quiet"/>
+              </StackPanel>
+            </DockPanel>
+            <ItemsControl ItemsSource="{Binding Ideas}" ItemTemplate="{StaticResource Build}"/>
             <TextBlock Classes="h2" Text="Item combos to add to a build" Margin="0,14,0,8"/>
             <ItemsControl ItemsSource="{Binding Featured}" ItemTemplate="{StaticResource IdeaCard}"/>
           </StackPanel>
