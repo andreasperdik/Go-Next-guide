@@ -39,7 +39,7 @@ public sealed record DarkAdvice(int Balance, DarkBuy? Next, IReadOnlyList<DarkBu
 
     /// <summary>The numbers behind the pick.</summary>
     public string Numbers => Next is not { } next ? "" : $"About {next.PercentText} strength for {next.Cost:N0} dark matter, which is {next.PerThousand:0.0}% for each 1,000."
-        + (Later.FirstOrDefault(l => l.Name != next.Name) is { } second ? $" After it comes {second.Name}, with {second.PerThousand:0.0}%." : "");
+        + (Later.FirstOrDefault(l => l.Name != next.Name) is { } second ? $" After it comes {second.Name}, with {(Rival?.Name == second.Name ? Rival : second).PerThousand:0.0}%{(second.Times > 1 && Rival?.Name == second.Name ? " for its first step" : "")}." : "");
 
     /// <summary>The best purchase of another kind, before anything is bought.</summary>
     public DarkBuy? Rival { get; init; }

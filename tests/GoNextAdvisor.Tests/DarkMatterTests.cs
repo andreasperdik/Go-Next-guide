@@ -141,6 +141,9 @@ public sealed class DarkMatterTests
         Assert.StartsWith("This is a close call", Sure(0.009));
         Assert.Contains("more than 40% too high", Sure(0.006));
         Assert.StartsWith("This is a clear pick", Sure(0.004));
+        // The number beside it is the one that was compared, and not the average of several steps.
+        var steps = Buy("B", 0.02) with { Times = 3, Cost = 400 };
+        Assert.Contains("After it comes B, with 9.0% for its first step", (new DarkAdvice(0, Buy("A", 0.01), [steps], [], null) { Rival = Buy("B", 0.009) }).Numbers);
         // The pick and the runner-up are never the same purchase.
         var advice = Advise(Mine(0));
         Assert.NotEqual(advice.Next!.Name, advice.Rival!.Name);
