@@ -31,6 +31,7 @@ public sealed class RiskAdvisor(Advisor advisor)
     private const double SureYes = 1.6, SureNo = 3;
     private const double LowHealth = 1.5;
     private const double Loading = 5;
+    private const string Measuring = "Your damage on this map isn't measured yet. That takes about 20 seconds of play.";
 
     private readonly DamageRate _rate = new();
     private readonly BossFights _fights = new();
@@ -39,16 +40,21 @@ public sealed class RiskAdvisor(Advisor advisor)
 
     public RiskAdvice Look(Snapshot run)
     {
-        var (damage, measured) = _rate.Add(run, advisor.RunMinutes);
+        var damage = _rate.Add(run);
         _fights.Add(run);
         // In its first moments a new map still has the wrong difficulty.
         if (run.MapSeconds is not { } clock || clock < Loading) return new(null, null);
 
         var wave = BossWaves.Next(clock);
+        // Right after the start of a map, or of this app, nothing is measured yet. The next bosses are minutes away then,
+        // and the average of the run says little: it has the damage to whole crowds of much tougher monsters in it.
+        var measuring = damage is null;
         var expected = (damage ?? 0) * Math.Pow(BossWaves.DamageGrowth(run.MapNumber, clock), (wave - clock) / 60);
-        // Weak monsters hide how strong the player is, and an old fight does too, so the higher number counts.
-        if (_fights.Expected(run.MapNumber, wave, out var here) is { } fight && fight > expected) (expected, measured) = (fight, here);
-        if (expected <= 0) return new(null, null);
+        // The total has the damage to every monster in it, and bosses get only a part. So a fight on this map counts alone.
+        // After a fight on an earlier map the higher number counts, because weak monsters hide how strong the player is.
+        var unsure = false;
+        if (_fights.Expected(run.MapNumber, wave, out var here) is { } fight && (here || fight > expected)) (expected, unsure) = (fight, !here || expected > fight * SureNo);
+        if (expected <= 0 && !measuring) return new(null, null);
         // A new wave is a new question.
         if (_last != (run.RunId, run.MapNumber, wave)) (_last, _skull, _harder) = ((run.RunId, run.MapNumber, wave), null, null);
 
@@ -61,13 +67,18 @@ public sealed class RiskAdvisor(Advisor advisor)
         double SecondsFor(int bosses, double difficulty) => BossWaves.WaveHealth(run.MapNumber, wave, difficulty, bosses) / expected;
         var now = run.Difficulty ?? 0;
         var bosses = 1 + (run.BonusBosses ?? run.BossSkulls?.Used ?? 0);
-        var thin = !measured || run.Difficulty is null;
+        var thin = unsure || run.Difficulty is null;
         var at = $"{(int)wave / 60}:{(int)wave % 60:00}";
 
         return new(skulls ? Skull() : null, Harder());
 
         RiskAnswer Skull()
         {
+            if (measuring && !hurt)
+            {
+                _skull = false;
+                return new(false, "Boss skull: not yet", Measuring, "Waiting costs you nothing until the next bosses come.", true);
+            }
             var time = SecondsFor(bosses + 1, now);
             var fan = Fan("bosses", 1) ?? Fan("chests", 1);
             // A yes stands as long as the chests would still be gold.
@@ -87,6 +98,11 @@ public sealed class RiskAdvisor(Advisor advisor)
 
         RiskAnswer Harder()
         {
+            if (measuring && !hurt)
+            {
+                _harder = false;
+                return new(false, "More difficulty: not yet", Measuring, "Waiting costs you almost nothing. A lamp stays where it is until you leave the map.", true);
+            }
             var time = SecondsFor(bosses, now + OneStep);
             var fan = Fan("crowd", 1) ?? Fan("kills", 2);
             var limit = (fan is null ? HarderLimit : HarderLimitForCrowdBuild) * (_harder == true ? Hold : 1);
