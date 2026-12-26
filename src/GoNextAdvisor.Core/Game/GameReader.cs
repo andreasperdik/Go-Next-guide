@@ -88,6 +88,7 @@ public sealed class GameReader(IMemorySource source, ulong gameAssembly, GameLay
             BonusBosses = Extra<int>("WarboarBossSpawner", "s_bonusPerWave") is >= 0 and <= 100 and var bonus ? bonus : null,
             Difficulty = Extra<float>("RunDifficulty", "EnemyHealthMult") is >= 1 and < 1000 and var harder ? (harder - 1) * Hubble() : null,
             TotalDamage = Extra<double>("RunStats", "TotalDamageDealt") is >= 0 and < double.PositiveInfinity and var dealt ? dealt : null,
+            Bosses = Bosses(),
             Ranked = Bool("RankedMode", "Active"),
             // The ranked mode with a random hero always has every slot, whatever "Weapons per run" says.
             WeaponSlots = TryClass("RankedRandomAll", out _) && Bool("RankedMode", "Active") && Bool("RankedRandomAll", "s_latched") ? SynergyEngine.WeaponSlots : null,
@@ -112,6 +113,20 @@ public sealed class GameReader(IMemorySource source, ulong gameAssembly, GameLay
     // The game counts a map's skulls and lamps shortly after it loads, and has -1 until then.
     private (int Used, int Total)? Goal(string used, string total) =>
         Extra<int>("PrestigeObjectives", used) is >= 0 and <= 1000 and var u && Extra<int>("PrestigeObjectives", total) is >= 0 and <= 1000 and var t ? (u, t) : null;
+
+    private List<BossBar>? Bosses()
+    {
+        const string bar = "BossHealthBar.Slot";
+        try
+        {
+            if (!layout.Classes.ContainsKey(bar) || Window("BossHealthBar") is not (not 0 and var ui) || Link(ui, "BossHealthBar", "_slots") is not (not 0 and var slots)) return null;
+            double Number(ulong slot, string name) => _memory.Read<double>(slot + Field(bar, name));
+            // A bar that was just claimed has -1 until its boss reports its health.
+            return _memory.ObjectList(slots, 100).Where(s => s != 0 && Flag(s, bar, "inUse") && Number(s, "lastMax") > 0)
+                .Select(s => new BossBar(GameText.Plain(Text(s, bar, "bossName")), Number(s, "lastCur"), Number(s, "lastMax"), Flag(s, bar, "superBoss"))).ToList();
+        }
+        catch (Exception e) when (e is UnreadableException or NotReadyException) { return null; }
+    }
 
     private float PlayerFloat(ulong stats, string name) => _memory.Float(stats + Field("PlayerStats", name));
 

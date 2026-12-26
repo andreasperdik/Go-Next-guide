@@ -9,6 +9,9 @@ public sealed record HeldWeapon(int Slot, string Type, string Name, int Level, i
     public double Damage { get; init; }
 }
 
+/// <summary>A boss as its health bar on the screen shows it.</summary>
+public sealed record BossBar(string Name, double Health, double MaxHealth, bool Super);
+
 public sealed record HeldItem(string Name, int Tier, int Count);
 
 /// <param name="Amounts">Stat key to amount, as the game stores them. Empty for cards without plain stats.</param>
@@ -70,6 +73,8 @@ public sealed record Snapshot(
     public double? Difficulty { get; init; }
     /// <summary>All damage dealt in this run. Null if it can't be read.</summary>
     public double? TotalDamage { get; init; }
+    /// <summary>The bosses with a health bar right now. Null if they can't be read.</summary>
+    public IReadOnlyList<BossBar>? Bosses { get; init; }
 }
 
 public static partial class GameText

@@ -9,6 +9,7 @@ public static class LayoutExtractor
 {
     // Class, namespace, and the fields to read with the type each must have.
     // "@Name" stands for the auto-property field "<Name>k__BackingField".
+    // "Outer.Name" is a class called Name. The part before the dot only tells it from others with that name.
     internal static readonly (string Class, string Namespace, string Fields)[] Wanted =
     [
         ("Object", "UnityEngine", "m_CachedPtr:nint"),
@@ -64,10 +65,12 @@ public static class LayoutExtractor
         ("PrestigeObjectives", "", "s_skullTotal:int s_skullsUsed:int s_lampTotal:int s_lampsUsed:int"),
         ("WarboarBossSpawner", "", "s_bonusPerWave:int"),
         ("RunDifficulty", "", "EnemyHealthMult:float"),
+        ("BossHealthBar", "", "@Instance:BossHealthBar _slots:List`1<Slot>"),
+        ("BossHealthBar.Slot", "", "inUse:bool superBoss:bool bossName:string lastCur:double lastMax:double"),
     ];
 
     // Classes whose static data is never read need no slot; their field offsets are enough.
-    private static readonly HashSet<string> NoSlotNeeded = ["Object", "ItemDef", "WeaponBase", "WeaponDef", "PowerUp", "VendorNPC", "Slot", "StatuePact", "Variant", "Tally"];
+    private static readonly HashSet<string> NoSlotNeeded = ["Object", "ItemDef", "WeaponBase", "WeaponDef", "PowerUp", "VendorNPC", "Slot", "StatuePact", "Variant", "Tally", "BossHealthBar.Slot"];
 
     public static GameLayout Extract(string gameFolder) => Extract(
         ReadShared(GameFiles.Assembly(gameFolder)), ReadShared(GameFiles.Metadata(gameFolder)));
@@ -84,7 +87,7 @@ public static class LayoutExtractor
         var missing = new List<string>();
         foreach (var (cls, ns, wanted, isOptional) in Wanted.Select(w => (w.Class, w.Namespace, w.Fields, false)).Concat(Optional.Select(o => (o.Class, o.Namespace, o.Fields, true))))
         {
-            var matches = byName[(ns, cls)].Select(t => (Type: t, Read: FieldsOf(t, cls, wanted))).ToList();
+            var matches = byName[(ns, cls[(cls.LastIndexOf('.') + 1)..])].Select(t => (Type: t, Read: FieldsOf(t, cls, wanted))).ToList();
             // Classes inside other classes can share a name, so the one with the right fields counts.
             var fitting = matches.Where(m => m.Read.Problems.Count == 0).ToList();
             if (fitting.Count == 1) { found.Add((cls, ns, fitting[0].Type.ByvalType, fitting[0].Read.Fields)); continue; }
