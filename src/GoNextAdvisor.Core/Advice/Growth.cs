@@ -66,7 +66,11 @@ public sealed class RunPace
 /// <param name="Average">What it gives on average over the rest of the run.</param>
 /// <param name="Rough">The amount depends on something that we had to assume.</param>
 /// <param name="Partly">The item does more than this number says.</param>
-public sealed record ItemWorth(Gain Now, Gain Average, string Reason, bool Rough, bool Partly);
+public sealed record ItemWorth(Gain Now, Gain Average, string Reason, bool Rough, bool Partly)
+{
+    /// <summary>The stats that it raises, for a build that is made for one of them.</summary>
+    public IReadOnlyList<string> Stats { get; init; } = [];
+}
 
 /// <summary>
 /// Items whose text has numbers, but no fixed bonus to a stat: they grow with time or kills, or work on a share of the hits.
@@ -93,7 +97,7 @@ public static class Growth
             Gain At(double size) => stats.Aggregate(new Gain(), (g, s) => g + model.Of(s.Stat, size * s.PerPoint * (s.Stat == "maxhp" ? Math.Min(1, model.MaxHealth / LaterHealth) : 1)));
             var average = pace.Average(bonusAt);
             var plain = string.Join(" and ", stats.Select(s => Amount(s.Stat, average * s.PerPoint)));
-            return new(At(bonusAt(pace.Now)), At(average), $"{rule}: about {plain} on average over the rest of a normal run.", rough, false);
+            return new(At(bonusAt(pace.Now)), At(average), $"{rule}: about {plain} on average over the rest of a normal run.", rough, false) { Stats = [.. stats.Select(s => s.Stat)] };
         }
         ItemWorth Fixed(string reason, Gain gain, bool rough = false, bool partly = false) => new(gain, gain, reason, rough, partly);
         ItemWorth ShareOfDamage(string reason, double share) => Fixed(reason, new Gain(Math.Log(1 + share), 0, 0), rough: true);
@@ -138,24 +142,24 @@ public static class Growth
                 return Fixed("Takes 10 damage off a hit every 8 seconds.", model.Of("regen", 0.5), rough: true);
 
             case "Tax Return":
-                return Fixed("Each level needs 5% less XP, which is like +5.3% XP gain.", model.Of("xp", 1 / 0.95 - 1));
+                return Fixed("Each level needs 5% less XP, which is like +5.3% XP gain.", model.Of("xp", 1 / 0.95 - 1)) with { Stats = ["xp"] };
             case "BOGO Soul":
-                return Fixed("6% of kills drop a second crystal, which is like +6% XP gain.", model.Of("xp", 0.06));
+                return Fixed("6% of kills drop a second crystal, which is like +6% XP gain.", model.Of("xp", 0.06)) with { Stats = ["xp"] };
             case "Refund Receipt":
-                return Fixed("7% of purchases are free, which is like +7.5% gold.", model.Of("gold", 1 / 0.93 - 1));
+                return Fixed("7% of purchases are free, which is like +7.5% gold.", model.Of("gold", 1 / 0.93 - 1)) with { Stats = ["gold"] };
             case "Mood Ring":
                 var mood = OnAverage(0.5);
                 return Fixed($"+50% to a random stat, a new one every 10 s: on average {Advisor.EffectOf(mood)}.", mood, rough: true);
             case "Plot Armor":
                 var armor = Math.Max(0, model.Now("armor"));
                 var blocked = 2 * armor / (2 * armor + DamageModel.ArmorHalf);
-                return Fixed($"Doubles your armor and gives +{200 * blocked:0}% damage with the armor you have.", model.Of("armor", armor) + model.Of("damage", 2 * blocked));
+                return Fixed($"Doubles your armor and gives +{200 * blocked:0}% damage with the armor you have.", model.Of("armor", armor) + model.Of("damage", 2 * blocked)) with { Stats = ["armor", "damage"] };
             case "Guardian Angel":
-                return Fixed("Your luck counts 1.5 times, also what you gain later.", model.Of("luck", 0.5 * Math.Max(0.5, model.Now("luck"))), rough: true);
+                return Fixed("Your luck counts 1.5 times, also what you gain later.", model.Of("luck", 0.5 * Math.Max(0.5, model.Now("luck"))), rough: true) with { Stats = ["luck"] };
             case "Resting Bitch Face":
-                return Fixed($"+{0.15 * model.MaxHealth:0} thorns, from your max HP.", model.Of("thorns", 0.15 * model.MaxHealth));
+                return Fixed($"+{0.15 * model.MaxHealth:0} thorns, from your max HP.", model.Of("thorns", 0.15 * model.MaxHealth)) with { Stats = ["thorns"] };
             case "Reaper's Punch Card":
-                return Fixed("Every 10th hit is a crit.", model.Of("critchance", 0.1 * Math.Max(0, 1 - model.CritChance)));
+                return Fixed("Every 10th hit is a crit.", model.Of("critchance", 0.1 * Math.Max(0, 1 - model.CritChance))) with { Stats = ["critchance"] };
             case "Skill Issue":
                 return Fixed("Enemies die at 30% HP, so they need 30% less damage.", new Gain(-Math.Log(1 - 0.3), 0, 0));
             case "Hyperdrive":

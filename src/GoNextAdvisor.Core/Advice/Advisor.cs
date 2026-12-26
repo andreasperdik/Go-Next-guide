@@ -15,8 +15,19 @@ public sealed record RankedPick(string Name, string Description, int Tier, doubl
     public bool TooExpensive { get; init; }
     /// <summary>True if its score rests on little: no numbers, or an effect that the texts only hint at.</summary>
     public bool Guess { get; init; }
-    /// <summary>The share of strong runs that held it, from 0 to 1. Only used between equals.</summary>
-    public double HeldShare { get; init; }
+    /// <summary>How it stands to the build that the player chose.</summary>
+    public BuildRole InBuild { get; init; }
+}
+
+/// <summary>How a choice stands to the build that the player chose before the run.</summary>
+public enum BuildRole
+{
+    /// <summary>No build is chosen.</summary>
+    None,
+    Part,
+    /// <summary>Not a part, but it gives the build's weapons, items or stats something they use.</summary>
+    Feeds,
+    Outside,
 }
 
 /// <param name="Headline">What to do, in one line. It always names one choice.</param>
@@ -48,7 +59,7 @@ public sealed partial class Advisor(Knowledge knowledge, SynergyEngine engine)
     public bool Creative { get; set; } = true;
     /// <summary>How long the player's own finished runs took, in minutes. Empty if there are no logs.</summary>
     public IReadOnlyList<double> RunMinutes { get; set; } = [];
-    /// <summary>The whole build this run is heading for. Picks that belong to it count a little more, so advice doesn't change direction every level.</summary>
+    /// <summary>The build that the player chose before the run, or null. Every pick serves it.</summary>
     public WrittenBuild? Target { get; set; }
 
     /// <summary>

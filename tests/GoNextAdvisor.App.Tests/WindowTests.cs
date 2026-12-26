@@ -208,7 +208,7 @@ public sealed class WindowTests : IDisposable
         model.Show(new MonitorState("Live", Run(Cards(), "Brittle")));
         Draw(window, "5-pick");
         static OfferedCard Item(int position, string name, int price) => new(name, Known.Items[name].Description, Known.Items[name].Tier, CardKind.Item, new Dictionary<string, double>()) { Position = position, Price = price };
-        model.Show(new MonitorState("Live", Run(new Offer([Item(1, "Rusty Spoon", 300), Item(2, "Brittle", 450), Item(3, "Gluttony", 900)], 0, 0) { Kind = ChoiceKind.Merchant }, "Brittle")));
+        model.Show(new MonitorState("Live", Run(new Offer([Item(1, "Rusty Spoon", 300), Item(2, "Brittle", 450), Item(3, "Gluttony", 3000)], 0, 0) { Kind = ChoiceKind.Merchant }, "Brittle")));
         Assert.StartsWith("Buy ", model.PickHeadline);
         Draw(window, "5-shop");
         model.Show(new MonitorState("Live", Run(Cards(), "Brittle")));

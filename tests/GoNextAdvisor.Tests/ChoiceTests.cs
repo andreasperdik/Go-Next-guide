@@ -184,7 +184,7 @@ public class ChoiceTests
     }
 
     [Fact]
-    public void Equals_are_decided_by_what_strong_runs_held_and_then_by_price()
+    public void Equals_are_decided_by_price()
     {
         var same = _advisor.Advise(Shop(ChoiceKind.Merchant, Item("Rusty Spoon", 1, 300), Item("Rusty Spoon", 2, 200)), Run(100_000));
         Assert.Equal("Buy 2: Rusty Spoon", same.Headline);
@@ -273,5 +273,95 @@ public class ChoiceTests
             Assert.Null(new RunLogs(folder + ".missing").ReadIfChanged());
         }
         finally { Directory.Delete(folder, true); }
+    }
+
+    private Advisor Following(string build) => new(Known, new SynergyEngine(Known)) { Target = Known.CharacterBuilds.First(b => b.Name == build) };
+
+    [Fact]
+    public void How_many_strong_runs_held_something_is_never_a_reason()
+    {
+        foreach (var advisor in Known.CharacterBuilds.Select(b => Following(b.Name)).Prepend(_advisor))
+            foreach (var item in Known.Items.Keys)
+                Assert.DoesNotContain(advisor.Advise(Shop(ChoiceKind.Vault, Item(item, 1, 0)), Run()).Picks[0].Reasons, r => r.Contains("strong run") || r.Contains("op players"));
+    }
+
+    [Fact]
+    public void A_missing_part_of_the_chosen_build_comes_first()
+    {
+        var vault = Shop(ChoiceKind.Vault, Item("Stockholm Syndrome", 1, 0), Item("Hot Skull", 2, 0), Item("Wanderer's Boots", 3, 0));
+        Assert.StartsWith("Take 3", _advisor.Advise(vault, Verdicta(5, 100, 0)).Headline);
+        var advice = Following("Supreme Court").Advise(vault, Verdicta(5, 100, 0));
+        Assert.Equal("Take 2: Hot Skull", advice.Headline);
+        Assert.Equal(BuildRole.Part, advice.Picks[0].InBuild);
+        Assert.Contains("Supreme Court, the build you chose", advice.Picks[0].Reasons[0]);
+        Assert.False(advice.IsGuess);
+    }
+
+    [Fact]
+    public void The_same_choices_give_another_pick_with_another_build()
+    {
+        var builds = Known.CharacterBuilds.Where(b => b.Items.Count > 1).Take(26).ToList();
+        var compared = 0;
+        foreach (var (one, two) in builds.Zip(builds.Skip(1)))
+        {
+            if (one.Items.Except(two.Items.Concat(two.Rare)).FirstOrDefault() is not { } first || two.Items.Except(one.Items.Concat(one.Rare)).FirstOrDefault() is not { } second) continue;
+            // A part that needs another part first does nothing yet, so it doesn't have to win.
+            if (new[] { first, second }.Any(n => Known.Items[n].Needs.Count > 0)) continue;
+            var vault = Shop(ChoiceKind.Vault, Item(first, 1, 0), Item(second, 2, 0));
+            Assert.Contains(first, Following(one.Name).Advise(vault, Run()).Headline);
+            Assert.Contains(second, Following(two.Name).Advise(vault, Run()).Headline);
+            compared++;
+        }
+        Assert.True(compared >= 10);
+    }
+
+    [Fact]
+    public void A_pick_outside_the_chosen_build_says_so()
+    {
+        var advisor = Following("Supreme Court");
+        var shop = Shop(ChoiceKind.Merchant, Item("Loaf of Bread", 1, 100), Item("Personal Space", 2, 100));
+        var advice = advisor.Advise(shop, Run());
+        Assert.StartsWith("Buy 1", advice.Headline);
+        Assert.Contains("Supreme Court", advice.Confidence);
+        Assert.Equal(BuildRole.Outside, advice.Picks[0].InBuild);
+        Assert.DoesNotContain("Supreme Court", _advisor.Advise(shop, Run()).Confidence);
+        Assert.Equal("Buy nothing", advisor.Advise(Shop(ChoiceKind.Merchant, Item("Personal Space", 1, 100)), Run()).Headline);
+        // Skill Issue would take the kills that this build lives from.
+        Assert.Contains("avoids it", advisor.Advise(Shop(ChoiceKind.Vault, Item("Skill Issue", 1, 0)), Run()).Picks[0].Reasons[0]);
+    }
+
+    [Fact]
+    public void Low_health_still_comes_before_the_build()
+    {
+        var vault = Shop(ChoiceKind.Vault, Item("Energy Drink", 1, 0), Item("Loaf of Bread", 2, 0));
+        var advisor = Following("Supreme Court");
+        Assert.StartsWith("Take 1", advisor.Advise(vault, Verdicta(3, 40, 0)).Headline);
+        Assert.StartsWith("Take 2", advisor.Advise(vault, Verdicta(3, 40, 0) with { Health = 8, MaxHealth = 90 }).Headline);
+    }
+
+    [Fact]
+    public void A_nearly_affordable_part_is_worth_saving_for()
+    {
+        var shop = Shop(ChoiceKind.Merchant, Item("Rusty Spoon", 1, 100), Item("Corsair", 2, 280));
+        var advisor = Following("Supreme Court");
+        Assert.Equal("Save up for 2: Corsair", advisor.Advise(shop, Run(200)).Headline);
+        Assert.StartsWith("Buy 1", advisor.Advise(shop, Run(120)).Headline);
+        Assert.StartsWith("Buy 2", advisor.Advise(shop, Run(300)).Headline);
+    }
+
+    [Fact]
+    public void Blessings_and_the_anvil_serve_the_chosen_build()
+    {
+        var altar = Altar("+12% Damage\n+9% Range", "+9% Armor\n+11% Evasion");
+        var advice = Following("Supreme Court").Advise(altar, Verdicta(5, 100, 0));
+        Assert.StartsWith("Take 1", advice.Headline);
+        Assert.Contains(advice.Picks[0].Reasons, r => r.Contains("wants damage"));
+
+        OfferedCard Held(string name, int position) => new(name, "Level 5", 0, CardKind.HeldWeapon, new Dictionary<string, double>()) { Position = position };
+        var run = AdviceTests.Run([], null, Shotgun with { Damage = 120 }, new HeldWeapon(2, "JudgmentArrow", "Judgment Arrow", 5, 50, 0, 0.05, 0, 1, 0) { Damage = 100 });
+        var anvil = new Offer([Held("Shotgun", 1), Held("Judgment Arrow", 2)], 0, 0) { Kind = ChoiceKind.Anvil };
+        Assert.StartsWith("Forge 1", _advisor.Advise(anvil, run).Headline);
+        // The build has Sword of Damocles, which is the other version of the same weapon.
+        Assert.StartsWith("Forge 2", Following("Supreme Court").Advise(anvil, run).Headline);
     }
 }
