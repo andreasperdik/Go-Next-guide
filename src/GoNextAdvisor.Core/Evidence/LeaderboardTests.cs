@@ -20,7 +20,8 @@ public sealed record LeaderboardDamage(string Kind, string Name, double Damage);
 public sealed record PairEffect(string From, string To, bool Linked, int With, int Without, double Ratio, double P, double ShareWith = 0);
 
 /// <summary>Do runs with more of something get more kills, for the same character and run length?</summary>
-public sealed record KillEffect(string What, int Runs, double PerStep, double P);
+/// <param name="Low">With <paramref name="High"/>, the range that holds the real value in about 95% of such tests.</param>
+public sealed record KillEffect(string What, int Runs, double PerStep, double P, double Low, double High);
 
 /// <summary>
 /// Tests synergies on the runs of top players. Runs are compared within one character and at the same run length and
@@ -122,23 +123,42 @@ public sealed class LeaderboardTests(Knowledge knowledge, IReadOnlyList<Leaderbo
 
     private static double Middle(IReadOnlyList<double> values) { var sorted = values.Order().ToList(); return (sorted[(sorted.Count - 1) / 2] + sorted[sorted.Count / 2]) / 2; }
 
-    /// <summary>Kills against the number of linked pairs in the build, and against how much of our written build was held.</summary>
+    /// <summary>Kills against the number of linked pairs in the build, and against how much of one of our written builds was held.</summary>
     public IReadOnlyList<KillEffect> Builds(IReadOnlyList<BuildPlan> plans)
     {
-        var rows = _runs.Where(r => knowledge.Characters.ContainsKey(r.Character)).Select(r => (Run: r, Held: Held(r))).Where(r => r.Held.Count > 1).ToList();
-        var kills = rows.Select(r => Math.Log(r.Run.Kills)).ToArray();
-        var controls = rows.Select(r => Circumstances(r.Run)).ToList();
-        var characters = rows.Select(r => r.Run.Character).ToList();
-        var results = new List<KillEffect>();
-        void Add(string what, Func<(LeaderboardRun Run, HashSet<Thing> Held), double> value)
+        var rows = BuildRows(null);
+        var results = new List<KillEffect?> { Kills("each doubling of the linked pairs in the build", rows, r => Math.Log2(1 + r.Held.Sum(a => r.Held.Count(b => a != b && _engine.Links(a, b).Count > 0)))) };
+        // A run counts for the build it is closest to, because nobody plays two builds at once.
+        foreach (var source in plans.Where(p => p.Character is not null).GroupBy(p => p.Source ?? "no source given"))
         {
-            if (Compare(kills, rows.Select(value).ToArray(), controls, characters) is { } r) results.Add(new(what, rows.Count, Math.Exp(r.Slope), r.P));
+            var own = source.ToLookup(p => p.Character!, Parts);
+            var covered = rows.Where(r => own.Contains(r.Run.Character)).ToList();
+            results.Add(Kills($"each part of the closest written build ({source.Key}, {source.Count()} builds)", covered, r => own[r.Run.Character].Max(p => r.Held.Count(h => p.Contains(h.Name)))));
         }
-        Add("each doubling of the linked pairs in the build", r => Math.Log2(1 + r.Held.Sum(a => r.Held.Count(b => a != b && _engine.Links(a, b).Count > 0))));
-        var own = plans.Where(p => p.Character is not null).GroupBy(p => p.Character!)
-            .ToDictionary(g => g.Key, g => g.SelectMany(p => (p.Items ?? []).Concat(p.Weapons ?? [])).ToHashSet());
-        Add("each part of our written build for that character", r => own.TryGetValue(r.Run.Character, out var parts) ? r.Held.Count(h => parts.Contains(h.Name)) : 0);
-        return results;
+        return results.OfType<KillEffect>().ToList();
+    }
+
+    /// <summary>The same for each build alone, where the character has enough runs. Also how many runs held at least three quarters of it.</summary>
+    public IReadOnlyList<(BuildPlan Plan, int Runs, int MostOfIt, int Best, KillEffect? Effect)> EachBuild(IReadOnlyList<BuildPlan> plans) =>
+        plans.Where(p => p.Character is not null).Select(plan =>
+        {
+            var parts = Parts(plan);
+            var rows = BuildRows(plan.Character);
+            var held = rows.Select(r => r.Held.Count(h => parts.Contains(h.Name))).ToList();
+            var effect = rows.Count < 30 ? null : Kills($"each part of {plan.Name}", rows, r => r.Held.Count(h => parts.Contains(h.Name)));
+            return (plan, rows.Count, held.Count(h => h >= 0.75 * parts.Count), held.DefaultIfEmpty(0).Max(), effect);
+        }).ToList();
+
+    private static HashSet<string> Parts(BuildPlan plan) => [.. plan.Items ?? [], .. plan.Weapons ?? []];
+
+    private List<(LeaderboardRun Run, HashSet<Thing> Held)> BuildRows(string? character) =>
+        _runs.Where(r => character is null ? knowledge.Characters.ContainsKey(r.Character) : r.Character == character).Select(r => (Run: r, Held: Held(r))).Where(r => r.Held.Count > 1).ToList();
+
+    private KillEffect? Kills(string what, List<(LeaderboardRun Run, HashSet<Thing> Held)> rows, Func<(LeaderboardRun Run, HashSet<Thing> Held), double> value)
+    {
+        if (rows.Count == 0) return null;
+        var result = Compare(rows.Select(r => Math.Log(r.Run.Kills)).ToArray(), rows.Select(value).ToArray(), rows.Select(r => Circumstances(r.Run)).ToList(), rows.Select(r => r.Run.Character).ToList());
+        return result is not { } r ? null : new(what, rows.Count, Math.Exp(r.Slope), r.P, Math.Exp(r.Slope - 1.96 * r.Error), Math.Exp(r.Slope + 1.96 * r.Error));
     }
 
     /// <summary>Kills with and without one weapon or item, for the same character, run length and size of build.</summary>
@@ -172,7 +192,7 @@ public sealed class LeaderboardTests(Knowledge knowledge, IReadOnlyList<Leaderbo
     /// The slope of y on x inside groups and next to the controls, with a permutation test on what the controls leave over
     /// (Freedman and Lane). Null if x hardly varies inside the groups.
     /// </summary>
-    internal static (double Slope, double P)? Compare(double[] y, double[] x, IReadOnlyList<double[]> controls, IReadOnlyList<string> groups)
+    internal static (double Slope, double P, double Error)? Compare(double[] y, double[] x, IReadOnlyList<double[]> controls, IReadOnlyList<string> groups)
     {
         var n = y.Length;
         var members = groups.Select((g, i) => (g, i)).GroupBy(p => p.g).Select(g => g.Select(p => p.i).ToArray()).ToList();
@@ -219,7 +239,9 @@ public sealed class LeaderboardTests(Knowledge knowledge, IReadOnlyList<Leaderbo
             if (Math.Abs(Dot(xLeft, shuffled)) * correction >= seen) asBig++;
             done++;
         }
-        return (Dot(xLeft, yLeft) / size, (asBig + 1.0) / (done + 1));
+        var slope = Dot(xLeft, yLeft) / size;
+        var error = Math.Sqrt(Math.Max(0, Dot(yLeft, yLeft) - slope * slope * size) / free / size);
+        return (slope, (asBig + 1.0) / (done + 1), error);
 
         static double[] Centred(double[] v) { var mean = v.Average(); return v.Select(e => e - mean).ToArray(); }
         static double Dot(double[] a, double[] b) { var sum = 0.0; for (var i = 0; i < a.Length; i++) sum += a[i] * b[i]; return sum; }

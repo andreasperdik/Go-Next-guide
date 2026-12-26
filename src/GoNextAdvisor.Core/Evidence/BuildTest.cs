@@ -4,7 +4,8 @@ using GoNextAdvisor.Core.Advice;
 namespace GoNextAdvisor.Core.Evidence;
 
 /// <summary>A whole build to judge. Names are those in items.json and weapons.json.</summary>
-public sealed record BuildPlan(string Name, string? Character, List<string>? Weapons, List<string>? Items);
+/// <param name="Source">Where the build comes from. One made from the leaderboard can't be tested on the same runs.</param>
+public sealed record BuildPlan(string Name, string? Character, List<string>? Weapons, List<string>? Items, string? Source = null);
 
 public enum BuildVerdict
 {

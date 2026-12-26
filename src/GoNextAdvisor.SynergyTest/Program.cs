@@ -87,8 +87,13 @@ IReadOnlyList<Finding> Leaderboard(IReadOnlyList<LeaderboardRun> runs)
         if (group.Count > 0) report.AppendLine($"{group.Count} pairs that the effects map {(linked ? "links" : "does not link")}: {100.0 * group.Count(p => p.Ratio > 1) / group.Count:0}% deal a bigger share together, {100.0 * group.Count(p => p.P < 0.05) / group.Count:0}% with p below 0.05");
     }
     foreach (var f in found.Concat(tests.Needs())) report.AppendLine($"[{f.Outcome}, {f.Strength}] {f.Test}\n    {f.Note}");
-    report.AppendLine("Kills (more than 1x is better). Our builds were made from this leaderboard, so only a later week can test them:");
-    foreach (var b in tests.Builds(EvidenceFile.LoadBuilds())) report.AppendLine($"- {b.PerStep:0.###}x for {b.What}, {b.Runs} runs, p = {b.P:0.###}");
+    report.AppendLine("Kills (more than 1x is better). Builds made from the top players of this week can only be tested on other runs:");
+    foreach (var b in tests.Builds(EvidenceFile.LoadBuilds())) report.AppendLine(FormattableString.Invariant($"- {b.PerStep:0.###}x for {b.What}, {b.Runs} runs, 95% range {b.Low:0.###} to {b.High:0.###}, p = {b.P:0.###}"));
+    var builds = tests.EachBuild(EvidenceFile.LoadBuilds()).Where(b => b.Plan.Source == "Own idea").ToList();
+    var measured = builds.Where(b => b.Effect is not null).OrderByDescending(b => b.Effect!.PerStep).ToList();
+    var clear = LeaderboardTests.Clear(measured.Select(b => new PairEffect(b.Plan.Character!, b.Plan.Name, true, b.Runs, 0, b.Effect!.PerStep, b.Effect.P)));
+    report.AppendLine($"Builds written from the game's texts: {builds.Count}. {builds.Count(b => b.MostOfIt >= SynergyTests.MinimumRuns)} were held to three quarters by at least {SynergyTests.MinimumRuns} runs, {measured.Count} have enough runs to compare part by part, and {clear.Count} of those are clear of chance:");
+    foreach (var b in measured) report.AppendLine(FormattableString.Invariant($"- {b.Plan.Name} ({b.Plan.Character}): {b.Effect!.PerStep:0.###}x per part, 95% range {b.Effect.Low:0.##} to {b.Effect.High:0.##}, p = {b.Effect.P:0.###}{(clear.Any(c => c.To == b.Plan.Name && c.From == b.Plan.Character) ? ", CLEAR" : "")}. Closest of {b.Runs} runs had {b.Best} parts, {b.MostOfIt} had three quarters."));
     var parts = tests.Parts();
     report.AppendLine($"Weapons and items that go with more or fewer kills: {LeaderboardTests.Clear(parts).Count} of {parts.Count} are clear of chance");
     foreach (var p in LeaderboardTests.Clear(parts).OrderByDescending(p => p.Ratio)) report.AppendLine($"- {p.From}: {p.Ratio:0.##}x ({p.With} runs with it)");

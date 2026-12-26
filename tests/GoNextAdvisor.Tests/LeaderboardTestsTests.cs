@@ -73,4 +73,25 @@ public class LeaderboardTestsTests
         var fine = Enumerable.Range(0, 4).Select(i => i < 2 ? Run(i, "Zeus", 50, "Ice Cube Tray", "Goblin Glue") : Run(i, "Zeus", 40, "Ice Cube Tray")).ToList();
         Assert.Equal(Outcome.Against, Assert.Single(new LeaderboardTests(Known, fine).Needs()).Outcome);
     }
+
+    [Fact]
+    public void A_run_counts_for_the_build_it_is_closest_to()
+    {
+        // Half of the runs hold all of one build. The other build shares nothing with them, and must not add to it.
+        BuildPlan[] plans = [new("One", "Zeus", [], ["Hot Take", "Ignition", "Smite"], "Own idea"), new("Two", "Zeus", [], ["Rage", "Bait"], "Own idea")];
+        var runs = Enumerable.Range(0, 60).Select(i => (i % 2 == 0 ? Run(i, "Zeus", 5, "Hot Take", "Ignition", "Smite") : Run(i, "Zeus", 5, "Rage", "Rusty Spoon", "Curse")) with { Kills = (i % 2 == 0 ? 4000 : 1000) + i, Minutes = 20 + i % 7 }).ToList();
+        var each = new LeaderboardTests(Known, runs).EachBuild(plans);
+        Assert.Equal([(60, 30, 3), (60, 0, 1)], each.Select(e => (e.Runs, e.MostOfIt, e.Best)));
+    }
+
+    [Fact]
+    public void The_range_holds_the_real_effect()
+    {
+        var random = new Random(9);
+        var x = Enumerable.Range(0, 300).Select(_ => (double)random.Next(6)).ToArray();
+        var y = x.Select(v => 0.1 * v + random.NextDouble()).ToArray();
+        var (slope, p, error) = LeaderboardTests.Compare(y, x, x.Select(_ => new[] { random.NextDouble() }).ToList(), x.Select(_ => "Zeus").ToList())!.Value;
+        Assert.InRange(0.1, slope - 3 * error, slope + 3 * error);
+        Assert.True(p < 0.001 && error < 0.03);
+    }
 }
