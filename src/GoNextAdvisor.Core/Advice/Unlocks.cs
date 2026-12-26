@@ -125,10 +125,13 @@ public sealed class UnlockAdvisor(Knowledge knowledge)
             var (name, text) = knowledge.Unlocks.Astronomy[bit];
             // It helps every build in the same way: more cards.
             var cards = name == "Planetary Alignment";
-            tips.Add(new UnlockTip(UnlockKind.Astronomy, name, text, cards ? 0.3 : 0, cards ? ["Five levels give 7 cards instead of 5, whatever the build."] : [], "Buy it once in the Astronomy tab, which opens after you clear all 3 chapters."));
+            tips.Add(new UnlockTip(UnlockKind.Astronomy, name, text, cards ? 0.3 : 0, cards ? ["Five levels give 7 cards instead of 5, whatever the build."] : [], "Buy it once in the Astronomy tab, which opens once you clear chapter 1. The game's text says all 3 chapters, but its code checks only the first."));
         }
         return tips.OrderByDescending(t => t.Score).ThenBy(t => t.Name, StringComparer.Ordinal).ToList();
     }
+
+    /// <summary>The same score as in <see cref="Rank"/>, also for something the player already has.</summary>
+    public (double Score, IReadOnlyList<string> Why) Worth(Thing part, Collection mine, IReadOnlyDictionary<string, WrittenBuild>? chosen) => ValueOf(part, Weights(mine), chosen);
 
     /// <summary>Every character that can be played counts the same. The builds the player chose count more, in <see cref="ValueOf"/>.</summary>
     private Dictionary<string, double> Weights(Collection mine)

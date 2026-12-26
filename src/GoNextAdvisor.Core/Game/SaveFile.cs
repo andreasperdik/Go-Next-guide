@@ -3,6 +3,30 @@ using System.Text.Json;
 
 namespace GoNextAdvisor.Core.Game;
 
+/// <summary>One map's branch of the upgrade tree. The place of an entry in the list decides its price and what must be bought before it.</summary>
+/// <param name="Entries">They start with "i|", "w|" or "p|".</param>
+public sealed record TreeBranch(string Map, IReadOnlyList<string> Entries);
+
+/// <summary>What the player has bought in the Singularity, by the game's own order.</summary>
+public sealed record SingularityLevels(IReadOnlyList<int> Stars, IReadOnlyList<int> Arms, IReadOnlyList<int> Modules, IReadOnlyList<int> Once, IReadOnlyList<int> Items,
+    IReadOnlyList<string> ItemNames, int Chest, int Gold, IReadOnlyList<int> Buildings, int Spent)
+{
+    /// <summary>Reads "v=1;star=0,0;…". Null for another version, because its prices could differ. Without text nothing has been bought yet.</summary>
+    public static SingularityLevels? Parse(string text)
+    {
+        var parts = text.Split(';', StringSplitOptions.RemoveEmptyEntries).Select(p => p.Split('=', 2)).Where(p => p.Length == 2).ToDictionary(p => p[0], p => p[1]);
+        if (text != "" && parts.GetValueOrDefault("v") != "1") return null;
+        List<int> Levels(string key, int count)
+        {
+            var list = (parts.GetValueOrDefault(key) ?? "").Split(',').Select(n => int.TryParse(n, CultureInfo.InvariantCulture, out var level) ? Math.Max(0, level) : 0).Take(count).ToList();
+            return [.. list, .. Enumerable.Repeat(0, count - list.Count)];
+        }
+        var names = (parts.GetValueOrDefault("inm") ?? "").Split(',').Select(Uri.UnescapeDataString).Take(10).ToList();
+        return new(Levels("star", 8), Levels("arm", 3), Levels("mod", 10), Levels("one", 7), Levels("ist", 10), [.. names, .. Enumerable.Repeat("", 10 - names.Count)],
+            Levels("chest", 1)[0], Levels("gold", 1)[0], Levels("bld", 8), Levels("dm", 1)[0]);
+    }
+}
+
 /// <summary>What the game's progress file says about the player. Only unlocks and run settings are kept, nothing about the account.</summary>
 /// <param name="Tree">Map by entry of the upgrade tree. Entries start with "i|", "w|" or "p|".</param>
 public sealed record SaveData(IReadOnlySet<string> Weapons, IReadOnlySet<string> Items, IReadOnlySet<string> Variants, IReadOnlySet<string> Maps, IReadOnlySet<string> Superbosses,
@@ -13,6 +37,15 @@ public sealed record SaveData(IReadOnlySet<string> Weapons, IReadOnlySet<string>
     public IReadOnlySet<string> VariantsOn { get; init; } = new HashSet<string>();
     /// <summary>The Astronomy modifiers that are switched on, in the same bits as <see cref="Astronomy"/>.</summary>
     public int AstronomyOn { get; init; }
+
+    /// <summary>The branches of the upgrade tree, in order.</summary>
+    public IReadOnlyList<TreeBranch> Branches { get; init; } = [];
+    /// <summary>Level-up passives that the player has bought in the upgrade tree.</summary>
+    public IReadOnlySet<string> Passives { get; init; } = new HashSet<string>();
+    /// <summary>How much the player has of each resource, by the game's number for it.</summary>
+    public IReadOnlyList<int> Bank { get; init; } = [];
+    /// <summary>Null if the game keeps it in a form we don't know.</summary>
+    public SingularityLevels? Singularity { get; init; }
 
     /// <summary>A counter such as "props", from "unlocks.stat.props".</summary>
     public double Stat(string name) => Number(Flags.GetValueOrDefault("unlocks.stat." + name));
@@ -37,18 +70,24 @@ public sealed record SaveData(IReadOnlySet<string> Weapons, IReadOnlySet<string>
                 entries.Where(e => e.Key.StartsWith("unlocks.", StringComparison.Ordinal)).ToDictionary(e => e.Key, e => e.Value))
             {
                 VariantsOn = Names("weapon.variants.active"), AstronomyOn = (int)Number(entries.GetValueOrDefault("astronomy.active")),
+                Branches = BranchesOf(entries.GetValueOrDefault("tree.layout.v1") ?? ""), Passives = Names("passives.unlocked"),
+                Bank = (entries.GetValueOrDefault("bank.resources") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(n => (int)Number(n)).ToList(),
+                Singularity = SingularityLevels.Parse(entries.GetValueOrDefault("singularity.v1") ?? ""),
             };
         }
-        catch (Exception e) when (e is JsonException or KeyNotFoundException or InvalidOperationException or FormatException) { return null; }
+        catch (Exception e) when (e is JsonException or KeyNotFoundException or InvalidOperationException or FormatException or ArgumentException) { return null; }
     }
 
     private static double Number(string? text) => double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? number : 0;
 
+    private static List<TreeBranch> BranchesOf(string text) =>
+        text.Split('\n').Select(l => l.Trim('\r').Split('\t')).Where(l => l.Length > 1).Select(l => new TreeBranch(l[0], l[1..].Where(e => e.Length > 2).ToList())).ToList();
+
     private static Dictionary<string, string> TreeOf(string text)
     {
         var tree = new Dictionary<string, string>();
-        foreach (var line in text.Split('\n').Select(l => l.Trim('\r').Split('\t')).Where(l => l.Length > 1))
-            foreach (var entry in line.Skip(1)) tree[entry] = line[0];
+        foreach (var branch in BranchesOf(text))
+            foreach (var entry in branch.Entries) tree[entry] = branch.Map;
         return tree;
     }
 }
