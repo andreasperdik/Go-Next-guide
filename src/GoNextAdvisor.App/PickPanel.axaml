@@ -39,7 +39,10 @@
                 <StackPanel Spacing="4">
                   <Border Classes="badge" IsVisible="{Binding Best}"><TextBlock Text="{Binding Badge}" Foreground="#17110F" FontWeight="Bold"/></Border>
                   <WrapPanel>
-                  <v:IconSlot Of="{Binding Name}" IsWeapon="{Binding IsWeapon}" Frame="{Binding Colour}" Size="68" Margin="0,0,12,0"/>
+                  <ItemsControl ItemsSource="{Binding Icons}" Margin="0,0,7,0">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="5"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate><DataTemplate x:DataType="v:PickIcon"><v:IconSlot Of="{Binding Name}" IsWeapon="{Binding IsWeapon}" Frame="{Binding Frame}" Size="68" Margin="0,0,5,0"/></DataTemplate></ItemsControl.ItemTemplate>
+                  </ItemsControl>
                   <TextBlock Classes="big" FontSize="24" LineHeight="24" VerticalAlignment="Center" Foreground="{Binding Colour}"><Run Text="{Binding Place, Mode=OneTime}"/><Run Text=". "/><Run Text="{Binding Name, Mode=OneTime}"/></TextBlock>
                   </WrapPanel>
                   <TextBlock Text="{Binding Price}" IsVisible="{Binding HasPrice}" Classes="num" FontWeight="SemiBold"/>

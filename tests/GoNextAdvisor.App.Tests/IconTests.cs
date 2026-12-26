@@ -25,6 +25,22 @@ public sealed class IconTests
     }
 
     [Fact]
+    public void Armor_and_passives_have_pictures_in_the_installed_game()
+    {
+        if (Environment.GetEnvironmentVariable("GONEXT_FOLDER") is not { Length: > 0 } folder) return;
+        var keys = GameIcons.Read(folder).Select(i => i.Key).ToHashSet();
+        Assert.All(new[] { "Waist Rope", "Bent Copper Ring", "Peasant Cap", "Torn Breeches" }, n => Assert.Contains((IconKind.Item, GameIcons.Normalize(n)), keys));
+        Assert.Contains((IconKind.Passive, "crushingblow"), keys);
+    }
+
+    [Theory]
+    [InlineData("+12% Damage, +9% Attack Speed", "Damage", "Attack Speed")]
+    [InlineData("+15% Lifesteal", "Lifesteal")]
+    [InlineData("Double It and Give It to the Next", "Double It and Give It to the Next")]
+    [InlineData("9mm", "9mm")]
+    public void A_blessing_shows_an_icon_for_each_bonus(string card, params string[] names) => Assert.Equal(names, GameIcons.NamesOn(card));
+
+    [Fact]
     public void The_game_is_found_in_any_steam_library()
     {
         var folder = Directory.CreateTempSubdirectory().FullName;

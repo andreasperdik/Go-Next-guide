@@ -209,6 +209,11 @@ public sealed class WindowTests : IDisposable
         Assert.StartsWith("Buy ", model.PickHeadline);
         Draw(window, "5-shop");
         model.Show(new MonitorState("Live", Run(Cards(), "Brittle")));
+        static OfferedCard Named(string name, CardKind kind, int position) => new(name, "", 0, kind, new Dictionary<string, double>()) { Position = position };
+        model.Show(new MonitorState("Live", Run(new Offer([Named("Waist Rope", CardKind.Armor, 1), Named("HP Regen", CardKind.Stat, 2), Named("Crushing Blow", CardKind.Passive, 3)], 1, 1))));
+        Draw(window, "5-pick-armor");
+        model.Show(new MonitorState("Live", Run(new Offer([Named("+12% Damage, +9% Attack Speed", CardKind.Stat, 1), Named("+9% Range, +10% Dash Distance", CardKind.Stat, 2), Named("+10% Gold Gain", CardKind.Stat, 3)], 0, 0) { Kind = ChoiceKind.Altar })));
+        Draw(window, "5-pick-altar");
         (window.Width, window.Height) = (560, 780);
         Draw(window, "6-narrow");
         model.Show(new MonitorState("Unknown game version, so no live data. The library may be out of date.", null, null, true));

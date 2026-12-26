@@ -79,7 +79,7 @@ public sealed class IconSlot : Border
         BorderBrush = Frame is { } frame ? frame : thing is { Kind: ThingKind.Item } item ? Brush(Tiers.Colours[item.Tier]) : Neutral;
         var icon = thing switch
         {
-            null => GameIcons.Find(IconKind.Stat, name),
+            null => GameIcons.FindCard(name),
             { Kind: ThingKind.Item } => GameIcons.Find(IconKind.Item, name),
             _ => GameIcons.Find(IconKind.Weapon, name) ?? (Originals.Value.TryGetValue(thing.Name, out var original) ? GameIcons.Find(IconKind.Weapon, original) : null),
         };

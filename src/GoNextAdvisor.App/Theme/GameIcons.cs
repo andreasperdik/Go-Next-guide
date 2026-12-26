@@ -12,8 +12,8 @@ using Microsoft.Win32;
 
 namespace GoNextAdvisor.App;
 
-/// <summary>Stat is also for Astronomy modifiers. Their names don't clash.</summary>
-public enum IconKind { Item, Weapon, Stat }
+/// <summary>Stat is also for Astronomy modifiers. Their names don't clash. Item is also for armor, and Passive for a weapon's passive cards.</summary>
+public enum IconKind { Item, Weapon, Stat, Passive }
 
 /// <param name="Rgba">4 bytes per pixel, straight alpha, top row first.</param>
 internal sealed record IconPixels(int Width, int Height, byte[] Rgba);
@@ -50,6 +50,16 @@ public static class GameIcons
     {
         var key = Normalize(name);
         return _icons.GetValueOrDefault((kind, kind == IconKind.Stat ? FileOf(name) : key));
+    }
+
+    /// <summary>The picture for a card that is no item or weapon of the library: a stat, armor or a passive.</summary>
+    public static Bitmap? FindCard(string name) => Find(IconKind.Stat, name) ?? PixelIcons.For(name) ?? Find(IconKind.Item, name) ?? Find(IconKind.Passive, name);
+
+    /// <summary>What to show for a card. A blessing or pact has no name, only bonuses such as "+12% Damage, +9% Range", and gives one per bonus.</summary>
+    public static IReadOnlyList<string> NamesOn(string card)
+    {
+        var bonuses = Regex.Matches(card, @"[+\-\u2212\u00d7]\s*\d[\d.,]*\s*%?\s*(?<stat>\p{L}[\p{L} ]*)");
+        return card.Length > 0 && !char.IsLetterOrDigit(card[0]) && bonuses.Count > 0 ? bonuses.Select(m => m.Groups["stat"].Value.Trim()).Distinct().ToList() : [card];
     }
 
     internal static string FileOf(string stat) => StatFiles.GetValueOrDefault(Normalize(stat), Normalize(stat));
@@ -98,6 +108,7 @@ public static class GameIcons
     {
         var bundles = Path.Combine(gameFolder, "Go Next_Data", "StreamingAssets", "aa", "StandaloneWindows64");
         return ReadBundle(bundles, "items_assets_all_*.bundle", _ => IconKind.Item)
+            .Concat(ReadBundle(bundles, "passives_assets_all_*.bundle", _ => IconKind.Passive))
             .Concat(ReadBundle(bundles, "astronomy_assets_all_*.bundle", _ => IconKind.Stat))
             .Concat(ReadBundle(bundles, "recapicons_assets_all_*.bundle", _ => IconKind.Stat))
             .Concat(ReadBundle(bundles, "defaultlocalgroup_assets_all_*.bundle", path => path.Contains("/reward/") ? IconKind.Stat : path == "" ? IconKind.Weapon : null));
