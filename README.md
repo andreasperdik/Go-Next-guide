@@ -12,7 +12,7 @@ It only reads. The app opens the game with the rights to read and to query (`PRO
 - **Build:** character, stats, weapons with levels, items with amounts. What changed last is highlighted.
 - **Synergies:** what works together, what works against you, and what is one item or weapon away.
 - **Builds:** the written build closest to your run with what is missing, and entire builds the app invents: character, 4 weapons, items, stat cards in order, how the parts feed each other, and the weak point. Each has a label, such as Likely or Wild idea.
-- **Characters:** passive, active, start weapon and entire builds for all 26 characters.
+- **Characters:** passive, active, start weapon, what top players of the week hold, and entire builds for all 26 characters.
 - **Library:** all items and weapons, with search. With no run loaded, tick items to plan a build.
 
 ## Build
@@ -37,6 +37,7 @@ Set `GONEXT_FOLDER` to the game's folder to also test against the installed game
 | Effects map | `Core/Data/effects.txt` | What each item and weapon gives, needs, uses and works against. **Edit this file to correct the advice.** Its marks are explained at the top. |
 | Characters | `Core/Data/characters.txt`, `characters.json` | The same marks for each passive and active, and the game's texts and numbers. |
 | Written advice | `Core/Data/character-synergies.json`, `character-builds.json` | Pairs and entire builds with reasons, written from the game's texts. A written pair replaces a computed link. |
+| Top players | `Core/Data/leaderboard-builds.json` | What strong solo runs held at their end, from the public leaderboard, without player names. Read it again with `python tools/leaderboard_builds.py <folder>`. Weapon picks and invented builds lean on it. See [docs/leaderboard-builds.md](docs/leaderboard-builds.md). |
 | Evidence | `Core/Data/evidence.json` | What the game's code or finished runs say about a pair. See [SYNERGY-TESTS.md](SYNERGY-TESTS.md). |
 | Combo finder | `Core/Advice/SynergyEngine.cs` | Links effects into synergies and finds conflicts and unmet needs. |
 | Build planner | `Core/Advice/BuildPlanner.cs` | Invents entire builds, also around what you hold. |

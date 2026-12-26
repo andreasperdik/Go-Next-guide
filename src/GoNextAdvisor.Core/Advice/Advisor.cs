@@ -32,7 +32,7 @@ public sealed partial class Advisor(Knowledge knowledge, SynergyEngine engine)
     public IReadOnlyList<Thing> BuildOf(Snapshot run)
     {
         var things = run.Items.Select(i => knowledge.Items.GetValueOrDefault(i.Name)).OfType<Thing>()
-            .Concat(run.Weapons.Select(w => knowledge.Weapons.GetValueOrDefault(w.Type)).OfType<Thing>()).ToList();
+            .Concat(run.Weapons.Select(w => knowledge.HeldWeapon(w.Name, w.Type)).OfType<Thing>()).ToList();
         if (run.Character is { } name && knowledge.Characters.GetValueOrDefault(name) is { } character)
             things.AddRange([knowledge.Abilities[character.PassiveKey], knowledge.Abilities[character.ActiveKey]]);
         var player = new Thing { Key = "@stats", Name = "your current stats", Kind = ThingKind.Player };
@@ -150,11 +150,20 @@ public sealed partial class Advisor(Knowledge knowledge, SynergyEngine engine)
         var weapon = knowledge.Weapons.Values.FirstOrDefault(w => w.Name.Equals(card.Name, StringComparison.OrdinalIgnoreCase));
         var fit = weapon is null ? null : engine.FitFor(weapon, build);
         var reasons = new List<string> { run.Weapons.Count < 4 ? "A new weapon for a free slot." : "A new weapon, but your slots look full." };
-        var inTarget = weapon is not null && Target is not null && Target.Weapons.Contains(weapon.Name);
+        // Top runs count only when there are enough of them for this character.
+        var top = run.Character is { } name && weapon is not null ? knowledge.Top?.Characters.GetValueOrDefault(name) : null;
+        var enough = top is { EnoughRuns: true };
+        var share = enough ? knowledge.Top!.WeaponShare(run.Character!, weapon!.Name) : 0;
+        var holders = enough ? top!.Weapons.FirstOrDefault(w => w.Name == weapon!.Name)?.Runs ?? 0 : 0;
+        var unpopular = enough && share < 0.03;
+        // The written builds are guesses, so a weapon that top runs leave out gets nothing for being in one.
+        var inTarget = weapon is not null && !unpopular && Target is not null && Target.Weapons.Contains(weapon.Name);
+        if (holders > 0) reasons.Add($"{holders} of {top!.Runs} top {run.Character} runs held it.");
+        else if (unpopular) reasons.Add($"It isn't among the {top!.Weapons.Count} weapons that the {top.Runs} top {run.Character} runs held most.");
         if (inTarget) reasons.Add($"It is part of {Target!.Name}, the build you are closest to.");
         if (fit is not null) reasons.AddRange(fit.Links.Take(2).Select(l => l.Explanation));
         return new(card.Name, card.Description, card.Tier,
-            (run.Weapons.Count < 4 ? 0.6 * Math.Log((count + 1.0) / count) : 0.02) + (Creative ? 0.04 : 0.02) * (fit?.Value ?? 0) + (inTarget ? 0.05 : 0), reasons.Take(3).ToList(), basis);
+            (run.Weapons.Count < 4 ? (unpopular ? 0.3 : 0.6) * Math.Log((count + 1.0) / count) + 0.15 * share : 0.02) + (Creative ? 0.04 : 0.02) * (fit?.Value ?? 0) + (inTarget ? 0.05 : 0), reasons.Take(3).ToList(), basis);
     }
 
     /// <summary>

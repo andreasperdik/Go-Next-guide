@@ -305,6 +305,26 @@
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
               </StackPanel>
+              <StackPanel IsVisible="{Binding HasTop}">
+                <TextBlock Classes="h2" Text="What top players hold"/>
+                <Border Classes="card" DataContext="{Binding Top}">
+                  <StackPanel Spacing="8">
+                    <TextBlock Text="{Binding Source}" Classes="quiet"/>
+                    <Grid ColumnDefinitions="90,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6">
+                      <TextBlock Text="Weapons" Classes="quiet" Margin="0,4,0,0"/>
+                      <ItemsControl Grid.Column="1" ItemsSource="{Binding Weapons}" ItemTemplate="{StaticResource Part}" ItemsPanel="{StaticResource Wrap}"/>
+                      <TextBlock Grid.Row="1" Text="Most copies" Classes="quiet" Margin="0,4,0,0"/>
+                      <ItemsControl Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Items}" ItemTemplate="{StaticResource Part}" ItemsPanel="{StaticResource Wrap}"/>
+                      <TextBlock Grid.Row="2" Text="Damage" Classes="quiet"/>
+                      <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Damage}"/>
+                      <TextBlock Grid.Row="3" Text="Best run" Classes="quiet"/>
+                      <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Best}"/>
+                    </Grid>
+                    <TextBlock Text="{Binding Compared}" IsVisible="{Binding HasCompared}" Foreground="{StaticResource Accent}"/>
+                    <TextBlock Classes="quiet small" Text="This is what they held at the end of a long run. It doesn't show the order of the picks, and it can't separate a good build from a good player."/>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
               <StackPanel>
                 <TextBlock Classes="h2" Text="Entire builds"/>
                 <ItemsControl ItemsSource="{Binding Builds}" ItemTemplate="{StaticResource Build}"/>

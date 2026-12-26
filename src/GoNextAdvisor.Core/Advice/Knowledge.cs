@@ -19,6 +19,8 @@ public sealed class Thing
     public required string Key { get; init; }
     public required string Name { get; init; }
     public required ThingKind Kind { get; init; }
+    /// <summary>The key of the original, if this weapon is a variant that replaces it.</summary>
+    public string? VariantOf { get; init; }
     /// <summary>Whose passive or active this is.</summary>
     public string? Character { get; init; }
     public int Tier { get; init; }
@@ -37,6 +39,8 @@ public sealed class Thing
     public int? MaxUseful { get; internal set; }
 
     public bool Wants(string tag) => Needs.ContainsKey(tag) || Uses.Contains(tag) || Spreads.Contains(tag) || MaybeUses.Contains(tag);
+    /// <summary>The same thing, or a weapon and its variant. A player can only have one of the two.</summary>
+    public bool SameSlotAs(Thing other) => this == other || (Kind == ThingKind.Weapon && other.Kind == ThingKind.Weapon && (VariantOf ?? Key) == (other.VariantOf ?? other.Key));
     /// <summary>True if only our reading of the text says that it uses this effect.</summary>
     public bool OnlyMaybeUses(string tag) => MaybeUses.Contains(tag) && !Uses.Contains(tag) && !Needs.ContainsKey(tag) && !Spreads.Contains(tag);
     /// <summary>The name in evidence.json: abilities go by their key, such as "Verdicta passive".</summary>
@@ -47,7 +51,7 @@ public sealed class Thing
 public sealed record FeaturedBuild(string Name, IReadOnlyList<string> Items, string Idea, string Check);
 
 internal sealed record ItemText(string Name, int Tier, string Description);
-internal sealed record WeaponText(string Type, string Name, string Description);
+internal sealed record WeaponText(string Type, string Name, string Description, string? VariantOf = null);
 
 public sealed record Ability(string Name, string Text);
 
@@ -82,6 +86,7 @@ internal sealed record CharacterNotes(IReadOnlyList<WrittenPlan> Plans, IReadOnl
 [JsonSerializable(typeof(List<Evidence>))]
 [JsonSerializable(typeof(CharacterNotes))]
 [JsonSerializable(typeof(List<WrittenBuild>))]
+[JsonSerializable(typeof(Leaderboard))]
 internal sealed partial class DataJson : JsonSerializerContext;
 
 /// <summary>The effects map: every item and weapon, what it gives, needs and works against.</summary>
@@ -103,6 +108,8 @@ public sealed class Knowledge
     public Dictionary<string, Thing> Abilities { get; } = [];
     public IReadOnlyDictionary<string, Character> Characters { get; private init; } = new Dictionary<string, Character>();
     public IReadOnlyList<Evidence> Evidence { get; private init; } = [];
+    /// <summary>What the top players of one week held, or null.</summary>
+    public Leaderboard? Top { get; private init; }
     public IReadOnlyList<WrittenBuild> CharacterBuilds { get; private init; } = [];
     public IReadOnlyList<WrittenPair> Pairs { get; private init; } = [];
     public IReadOnlyDictionary<string, WrittenPlan> Plans { get; private init; } = new Dictionary<string, WrittenPlan>();
@@ -117,14 +124,15 @@ public sealed class Knowledge
             JsonSerializer.Deserialize(Resource("characters.json"), DataJson.Default.ListCharacter)!, Resource("characters.txt"),
             JsonSerializer.Deserialize(Resource("evidence.json"), DataJson.Default.ListEvidence)!,
             JsonSerializer.Deserialize(Resource("character-synergies.json"), DataJson.Default.CharacterNotes)!,
-            JsonSerializer.Deserialize(Resource("character-builds.json"), DataJson.Default.ListWrittenBuild)!);
+            JsonSerializer.Deserialize(Resource("character-builds.json"), DataJson.Default.ListWrittenBuild)!,
+            JsonSerializer.Deserialize(Resource("leaderboard-builds.json"), DataJson.Default.Leaderboard)!);
     }
 
     internal static Knowledge Parse(string effects, IEnumerable<ItemText> items, IEnumerable<WeaponText> weapons, IReadOnlyList<FeaturedBuild> builds,
-        IReadOnlyList<Character>? characters = null, string characterEffects = "", IReadOnlyList<Evidence>? evidence = null, CharacterNotes? notes = null, IReadOnlyList<WrittenBuild>? characterBuilds = null)
+        IReadOnlyList<Character>? characters = null, string characterEffects = "", IReadOnlyList<Evidence>? evidence = null, CharacterNotes? notes = null, IReadOnlyList<WrittenBuild>? characterBuilds = null, Leaderboard? top = null)
     {
         var things = items.Select(i => new Thing { Key = i.Name, Name = i.Name, Kind = ThingKind.Item, Tier = i.Tier, Description = i.Description })
-            .Concat(weapons.Select(w => new Thing { Key = w.Type, Name = w.Name, Kind = ThingKind.Weapon, Description = w.Description }))
+            .Concat(weapons.Select(w => new Thing { Key = w.Type, Name = w.Name, Kind = ThingKind.Weapon, Description = w.Description, VariantOf = w.VariantOf }))
             .Concat((characters ?? []).SelectMany(c => new[] { AbilityOf(c, c.PassiveKey, "passive", c.Passive), AbilityOf(c, c.ActiveKey, "active", c.Active) })).ToList();
         var knowledge = new Knowledge
         {
@@ -132,6 +140,7 @@ public sealed class Knowledge
             All = things,
             Evidence = evidence ?? [],
             CharacterBuilds = characterBuilds ?? [],
+            Top = top,
             Pairs = notes?.Pairs ?? [],
             Plans = (notes?.Plans ?? []).ToDictionary(p => p.Character),
             Characters = (characters ?? []).ToDictionary(c => c.Name),
@@ -144,11 +153,15 @@ public sealed class Knowledge
             knowledge.Tags[tag] = new Tag(tag, $"{weapon.Name} hits", weapon.Name, weapon.Name);
             weapon.Gives[tag] = tag;
         }
+        foreach (var variant in knowledge.Weapons.Values.Where(w => w.VariantOf is not null)) variant.Gives[WeaponTag + variant.VariantOf] = WeaponTag + variant.VariantOf;
 
         knowledge.ParseFile("effects.txt", effects);
         knowledge.ParseFile("characters.txt", characterEffects);
         return knowledge;
     }
+
+    /// <summary>A held weapon by the name the game shows, because a variant has the type of its original.</summary>
+    public Thing? HeldWeapon(string name, string type) => Weapons.Values.FirstOrDefault(w => w.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) ?? Weapons.GetValueOrDefault(type);
 
     public Thing StartWeapon(string character) => Weapons[Characters[character].StartWeaponType];
 

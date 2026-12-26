@@ -278,3 +278,29 @@ Vinyl: ~group
 Katana: ~group ~size
 BloodCrescent: ~group ~size
 PhantomBlades: +summon ~hits ~projectiles ?hits
+
+# Variants. A player equips one instead of the original, so a build never holds both (game code). A variant also
+# counts as its original for abilities that name the original, which is our reading.
+Puffball: +poison ~size ~group ~crowd
+ZeusCloud: ~hits ~group ~size
+PokerHand: ~hits
+FutureShotgun: +debuff +hits ~hits
+AsteroidBelt: ~hits ~?group ?hits
+AdultDragon: +summon +burn ~group ~hits
+Fallout: +poison ~group ~projectiles
+ChainReaction: +kills ~group ~size
+D20: ~hits ~luck ~group
+PulseAura: +knockback ~group ~size ~crit ~projectiles
+Akimbo: ~hits +hits
+Lasso: ~group +launched ?knockback
+SwordOfDamocles: ~group ~projectiles ~bosses ~elites
+DivineClaw: +slow ~size ~group
+CircularSaw: +bleed ~hits ~group +hits
+HotPotato: ~group ~size ?hits
+GoblinJockey: +summon ~group
+Prospector: +gold ~hits +hits ~kills ~projectiles ?gethit
+BouncingComet: ~size ~group
+VoidTentacles: +kills ~hits ~group ~elites
+SuperCombo: ~hits ~group ~projectiles
+BowlingStrike: +launched +knockback ~group
+HungryMimic: +xp +gold ~kills ~crowd ~group

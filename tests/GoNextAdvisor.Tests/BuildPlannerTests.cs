@@ -101,4 +101,42 @@ public class BuildPlannerTests
         Assert.Equal(target.Weapons[1], picks[0].Name);
         Assert.Contains(picks[0].Reasons, r => r.Contains(target.Name));
     }
+
+    [Fact]
+    public void A_variant_replaces_its_original()
+    {
+        Assert.Equal(23, Known.Weapons.Values.Count(w => w.VariantOf is not null));
+        Assert.All(Known.Weapons.Values.Where(w => w.VariantOf is not null), w => Assert.True(Known.Weapons.ContainsKey(w.VariantOf!)));
+        for (var seed = 0; seed < 6; seed++)
+            foreach (var plan in Planner.Invent([], 3, true, new Random(seed)))
+                Assert.Equal(plan.Weapons.Count, plan.Weapons.Select(w => w.VariantOf ?? w.Key).Distinct().Count());
+
+        // The game keeps the original's type for a variant, so the name decides.
+        var build = Advisor.BuildOf(AdviceTests.Run([], null, new HeldWeapon(1, "Chainsaw", "Circular Saw", 5, 50, 10, 0.1, 1.5, 1, 0)));
+        Assert.Contains(Known.Weapons["CircularSaw"], build);
+        Assert.Single(Planner.ProgressOf([Known.Weapons["Chainsaw"]], build).Have);
+    }
+
+    [Fact]
+    public void Weapon_picks_use_what_top_runs_hold()
+    {
+        var run = AdviceTests.Run([], null, Weapon(1, "Drill")) with { Character = "Professor Mole" };
+        OfferedCard Card(string name) => new(name, "", 0, CardKind.Weapon, new Dictionary<string, double>());
+        var picks = Advisor.AdviseCards(new Offer([Card("Web Shot"), Card("Whip")], 0, 0), run).Picks;
+        Assert.Equal("Whip", picks[0].Name);
+        Assert.Contains(picks[0].Reasons, r => r.Contains("32 of 40"));
+    }
+
+    [Fact]
+    public void Leaderboard_names_exist()
+    {
+        var top = Known.Top!;
+        var weapons = Known.Weapons.Values.Select(w => w.Name).ToHashSet();
+        foreach (var holdings in top.Characters.Values.Append(top.Overall).Where(h => h.Runs > 0))
+        {
+            Assert.All(holdings.Weapons, w => Assert.Contains(w.Name, weapons));
+            Assert.All(holdings.MostCopied, i => Assert.Contains(i.Name, Known.Items.Keys));
+        }
+        Assert.All(top.Characters.Keys, c => Assert.Contains(c, Known.Characters.Keys));
+    }
 }

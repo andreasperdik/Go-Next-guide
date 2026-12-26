@@ -13,12 +13,9 @@ DATA = pathlib.Path(__file__).resolve().parent.parent / "src/GoNextAdvisor.Core/
 # The site writes two item names differently from the game's files.
 ITEM_NAMES = {"Buy Now  Pay Later": "Buy Now, Pay Later", "Day-One DLC  The Dash": "Day-One DLC: The Dash"}
 # A variant replaces its original. Pairs worked out from the texts, checked on the board: never held together.
-VARIANTS = {"Akimbo": "9mm", "Puffball": "Mushroom", "Hot Potato": "Firecracker", "Adult Dragon": "Dragon Egg",
-    "Sword of Damocles": "Judgment Arrow", "Zeus Cloud": "Zeus Lightning", "Poker Hand": "Playing Card",
-    "Asteroid Belt": "Solar System", "Prospector": "Drill", "Bouncing Comet": "Meteor", "Void Tentacles": "Void Rain",
-    "Pulse Aura": "Aura", "Future Shotgun": "Shotgun", "Circular Saw": "Chainsaw", "Lasso": "Whip", "D20": "Dice Roll",
-    "Goblin Jockey": "Goblin Catapult", "Hungry Mimic": "Mysterious Trap", "Chain Reaction": "Implosion",
-    "Fallout": "Radioactive Dust", "Super Combo": "Combo Counter"}
+WEAPONS = json.loads((DATA / "weapons.json").read_text(encoding="utf-8"))
+NAMES = {w["type"]: w["name"] for w in WEAPONS}
+VARIANTS = {w["name"]: NAMES[w["variantOf"]] for w in WEAPONS if w.get("variantOf")}
 
 
 def get(path):
@@ -40,8 +37,7 @@ def pairs(text):
 
 def main(out):
     catalog = get("/catalog.json")
-    game = {w["type"]: w["name"] for w in json.loads((DATA / "weapons.json").read_text(encoding="utf-8"))}
-    weapon = lambda k: game.get(k) or catalog["weapons"].get(k, {}).get("name", k)   # the site has no name for Phantom Blades
+    weapon = lambda k: NAMES.get(k) or catalog["weapons"].get(k, {}).get("name", k)   # the site has no name for Phantom Blades
     first = get(f"/v1/boards/{BOARD}/top?appId={APP}&count=100&offset=0")
     offsets = range(100, first["total"], 100)
     with concurrent.futures.ThreadPoolExecutor(3) as pool:

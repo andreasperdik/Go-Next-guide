@@ -29,10 +29,17 @@ public sealed record BuildRow(string Key, string Title, string Label, string Lab
     public bool HasCheck => Check != "";
 }
 
+/// <summary>What the top players of one week held with a character.</summary>
+public sealed record TopRow(string Source, IReadOnlyList<PartRow> Weapons, IReadOnlyList<PartRow> Items, string Damage, string Best, string Compared)
+{
+    public bool HasCompared => Compared != "";
+}
+
 /// <summary>One character: what they bring, and builds around it.</summary>
 public sealed record CharacterCard(string Name, string Idea, string Perks, string Weapon, string PassiveName, string PassiveText, string ActiveName, string ActiveText,
-    IReadOnlyList<SynergyRow> Own, IReadOnlyList<BuildRow> Builds)
+    IReadOnlyList<SynergyRow> Own, TopRow? Top, IReadOnlyList<BuildRow> Builds)
 {
+    public bool HasTop => Top is not null;
     public bool HasOwn => Own.Count > 0;
 }
 
@@ -290,10 +297,29 @@ public sealed class MainViewModel : INotifyPropertyChanged
         Shown = new CharacterCard(character.Name, _knowledge.Plans.GetValueOrDefault(character.Name)?.Idea ?? "", perks.Count > 0 ? Capital(string.Join(", ", perks)) : "No stat bonuses",
             _knowledge.StartWeapon(character.Name).Name, Knowledge.TitleCase(character.Passive.Name), character.Passive.Text, Knowledge.TitleCase(character.Active.Name), character.Active.Text,
             EffectLine.Group(_engine.LinksWithin(_knowledge.StartOf(character))).Select(l => new SynergyRow(Capital(l.Tag.Name), l.Text, l.EvidenceLabel != "" ? l.EvidenceLabel : l.Sure ? "Likely" : "Wild idea")).ToList(),
+            TopOf(character),
             [.. _knowledge.CharacterBuilds.Where(b => b.Character == character.Name).Select(WrittenRow), .. _characterIdeas.Select(InventedRow)]);
         Changed(nameof(Shown));
 
         static string? Percent(string name, double value) => Math.Abs(value) < 0.001 ? null : $"{(value > 0 ? "+" : "\u2212")}{Math.Abs(value) * 100:0}% {name}";
+    }
+
+    private TopRow? TopOf(Character character)
+    {
+        if (_knowledge.Top is not { } board || board.Characters.GetValueOrDefault(character.Name) is not { Runs: > 0 } top) return null;
+        PartRow Part(string name, string text, string help) => _knowledge.Items.GetValueOrDefault(name) is { } item
+            ? new(text, Colour(item.Tier), $"{help}\n\n{item.Description}", _build.Contains(item))
+            : new(text, Brushes.White, _knowledge.HeldWeapon(name, name)?.Description ?? "", _build.Any(b => b.Name == name));
+        var best = top.BestRuns?.FirstOrDefault();
+        var written = _knowledge.CharacterBuilds.FirstOrDefault(b => b.Character == character.Name);
+        var unused = written is null || !top.EnoughRuns ? [] : written.Weapons.Skip(1).Where(w => !top.Weapons.Any(t => t.Name == w)).ToList();
+        return new TopRow(
+            $"{top.Runs} strong {(top.Runs == 1 ? "run" : "runs")} ({board.StrongRun}), {board.Board}, read {board.Read}." + (top.EnoughRuns ? "" : " Too few to say much, so take these as examples."),
+            top.Weapons.Select(w => Part(w.Name, $"{w.Name} {w.Runs}/{w.Of}", "")).ToList(),
+            top.MostCopied.Select(i => Part(i.Name, i.Name, $"Held in {i.Runs} of {top.Runs} runs.")).ToList(),
+            string.Join(", ", top.DamageShare.Select(d => $"{d.Name} {d.Share * 100:0}%")),
+            best is null ? "" : $"{best.Kills:N0} kills in {best.Minutes} minutes with {string.Join(", ", best.Weapons.Select(w => $"{w.Key} (level {w.Value})"))}",
+            unused.Count == 0 ? "" : $"These runs rarely hold {string.Join(", ", unused)}, which the written build below uses. Trust the top players here.");
     }
 
     private void ShowIdeas()
@@ -339,7 +365,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     {
         var (label, help) = LabelOf(certainty);
         var progress = _planner.ProgressOf(parts, _build);
-        PartRow Part(Thing t) => new(t.Name, t.Kind == ThingKind.Weapon ? Brushes.White : Colour(t.Tier), why?.GetValueOrDefault(t.Name) is { } reason ? $"{reason}\n\n{t.Description}" : t.Description, _build.Contains(t));
+        PartRow Part(Thing t) => new(t.Name, t.Kind == ThingKind.Weapon ? Brushes.White : Colour(t.Tier), why?.GetValueOrDefault(t.Name) is { } reason ? $"{reason}\n\n{t.Description}" : t.Description, _build.Any(t.SameSlotAs));
         return new BuildRow(key, title, label, help, "", progress.Have.Count == 0 ? "" : $"You have {progress.Have.Count} of {parts.Count}. Missing: {(progress.Need.Count == 0 ? "nothing" : string.Join(", ", progress.Need.Select(t => t.Name)))}",
             parts.Where(p => p.Kind == ThingKind.Weapon).Select(Part).ToList(), parts.Where(p => p.Kind == ThingKind.Item).Select(Part).ToList(), rare.Select(Part).ToList(),
             string.Join(", then ", stats.Select(s => Stats.ByKey[s].Name.ToLowerInvariant())), [], "", "", "", "", "", [.. _knowledge.StartOf(character).Where(t => t.Kind == ThingKind.Character), .. parts]);

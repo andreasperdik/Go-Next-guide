@@ -233,5 +233,143 @@
   "type": "PhantomBlades",
   "name": "Phantom Blades",
   "description": "Ghostly swords float behind you, fly to monsters within 25 m, strike 3 times and come back. +1 sword per projectile."
+ },
+ {
+  "type": "Puffball",
+  "name": "Puffball",
+  "description": "Lobbed puffballs swell, then burst on their own into a toxic cloud. The more monsters around, the bigger the cloud.",
+  "variantOf": "Mushroom"
+ },
+ {
+  "type": "ZeusCloud",
+  "name": "Zeus Cloud",
+  "description": "A storm cloud gathers above a monster, then lightning strikes the ground in an area. +10% damage per enemy caught in the strike.",
+  "variantOf": "ZeusLightning"
+ },
+ {
+  "type": "PokerHand",
+  "name": "Poker Hand",
+  "description": "Every card thrown joins your last 5. The poker hand they form (pair, straight, flush... royal flush) multiplies the card's damage.",
+  "variantOf": "PlayingCard"
+ },
+ {
+  "type": "FutureShotgun",
+  "name": "Future Shotgun",
+  "description": "Fires a cone of laser bolts: half the damage, but each monster hit stacks +20% Weakness (up to 5), raising the damage of ALL your weapons on it.",
+  "variantOf": "Shotgun"
+ },
+ {
+  "type": "AsteroidBelt",
+  "name": "Asteroid Belt",
+  "description": "A dense ring of small asteroids circles you, chipping at every monster it crosses and smashing enemy projectiles that hit it.",
+  "variantOf": "SolarSystem"
+ },
+ {
+  "type": "AdultDragon",
+  "name": "Adult Dragon",
+  "description": "The egg hatches a single adult dragon that breathes a cone of fire on the nearest pack for 5 s, burning everything in it.",
+  "variantOf": "DragonEgg"
+ },
+ {
+  "type": "Fallout",
+  "name": "Fallout",
+  "description": "Radiation pulses out of you in rings every 1.5 s, poisoning every monster the ring crosses. No need to keep moving.",
+  "variantOf": "RadioactiveDust"
+ },
+ {
+  "type": "ChainReaction",
+  "name": "Chain Reaction",
+  "description": "Every monster killed by an implosion's shockwave implodes in turn, at half the damage each link (up to 4 links).",
+  "variantOf": "Implosion"
+ },
+ {
+  "type": "D20",
+  "name": "D20",
+  "description": "Rolls a 20-sided die: the roll scales the damage, a natural 20 blasts everything around, a 1 fizzles.",
+  "variantOf": "DiceRoll"
+ },
+ {
+  "type": "PulseAura",
+  "name": "Pulse Aura",
+  "description": "Every 1.1 s the aura releases a pulse that hits and pushes back every monster inside. A crit sets off a smaller pulse around the monster hit. 5 pulses that hit 5+ monsters charge a Nova: double damage, a wider blast and stunned elites.",
+  "variantOf": "Aura"
+ },
+ {
+  "type": "Akimbo",
+  "name": "Akimbo",
+  "description": "Two pistols fire twice as fast, each bullet at a different monster, for 40% less damage per bullet.",
+  "variantOf": "NineMM"
+ },
+ {
+  "type": "Lasso",
+  "name": "Lasso",
+  "description": "Lassoes a monster, swings it around you and hurls it into the horde: everyone it crashes into gets hurt.",
+  "variantOf": "Whip"
+ },
+ {
+  "type": "SwordOfDamocles",
+  "name": "Sword of Damocles",
+  "description": "Every arrow hit leaves a mark; at 3 marks a giant sword falls from the sky and deals 20% of the monster's max HP (8% on bosses).",
+  "variantOf": "JudgmentArrow"
+ },
+ {
+  "type": "DivineClaw",
+  "name": "Divine Claw",
+  "description": "A giant divine claw rakes the ground in a random direction, hurting and slowing every monster in its furrows.",
+  "variantOf": "OlympusFist"
+ },
+ {
+  "type": "CircularSaw",
+  "name": "Circular Saw",
+  "description": "Throws a saw disc that bounces between monsters (1 bounce to start) and stacks Bleed: each hit adds a second damage line that grows with every stack.",
+  "variantOf": "Chainsaw"
+ },
+ {
+  "type": "HotPotato",
+  "name": "Hot Potato",
+  "description": "A lit firecracker sticks to a monster and hops to the next one about 6 times a second, growing each hop. It blows after a random 2 to 8 hops: the longer the chain, the bigger the boom.",
+  "variantOf": "Firecracker"
+ },
+ {
+  "type": "GoblinJockey",
+  "name": "Goblin Jockey",
+  "description": "The goblin lands on a monster's back and rides it like a bull, charging and ramming everything in its way. When its mount dies, it jumps onto the next one.",
+  "variantOf": "GoblinCatapult"
+ },
+ {
+  "type": "Prospector",
+  "name": "Prospector",
+  "description": "Monsters get mined like rock: every drill kill pops out gold nuggets (about double the gold) and sometimes ore. 20% less damage.",
+  "variantOf": "Drill"
+ },
+ {
+  "type": "BouncingComet",
+  "name": "Bouncing Comet",
+  "description": "An icy comet crashes down, then bounces 3 times across the battlefield like a rubber ball, cratering everything at each landing.",
+  "variantOf": "Meteor"
+ },
+ {
+  "type": "VoidTentacles",
+  "name": "Void Tentacles",
+  "description": "A rift opens and tentacles burst out, slamming monsters into the ground and dragging the toughest ones into the void: 1% chance to execute them, otherwise they take a 3x slam. Fires every 1.5 s.",
+  "variantOf": "VoidRain"
+ },
+ {
+  "type": "SuperCombo",
+  "name": "Super Combo",
+  "description": "Fighting-game callouts as your combo grows. Every hit fills a super meter; when it's full, a giant beam tears through the horde.",
+  "variantOf": "ComboCounter"
+ },
+ {
+  "type": "BowlingStrike",
+  "name": "Bowling Strike",
+  "description": "Lifted monsters are crushed into a big ball that rolls through the horde, sending monsters flying like pins. STRIKE! and bonus damage at 10 or more.",
+  "variantOf": "GravityCannon"
+ },
+ {
+  "type": "HungryMimic",
+  "name": "Hungry Mimic",
+  "description": "Plants a mimic chest that chomps every monster that gets close. Each meal makes it bigger, and when it's full it burps out XP and gold.",
+  "variantOf": "MysteriousTrap"
  }
 ]

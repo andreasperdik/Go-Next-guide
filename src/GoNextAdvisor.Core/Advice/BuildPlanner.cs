@@ -37,7 +37,7 @@ public sealed class BuildPlanner(Knowledge knowledge, SynergyEngine engine)
 
     public Progress ProgressOf(IEnumerable<Thing> parts, IReadOnlyCollection<Thing> held)
     {
-        var split = parts.Distinct().ToLookup(held.Contains);
+        var split = parts.Distinct().ToLookup(p => held.Any(p.SameSlotAs));
         return new Progress(split[true].ToList(), split[false].ToList());
     }
 
@@ -147,7 +147,7 @@ public sealed class BuildPlanner(Knowledge knowledge, SynergyEngine engine)
         var used = engine.LinksWithin(parts).GroupBy(l => l.Tag.Id).ToDictionary(g => g.Key, g => g.Count());
         foreach (var candidate in candidates)
         {
-            if (parts.Contains(candidate)) continue;
+            if (parts.Any(candidate.SameSlotAs)) continue;
             var links = Links(candidate, parts, creative).ToList();
             if (needsLink && links.Count == 0) continue;
             if (!Allowed(candidate, parts) || engine.MissingNeeds(candidate, parts.Concat(stats)).Count > 0) continue;
@@ -156,6 +156,9 @@ public sealed class BuildPlanner(Knowledge knowledge, SynergyEngine engine)
             if (links.Any(l => l.From == candidate) && links.Any(l => l.To == candidate)) score += 0.3;
             // Something in the build may have been waiting for this.
             score += parts.Count(p => engine.MissingNeeds(p, parts.Concat(stats)).Count > 0 && engine.MissingNeeds(p, parts.Concat(stats).Append(candidate)).Count == 0);
+            // What strong runs hold is the only sign of what works in a long run, so it counts for weapons.
+            if (candidate.Kind == ThingKind.Weapon && knowledge.Top is { } top && parts.FirstOrDefault(p => p.Character is not null)?.Character is { } name)
+                score *= 0.7 + 2.5 * top.WeaponShare(name, candidate.Name);
             score *= Noise(random);
             if (score > bestScore) (best, bestScore) = (candidate, score);
         }

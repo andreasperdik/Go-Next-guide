@@ -97,7 +97,7 @@ public sealed class WindowTests : IDisposable
         model.TogglePlanned(Known.Items["Goblin Glue"]);
         Assert.Contains(model.OneAway, o => o.Title == "Brittle");
         model.Rarity = "Weapons";
-        Assert.Equal(47, model.Library.Count);
+        Assert.Equal(70, model.Library.Count);
         model.Rarity = "All rarities";
         model.Search = "slowed enemies take";
         Assert.Equal("Brittle", model.Library.Single().Name);
@@ -114,6 +114,16 @@ public sealed class WindowTests : IDisposable
         Assert.Equal(2, next.GoalIndex);
         Assert.False(next.Creative);
         Assert.Equal("Tested", next.Featured[0].Label);
+    }
+
+    [Fact]
+    public void Characters_show_what_top_players_hold()
+    {
+        var model = Model();
+        model.CharacterIndex = model.CharacterNames.ToList().IndexOf("Professor Mole");
+        Assert.StartsWith("Drill", model.Shown!.Top!.Weapons[0].Name);
+        model.CharacterIndex = model.CharacterNames.ToList().IndexOf("Zorp");
+        Assert.Null(model.Shown!.Top);
     }
 
     /// <summary>Draws every page. Set SCREENSHOTS to a folder to keep the pictures.</summary>
