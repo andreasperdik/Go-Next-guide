@@ -187,6 +187,23 @@ public class GameReaderTests
     }
 
     [Fact]
+    public void The_first_moments_of_a_map_are_not_read()
+    {
+        // In the live run of 2026-12-26, nearly every stat was too low in the first reading on the third map.
+        _game.StartRun();
+        var timer = _game.Show("GameTimer");
+        _game.Set(timer, "GameTimer", "Elapsed", 0.8f);
+        Assert.Equal(ReadState.NotReady, _game.Reader().Read().State);
+        // A choice stops the clock, so it can't wait for later.
+        _game.ShowCards(_game.Card("Shotgun", "Level 2", 0, "IsWeapon"));
+        Assert.NotNull(Run().Offer);
+        _game.Write(_game.Static("LevelUpUI", "IsShowing"), false);
+        Assert.Equal(ReadState.NotReady, _game.Reader().Read().State);
+        _game.Set(timer, "GameTimer", "Elapsed", 2.1f);
+        Assert.Equal(ReadState.Run, _game.Reader().Read().State);
+    }
+
+    [Fact]
     public void Damage_holds_what_items_add_during_a_run()
     {
         // The live run of 2026-12-26: 548.8% was stored and the game showed 829%, with 30 different items for Gluttony and a full Stockholm Syndrome.

@@ -15,6 +15,8 @@ public sealed class GameReader(IMemorySource source, ulong gameAssembly, GameLay
 {
     private const int BaseMaxLevel = 50;
     private const int MaxItems = 5000;
+    // For about the first second of a map the game is still giving the player's stats and items back.
+    private const double StatsReturn = 2;
 
     private readonly GameMemory _memory = new(source);
     private readonly Dictionary<string, ulong> _classes = [];
@@ -67,6 +69,11 @@ public sealed class GameReader(IMemorySource source, ulong gameAssembly, GameLay
         var health = Instance("PlayerHealth");
         if (level == 0 || gold == 0 || health == 0) throw new UnreadableException("the run is still loading");
 
+        var mapSeconds = MapSeconds();
+        var offer = LevelUp(Character()) ?? OtherChoice();
+        // The clock stands still while a choice is open, and the game shows none before everything is back.
+        if (mapSeconds < StatsReturn && offer is null) throw new UnreadableException("the map is still loading");
+
         var values = Stats.All.ToDictionary(s => s.Key, s => (double)_memory.Float(stats + Field("PlayerStats", s.Field)));
         if (values["luck"] > 0) values["luck"] *= Math.Max(0, PlayerFloat(stats, "luckMult")) * Hubble();
         var character = Character();
@@ -84,10 +91,10 @@ public sealed class GameReader(IMemorySource source, ulong gameAssembly, GameLay
             character,
             Int(level, "PlayerLevel", "level"), Int(gold, "PlayerGold", "Gold"),
             Int(health, "PlayerHealth", "currentHealth"), maxHealth,
-            values, Weapons(character), Items(), LevelUp(character) ?? OtherChoice(), NotSolo())
+            values, Weapons(character), Items(), offer, NotSolo())
         {
             Shown = StatSheet.Shown(values, damageTaken, live.DamageMultiplier(values["movespeed"], PlayerFloat(stats, "termsHalvings"), PlayerFloat(stats, "supremePhoenixRebirths"))),
-            MapSeconds = MapSeconds(),
+            MapSeconds = mapSeconds,
             BossSkulls = Goal("s_skullsUsed", "s_skullTotal"),
             StreetLamps = Goal("s_lampsUsed", "s_lampTotal"),
             BonusBosses = Extra<int>("WarboarBossSpawner", "s_bonusPerWave") is >= 0 and <= 100 and var bonus ? bonus : null,
