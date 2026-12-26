@@ -9,11 +9,11 @@ It only reads. The app opens the game with the rights to read and to query (`PRO
 ## Pages
 
 - **Pick panel:** appears while level-up cards are shown, and puts them in order with reasons.
-- **Build:** everything about your build on one page. One stat to raise, one item to look for, one weapon to level and one thing to fix, then the details: the written build closest to yours and what is missing from it, which held items do nothing, what works together, weapons with their share of the damage, items and all stats. It also reviews a planned build.
-- **Builds:** the written build closest to your run with what is missing, and entire builds the app invents: character, 3 or 4 weapons, items, stat cards in order, how the parts feed each other, and the weak point. Each has a label, such as Likely or Wild idea.
+- **Build:** everything about your build on one page. One stat to raise, one item to look for, one weapon to level and one thing to fix, then the details: what is missing from the build you chose, which held items do nothing, what works together, weapons with their share of the damage, items and all stats. It also reviews a planned build. Before a run it lists what to switch on and off in the game for that build: items, weapons, variants, weapons per run and Astronomy modifiers. You do that in the game, the app only reads.
+- **Builds:** choose one of three builds for your character before a run. The choice is saved, and every pick follows it: level-ups, altars, vaults, shops, chests and anvils. What other players hold is no reason for a pick. The app also invents builds, and you can choose those too. Each has a label, such as Likely or Wild idea.
 - **Characters:** passive, active, start weapon, what top players of the week hold, and entire builds for all 26 characters.
-- **Unlocks:** what to unlock next and why, and what you own but don't use. Builds use only what you have unlocked, unless you switch that off on the Builds page.
-- **Library:** all items and weapons as icons, with search and details beside them. With no run loaded, tick items to plan a build.
+- **Unlocks:** what to unlock next and why: first what your chosen builds still miss, then what other builds for your characters use. Builds use only what you have unlocked, unless you switch that off on the Builds page.
+- **Library:** all items and weapons as icons, with search and details beside them. With no run loaded, try items out to see what works together.
 
 ## Build
 
@@ -37,7 +37,7 @@ Set `GONEXT_FOLDER` to the game's folder to also test against the installed game
 | Effects map | `Core/Data/effects.txt` | What each item and weapon gives, needs, uses and works against. **Edit this file to correct the advice.** Its marks are explained at the top. |
 | Characters | `Core/Data/characters.txt`, `characters.json` | The same marks for each passive and active, and the game's texts and numbers. |
 | Written advice | `Core/Data/character-synergies.json`, `character-builds.json` | Pairs and entire builds with reasons, written from the game's texts. A written pair replaces a computed link. |
-| Top players | `Core/Data/leaderboard-builds.json` | What strong solo runs held at their end, from the public leaderboard, without player names. Read it again with `python tools/leaderboard_builds.py <folder>`. Weapon picks and invented builds lean on it. See [docs/leaderboard-builds.md](docs/leaderboard-builds.md). |
+| Top players | `Core/Data/leaderboard-builds.json` | What strong solo runs held at their end, from the public leaderboard, without player names. Read it again with `python tools/leaderboard_builds.py <folder>`. Only shown on the Characters page. No pick uses it. |
 | Unlocks | `Core/Game/SaveFile.cs`, `Core/Advice/Unlocks.cs`, `Core/Data/unlocks.json` | Reads the game's `progress.json` and keeps only unlocks, switched-off parts and runs per character. Never put a real progress file in this repository. |
 | Look | `App/App.axaml`, `App/Theme/` | The colors, fonts and blocks of Andreas's trainer. `IconSlot` shows an item, weapon, variant or stat by its name. |
 | Icons | `App/Theme/GameIcons.cs` | Reads the icons from the installed game at each start. They are the game maker's art, so **never commit them**. Without the game, names stand in. |

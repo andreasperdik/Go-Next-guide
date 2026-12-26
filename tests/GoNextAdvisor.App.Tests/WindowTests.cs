@@ -69,6 +69,7 @@ public sealed class WindowTests : IDisposable
     public void A_variant_is_neither_held_nor_missing_while_its_original_is_held()
     {
         var model = Model();
+        Choose(model, "Verdicta");
         model.Show(new MonitorState("Live", Run()));
         Assert.Contains("For a next run, equip Sword of Damocles in place of Judgment Arrow.", model.Overview.TargetProgress);
         Assert.StartsWith("You have 1 of 9 parts. Missing: Whip,", model.Overview.TargetProgress);
@@ -103,25 +104,75 @@ public sealed class WindowTests : IDisposable
     {
         var model = Model();
         Assert.NotEmpty(model.Ideas);
-        model.PlanBuild(model.Ideas[0]);
+        model.Choose(model.Ideas[0]);
         Assert.NotEmpty(model.Active);
-        // A plan is not something the player holds.
-        Assert.StartsWith("Your plan has", model.Ideas[0].Progress);
+        // A chosen build is not something the player holds.
+        Assert.Equal("", model.Ideas[0].Progress);
+        Assert.StartsWith("You start with", model.Overview.TargetProgress);
         Assert.DoesNotContain("You have", model.Overview.TargetProgress);
         Assert.DoesNotContain(model.Overview.LookFor, i => i.Held.StartsWith("You hold"));
         Assert.True(model.HasBuild);
         Assert.Equal(5, model.Overview.Raise.Count);
         Assert.All(model.Overview.Raise, r => Assert.Equal("", r.Now));
-        model.ClearPlan();
-        Assert.False(model.HasBuild);
-        Assert.Empty(model.Overview.Next);
+        var line = model.BuildLine;
+        // Trying a part out leaves the choice alone.
         model.TogglePlanned(Known.Items["Goblin Glue"]);
+        Assert.True(model.HasPlan);
         Assert.Contains(model.OneAway, o => o.Title == "Brittle");
         model.Rarity = "Weapons";
         Assert.Equal(70, model.Library.Count);
         model.Rarity = "All rarities";
         model.Search = "slowed enemies take";
         Assert.Equal("Brittle", model.Library.Single().Name);
+        model.ClearPlan();
+        Assert.Equal(line, model.BuildLine);
+    }
+
+    private static void Choose(MainViewModel model, string character)
+    {
+        model.CharacterIndex = model.CharacterNames.ToList().IndexOf(character);
+        model.Choose(model.Shown!.Written[0]);
+    }
+
+    [Fact]
+    public void The_chosen_build_is_kept_and_every_pick_follows_it()
+    {
+        var model = Model();
+        Assert.True(model.NoPlan);
+        model.Show(new MonitorState("Live", Run(Cards())));
+        Assert.True(model.NeedsChoice);
+        model.Show(new MonitorState("No run loaded"));
+        Choose(model, "Verdicta");
+        var name = model.Shown!.Written[0].Name;
+        Assert.True(model.Shown.Written[0].Chosen);
+
+        // After a restart, and also with an invented build for somebody else.
+        var next = Model();
+        Assert.Contains(name, next.BuildLine);
+        Assert.Equal("Verdicta", next.Shown!.Name);
+        next.Show(new MonitorState("Live", Run(Cards())));
+        Assert.False(next.NeedsChoice);
+        Assert.Equal(name, next.BuildLine);
+        next.Show(new MonitorState("No run loaded"));
+        next.CharacterIndex = 0;
+        var invented = next.Ideas[0];
+        next.Choose(invented);
+        Assert.Contains(invented.Name, Model().BuildLine);
+        next.Show(new MonitorState("Live", Run()));
+        Assert.Equal(name, next.BuildLine);
+    }
+
+    [Fact]
+    public void The_setup_lists_what_to_change_before_a_run()
+    {
+        var model = Model();
+        Choose(model, "Verdicta");
+        Assert.Contains("wasn't found", model.Setup.Text);
+        model.Show(SaveData.Parse(Save)!);
+        Assert.NotEmpty(model.Setup.Groups);
+        Assert.DoesNotContain("Damocles", string.Join(" ", model.Setup.Groups.SelectMany(g => g.Rows).Select(r => r.Name + r.Why)));
+        model.Show(new MonitorState("Live", Run()));
+        Assert.False(model.Setup.Any);
     }
 
     [Fact]
@@ -186,6 +237,9 @@ public sealed class WindowTests : IDisposable
         var window = new MainWindow { DataContext = model, Width = 1080, Height = 780 };
         window.Show();
         Draw(window, "0-no-run");
+        Choose(model, "Verdicta");
+        model.Tab = 1;
+        Draw(window, "2-choose");
         model.Show(new MonitorState("Live", Run()));
         foreach (var (tab, name) in new[] { "1-build", "3-builds", "4-library", "8-characters" }.Select((n, i) => (i, n)))
         {
@@ -201,6 +255,9 @@ public sealed class WindowTests : IDisposable
         }
         model.Tab = 0;
         (window.Width, window.Height) = (1080, 1900);
+        model.Show(new MonitorState("No run loaded"));
+        Draw(window, "2-setup");
+        model.Show(new MonitorState("Live", Run()));
         Draw(window, "1-build-whole");
         (window.Width, window.Height) = (700, 1900);
         Draw(window, "1-build-two-columns");

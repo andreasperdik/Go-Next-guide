@@ -11,13 +11,13 @@ public sealed record NextRow(string Label, string Name, string Why, IBrush Colou
     public IReadOnlyList<IconRow> Icons { get; init; } = [new(Name, IsWeapon)];
 }
 public sealed record ProblemRow(string Title, string Text, IReadOnlyList<IconRow> Icons);
-/// <summary>A part of the closest written build.</summary>
+/// <summary>A part of the build that the player chose.</summary>
 public sealed record TargetPart(string Name, bool IsWeapon, bool Missing, IBrush Colour, string Tip);
 public sealed record RaiseRow(string Place, string Name, string Now, string Worth, string Why)
 {
     public bool HasWhy => Why != "";
 }
-/// <param name="Held">For example "You hold 2" or "In your plan", or empty.</param>
+/// <param name="Held">For example "You hold 2" or "You try it out", or empty.</param>
 public sealed record LookForRow(string Place, string Name, IBrush Colour, string Why, string Held, string Description)
 {
     public bool HasHeld => Held != "";
@@ -32,17 +32,17 @@ public sealed record OverviewModel(IReadOnlyList<NextRow> Next, IReadOnlyList<Ra
     public bool HasLeave => Leave != "";
     public bool HasLookFor => LookFor.Count > 0;
     public bool HasProblems => Problems.Count > 0;
-    public string TargetTitle => $"Closest build: {TargetName}";
+    public string TargetTitle => $"Your build: {TargetName}";
     public bool HasTarget => TargetName != "";
 
-    /// <param name="live">False for a plan, whose stats are not known.</param>
-    /// <param name="targetSource">What the written build rests on.</param>
+    /// <param name="live">False before a run, when the stats are not known.</param>
+    /// <param name="targetSource">How to play it.</param>
     public static OverviewModel Of(BuildReview review, Snapshot run, bool live, string targetSource, Func<Thing, IBrush> colour, IBrush bad)
     {
         string Now(Stat s) => live ? $"now {s.Format(run.Shown.GetValueOrDefault(s.Key, run.Stats[s.Key]))}" : "";
         IBrush ColourOf(RankedPick pick) => colour(new Thing { Key = pick.Name, Name = pick.Name, Kind = ThingKind.Item, Tier = pick.Tier });
         TargetPart Part(Thing t, bool missing) => new(t.Name, t.Kind == ThingKind.Weapon, missing, missing ? colour(t) : Brushes.Gray,
-            string.Join("\n\n", new[] { missing ? $"{t.Name}, missing" : live ? $"{t.Name}, you have it" : $"{t.Name}, in your plan", review.Target?.Why?.GetValueOrDefault(t.Name), t.Description }.Where(x => !string.IsNullOrEmpty(x))));
+            string.Join("\n\n", new[] { missing ? $"{t.Name}, missing" : live ? $"{t.Name}, you have it" : $"{t.Name}, your first weapon", review.Target?.Why?.GetValueOrDefault(t.Name), t.Description }.Where(x => !string.IsNullOrEmpty(x))));
 
         // A weapon and its variant are two weapons, and which one a run has is chosen before it. So the other one can't come up now.
         string? InPlaceOf(Thing part) => part.Kind != ThingKind.Weapon || run.Weapons.Any(w => w.Name == part.Name) ? null
@@ -55,24 +55,24 @@ public sealed record OverviewModel(IReadOnlyList<NextRow> Next, IReadOnlyList<Ra
 
         var next = new List<NextRow>();
         if (review.Raise.FirstOrDefault() is { } stat) next.Add(new("Raise first", stat.Stat.Name, stat.Worth, Brushes.White));
-        // Belonging to a written build is the weakest reason, because those builds are not proven.
-        if (review.Items.FirstOrDefault() is { } item) next.Add(new("Look for", item.Name, item.Reasons.FirstOrDefault(r => !r.StartsWith("It is part of", StringComparison.Ordinal)) ?? item.Reasons[0], ColourOf(item)));
-        if (review.Weapon is { } weapon) next.Add(new(weapon.IsNew ? "Get a second weapon" : "Level first", weapon.Name, weapon.Why, Brushes.White, true));
+        if (review.Items.FirstOrDefault() is { } item) next.Add(new("Look for", item.Name, item.Reasons[0], ColourOf(item)));
+        if (review.Weapon is { } weapon) next.Add(new(weapon.IsNew ? run.Weapons.Count == 1 ? "Get a second weapon" : "Get this weapon" : "Level first", weapon.Name, weapon.Why, Brushes.White, true));
         if (problems.FirstOrDefault() is { } problem) next.Add(new("Fix", problem.Title, problem.Text, bad) { Icons = problem.Icons });
 
         return new OverviewModel(next,
             review.Raise.Select((r, i) => new RaiseRow($"{i + 1}", r.Stat.Name, Now(r.Stat), r.Worth, r.Why)).ToList(),
             review.LeaveStats.Count == 0 ? "" : $"Worth least to this build now: {string.Join(", ", review.LeaveStats.Select(InSentence))}.",
             review.Items.Select((p, i) => new LookForRow($"{i + 1}", p.Name, ColourOf(p), string.Join(" ", p.Reasons.Take(2)),
-                run.Items.FirstOrDefault(h => h.Name == p.Name)?.Count is { } count ? live ? $"You hold {count}" : "In your plan" : "", p.Description)).ToList(),
+                run.Items.FirstOrDefault(h => h.Name == p.Name)?.Count is { } count ? live ? $"You hold {count}" : "You try it out" : "", p.Description)).ToList(),
             problems, review.Target?.Name ?? "", review.Target is null ? "" : ProgressText(), targetSource,
             [.. review.Progress.Need.Where(t => InPlaceOf(t) is null).Select(t => Part(t, true)), .. review.Progress.Have.Select(t => Part(t, false))]);
 
         string ProgressText()
         {
+            if (!live) return $"You start with {string.Join(" and ", run.Weapons.Select(w => w.Name))}. Look for {string.Join(", ", review.Progress.Need.Select(t => t.Name))}.";
             var missing = review.Progress.Need.Where(t => InPlaceOf(t) is null).Select(t => t.Name).ToList();
             var swaps = review.Progress.Need.Where(t => InPlaceOf(t) is not null).Select(t => $" For a next run, equip {t.Name} in place of {InPlaceOf(t)}.");
-            return (review.Progress.Need.Count == 0 ? $"{(live ? "You have" : "Your plan has")} every part." : $"{(live ? "You have" : "Your plan has")} {review.Progress.Have.Count} of {review.TargetParts.Count} parts.")
+            return (review.Progress.Need.Count == 0 ? "You have every part." : $"You have {review.Progress.Have.Count} of {review.TargetParts.Count} parts.")
                 + (missing.Count == 0 ? "" : $" Missing: {string.Join(", ", missing)}.") + string.Concat(swaps);
         }
     }

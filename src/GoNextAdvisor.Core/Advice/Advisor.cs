@@ -61,6 +61,8 @@ public sealed partial class Advisor(Knowledge knowledge, SynergyEngine engine)
     public IReadOnlyList<double> RunMinutes { get; set; } = [];
     /// <summary>The build that the player chose before the run, or null. Every pick serves it.</summary>
     public WrittenBuild? Target { get; set; }
+    /// <summary>How many weapons this player's runs can hold.</summary>
+    public int WeaponSlots { get; set; } = SynergyEngine.WeaponSlots;
 
     /// <summary>
     /// The build as things with effects. High stats count as a source too: 30% crit chance from cards

@@ -4,12 +4,14 @@ using GoNextAdvisor.Core.Game;
 
 namespace GoNextAdvisor.Core.Advice;
 
-public sealed record Settings(Goal Goal = Goal.Balanced, bool Creative = true, bool KeepOnTop = false, bool OnlyUnlocked = true);
+/// <param name="Character">Whom the player chose a build for last.</param>
+public sealed record Settings(Goal Goal = Goal.Balanced, bool Creative = true, bool KeepOnTop = false, bool OnlyUnlocked = true, string? Character = null);
 
 [JsonSourceGenerationOptions(WriteIndented = true, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, UseStringEnumConverter = true)]
 [JsonSerializable(typeof(Settings))]
 [JsonSerializable(typeof(Dictionary<string, bool>))]
 [JsonSerializable(typeof(Catalog))]
+[JsonSerializable(typeof(Dictionary<string, WrittenBuild>))]
 internal sealed partial class UserJson : JsonSerializerContext;
 
 /// <summary>The advisor's own files: settings, which ideas worked, and the texts of each game build. Nothing leaves the PC.</summary>
@@ -17,6 +19,7 @@ public sealed class UserData
 {
     private readonly string _folder;
     private readonly Dictionary<string, bool> _worked;
+    private readonly Dictionary<string, WrittenBuild> _chosen;
 
     public Settings Settings { get; private set; }
 
@@ -25,6 +28,7 @@ public sealed class UserData
         _folder = folder ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GoNextAdvisor");
         Settings = Load("settings.json", UserJson.Default.Settings) ?? new Settings();
         _worked = Load("ideas.json", UserJson.Default.DictionaryStringBoolean) ?? [];
+        _chosen = Load("chosen-builds.json", UserJson.Default.DictionaryStringWrittenBuild) ?? [];
     }
 
     public Certainty? VerdictOn(string ideaKey) => _worked.TryGetValue(ideaKey, out var worked) ? worked ? Certainty.Tested : Certainty.Failed : null;
@@ -33,6 +37,16 @@ public sealed class UserData
     {
         _worked[ideaKey] = worked;
         Save("ideas.json", _worked, UserJson.Default.DictionaryStringBoolean);
+    }
+
+    /// <summary>The build that the player chose for each character, as it was written, so an invented one is kept too.</summary>
+    public IReadOnlyDictionary<string, WrittenBuild> Chosen => _chosen;
+
+    public void Choose(WrittenBuild build)
+    {
+        _chosen[build.Character] = build;
+        Save("chosen-builds.json", _chosen, UserJson.Default.DictionaryStringWrittenBuild);
+        Change(Settings with { Character = build.Character });
     }
 
     public void Change(Settings settings)

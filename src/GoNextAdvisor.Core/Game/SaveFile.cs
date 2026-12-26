@@ -10,6 +10,11 @@ public sealed record SaveData(IReadOnlySet<string> Weapons, IReadOnlySet<string>
     IReadOnlySet<string> WeaponsOff, IReadOnlySet<string> ItemsOff, int Astronomy, int WeaponSlots, IReadOnlyDictionary<string, string> Tree, IReadOnlyDictionary<string, int> RunsWith,
     IReadOnlyDictionary<string, string> Flags)
 {
+    /// <summary>Keys of the weapon variants that are equipped, so they replace their originals.</summary>
+    public IReadOnlySet<string> VariantsOn { get; init; } = new HashSet<string>();
+    /// <summary>The Astronomy modifiers that are switched on, in the same bits as <see cref="Astronomy"/>.</summary>
+    public int AstronomyOn { get; init; }
+
     /// <summary>A counter such as "props", from "unlocks.stat.props".</summary>
     public double Stat(string name) => Number(Flags.GetValueOrDefault("unlocks.stat." + name));
     public bool IsSet(string key) => Flags.GetValueOrDefault(key) is { } value && value is not ("" or "0");
@@ -30,7 +35,10 @@ public sealed record SaveData(IReadOnlySet<string> Weapons, IReadOnlySet<string>
             return new SaveData(Names("unlocks.weapons"), Names("unlocks.items"), Names("weapon.variants.owned"), Names("maps.visited"), Names("unlocks.superbosses"),
                 Names("filter.weaponsOff"), Names("filter.itemsOff"), (int)Number(entries.GetValueOrDefault("astronomy.owned")), (int)Number(entries.GetValueOrDefault("run.weaponSlots") ?? "4"),
                 TreeOf(entries.GetValueOrDefault("tree.layout.v1") ?? ""), RunsOf(entries.GetValueOrDefault("history.totals.v1")),
-                entries.Where(e => e.Key.StartsWith("unlocks.", StringComparison.Ordinal)).ToDictionary(e => e.Key, e => e.Value));
+                entries.Where(e => e.Key.StartsWith("unlocks.", StringComparison.Ordinal)).ToDictionary(e => e.Key, e => e.Value))
+            {
+                VariantsOn = Names("weapon.variants.active"), AstronomyOn = (int)Number(entries.GetValueOrDefault("astronomy.active")),
+            };
         }
         catch (Exception e) when (e is JsonException or KeyNotFoundException or InvalidOperationException or FormatException) { return null; }
     }

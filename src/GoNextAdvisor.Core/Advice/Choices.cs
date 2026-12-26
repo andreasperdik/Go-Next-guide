@@ -164,10 +164,13 @@ public sealed partial class Advisor
     {
         var held = run.Weapons.FirstOrDefault(w => w.Name.Equals(card.Name, StringComparison.OrdinalIgnoreCase))
             ?? run.Weapons.FirstOrDefault(w => w.Type.Equals(card.Name.Replace(" ", ""), StringComparison.OrdinalIgnoreCase));
-        return held is not null ? ScoreUpgrade(card, held, run, model) : ScoreNewWeapon(card, run, build);
+        return held is not null ? ScoreUpgrade(card, held, run, model) : ScoreNewWeapon(card, run, build, model);
     }
 
-    private static RankedPick ScoreUpgrade(OfferedCard card, HeldWeapon held, Snapshot run, DamageModel model)
+    // Levels in the build's main weapon last the whole run. Levels in a weapon from outside it only help until the parts are there.
+    private const double MainWeapon = 1.25, OutsideWeapon = 0.5;
+
+    private RankedPick ScoreUpgrade(OfferedCard card, HeldWeapon held, Snapshot run, DamageModel model)
     {
         var (measured, share) = ShareOf(held, run);
         var lines = WeaponCard.Read(card.Description);
@@ -177,7 +180,15 @@ public sealed partial class Advisor
         if (lines.Count > 0) reasons.Add($"{Capital(string.Join(", ", lines.Take(3).Select(WeaponCard.Describe)))}: about {(better - 1) * 100:0}% more damage from {held.Name}.");
         else reasons.Add($"Levels up {held.Name}, now level {held.Level}.");
         if (measured > 0) reasons.Add($"{held.Name} did {measured * 100:0}% of your weapon damage so far.");
-        return new(card.Name, card.Description, card.Tier, score, reasons, lines.Count > 0 ? "Numbers from the card, their worth is our estimate" : "Ranked by rarity only") { Guess = lines.Count == 0 };
+        var place = BuildRole.None;
+        if (Target is { } target && knowledge.HeldWeapon(held.Name, held.Type) is { } weapon)
+        {
+            var part = target.Weapons.ToList().FindIndex(n => knowledge.Weapons.Values.First(w => w.Name == n).SameSlotAs(weapon));
+            place = part >= 0 ? BuildRole.Part : BuildRole.Outside;
+            if (score > 0) score *= part switch { 0 => MainWeapon, > 0 => 1, _ => OutsideWeapon };
+            reasons.Insert(1, part switch { 0 => $"It is the main weapon of {target.Name}, the build you chose.", > 0 => $"It is a weapon of {target.Name}, the build you chose.", _ => $"It isn't part of {target.Name}, the build you chose, so it counts for half." });
+        }
+        return new(card.Name, card.Description, card.Tier, score, reasons, lines.Count > 0 ? "Numbers from the card, their worth is our estimate" : "Ranked by rarity only") { Guess = lines.Count == 0, InBuild = place };
     }
 
     /// <summary>A weapon's measured share of the damage, and the share to expect from now on.</summary>
@@ -189,47 +200,49 @@ public sealed partial class Advisor
         return all > 0 ? (weapon.Damage / all, (weapon.Damage / all + equal) / 2) : (0, equal);
     }
 
-    // What a further weapon is worth, by how many you hold. Long runs with 2 or 3 weapons were strong most often.
+    // What a further weapon is worth, by how many you hold.
     // A second one can wait for a good offer at first, and gets more pressing with every level.
     private static double WorthOfSlot(int held, int level) => held switch { 0 => 0.5, 1 => Math.Clamp(0.18 + 0.01 * (level - 5), 0.18, 0.35), 2 => 0.12, 3 => 0.05, _ => 0.02 };
-    // A weapon counts as known from this many strong runs with it, for this character or for all.
-    private const int KnownHere = 5, KnownOverall = 40;
-    private const double UnknownWeapon = 0.6;
 
-    private RankedPick ScoreNewWeapon(OfferedCard card, Snapshot run, IReadOnlyList<Thing> build)
+    private RankedPick ScoreNewWeapon(OfferedCard card, Snapshot run, IReadOnlyList<Thing> build, DamageModel model)
     {
-        const string basis = "What strong leaderboard runs held, which isn't proof";
         var weapon = knowledge.Weapons.Values.FirstOrDefault(w => w.Name.Equals(card.Name, StringComparison.OrdinalIgnoreCase));
         if (weapon is null) return new(card.Name, card.Description, card.Tier, 0.02, ["The advisor doesn't know this weapon."], "No data") { Guess = true };
 
         var fit = engine.FitFor(weapon, build);
-        var top = run.Character is { } name ? knowledge.Top?.Characters.GetValueOrDefault(name) : null;
-        var enough = top is { EnoughRuns: true };
-        var share = knowledge.Held?.WeaponShare(run.Character, weapon.Name) ?? 0;
-        var unpopular = enough && knowledge.Top!.WeaponShare(run.Character!, weapon.Name) < 0.03;
-        // The written builds are guesses, so a weapon that top runs leave out gets nothing for being in one.
-        var inTarget = !unpopular && Target is not null && Target.Weapons.Contains(weapon.Name);
-        var holders = enough ? top!.Weapons.FirstOrDefault(w => w.Name == weapon.Name)?.Runs ?? 0 : 0;
-        var known = holders >= KnownHere || !unpopular && (knowledge.Held?.Weapons.GetValueOrDefault(weapon.Name)?[0] ?? 0) >= KnownOverall;
-        // An eighth of all strong runs is a lot for one of 70 weapons.
-        var score = WorthOfSlot(run.Weapons.Count, run.Level) * (known ? 1 : UnknownWeapon) * Math.Clamp(share / 0.12, 0.15, 1) + LiveLink * Math.Min(2, fit.Value) + (inTarget ? 0.05 : 0);
-
+        var works = Math.Clamp(fit.Value, 0, 2) / 2;
+        var score = WorthOfSlot(run.Weapons.Count, run.Level) * (0.3 + 0.7 * works) + 2 * LiveLink * works;
         var reasons = new List<string>();
-        if (holders > 0) reasons.Add($"{holders} of {top!.Runs} top {run.Character} runs held it.");
-        else if (unpopular) reasons.Add($"It isn't among the {top!.Weapons.Count} weapons that the {top.Runs} top {run.Character} runs held most.");
-        else if (knowledge.Held is { } all) reasons.Add($"{all.Weapons.GetValueOrDefault(weapon.Name)?[0] ?? 0} of {all.Strong} strong runs held it.");
+        var (place, bonus, why) = PlaceOf(weapon, weapon.Stats.Keys, false, model);
+        if (Target is { } target)
+        {
+            if (why is not null) reasons.Add(why);
+            score += bonus;
+            if (place == BuildRole.Part) score -= 0.01 * target.Weapons.ToList().FindIndex(n => knowledge.Weapons.Values.First(w => w.Name == n).SameSlotAs(weapon));
+            else
+            {
+                // Weapons can't be given back, so one from outside the build may take the place of a part.
+                var needed = target.Weapons.Where(n => !run.Weapons.Any(w => knowledge.HeldWeapon(w.Name, w.Type) is { } held && held.SameSlotAs(knowledge.Weapons.Values.First(t => t.Name == n)))).ToList();
+                if (needed.Count > 0 && needed.Count >= WeaponSlots - run.Weapons.Count)
+                {
+                    score = Math.Min(score, 0.01);
+                    reasons.Insert(0, $"It would take the slot you need for {needed[0]}.");
+                }
+                else score *= 0.5;
+            }
+        }
         if (weapon.Key == "Donation")
         {
             // Its text: +1% damage for each 30 gold, up to +300%.
-            var bonus = Math.Min(3, run.Gold / 3000.0);
-            score += 0.04 * (bonus - 0.5);
-            reasons.Add($"It gets +1% damage per 30 gold you hold, so +{bonus * 100:0}% now.");
+            var gold = Math.Min(3, run.Gold / 3000.0);
+            score += 0.04 * (gold - 0.5);
+            reasons.Add($"It gets +1% damage per 30 gold you hold, so +{gold * 100:0}% now.");
         }
-        if (run.Weapons.Count == 1) reasons.Add($"You are at level {run.Level} with one weapon, and nearly every strong run held 2 to 4.");
-        else if (run.Weapons.Count == 3) reasons.Add("A fourth weapon splits your upgrades. Long runs with 3 weapons were strong more often than with 4.");
-        if (inTarget) reasons.Add($"It is part of {Target!.Name}, the build you are closest to.");
-        reasons.AddRange(fit.Links.Take(1).Select(l => l.Explanation));
-        return new(card.Name, card.Description, card.Tier, score, reasons.Take(3).ToList(), basis) { Guess = !known };
+        if (run.Weapons.Count == 1 && place != BuildRole.Outside) reasons.Add($"You are at level {run.Level} with one weapon, and a second one covers what the first can't.");
+        else if (run.Weapons.Count == 3 && place != BuildRole.Part) reasons.Add("A fourth weapon splits your upgrades.");
+        reasons.AddRange(fit.Links.Take(1).Select(l => l.Explanation).Where(e => !reasons.Contains(e)));
+        if (reasons.Count == 0) reasons.Add(NothingYet);
+        return new(card.Name, card.Description, card.Tier, score, reasons.Take(3).ToList(), place == BuildRole.Part ? "The build you chose" : "How its text fits your build") { Guess = place != BuildRole.Part, InBuild = place };
     }
 
     private RankedPick ScoreOfferedItem(OfferedCard card, Snapshot run, IReadOnlyList<Thing> build, DamageModel model)

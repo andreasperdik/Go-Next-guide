@@ -8,11 +8,55 @@
   </UserControl.Resources>
 
   <Panel>
-    <TextBlock IsVisible="{Binding !HasBuild}" Classes="quiet" MaxWidth="460" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
-               Text="Your whole build and what to do next appear here once a solo run is loaded. Until then, you can plan a build in the library."/>
+    <StackPanel IsVisible="{Binding NoPlan}" MaxWidth="460" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
+      <TextBlock Classes="h2" TextAlignment="Center" Text="Choose a build for your next run"/>
+      <TextBlock Classes="quiet" TextAlignment="Center" Text="Every pick then follows it, and this page shows what to switch off in the game before you start."/>
+      <Button Classes="block gold" Content="Choose a build" Click="OnShowBuilds" HorizontalAlignment="Center"/>
+    </StackPanel>
     <ScrollViewer IsVisible="{Binding HasBuild}">
       <StackPanel Margin="0,0,14,14" Spacing="12">
         <TextBlock Text="{Binding SynergySource}" Classes="quiet" IsVisible="{Binding NoRun}"/>
+
+        <!-- Before the run: what to change in the game -->
+        <Border Classes="card" IsVisible="{Binding Setup.Any}">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="h2" Text="{Binding Setup.Title}" Margin="0"/>
+            <TextBlock Text="{Binding Setup.Text}" Classes="quiet"/>
+            <ItemsControl ItemsSource="{Binding Setup.Groups}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="v:SetupGroup">
+                  <StackPanel Margin="0,8,0,4" Spacing="4">
+                    <TextBlock Text="{Binding Title}" Classes="name caution"/>
+                    <TextBlock Text="{Binding Help}" IsVisible="{Binding HasHelp}" Classes="quiet small"/>
+                    <ItemsControl ItemsSource="{Binding Rows}" IsVisible="{Binding Explained}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="v:SetupRow">
+                          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="0,3">
+                            <v:IconSlot Of="{Binding Name}" IsWeapon="{Binding IsWeapon}" Size="40" VerticalAlignment="Top"/>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                              <TextBlock Text="{Binding Name}" Classes="name" Foreground="{Binding Colour}"/>
+                              <TextBlock Text="{Binding Why}"/>
+                            </StackPanel>
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <ItemsControl ItemsSource="{Binding Rows}" IsVisible="{Binding Tiles}" ItemsPanel="{StaticResource Wrap}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="v:SetupRow">
+                          <StackPanel Orientation="Horizontal" Spacing="7" Width="228" Margin="0,0,8,5" ToolTip.Tip="{Binding Why}">
+                            <v:IconSlot Of="{Binding Name}" IsWeapon="{Binding IsWeapon}" Size="40"/>
+                            <TextBlock Text="{Binding Name}" Foreground="{Binding Colour}" VerticalAlignment="Center" MaxWidth="178"/>
+                          </StackPanel>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
 
         <!-- What to do next: one answer each -->
         <ItemsControl Name="Tiles" ItemsSource="{Binding Overview.Next}" Margin="0,0,-12,-12">

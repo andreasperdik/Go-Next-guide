@@ -16,7 +16,7 @@ public sealed record Gap(string Title, string Text, Thing? Fix);
 /// <summary>What to do about weapons: level a held one, or get a new one.</summary>
 public sealed record WeaponTip(string Name, bool IsNew, string Why);
 
-/// <param name="Target">The written build this one is closest to, or null.</param>
+/// <param name="Target">The build that the player chose, or null.</param>
 /// <param name="TargetParts">Its parts, with locked ones swapped out.</param>
 public sealed record BuildReview(IReadOnlyList<StatTip> Raise, IReadOnlyList<string> LeaveStats, IReadOnlyList<RankedPick> Items, WeaponTip? Weapon,
     IReadOnlyList<IdlePart> Idle, IReadOnlyList<Conflict> Conflicts, IReadOnlyList<Gap> Gaps, WrittenBuild? Target, IReadOnlyList<Thing> TargetParts, Progress Progress);
@@ -57,11 +57,12 @@ public sealed class BuildReviewer(Knowledge knowledge, SynergyEngine engine, Bui
         plan.Where(t => t.Kind == ThingKind.Item).Select(i => new HeldItem(i.Name, i.Tier, 1)).ToList(), null, null);
 
     /// <param name="firstStat">The stat that came first last time, or null.</param>
-    public BuildReview Review(Snapshot run, string? firstStat = null)
+    /// <param name="live">False before a run, when switched off things can still be switched on.</param>
+    public BuildReview Review(Snapshot run, string? firstStat = null, bool live = true)
     {
         var build = advisor.BuildOf(run);
         var character = run.Character is { } name ? knowledge.Characters.GetValueOrDefault(name) : null;
-        bool Usable(Thing thing) => planner.Collection is not { } mine || (character is null ? mine.Has(thing) && !mine.IsOff(thing) : mine.CanAppear(thing, character));
+        bool Usable(Thing thing) => planner.Collection is not { } mine || (character is null ? mine.Has(thing) && !(live && mine.IsOff(thing)) : live ? mine.CanAppear(thing, character) : mine.Has(thing, character));
 
         var stats = RankStats(run, firstStat);
         var items = knowledge.Items.Values.Where(i => i.Tier <= LastCommonTier && Usable(i)).ToList();
@@ -76,7 +77,7 @@ public sealed class BuildReviewer(Knowledge knowledge, SynergyEngine engine, Bui
                 .OrderBy(f => f.Thing.Kind == ThingKind.Weapon).ThenByDescending(f => f.Value).FirstOrDefault()?.Thing)).ToList();
 
         return new BuildReview(stats.Take(StatTips).Select(s => TipFor(s, build)).ToList(), stats.Count > 12 ? stats.TakeLast(4).Select(s => s.Stat.Name).ToList() : [],
-            ranked.Take(ItemTips).Select(Tidy).ToList(), WeaponFor(run, build, Usable), idle, engine.ConflictsWithin(build), GapsOf(run, build, ranked),
+            ranked.Take(ItemTips).Select(Tidy).ToList(), WeaponFor(run, build, Usable), idle, engine.ConflictsWithin(build), live ? GapsOf(run, build, ranked) : [],
             advisor.Target, parts, planner.ProgressOf(parts, build));
     }
 
@@ -118,7 +119,15 @@ public sealed class BuildReviewer(Knowledge knowledge, SynergyEngine engine, Bui
 
     private WeaponTip? WeaponFor(Snapshot run, IReadOnlyList<Thing> build, Func<Thing, bool> usable)
     {
-        // Nearly every strong run held at least two weapons. From two on, levels come first.
+        if (advisor.Target is { } target)
+        {
+            var wanted = target.Weapons.Select(n => knowledge.Weapons.Values.First(w => w.Name == n)).ToList();
+            if (run.Weapons.Count < advisor.WeaponSlots && wanted.FirstOrDefault(w => !build.Any(w.SameSlotAs)) is { } missing)
+                return new WeaponTip(missing.Name, true, target.Why?.GetValueOrDefault(missing.Name) is { Length: > 0 } why ? why : $"It is a weapon of {target.Name}, the build you chose.");
+            if (run.Weapons.FirstOrDefault(w => knowledge.HeldWeapon(w.Name, w.Type) is { } held && held.SameSlotAs(wanted[0])) is { } main)
+                return new WeaponTip(main.Name, false, $"It is the main weapon of {target.Name}, so its levels help most.");
+        }
+        // From two weapons on, levels come first.
         if (run.Weapons.Count >= 2)
         {
             var all = run.Weapons.Sum(w => w.Damage);

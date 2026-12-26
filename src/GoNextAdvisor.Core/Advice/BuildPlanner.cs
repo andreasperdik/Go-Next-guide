@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using GoNextAdvisor.Core.Game;
 
 namespace GoNextAdvisor.Core.Advice;
@@ -17,6 +18,10 @@ public sealed record InventedBuild(string Name, Character Character, IReadOnlyLi
 {
     public IReadOnlyList<Thing> Items { get; } = [.. Core, .. Support];
     public string Key => KeyOf([Character.Name, .. Weapons.Select(t => t.Key), .. Items.Select(t => t.Key)]);
+    /// <summary>The same build in the form of a written one, so that a player can choose it too.</summary>
+    public WrittenBuild Written() => new(Character.Name, Name, [.. Weapons.Select(w => w.Name)], [.. Items.Select(i => i.Name)], [.. Rare.Select(r => r.Name)],
+        "Made by the advisor from the item texts.", Stats, [.. Steps.Select(s => s.EvidenceLabel == "" ? s.Text : $"{s.Text} ({s.EvidenceLabel})")], "", Weak,
+        [.. Avoid.Select(c => c.A.Kind == ThingKind.Item ? c.A.Name : c.B.Name).Distinct()], "Invented");
     /// <summary>Same parts, same key, whatever the order.</summary>
     public static string KeyOf(IEnumerable<string> keys) => string.Join("|", keys.Order(StringComparer.Ordinal));
 }
@@ -65,12 +70,32 @@ public sealed class BuildPlanner(Knowledge knowledge, SynergyEngine engine)
         return new AdaptedBuild(result, swaps);
     }
 
+    /// <summary>
+    /// A written build as this player can play it: locked parts are swapped, and no text still talks about them. What other
+    /// players hold is left out too, because it is no reason to play something.
+    /// </summary>
+    public WrittenBuild ForPlayer(WrittenBuild build)
+    {
+        var character = knowledge.Characters[build.Character];
+        var (parts, swaps) = Adapt(character, [.. build.Weapons.Select(n => knowledge.Weapons.Values.First(w => w.Name == n)), .. build.Items.Select(n => knowledge.Items[n])]);
+        var rare = build.Rare.Where(n => Collection?.Has(knowledge.Items[n]) != false).ToList();
+        var gone = swaps.Select(s => s.Locked.Name).Concat(build.Rare.Except(rare)).ToList();
+        bool Talks(string text) => gone.Any(g => text.Contains(g, StringComparison.OrdinalIgnoreCase));
+        string Without(string text) => string.Join(" ", Regex.Split(Advisor.ForPick(text), @"(?<=[.!?])\s+(?=[A-Z+\d])").Where(s => !Talks(s)));
+        return build with
+        {
+            Weapons = [.. parts.Where(p => p.Kind == ThingKind.Weapon).Select(p => p.Name)], Items = [.. parts.Where(p => p.Kind == ThingKind.Item).Select(p => p.Name)], Rare = rare,
+            Avoid = [.. build.Avoid.Where(a => parts.All(p => p.Name != a))],
+            Idea = Without(build.Idea), Steps = [.. build.Steps.Select(Without).Where(s => s != "")], Play = Without(build.Play), Weak = Without(build.Weak), Check = Without(build.Check),
+            Why = build.Why?.Where(w => !gone.Contains(w.Key)).ToDictionary(w => w.Key, w => Without(w.Value)),
+        };
+    }
+
     private Thing? Closest(Thing locked, IReadOnlyList<Thing> rest, Character character, Collection mine) =>
         (locked.Kind == ThingKind.Weapon ? knowledge.Weapons.Values : knowledge.Items.Values.Where(i => i.Tier <= Math.Max(locked.Tier, LastCommonTier)))
-            .Where(c => mine.CanAppear(c, character) && !rest.Any(c.SameSlotAs) && Allowed(c, rest) && engine.MissingNeeds(c, rest).Count == 0)
+            .Where(c => mine.Has(c, character) && !rest.Any(c.SameSlotAs) && Allowed(c, rest) && engine.MissingNeeds(c, rest).Count == 0)
             .Select(c => (Thing: c, Links: Links(c, rest, true).ToList())).Where(c => c.Links.Count > 0)
-            .Select(c => (c.Thing, Value: (c.Links.DistinctBy(l => (l.Tag.Id, l.From == c.Thing)).Sum(engine.Strength) + 0.5 * c.Thing.Gives.Keys.Intersect(locked.Gives.Keys).Count())
-                * (c.Thing.Kind == ThingKind.Weapon && knowledge.Top is { } top ? 0.7 + 2.5 * top.WeaponShare(character.Name, c.Thing.Name) : 1)))
+            .Select(c => (c.Thing, Value: (c.Links.DistinctBy(l => (l.Tag.Id, l.From == c.Thing)).Sum(engine.Strength) + 0.5 * c.Thing.Gives.Keys.Intersect(locked.Gives.Keys).Count())))
             .OrderByDescending(c => c.Value).ThenBy(c => c.Thing.Name, StringComparer.Ordinal).FirstOrDefault().Thing;
 
     /// <summary>What a build has and still needs. A weapon and its variant are two different weapons here.</summary>
@@ -196,9 +221,6 @@ public sealed class BuildPlanner(Knowledge knowledge, SynergyEngine engine)
             if (links.Any(l => l.From == candidate) && links.Any(l => l.To == candidate)) score += 0.3;
             // Something in the build may have been waiting for this.
             score += parts.Count(p => engine.MissingNeeds(p, parts.Concat(stats)).Count > 0 && engine.MissingNeeds(p, parts.Concat(stats).Append(candidate)).Count == 0);
-            // What strong runs hold is the only sign of what works in a long run, so it counts for weapons.
-            if (candidate.Kind == ThingKind.Weapon && knowledge.Top is { } top && parts.FirstOrDefault(p => p.Character is not null)?.Character is { } name)
-                score *= 0.7 + 2.5 * top.WeaponShare(name, candidate.Name);
             score *= Noise(random);
             if (score > bestScore) (best, bestScore) = (candidate, score);
         }

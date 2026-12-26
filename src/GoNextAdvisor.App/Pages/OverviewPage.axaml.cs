@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Interactivity;
 
 namespace GoNextAdvisor.App;
 
@@ -14,6 +15,8 @@ public sealed partial class OverviewPage : UserControl
         InitializeComponent();
         SizeChanged += (_, e) => Arrange(e.NewSize.Width >= ThreeColumns ? 3 : e.NewSize.Width >= TwoColumns ? 2 : 1);
     }
+
+    private void OnShowBuilds(object? sender, RoutedEventArgs e) => ((MainViewModel)DataContext!).Tab = 1;
 
     private void Arrange(int columns)
     {

@@ -78,7 +78,18 @@ public sealed record BuildRow(string Key, string Title, string Label, string Lab
     /// <summary>What was swapped or can't come up, because of what the player has unlocked.</summary>
     public IReadOnlyList<string> Swaps { get; init; } = [];
     public bool HasSwaps => Swaps.Count > 0;
-    /// <summary>What the leaderboard says about a written build.</summary>
+    /// <summary>The build as it was written, for when the player chooses it.</summary>
+    public required WrittenBuild Build { get; init; }
+    public string Name => Build.Name;
+    public string Style => Build.Style;
+    public bool HasStyle => Style != "";
+    public bool Starter => Build.Starter;
+    /// <summary>Which variants to equip, or empty.</summary>
+    public string Before { get; init; } = "";
+    public bool HasBefore => Before != "";
+    public bool Chosen { get; init; }
+    public string ChooseText => Chosen ? "Your build" : "Choose this build";
+    /// <summary>What the build rests on.</summary>
     public string Source { get; init; } = "";
     public bool HasSource => Source != "";
     public bool HasIdea => Idea != "";
@@ -91,10 +102,7 @@ public sealed record BuildRow(string Key, string Title, string Label, string Lab
 }
 
 /// <summary>What the top players of one week held with a character.</summary>
-public sealed record TopRow(string Source, IReadOnlyList<PartRow> Weapons, IReadOnlyList<PartRow> Items, string Damage, string Best, string Compared)
-{
-    public bool HasCompared => Compared != "";
-}
+public sealed record TopRow(string Source, IReadOnlyList<PartRow> Weapons, IReadOnlyList<PartRow> Items, string Damage, string Best);
 
 /// <summary>One character: what they bring, and builds around it.</summary>
 public sealed record CharacterCard(string Name, string Idea, string Perks, string Weapon, string PassiveName, string PassiveText, string ActiveName, string ActiveText,
@@ -103,6 +111,8 @@ public sealed record CharacterCard(string Name, string Idea, string Perks, strin
     /// <summary>How to unlock the character, or empty.</summary>
     public string Locked { get; init; } = "";
     public bool IsLocked => Locked != "";
+    /// <summary>The builds to choose from. The last of <see cref="Builds"/> is an invented one.</summary>
+    public IReadOnlyList<BuildRow> Written { get; init; } = [];
     public bool HasTop => Top is not null;
     public bool HasOwn => Own.Count > 0;
 }
@@ -133,7 +143,10 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private readonly Func<DateTime> _now;
 
     private readonly List<Character> _characters;
+    private readonly RunSetupAdvisor _setups;
     private readonly HashSet<Thing> _planned = [];
+    // The plan is the build that the player chose, and not one put together in the library.
+    private bool _planIsChoice;
     private readonly Dictionary<string, (string Value, DateTime Since)> _seen = [];
     private Collection? _collection;
     private MonitorState _state = new("Starting");
@@ -157,11 +170,17 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _engine = new SynergyEngine(knowledge);
         _planner = new BuildPlanner(knowledge, _engine);
         _unlocks = new UnlockAdvisor(knowledge);
+        _setups = new RunSetupAdvisor(knowledge, _engine);
         _advisor = new Advisor(knowledge, _engine) { Goal = userData.Settings.Goal, Creative = userData.Settings.Creative };
         _reviewer = new BuildReviewer(knowledge, _engine, _planner, _advisor);
         Featured = knowledge.Builds.Select(FeaturedRow).ToList();
         _characters = [.. knowledge.Characters.Values];
         CharacterNames = _characters.Select(c => c.Name).ToList();
+        if (userData.Settings.Character is { } last && _characters.FindIndex(c => c.Name == last) is >= 0 and var at)
+        {
+            _character = at;
+            PlanChoice();
+        }
         RebuildAdvice();
     }
 
@@ -172,7 +191,14 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public bool CanTryUnknownBuild => _state.CanTryUnknownBuild;
     public bool HasRun => _state.Run is not null;
     public bool NoRun => !HasRun;
-    public string RunTitle => _state.Run is { } r ? r.Character ?? "Unknown character" : "No live build";
+    public string RunTitle => _state.Run is { } r ? r.Character ?? "Unknown character" : "No run loaded";
+    /// <summary>The build that every pick follows.</summary>
+    public string BuildLine => _advisor.Target is { } target ? HasRun ? target.Name : $"Next run: {target.Character}, {target.Name}" : HasRun ? "No build chosen" : "";
+    /// <summary>A run is on, and the advisor doesn't know what to aim for.</summary>
+    public bool NeedsChoice => HasRun && _advisor.Target is null;
+    public bool NoPlan => !HasBuild;
+    /// <summary>What to switch on and off before the run.</summary>
+    public SetupModel Setup { get; private set; } = SetupModel.Empty;
     public string RunFacts => _state.Run is { } r ? $"Level {r.Level}   Map {r.MapNumber}   {r.Health}/{r.MaxHealth} HP   {r.Gold:N0} gold   {r.Kills:N0} kills" : Status;
 
     // Build page
@@ -184,7 +210,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     /// <summary>What is missing and what to raise, for the live build or the plan.</summary>
     public OverviewModel Overview { get; private set; } = OverviewModel.Empty;
     public bool HasBuild => HasRun || _planned.Count > 0;
-    public string SynergySource => HasRun ? "For your live build" : _planned.Count > 0 ? "For the build you planned" : "Start a run, or plan a build in the library.";
+    public string SynergySource => HasRun ? "For your live build" : _planIsChoice ? "How to start the run. The page follows it once it is loaded." : "For the parts you try out in the library";
     public IReadOnlyList<SynergyRow> Active { get; private set; } = [];
     public IReadOnlyList<NoteRow> OneAway { get; private set; } = [];
     public IReadOnlyList<NoteRow> WeaponAway { get; private set; } = [];
@@ -193,16 +219,15 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public bool HasOneAway => OneAway.Count > 0;
 
     // Ideas page
-    public IReadOnlyList<BuildRow> Closest { get; private set; } = [];
-    public bool HasClosest => Closest.Count > 0;
     public IReadOnlyList<BuildRow> Ideas { get; private set; } = [];
     public IReadOnlyList<IdeaRow> Featured { get; private set; }
-    public string IdeasSource => _build.Count > 0 ? (HasRun ? "Built around what you hold now." : "Built around the build you planned.") : "Built from nothing, because no build is loaded.";
+    public string IdeasSource => HasRun ? "Made by the advisor around what you hold now. You can choose one of these too." : HasTrial ? "Made by the advisor around the parts you try out in the library." : $"Made by the advisor for {_characters[_character].Name}. You can choose one of these too.";
+    private bool HasTrial => _planned.Count > 0 && !_planIsChoice;
 
     // Characters page
     public IReadOnlyList<string> CharacterNames { get; }
     public CharacterCard? Shown { get; private set; }
-    public int CharacterIndex { get => _character; set { if (value >= 0 && _character != value) { _character = value; ShowCharacter(); Changed(); } } }
+    public int CharacterIndex { get => _character; set { if (value >= 0 && _character != value) { _character = value; ShowCharacter(); if (!HasRun && !HasTrial) SurpriseMe(); Changed(); } } }
 
     // Unlocks page
     public string UnlocksSource { get; private set; } = "The game's progress file wasn't found on this PC, so builds use everything in the game.";
@@ -231,8 +256,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     /// <summary>The list clears its choice whenever its rows are new, so null keeps the old one.</summary>
     public LibraryRow? LibraryChoice { get => _libraryChoice; set { if (value is not null && _libraryChoice != value) { (_libraryChoice, _choseInLibrary) = (value, true); Changed(); } } }
     public bool HasNoMatches => Library.Count == 0;
-    public bool HasPlan => _planned.Count > 0 && !HasRun;
-    public string PlanText => $"Planned: {string.Join(", ", _planned.Select(t => t.Name))}";
+    public bool HasPlan => HasTrial && !HasRun;
+    public string PlanText => $"You try out: {string.Join(", ", _planned.Select(t => t.Name))}";
 
     public string Search { get => _search; set { if (_search != (value ?? "")) { _search = value ?? ""; ShowLibrary(); } } }
     public string Rarity { get => _rarity; set { if (value is not null && _rarity != value) { _rarity = value; ShowLibrary(); } } }
@@ -256,7 +281,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         else ShowOverview();
         ShowPick(state.Run);
         foreach (var name in new[] { nameof(Status), nameof(Warning), nameof(HasWarning), nameof(CanTryUnknownBuild), nameof(HasRun), nameof(NoRun), nameof(RunTitle),
-                     nameof(RunFacts), nameof(StatRows), nameof(WeaponRows), nameof(ItemRows), nameof(ItemsTitle), nameof(HasPlan), nameof(HasBuild) }) Changed(name);
+                     nameof(RunFacts), nameof(StatRows), nameof(WeaponRows), nameof(ItemRows), nameof(ItemsTitle), nameof(HasPlan), nameof(HasBuild), nameof(NoPlan), nameof(BuildLine), nameof(NeedsChoice), nameof(SynergySource) }) Changed(name);
     }
 
     /// <summary>Takes in what the player has unlocked, each time the game saved it.</summary>
@@ -264,7 +289,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
     {
         _collection = new Collection(_knowledge, save);
         _planner.Collection = Limit;
+        if (save.WeaponSlots is >= 1 and <= SynergyEngine.WeaponSlots) _advisor.WeaponSlots = save.WeaponSlots;
         ShowUnlocks(_collection);
+        if (_planIsChoice) PlanChoice();
         _characterIdeas = [];
         RebuildAdvice();
         Changed(nameof(HasCollection));
@@ -272,21 +299,20 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     private void ShowUnlocks(Collection mine)
     {
-        var tips = _unlocks.Rank(mine);
-        var unused = _unlocks.Unused(mine);
+        var tips = _unlocks.Rank(mine, _characters.Select(c => ChosenFor(c.Name)).OfType<WrittenBuild>().ToDictionary(b => b.Character));
         int Count(UnlockKind kind, int all) => all - tips.Count(t => t.Kind == kind);
         string Part(UnlockKind kind, int all, string name) => $"{Count(kind, all)} of {all} {name}";
         var variants = _knowledge.Weapons.Values.Count(w => w.VariantOf is not null);
         UnlocksSource = $"You have {Part(UnlockKind.Weapon, _knowledge.Weapons.Count - variants, "weapons")}, {Part(UnlockKind.Variant, variants, "variants")}, {Part(UnlockKind.Item, _knowledge.Items.Count, "items")}, "
             + $"{Part(UnlockKind.Character, _knowledge.Characters.Count, "characters")} and {Part(UnlockKind.Astronomy, _knowledge.Unlocks.Astronomy.Count, "Astronomy modifiers")}. "
-            + "The order leans on what strong leaderboard runs held and on the characters you play most. It is our estimate: good players hold these, which doesn't prove that they make a run good.";
+            + "What the builds you chose still miss comes first, then what other builds for your characters use. The characters you play most count most. It is our estimate.";
         UnlockRow Row(UnlockTip t) => new(t.Name, t.Thing is { Kind: ThingKind.Item } item ? Colour(item.Tier) : Brushes.White, t.Kind.ToString(), t.Text, t.Why.Where(w => w != "").Take(3).ToList(), t.How);
         IReadOnlyList<UnlockRow> Best(UnlockKind kind, int count) => tips.Where(t => t.Kind == kind && t.Why.Count > 0).Take(count).Select(Row).ToList();
         // At most two of a kind, so that one kind doesn't fill the top.
         var next = tips.Where(t => t.Why.Count > 0).GroupBy(t => t.Kind).SelectMany(g => g.Take(2)).OrderByDescending(t => t.Score).Take(5).Select(Row).ToList();
         UnlockGroups = new UnlockGroup[]
         {
-            new("Unlock these next", next), new("You already have these, but don't use them", unused.Take(6).Select(Row).ToList()),
+            new("Unlock these next", next),
             new("Weapons", Best(UnlockKind.Weapon, 6)), new("Weapon variants", Best(UnlockKind.Variant, 6)), new("Items", Best(UnlockKind.Item, 12)),
             new("Characters", Best(UnlockKind.Character, 12)), new("Astronomy", Best(UnlockKind.Astronomy, 9)),
         }.Where(g => g.Rows.Count > 0).ToList();
@@ -298,17 +324,40 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public void SurpriseMe()
     {
-        _ideas = _planner.Invent(_build, 3, Creative, _random, _userData.VerdictOn);
+        // Before a run, ideas are for the character on the page. What the chosen build holds would only lead to the same build again.
+        _ideas = _planner.Invent(HasRun || HasTrial ? _build : _knowledge.StartOf(_characters[_character]), 3, Creative, _random, _userData.VerdictOn);
         ShowIdeas();
     }
 
-    /// <summary>Plans a whole build, so the other pages show how its parts work together.</summary>
-    public void PlanBuild(BuildRow build)
+    /// <summary>Makes it the build for this character's runs. It is kept until the player chooses another one, also after a restart.</summary>
+    public void Choose(BuildRow row)
+    {
+        _userData.Choose(row.Build);
+        if (!HasRun) PlanChoice();
+        if (_collection is { } mine) ShowUnlocks(mine);
+        RebuildAdvice();
+        _offerKey = "";
+        ShowPick(_state.Run);
+        // During a run for somebody else, the choice is for later.
+        if (!HasRun || _state.Run!.Character == row.Build.Character) Tab = 0;
+    }
+
+    /// <summary>The choice for a character, as written. Null if there is none, or if it names something this version doesn't know.</summary>
+    private WrittenBuild? ChosenFor(string? character)
+    {
+        if (character is null || _userData.Chosen.GetValueOrDefault(character) is not { } build) return null;
+        // A newer text of the same build wins over the saved one.
+        if (_knowledge.CharacterBuilds.FirstOrDefault(b => b.Character == character && b.Name == build.Name) is { } written) return written;
+        return build.Weapons.Count > 0 && build.Weapons.All(n => _knowledge.Weapons.Values.Any(w => w.Name == n)) && build.Items.Concat(build.Rare).All(_knowledge.Items.ContainsKey) && build.Stats.All(Stats.ByKey.ContainsKey) ? build : null;
+    }
+
+    /// <summary>Loads the build that was chosen last as the plan for the next run.</summary>
+    private void PlanChoice()
     {
         _planned.Clear();
-        _planned.UnionWith(build.Parts);
-        RebuildAdvice();
-        Tab = 0;
+        _planIsChoice = ChosenFor(_userData.Settings.Character) is not null;
+        if (ChosenFor(_userData.Settings.Character) is { } build)
+            _planned.UnionWith([.. _knowledge.StartOf(_knowledge.Characters[build.Character]).Where(t => t.Kind == ThingKind.Character), .. Adapted(build)]);
     }
 
     public void Judge(string key, bool worked)
@@ -325,6 +374,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public void TogglePlanned(Thing thing)
     {
+        // Trying parts out starts empty, and leaves the chosen build as it is.
+        if (_planIsChoice) _planned.Clear();
+        _planIsChoice = false;
         if (!_planned.Remove(thing)) _planned.Add(thing);
         RebuildAdvice();
     }
@@ -333,14 +385,16 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public void PlanCharacter()
     {
         _planned.Clear();
+        _planIsChoice = false;
         _planned.UnionWith(_knowledge.StartOf(_characters[_character]));
         RebuildAdvice();
-        Tab = 0;
+        Tab = 2;
     }
 
+    /// <summary>Stops trying parts out and goes back to the chosen build.</summary>
     public void ClearPlan()
     {
-        _planned.Clear();
+        PlanChoice();
         RebuildAdvice();
     }
 
@@ -350,6 +404,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _userData.Change(settings);
         (_advisor.Goal, _advisor.Creative) = (settings.Goal, settings.Creative);
         _planner.Collection = Limit;
+        if (_planIsChoice) PlanChoice();
         _offerKey = "";
         ShowPick(_state.Run);
         _characterIdeas = [];
@@ -390,22 +445,35 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _buildKey = BuildKey();
         _build = _state.Run is { } run ? _advisor.BuildOf(run) : _planned.ToList();
 
-        // Only a run has a target: a plan is one already. Without a held part of it, any build would do.
-        _advisor.Target = _state.Run?.Character is { } playing
-            ? _knowledge.CharacterBuilds.Where(b => b.Character == playing).MaxBy(b => _planner.ProgressOf(Adapted(b), _build).Share)
-            : null;
+        // The player decides what a run is for. Without a choice the page asks for one.
+        _advisor.Target = ChosenFor(HasRun ? _state.Run!.Character : _planIsChoice ? _userData.Settings.Character : null) is { } chosen ? _planner.ForPlayer(chosen) : null;
+        ShowSetup();
 
         Active = EffectLine.Group(_engine.LinksWithin(_build)).OrderBy(l => l.From.Any(f => f.Kind == ThingKind.Player)).ThenByDescending(l => l.To.Count)
             .Select(l => new SynergyRow(Capital(l.Tag.Name), l.Text, l.EvidenceLabel != "" ? l.EvidenceLabel : l.Sure ? "Likely" : "Wild idea") { Icons = IconRow.Of(l.From.Concat(l.To)) }).ToList();
         OneAway = _engine.OneAway(_build, 8).Select(FitRow).ToList();
         WeaponAway = _build.Count(t => t.Kind == ThingKind.Weapon) < SynergyEngine.WeaponSlots ? _engine.OneAway(_build, 5, weapons: true).Select(FitRow).ToList() : [];
         foreach (var name in new[] { nameof(SynergySource), nameof(Active), nameof(OneAway), nameof(HasActive), nameof(HasOneAway), nameof(WeaponAway), nameof(HasWeaponAway),
-                     nameof(HasPlan), nameof(PlanText) }) Changed(name);
+                     nameof(HasPlan), nameof(PlanText), nameof(BuildLine), nameof(NeedsChoice), nameof(NoPlan) }) Changed(name);
         _overviewKey = "";
         ShowOverview();
         SurpriseMe();
         ShowLibrary();
         ShowCharacter();
+    }
+
+    private void ShowSetup()
+    {
+        Setup = HasRun || _advisor.Target is not { } target ? SetupModel.Empty : SetupModel.Of(target.Name, _collection is { } mine ? _setups.Of(target, mine, _advisor.Goal) : null, t => Colour(t.Tier));
+        Changed(nameof(Setup));
+    }
+
+    /// <summary>What the player starts the chosen build with, so the page says what to look for first.</summary>
+    private Snapshot StartOfChoice(WrittenBuild build)
+    {
+        var start = _knowledge.StartOf(_knowledge.Characters[build.Character]);
+        var weapons = PartsOf(build).Where(p => p.Kind == ThingKind.Weapon).ToList();
+        return BuildReviewer.AsRun(start.Select(t => t.Kind == ThingKind.Weapon ? weapons.FirstOrDefault(t.SameSlotAs) ?? t : t).ToList());
     }
 
     /// <summary>Reviews the build again when something changed that the advice depends on. Stats move all the time, so small steps don't count.</summary>
@@ -414,7 +482,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         if (_state.Run is not { } live)
         {
             _firstStat = null;
-            Overview = _planned.Count == 0 ? OverviewModel.Empty : Look(BuildReviewer.AsRun(_planned));
+            Overview = _advisor.Target is { } next ? Look(StartOfChoice(next)) : _planned.Count == 0 ? OverviewModel.Empty : Look(BuildReviewer.AsRun(_planned));
         }
         else
         {
@@ -430,16 +498,14 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
         Changed(nameof(Overview));
         Changed(nameof(HasBuild));
+        Changed(nameof(NoPlan));
     }
 
     private OverviewModel Look(Snapshot run)
     {
-        var review = _reviewer.Review(run, _firstStat);
+        var review = _reviewer.Review(run, _firstStat, HasRun);
         if (HasRun) _firstStat = review.Raise.FirstOrDefault()?.Stat.Key;
-        // Not proven, and the page says so: this is what good players hold, or our own idea.
-        var source = review.Target is { } target ? _planner.Adapt(_knowledge.Characters[target.Character], PartsOf(target)).Swaps.Count > 0
-            ? "Changed to fit what you have unlocked. Nobody has tested this version." : SourceOf(target) : "";
-        return OverviewModel.Of(review, run, HasRun, source, t => t.Kind == ThingKind.Weapon ? Brushes.White : Colour(t.Tier), BadBrush);
+        return OverviewModel.Of(review, run, HasRun, review.Target?.Play ?? "", t => t.Kind == ThingKind.Weapon ? Brushes.White : Colour(t.Tier), BadBrush);
     }
 
     private static NoteRow FitRow(Fit fit) => new(fit.Thing.Name,
@@ -458,12 +524,14 @@ public sealed class MainViewModel : INotifyPropertyChanged
             "moveSpeed" => Percent("move speed", p.Value - 1), "luck" => Percent("luck", p.Value), "dashDistanceBonus" => Percent("dash distance", p.Value),
             "extraWeaponLevels" => p.Value > 0 ? $"weapons go {p.Value:0} levels higher" : null, _ => null,
         }).OfType<string>().ToList();
+        var written = _knowledge.CharacterBuilds.Where(b => b.Character == character.Name).Select(WrittenRow).ToList();
         Shown = new CharacterCard(character.Name, _knowledge.Plans.GetValueOrDefault(character.Name)?.Idea ?? "", perks.Count > 0 ? Capital(string.Join(", ", perks)) : "No stat bonuses",
             _knowledge.StartWeapon(character.Name).Name, Knowledge.TitleCase(character.Passive.Name), character.Passive.Text, Knowledge.TitleCase(character.Active.Name), character.Active.Text,
             EffectLine.Group(_engine.LinksWithin(_knowledge.StartOf(character))).Select(l => new SynergyRow(Capital(l.Tag.Name), l.Text, l.EvidenceLabel != "" ? l.EvidenceLabel : l.Sure ? "Likely" : "Wild idea") { Icons = IconRow.Of(l.From.Concat(l.To)) }).ToList(),
             TopOf(character),
-            [.. _knowledge.CharacterBuilds.Where(b => b.Character == character.Name).Select(WrittenRow), .. _characterIdeas.Select(InventedRow)])
+            [.. written, .. _characterIdeas.Select(InventedRow)])
         {
+            Written = written,
             Locked = _collection is { } mine && !mine.CanPlay(character.Name) && mine.GateOf(character.Name) is { } gate ? $"Locked. {mine.HowTo(gate)}" : "",
         };
         Changed(nameof(Shown));
@@ -478,28 +546,17 @@ public sealed class MainViewModel : INotifyPropertyChanged
             ? new(text, Colour(item.Tier), $"{help}\n\n{item.Description}", _build.Contains(item)) { Icon = name }
             : new(text, Brushes.White, _knowledge.HeldWeapon(name, name)?.Description ?? "", _build.Any(b => b.Name == name)) { Icon = name, IsWeapon = true };
         var best = top.BestRuns?.FirstOrDefault();
-        var written = _knowledge.CharacterBuilds.FirstOrDefault(b => b.Character == character.Name);
-        var unused = written is null || !top.EnoughRuns ? [] : written.Weapons.Skip(1).Where(w => !top.Weapons.Any(t => t.Name == w)).ToList();
         return new TopRow(
             $"{top.Runs} strong {(top.Runs == 1 ? "run" : "runs")} ({board.StrongRun}), {board.Board}, read {board.Read}." + (top.EnoughRuns ? "" : " Too few to say much, so take these as examples."),
             top.Weapons.Select(w => Part(w.Name, $"{w.Name} {w.Runs}/{w.Of}", "", weapon: true)).ToList(),
             top.MostCopied.Select(i => Part(i.Name, i.Name, $"Held in {i.Runs} of {top.Runs} runs.")).ToList(),
             string.Join(", ", top.DamageShare.Select(d => $"{d.Name} {d.Share * 100:0}%")),
-            best is null ? "" : $"{best.Kills:N0} kills in {best.Minutes} minutes with {string.Join(", ", best.Weapons.Select(w => $"{w.Key} (level {w.Value})"))}",
-            unused.Count == 0 ? "" : $"These runs rarely hold {string.Join(", ", unused)}, which the written build below uses.");
+            best is null ? "" : $"{best.Kills:N0} kills in {best.Minutes} minutes with {string.Join(", ", best.Weapons.Select(w => $"{w.Key} (level {w.Value})"))}");
     }
 
     private void ShowIdeas()
     {
         Ideas = _ideas.Select(InventedRow).ToList();
-        // A build for another character can't be reached in this run.
-        var character = _build.FirstOrDefault(t => t.Character is not null)?.Character;
-        Closest = _build.Any(t => t.Kind != ThingKind.Player && t.Kind != ThingKind.Character)
-            ? _knowledge.CharacterBuilds.Where(b => character is null || b.Character == character).Select(b => (Build: b, _planner.ProgressOf(Adapted(b), _build).Share))
-                .OrderByDescending(b => b.Share).Take(3).Where(b => b.Share > 0).Select(b => WrittenRow(b.Build)).ToList()
-            : [];
-        Changed(nameof(Closest));
-        Changed(nameof(HasClosest));
         Changed(nameof(Ideas));
         Changed(nameof(IdeasSource));
     }
@@ -509,14 +566,6 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     private IReadOnlyList<Thing> Adapted(WrittenBuild build) => _planner.Adapt(_knowledge.Characters[build.Character], PartsOf(build)).Parts;
 
-    private static string SourceOf(WrittenBuild build) => (build.Source, build.Board) switch
-    {
-        ("Top players", { } b) => $"Made from what top players hold. {b.AllWeapons} of {b.StrongRuns} strong runs held all of these weapons.",
-        ("Few runs", { } b) => $"Only {b.StrongRuns} strong {(b.StrongRuns == 1 ? "run" : "runs")} to learn from, so this is partly our own idea.",
-        ("Own idea", _) => "Our own idea. The leaderboard doesn't back it.",
-        _ => "",
-    };
-
     private BuildRow WrittenRow(WrittenBuild build)
     {
         var character = _knowledge.Characters[build.Character];
@@ -525,17 +574,19 @@ public sealed class MainViewModel : INotifyPropertyChanged
         var notes = swaps.Select(s => s.Instead is null ? $"{s.Locked.Name} is still locked for you, and nothing you have takes its place." : $"{s.Instead.Name} instead of {s.Locked.Name}, which is still locked for you. {s.Why}".Trim()).ToList();
         if (Limit is { } mine && parts.Where(p => !mine.CanAppear(p, character)).Select(p => p.Name).ToList() is { Count: > 0 } off)
             notes.Add($"Switched off in your runs: {string.Join(", ", off)}. Turn {(off.Count == 1 ? "it" : "them")} on under Unlocks in the game.");
-        // A step about a part that was swapped out would explain something that isn't there.
-        var steps = build.Steps.Where(step => !swaps.Any(s => step.Contains(s.Locked.Name, StringComparison.OrdinalIgnoreCase))).ToList();
-        return RowOf(key, $"{build.Character}: {build.Name}", _userData.VerdictOn(key) ?? (build.Label == "Likely" ? Certainty.Likely : Certainty.WildIdea), character,
-            parts, build.Rare.Select(n => _knowledge.Items[n]).Where(i => Limit?.CanAppear(i, character) != false), build.Stats, build.Why) with
+        // No text may still talk about a part that was swapped out.
+        var own = _planner.ForPlayer(build);
+        return RowOf(build, key, $"{build.Character}: {build.Name}", _userData.VerdictOn(key) ?? (build.Label == "Likely" ? Certainty.Likely : Certainty.WildIdea), character,
+            parts, build.Rare.Select(n => _knowledge.Items[n]).Where(i => Limit?.CanAppear(i, character) != false), build.Stats, own.Why) with
         {
-            Source = swaps.Count == 0 ? SourceOf(build) : build.Source == "Own idea" ? "Our own idea, changed to fit what you have unlocked." : "Based on what top players hold, changed to fit what you have unlocked. Nobody has tested this version.", Swaps = notes, Idea = build.Idea, Steps = steps, Play = build.Play, Weak = build.Weak, Avoid = string.Join(" ", build.Avoid.Select(a => build.Why?.GetValueOrDefault(a) is { } reason ? $"{a}: {reason}" : $"{a}.")), Check = build.Check,
+            Source = swaps.Count == 0 ? "Written from the game's texts, not tested." : "Changed to fit what you have unlocked. Nobody has tested this version.", Swaps = notes, Idea = own.Idea, Steps = own.Steps, Play = own.Play, Weak = own.Weak,
+            Avoid = string.Join(" ", own.Avoid.Select(a => own.Why?.GetValueOrDefault(a) is { } reason ? $"{a}: {reason}" : $"{a}.")), Check = own.Check,
+            Before = string.Join(" ", parts.Where(p => p.VariantOf is not null).Select(p => $"Before the run, equip {p.Name} in place of {_knowledge.Weapons[p.VariantOf!].Name}.")),
         };
     }
 
     private BuildRow InventedRow(InventedBuild plan) =>
-        RowOf(plan.Key, $"{plan.Character.Name}: {plan.Name}", plan.Certainty, plan.Character, [.. plan.Weapons, .. plan.Items], plan.Rare, plan.Stats) with
+        RowOf(plan.Written(), plan.Key, $"{plan.Character.Name}: {plan.Name}", plan.Certainty, plan.Character, [.. plan.Weapons, .. plan.Items], plan.Rare, plan.Stats) with
         {
             Steps = plan.Steps.Select(s => s.EvidenceLabel == "" ? s.Text : $"{s.Text} ({s.EvidenceLabel})").ToList(),
             Loop = plan.Loop.Count > 0 ? $"It feeds itself: {string.Join(" → ", plan.Loop.Append(plan.Loop[0]).Select(t => t.Name))}" : "",
@@ -547,15 +598,20 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private string InPlace(IEnumerable<Thing> needed) => string.Concat(needed.Select(n => (Needed: n, Held: _build.FirstOrDefault(n.SameSlotAs))).Where(p => p.Held is not null)
         .Select(p => $". This run has {p.Held!.Name} in place of {p.Needed.Name}. You choose between them before a run."));
 
-    private BuildRow RowOf(string key, string title, Certainty certainty, Character character, IReadOnlyList<Thing> parts, IEnumerable<Thing> rare, IReadOnlyList<string> stats,
+    private BuildRow RowOf(WrittenBuild build, string key, string title, Certainty certainty, Character character, IReadOnlyList<Thing> parts, IEnumerable<Thing> rare, IReadOnlyList<string> stats,
         IReadOnlyDictionary<string, string>? why = null)
     {
         var (label, help) = LabelOf(certainty);
         var progress = _planner.ProgressOf(parts, _build);
-        PartRow Part(Thing t) => new(t.Name, t.Kind == ThingKind.Weapon ? Brushes.White : Colour(t.Tier), why?.GetValueOrDefault(t.Name) is { } reason ? $"{reason}\n\n{t.Description}" : t.Description, _build.Contains(t)) { IsWeapon = t.Kind == ThingKind.Weapon };
-        return new BuildRow(key, title, label, help, "", progress.Have.Count == 0 ? "" : $"{(HasRun ? "You have" : "Your plan has")} {progress.Have.Count} of {parts.Count}. Missing: {(progress.Need.Count == 0 ? "nothing" : string.Join(", ", progress.Need.Select(t => t.Name)))}{InPlace(progress.Need)}",
+        // Before a run nothing is held yet, whatever build is chosen.
+        var comparing = HasRun || HasTrial;
+        PartRow Part(Thing t) => new(t.Name, t.Kind == ThingKind.Weapon ? Brushes.White : Colour(t.Tier), why?.GetValueOrDefault(t.Name) is { } reason ? $"{reason}\n\n{t.Description}" : t.Description, comparing && _build.Contains(t)) { IsWeapon = t.Kind == ThingKind.Weapon };
+        return new BuildRow(key, title, label, help, "", progress.Have.Count == 0 || !comparing ? "" : $"{(HasRun ? "You have" : "You try out")} {progress.Have.Count} of {parts.Count}. Missing: {(progress.Need.Count == 0 ? "nothing" : string.Join(", ", progress.Need.Select(t => t.Name)))}{InPlace(progress.Need)}",
             parts.Where(p => p.Kind == ThingKind.Weapon).Select(Part).ToList(), parts.Where(p => p.Kind == ThingKind.Item).Select(Part).ToList(), rare.Select(Part).ToList(),
-            string.Join(", then ", stats.Select(s => Stats.ByKey[s].Name.ToLowerInvariant())), [], "", "", "", "", "", [.. _knowledge.StartOf(character).Where(t => t.Kind == ThingKind.Character), .. parts]);
+            string.Join(", then ", stats.Select(s => Stats.ByKey[s].Name.ToLowerInvariant())), [], "", "", "", "", "", [.. _knowledge.StartOf(character).Where(t => t.Kind == ThingKind.Character), .. parts])
+        {
+            Build = build, Chosen = ChosenFor(build.Character) is { } mine && mine.Name == build.Name && mine.Weapons.SequenceEqual(build.Weapons) && mine.Items.SequenceEqual(build.Items),
+        };
     }
 
     private IdeaRow FeaturedRow(FeaturedBuild build)

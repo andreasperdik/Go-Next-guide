@@ -73,9 +73,11 @@ public sealed record WrittenPair(string A, string B, bool Works, string Label, s
 public sealed record WrittenPlan(string Character, string Idea, IReadOnlyList<string> Stats);
 /// <summary>A complete build written by hand for one character. Names are display names, the start weapon comes first.</summary>
 /// <param name="Why">The reason for each weapon, item, rare item and thing to avoid.</param>
+/// <param name="Style">What it feels like to play, in a few words.</param>
+/// <param name="Starter">Its weapons and items need no unlock.</param>
 public sealed record WrittenBuild(string Character, string Name, IReadOnlyList<string> Weapons, IReadOnlyList<string> Items, IReadOnlyList<string> Rare, string Idea,
     IReadOnlyList<string> Stats, IReadOnlyList<string> Steps, string Play, string Weak, IReadOnlyList<string> Avoid, string Label, string Check = "", IReadOnlyDictionary<string, string>? Why = null,
-    string Source = "", BuildOnBoard? Board = null);
+    string Source = "", BuildOnBoard? Board = null, string Style = "", bool Starter = false);
 
 /// <param name="StrongRuns">The character's strong runs on the leaderboard.</param>
 /// <param name="AllWeapons">How many of them held every weapon of the build, variants counted.</param>

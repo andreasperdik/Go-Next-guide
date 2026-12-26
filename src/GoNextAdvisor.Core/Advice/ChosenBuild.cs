@@ -32,7 +32,7 @@ public sealed partial class Advisor
     private Gain ForBuild(string stat, Gain gain) => Wanted(stat) ? gain * (1 + WantedStat) : gain;
 
     /// <summary>The written reason without the sentences on what other players hold, because that is no reason to pick something.</summary>
-    private static string ForPick(string? why) => string.Join(" ", Sentence().Split(why ?? "").Where(s => !OtherPlayers().IsMatch(s)));
+    internal static string ForPick(string? why) => string.Join(" ", Sentence().Split(why ?? "").Where(s => !OtherPlayers().IsMatch(s)));
 
     [GeneratedRegex(@"(?<=[.!?])\s+(?=[A-Z+])")]
     private static partial Regex Sentence();

@@ -344,6 +344,7 @@ public class ChoiceTests
     {
         var shop = Shop(ChoiceKind.Merchant, Item("Rusty Spoon", 1, 100), Item("Corsair", 2, 280));
         var advisor = Following("Supreme Court");
+        advisor.Target = advisor.Target! with { Items = ["Corsair"] };
         Assert.Equal("Save up for 2: Corsair", advisor.Advise(shop, Run(200)).Headline);
         Assert.StartsWith("Buy 1", advisor.Advise(shop, Run(120)).Headline);
         Assert.StartsWith("Buy 2", advisor.Advise(shop, Run(300)).Headline);

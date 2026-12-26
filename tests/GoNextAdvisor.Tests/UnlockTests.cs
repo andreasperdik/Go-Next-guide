@@ -113,12 +113,15 @@ public sealed class UnlockTests
         var tips = advisor.Rank(mine);
         Assert.DoesNotContain(tips, t => t.Thing is { } thing && mine.Has(thing));
         Assert.Equal("Planetary Alignment", tips.First(t => t.Kind == UnlockKind.Astronomy).Name);
-        // Every top run of the only character this player uses held it.
-        Assert.Equal("Sword of Damocles", tips.First(t => t.Kind == UnlockKind.Variant && t.Name != "Circular Saw").Name);
+        // A part of the build that the player chose comes before everything else.
+        var verdicta = Known.CharacterBuilds.First(b => b.Character == "Verdicta") with { Items = ["Smite"], Weapons = ["Sword of Damocles"], Rare = [] };
+        var chosen = advisor.Rank(mine, new Dictionary<string, WrittenBuild> { ["Verdicta"] = verdicta });
+        Assert.Equal(["Smite", "Sword of Damocles"], chosen.Take(2).Select(t => t.Name).Order());
+        Assert.StartsWith("It is part of", chosen[0].Why[0]);
+        Assert.DoesNotContain(tips.Concat(chosen).SelectMany(t => t.Why), w => w.Contains("strong run"));
         Assert.Contains("Circular Saw", tips.Single(t => t.Name == "Chainsaw").Why[0]);
         Assert.Contains("Reach that map first", tips.Single(t => t.Name == "Smite").How);
         Assert.Contains("250 of 500", tips.Single(t => t.Name == "Professor Mole").How);
-        Assert.Contains(advisor.Unused(mine), t => t.Name == "Whip is switched off");
     }
 
     [Fact]

@@ -90,7 +90,7 @@ public class BuildPlannerTests
     }
 
     [Fact]
-    public void Picks_follow_the_build_the_run_is_closest_to()
+    public void Picks_follow_the_build_the_player_chose()
     {
         var target = Known.CharacterBuilds.First(b => b.Character == "Verdicta") with { Weapons = ["Judgment Arrow", "Arrow Rain"] };
         var advisor = new Advisor(Known, Engine) { Target = target };
@@ -100,11 +100,6 @@ public class BuildPlannerTests
         var picks = advisor.Advise(new Offer([Card(other), Card(target.Weapons[1])], 0, 0), run).Picks;
         Assert.Equal(target.Weapons[1], picks[0].Name);
         Assert.Contains(picks[0].Reasons, r => r.Contains(target.Name));
-
-        // None of the top Verdicta runs lean on Arrow Rain, and that outranks a written guess.
-        var known = advisor.Advise(new Offer([Card("Arrow Rain")], 0, 0), run with { Character = "Verdicta" }).Picks[0];
-        Assert.DoesNotContain(known.Reasons, r => r.Contains(target.Name));
-        Assert.Contains(known.Reasons, r => r.Contains("isn't among"));
     }
 
     [Fact]
@@ -125,13 +120,19 @@ public class BuildPlannerTests
     }
 
     [Fact]
-    public void Weapon_picks_use_what_top_runs_hold()
+    public void What_top_runs_hold_is_no_reason_to_pick_a_weapon()
     {
         var run = AdviceTests.Run([], null, Weapon(1, "Drill")) with { Character = "Professor Mole" };
         OfferedCard Card(string name) => new(name, "", 0, CardKind.Weapon, new Dictionary<string, double>());
         var picks = Advisor.Advise(new Offer([Card("Web Shot"), Card("Whip")], 0, 0), run).Picks;
-        Assert.Equal("Whip", picks[0].Name);
-        Assert.Contains(picks[0].Reasons, r => r.Contains("32 of 40"));
+        Assert.DoesNotContain(picks.SelectMany(p => p.Reasons), r => r.Contains("runs held"));
+        // The build that the player chose decides, also against a weapon that nearly every top run holds.
+        var advisor = new Advisor(Known, Engine) { Target = Known.CharacterBuilds.First(b => b.Character == "Professor Mole") with { Weapons = ["Drill", "Web Shot"] } };
+        var advice = advisor.Advise(new Offer([Card("Whip"), Card("Web Shot")], 0, 0), run);
+        Assert.Equal("Web Shot", advice.Picks[0].Name);
+        // With one slot left, a weapon from outside must not take it.
+        advisor.WeaponSlots = 2;
+        Assert.Contains(advisor.Advise(new Offer([Card("Whip")], 0, 0), run).Picks[0].Reasons, r => r.Contains("the slot you need for Web Shot"));
     }
 
     [Fact]
