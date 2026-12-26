@@ -276,6 +276,8 @@
    "xp"
   ],
   "steps": [
+   "Swamp makes her shroom poison tick twice as fast for 8 s.",
+   "Every 25th crystal she eats is another poison burp.",
    "Puffball grows with her level, and its cloud is bigger the more monsters are around.",
    "Fallout sends out a poison ring every 1.5 s while she walks.",
    "Coronabirus spreads its poison when a monster dies, and stacks have no limit.",
@@ -283,7 +285,7 @@
    "Group Chat can copy the whole poison to everyone within 5 m.",
    "Bait piles monsters up for 3 s, which is when clouds and deaths reach the most of them.",
    "Ten Thousand Bees kill what falls below 5% HP, and those deaths spread poison too.",
-   "BOGO Soul drops more crystals, and every 25th one she eats is another poison burp."
+   "BOGO Soul drops more crystals for her tongue."
   ],
   "play": "Equip Puffball before the run. Equip Fallout before the run. Cast Swamp on the biggest pack, where her shroom poison ticks twice as fast.",
   "weak": "Poison ticks never crit and get no bonus from marks or slows, so single bosses take long.",
@@ -301,7 +303,7 @@
    "Spike Protein": "Spike Protein adds stacks from every other hit.",
    "Wizard's Discount Wand": "Wizard's Discount Wand makes all poison tick faster.",
    "Group Chat": "Group Chat can copy the whole poison to everyone within 5 m.",
-   "BOGO Soul": "BOGO Soul drops more crystals, and every 25th one she eats is another poison burp.",
+   "BOGO Soul": "BOGO Soul drops more crystals for her tongue.",
    "Ten Thousand Bees": "Ten Thousand Bees kill what falls below 5% HP, and those deaths spread poison too.",
    "Bait": "Bait piles monsters up for 3 s, which is when clouds and deaths reach the most of them.",
    "Double It and Give It to the Next": "A poisoned death passes the poison on, doubled.",
@@ -3443,6 +3445,7 @@
    "xp"
   ],
   "steps": [
+   "Every 100 kills with these blasts make his holes 2% bigger, up to 50%.",
    "A Black Hole explodes when it ends, harder the more it pulled in, and leaves a smaller one behind.",
    "Extra Hand throws one more hole, so there are more of these blasts.",
    "Chain Reaction lets monsters killed by its wave implode too, right inside the pile.",
