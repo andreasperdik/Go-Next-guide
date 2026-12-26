@@ -165,10 +165,10 @@ public static class Growth
                 return Fixed("Enemies die at 30% HP, so they need 30% less damage.", new Gain(-Math.Log(1 - 0.3), 0, 0));
             case "Hyperdrive":
                 var speed = 0.5 * Math.Max(0, model.Now("movespeed") - 1);
-                return Fixed($"{(speed > 0 ? $"+{100 * speed:0}% damage from your move speed, and its" : "Its")} warp lane erases enemies.", model.Of("damage", speed), partly: true);
+                return Fixed($"{(speed > 0 ? $"+{100 * speed:0}% damage from your move speed, and its" : "Its")} warp lane erases enemies.", new Gain(Math.Log(1 + speed), 0, 0), partly: true);
             // A hit of 100 times the damage mostly lands on something that one hit would have killed, so it counts for a quarter.
             case "Manifesting Damage":
-                return Fixed("0.4% of hits do 100 times the damage. Most of that is wasted, except on bosses.", model.Of("damage", 0.25 * 0.004 * 99), rough: true);
+                return Fixed("0.4% of hits do 100 times the damage. Most of that is wasted, except on bosses.", new Gain(Math.Log(1 + 0.25 * 0.004 * 99), 0, 0), rough: true);
             case "Smite":
                 return ShareOfDamage("5% of hits send two bolts for 250% of the hit, about a quarter more damage.", 0.05 * 2 * 2.5);
             // Shares of all damage per copy: the middle of the damage lists on the public leaderboard (tools/run_pace.py).

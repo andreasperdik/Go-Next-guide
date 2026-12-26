@@ -71,6 +71,11 @@ public sealed class GameReader(IMemorySource source, ulong gameAssembly, GameLay
         if (values["luck"] > 0) values["luck"] *= Math.Max(0, PlayerFloat(stats, "luckMult")) * Hubble();
         var character = Character();
         var maxHealth = MaxHealth(health, stats);
+        var damageTaken = PlayerFloat(stats, "damageReductionMult");
+        var live = new LiveBonuses(LiveBonuses.Fields.ToDictionary(f => f, f => (double)PlayerFloat(stats, f)));
+        values["damage"] += live.Damage(damageTaken, maxHealth > 0 ? (double)Int(health, "PlayerHealth", "currentHealth") / maxHealth : 1);
+        values["attackspeed"] += live.AttackSpeed;
+        values["thorns"] += live.Thorns(maxHealth);
 
         return new Snapshot(
             _memory.Read<int>(Static("RunSession", "RunId")),
@@ -81,7 +86,7 @@ public sealed class GameReader(IMemorySource source, ulong gameAssembly, GameLay
             Int(health, "PlayerHealth", "currentHealth"), maxHealth,
             values, Weapons(character), Items(), LevelUp(character) ?? OtherChoice(), NotSolo())
         {
-            Shown = StatSheet.Shown(values, PlayerFloat(stats, "damageReductionMult")),
+            Shown = StatSheet.Shown(values, damageTaken, live.DamageMultiplier(values["movespeed"], PlayerFloat(stats, "termsHalvings"), PlayerFloat(stats, "supremePhoenixRebirths"))),
             MapSeconds = MapSeconds(),
             BossSkulls = Goal("s_skullsUsed", "s_skullTotal"),
             StreetLamps = Goal("s_lampsUsed", "s_lampTotal"),

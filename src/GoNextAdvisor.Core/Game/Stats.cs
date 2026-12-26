@@ -56,19 +56,20 @@ public static class Stats
 
 /// <summary>
 /// The numbers on the game's own stats page, where they differ from what the game stores. The formulas
-/// were read from the game's code, build 27672196. The advice uses the stored numbers.
+/// were read from the game's code, build 27672196. The advice uses the numbers without them.
 /// </summary>
 public static class StatSheet
 {
     /// <summary>Every critical hit does this much before any bonus: twice the damage.</summary>
     public const double BaseCrit = 2;
 
-    public static IReadOnlyDictionary<string, double> Shown(IReadOnlyDictionary<string, double> stored, double damageTaken)
+    public static IReadOnlyDictionary<string, double> Shown(IReadOnlyDictionary<string, double> stored, double damageTaken, double damageMultiplier = 1)
     {
         double Of(string key) => stored.GetValueOrDefault(key);
         var (evasion, drop, power) = (Of("evasion"), Of("chestdrop"), Of("poweruppower"));
         return new Dictionary<string, double>
         {
+            ["damage"] = Of("damage") * damageMultiplier,
             // Crit chance above 100% turns into crit damage.
             ["critdamage"] = Math.Max(1, BaseCrit + Of("critdamage") - 1 + Math.Max(0, Of("critchance") - 1)),
             ["armor"] = 1 - damageTaken,
@@ -76,5 +77,39 @@ public static class StatSheet
             ["chestdrop"] = drop > 0 ? (0.02 - 0.0175 / (1 + drop / 7)) / 0.0025 - 1 : Math.Max(-1, drop),
             ["poweruppower"] = power > 1 ? 1 + 2 * (power - 1) / (power + 1) : power,
         };
+    }
+}
+
+/// <summary>
+/// What items and the character add to damage, attack speed and thorns while a run goes on. The game keeps these apart from
+/// the stat itself, and its stats page adds them up. The sums were read from the game's code, build 27672196.
+/// Two are left out, because they change with every step: Speeding Ticket's bonus for speed, and Yeet Energy's in the air.
+/// </summary>
+/// <param name="values">By the names in <see cref="Fields"/>.</param>
+public sealed class LiveBonuses(IReadOnlyDictionary<string, double> values)
+{
+    // Each of these is a share of damage that is simply added. By item: Gluttony, Boss Music, Wanderer's Boots, Block Party,
+    // Last-Minute Essay, Stockholm Syndrome, Main Character Syndrome.
+    private static readonly string[] Added = ["gluttonyItemDamageBonus", "bossMusicBonus", "distanceDamageBonus", "blockPartyDamageBonus", "essayDamageBonus", "perKillDamageStack", "gluttonyStacks"];
+    // These stand at 1 without a bonus.
+    private static readonly string[] AddedAboveOne = ["runDamageMult", "unhingedDamageMult"];
+    internal static readonly string[] Fields =
+        [.. Added, .. AddedAboveOne, "plotArmorDamagePerArmor", "rageDamagePerHpLostPct", "overclockFireRateBonus", "thornsMaxHpPct", "sickComboDamageBonus", "hyperdriveDamagePerSpeed"];
+
+    /// <param name="damageTaken">The share of damage that armor lets through.</param>
+    /// <param name="health">From 0 to 1.</param>
+    public double Damage(double damageTaken, double health) => Added.Sum(f => values[f]) + AddedAboveOne.Sum(f => values[f] - 1)
+        + values["plotArmorDamagePerArmor"] * Math.Max(0, 1 - damageTaken) + values["rageDamagePerHpLostPct"] * (1 - health);
+
+    public double AttackSpeed => values["overclockFireRateBonus"] + values["bossMusicBonus"];
+
+    public double Thorns(int maxHealth) => values["thornsMaxHpPct"] * maxHealth;
+
+    /// <summary>What multiplies all damage after the bonuses are added up: Terms and Conditions, Sick Combo, Hyperdrive and Supreme Phoenix.</summary>
+    public double DamageMultiplier(double moveSpeed, double terms, double rebirths)
+    {
+        // Doubles 6 times, and then adds 1 for each more.
+        double Doubled(double times) => times <= 0 ? 1 : Math.Pow(2, Math.Min(times, 6)) + Math.Max(0, times - 6);
+        return Doubled(terms) * (1 + Math.Max(0, values["sickComboDamageBonus"])) * (1 + Math.Max(0, moveSpeed - 1) * values["hyperdriveDamagePerSpeed"]) * Doubled(rebirths);
     }
 }

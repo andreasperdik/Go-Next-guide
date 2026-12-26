@@ -186,6 +186,52 @@ public class GameReaderTests
         Assert.Equal(120, Run().MaxHealth);
     }
 
+    [Fact]
+    public void Damage_holds_what_items_add_during_a_run()
+    {
+        // The live run of 2026-12-26: 548.8% was stored and the game showed 829%, with 30 different items for Gluttony and a full Stockholm Syndrome.
+        _game.StartRun();
+        _game.SetStat("damageMult", 5.488f);
+        _game.SetStat("gluttonyItemDamageBonus", 1.8f);
+        _game.SetStat("perKillDamageStack", 1);
+        Assert.Equal(8.288, Run().Shown["damage"], 3);
+        Assert.Equal(8.288, Run().Stats["damage"], 3);
+    }
+
+    [Fact]
+    public void Bonuses_that_multiply_damage_show_but_do_not_make_other_bonuses_worth_less()
+    {
+        _game.StartRun();
+        var health = _game.InstanceOf("PlayerHealth");
+        _game.Set(health, "PlayerHealth", "maxHealth", 200);
+        _game.Set(health, "PlayerHealth", "_authoredBase", 200);
+        _game.Set(health, "PlayerHealth", "currentHealth", 50);
+        // Rage at a quarter of the health, Plot Armor behind armor that stops half.
+        _game.SetStat("rageDamagePerHpLostPct", 2);
+        _game.SetStat("damageReductionMult", 0.5f);
+        _game.SetStat("plotArmorDamagePerArmor", 2);
+        _game.SetStat("runDamageMult", 1.5f);
+        _game.SetStat("sickComboDamageBonus", 0.6f);
+        _game.SetStat("_moveSpeedMult", 1.4f);
+        _game.SetStat("hyperdriveDamagePerSpeed", 0.5f);
+        _game.SetStat("fireRateMult", 1.2f);
+        _game.SetStat("bossMusicBonus", 0.3f);
+        _game.SetStat("overclockFireRateBonus", 0.1f);
+        _game.SetStat("thornsDamage", 7);
+        _game.SetStat("thornsMaxHpPct", 0.15f);
+        var run = Run();
+        Assert.Equal(1 + 1.5 + 1 + 0.5 + 0.3, run.Stats["damage"], 4);
+        Assert.Equal(4.3 * 1.6 * 1.2, run.Shown["damage"], 4);
+        Assert.Equal(1.6, run.Stats["attackspeed"], 4);
+        Assert.Equal(37, run.Stats["thorns"], 4);
+
+        // Two copies of Terms and Conditions, which also halve the health twice.
+        _game.SetStat("termsHalvings", 2);
+        Assert.Equal(4, Run().Shown["damage"] / Run().Stats["damage"] / 1.6 / 1.2, 4);
+        _game.SetStat("termsHalvings", 7);
+        Assert.Equal(65, Run().Shown["damage"] / Run().Stats["damage"] / 1.6 / 1.2, 3);
+    }
+
     private void PokerHand(bool active, string hero = "", bool off = false)
     {
         var def = _game.New("WeaponDef");

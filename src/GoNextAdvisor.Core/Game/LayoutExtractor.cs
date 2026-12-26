@@ -17,7 +17,7 @@ public static class LayoutExtractor
         ("RunSession", "", "@RunId:int @MapDepth:int @Kills:int"),
         ("CharacterSelection", "", "@Selected:string @RunBody:string"),
         ("PlayerStats", "", "@Instance:PlayerStats luckMult:float damageReductionMult:float maxHealthMult:float maxHealthBonus:int " +
-                            "maxHealthPoolPct:float termsHalvings:float bnplCardsBought:float supremePhoenixRebirths:float " + string.Join(' ', Stats.All.Select(s => s.Field + ":float"))),
+                            "maxHealthPoolPct:float termsHalvings:float bnplCardsBought:float supremePhoenixRebirths:float " + string.Join(' ', LiveBonuses.Fields.Select(f => f + ":float")) + " " + string.Join(' ', Stats.All.Select(s => s.Field + ":float"))),
         ("PlayerLevel", "", "@Instance:PlayerLevel level:int"),
         ("PlayerGold", "", "@Instance:PlayerGold @Gold:int"),
         ("PlayerHealth", "", "@Instance:PlayerHealth currentHealth:int maxHealth:int _authoredBase:int"),

@@ -231,6 +231,8 @@ internal sealed class FakeGame : IMemorySource
         SetStat("damageMult", 1);
         SetStat("damageReductionMult", 1);
         SetStat("maxHealthMult", 1);
+        SetStat("runDamageMult", 1);
+        SetStat("unhingedDamageMult", 1);
         SetSlots(Weapon(21, "Shotgun", 1), 0, 0, 0);
         SetItems();
     }
