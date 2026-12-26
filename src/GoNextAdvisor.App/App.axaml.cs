@@ -29,6 +29,7 @@ public sealed class App : Application
             timer.Start();
             desktop.Exit += (_, _) => monitor.Dispose();
             monitor.Start();
+            _ = GameIcons.Load();
         }
         base.OnFrameworkInitializationCompleted();
     }
