@@ -382,7 +382,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         var next = advice.Next;
         string Row(DarkBuy b) => $"{b.Name}{(b.Times > 1 ? $" ×{b.Times}" : "")}: {b.Cost:N0} dark matter for about {b.PercentText}, or {b.PerThousand:0.0}% for each 1,000. {(b.Where == next!.Where ? "In the same place." : $"Where: {b.Where}")}";
         return new DarkCard(advice.Headline, advice.BuyNow ? YesBrush : Brushes.White, next?.Thing?.Name ?? "", next?.Thing is not null, next?.Thing?.Kind == ThingKind.Weapon,
-            new[] { next?.Effect ?? "", next?.Why ?? "", advice.Order, advice.Numbers }.Where(l => l != "").ToList(), next is null ? "" : $"Where: {next.Where}", advice.Later.Select(Row).ToList(),
+            new[] { next?.Effect ?? "", next?.Why ?? "", advice.Order, advice.Numbers, advice.Sureness }.Where(l => l != "").ToList(), next is null ? "" : $"Where: {next.Where}", advice.Later.Select(Row).ToList(),
             [.. advice.Free.Take(5).Select(f => $"{f} costs no dark matter: you have the materials for it in the upgrade tree."), .. advice.FreeChange is { } change ? new[] { change } : []]);
     }
 
