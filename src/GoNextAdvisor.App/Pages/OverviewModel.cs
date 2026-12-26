@@ -44,7 +44,7 @@ public sealed record OverviewModel(IReadOnlyList<NextRow> Next, IReadOnlyList<Ra
         TargetPart Part(Thing t, bool missing) => new(t.Name, t.Kind == ThingKind.Weapon, missing, missing ? colour(t) : Brushes.Gray,
             string.Join("\n\n", new[] { missing ? $"{t.Name}, missing" : $"{t.Name}, you have it", review.Target?.Why?.GetValueOrDefault(t.Name), t.Description }.Where(x => !string.IsNullOrEmpty(x))));
 
-        // A weapon and its variant share a slot, but they are not the same weapon, so the page names the one that is held.
+        // A weapon and its variant are two weapons, and which one a run has is chosen before it. So the other one can't come up now.
         string? InPlaceOf(Thing part) => part.Kind != ThingKind.Weapon || run.Weapons.Any(w => w.Name == part.Name) ? null
             : run.Weapons.FirstOrDefault(w => w.Type == (part.VariantOf ?? part.Key) || w.Type == part.Key)?.Name;
 
@@ -65,9 +65,16 @@ public sealed record OverviewModel(IReadOnlyList<NextRow> Next, IReadOnlyList<Ra
             review.LeaveStats.Count == 0 ? "" : $"Worth least to this build now: {string.Join(", ", review.LeaveStats.Select(InSentence))}.",
             review.Items.Select((p, i) => new LookForRow($"{i + 1}", p.Name, ColourOf(p), string.Join(" ", p.Reasons.Take(2)),
                 run.Items.FirstOrDefault(h => h.Name == p.Name)?.Count is { } count ? $"You hold {count}" : "", p.Description)).ToList(),
-            problems, review.Target?.Name ?? "", review.Target is null ? "" : review.Progress.Need.Count == 0 ? "You have every part." : $"You have {review.Progress.Have.Count} of {review.TargetParts.Count} parts. Missing: {string.Join(", ", review.Progress.Need.Select(t => t.Name))}.", targetSource,
-            [.. review.Progress.Need.Select(t => Part(t, true)), .. review.Progress.Have.Select(t => InPlaceOf(t) is { } held
-                ? new TargetPart(held, true, false, Brushes.White, $"You hold {held}. The build has {t.Name}, another version of the same weapon.") : Part(t, false))]);
+            problems, review.Target?.Name ?? "", review.Target is null ? "" : ProgressText(), targetSource,
+            [.. review.Progress.Need.Where(t => InPlaceOf(t) is null).Select(t => Part(t, true)), .. review.Progress.Have.Select(t => Part(t, false))]);
+
+        string ProgressText()
+        {
+            var missing = review.Progress.Need.Where(t => InPlaceOf(t) is null).Select(t => t.Name).ToList();
+            var swaps = review.Progress.Need.Where(t => InPlaceOf(t) is not null).Select(t => $" For a next run, equip {t.Name} in place of {InPlaceOf(t)}.");
+            return (review.Progress.Need.Count == 0 ? "You have every part." : $"You have {review.Progress.Have.Count} of {review.TargetParts.Count} parts.")
+                + (missing.Count == 0 ? "" : $" Missing: {string.Join(", ", missing)}.") + string.Concat(swaps);
+        }
     }
 
     private static string InSentence(string stat) => stat.StartsWith("HP", StringComparison.Ordinal) || stat.StartsWith("XP", StringComparison.Ordinal) ? stat : stat.ToLowerInvariant();

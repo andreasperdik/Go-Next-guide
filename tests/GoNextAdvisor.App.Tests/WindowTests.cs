@@ -66,11 +66,12 @@ public sealed class WindowTests : IDisposable
     }
 
     [Fact]
-    public void The_closest_build_names_the_version_of_a_weapon_that_is_held()
+    public void A_variant_is_neither_held_nor_missing_while_its_original_is_held()
     {
         var model = Model();
         model.Show(new MonitorState("Live", Run()));
-        Assert.Contains(model.Overview.Parts, p => p is { Name: "Judgment Arrow", Missing: false } && p.Tip.Contains("Sword of Damocles"));
+        Assert.Contains("For a next run, equip Sword of Damocles in place of Judgment Arrow.", model.Overview.TargetProgress);
+        Assert.StartsWith("You have 1 of 9 parts. Missing: Whip,", model.Overview.TargetProgress);
         Assert.DoesNotContain(model.Overview.Parts, p => p.Name == "Sword of Damocles");
     }
 

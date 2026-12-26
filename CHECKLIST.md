@@ -1,16 +1,16 @@
 # Test checklist
 
-Use a solo run with "Upload score to Leaderboards" turned off. Nothing here has been run on the real game yet.
+Use a solo run with "Upload score to Leaderboards" turned off. Results marked "live" are from a first solo run on 2026-12-26, with an earlier version.
 
 | # | Step | Expected | Result |
 |---|---|---|---|
 | 1 | Start the app at the main menu | "No run loaded", and the game keeps running normally | Not run |
 | 2 | Check the rights the app has on the game's process | Read and query only | Not run |
 | 3 | Start a run with one character, then with another | The right character both times | Not run |
-| 4 | Compare all stats with the game's panel | Equal after rounding, or the difference is explained | Not run |
+| 4 | Compare all stats with the game's panel | Equal after rounding, or the difference is explained | Live: equal, except max HP and crit damage. Both are corrected since, not seen again |
 | 5 | Pick up an item, then a second copy | It appears within a second, then shows x2 | Not run |
 | 6 | Take a new weapon, then level it | Right slot, name and level | Not run |
-| 7 | Open a level-up choice, then reroll | The same cards as on screen, both times | Not run |
+| 7 | Open a level-up choice, then reroll | The same cards as on screen, both times | Live: three offers matched. Not checked after a reroll |
 | 8 | Pick a card | The pick panel closes and shows no old cards | Not run |
 | 9 | Go to the next map | Everything is still right | Not run |
 | 10 | Die or quit to the menu | "No run loaded", with no old values | Not run |
@@ -20,7 +20,7 @@ Use a solo run with "Upload score to Leaderboards" turned off. Nothing here has 
 | 14 | Open Builds with 3 or more items held | Entire builds that keep your character and weapons, with steps that match the item texts | Automatic test passes, texts not reviewed by a player |
 | 15 | Hold Group Chat and Double It with nothing that causes poison or burn | No poison or burn chain is claimed | Automatic test passes |
 | 16 | Start a run and open Characters | Your character is selected, with the right passive, active and start weapon | Not run |
-| 17 | Equip a weapon variant, such as Circular Saw, and start a run | Build shows the variant's own name, not the original's | Not run |
+| 17 | Equip a weapon variant, such as Circular Saw, and start a run | Build shows the variant's own name, not the original's | Live: failed. Corrected since, not seen again |
 | 18 | Change the known hashes in `GameFiles.cs` | "Unknown game version", and no live data | Not run |
 | 19 | Open Unlocks and compare the counts with the game's Unlocks screen | The same weapons, items, variants, characters and Astronomy modifiers | Not run |
 | 20 | Unlock something in the game while the app is open | It leaves the list after the game saves | Not run |
