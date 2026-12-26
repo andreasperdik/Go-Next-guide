@@ -59,6 +59,9 @@ internal static class BossWaves
 internal sealed class BossFights
 {
     private readonly Dictionary<(string Name, double MaxHealth), int> _seen = [];
+    // The health of each bar at the last read, and what bosses still had when their bar went away too early for a kill.
+    private Dictionary<(string Name, double MaxHealth), List<double>> _bars = [];
+    private readonly Dictionary<(string Name, double MaxHealth), double> _escaped = [];
     private (int Run, int Map, double Clock)? _start;
     // What the bosses had lost before the first read, what they have left, and when that was read.
     private double _before, _left, _until;
@@ -74,12 +77,23 @@ internal sealed class BossFights
         {
             if (_start is null) (_start, _before) = ((run.RunId, run.MapNumber, clock), bosses.Sum(b => b.MaxHealth - b.Health));
             (_left, _until) = (bosses.Sum(b => b.Health), clock);
-            foreach (var kind in bosses.GroupBy(b => (b.Name, b.MaxHealth))) _seen[kind.Key] = Math.Max(_seen.GetValueOrDefault(kind.Key), kind.Count());
+            var bars = bosses.GroupBy(b => (b.Name, b.MaxHealth)).ToDictionary(g => g.Key, g => g.Select(b => b.Health).Order().ToList());
+            foreach (var (kind, health) in bars)
+            {
+                _seen[kind] = Math.Max(_seen.GetValueOrDefault(kind), health.Count);
+                // It came back.
+                if (health.Count > (_bars.GetValueOrDefault(kind)?.Count ?? 0)) _escaped.Remove(kind);
+            }
+            // While others are left, a bar that goes away is a kill only if its boss had lost half its health. Else the boss is too far off.
+            foreach (var (kind, health) in _bars)
+                if (health.Take(health.Count - (bars.GetValueOrDefault(kind)?.Count ?? 0)).Where(h => h > kind.MaxHealth / 2).Sum() is > 0 and var kept)
+                    _escaped[kind] = _escaped.GetValueOrDefault(kind) + kept;
+            _bars = bars;
         }
         else if (_start is { } start)
         {
             // Only what was seen counts. A bar can also go away because its boss is too far off.
-            var done = _seen.Sum(b => b.Key.MaxHealth * b.Value) - _before - _left;
+            var done = _seen.Sum(b => b.Key.MaxHealth * b.Value) - _before - _left - _escaped.Values.Sum();
             if (done > 0 && _until > start.Clock) _last = (run.RunId, run.MapNumber, _until, done / (_until - start.Clock));
             Forget();
         }
@@ -97,6 +111,8 @@ internal sealed class BossFights
     {
         _start = null;
         _seen.Clear();
+        _bars = [];
+        _escaped.Clear();
     }
 }
 

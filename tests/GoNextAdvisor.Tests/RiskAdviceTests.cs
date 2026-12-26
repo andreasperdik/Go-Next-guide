@@ -86,6 +86,24 @@ public class RiskAdviceTests
     }
 
     [Fact]
+    public void A_bar_that_goes_away_while_another_boss_is_left_does_not_count_as_a_kill()
+    {
+        // Both bosses lose 10,000 health. The first one loses its bar halfway, because it is too far off.
+        var fights = new BossFights();
+        BossBar Boss(string name, int t) => new(name, 300_000 - 1000 * (t - 780), 300_000, false);
+        for (var t = 780; t <= 790; t++) fights.Add(Run(t, 5_000_000) with { Bosses = t < 785 ? [Boss("Anvil Titan", t), Boss("King", t)] : [Boss("King", t)] });
+        fights.Add(Run(791, 5_000_000) with { Bosses = [] });
+        Assert.InRange(fights.Expected(2, 180, out _)!.Value, 1000, 2000);
+
+        // It comes back, and both die: 600,000 health in 20 seconds.
+        BossBar Hurt(string name, double left) => new(name, left, 300_000, false);
+        for (var t = 0; t <= 20; t++)
+            fights.Add(Run(800 + t, 5_000_000) with { Bosses = t is > 3 and < 8 ? [Hurt("King", 300_000 - 14_000 * t)] : t > 18 ? [Hurt("King", 10_000)] : [Hurt("Anvil Titan", 300_000 - 14_000 * t), Hurt("King", 300_000 - 14_000 * t)] });
+        fights.Add(Run(821, 5_000_000) with { Bosses = [] });
+        Assert.InRange(fights.Expected(2, 180, out _)!.Value, 25_000, 30_000);
+    }
+
+    [Fact]
     public void From_ten_minutes_on_one_boss_is_the_superboss()
     {
         Assert.Equal(2 * BossWaves.Health(1, 420, 0), BossWaves.WaveHealth(1, 420, 0, 2), 3);
