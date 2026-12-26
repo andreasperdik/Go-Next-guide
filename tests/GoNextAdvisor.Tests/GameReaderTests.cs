@@ -256,6 +256,25 @@ public class GameReaderTests
     }
 
     [Fact]
+    public void Reads_the_health_bars_of_bosses()
+    {
+        _game.StartRun();
+        Assert.Null(Run().Bosses);
+        ulong Bar(bool used, double health, double max)
+        {
+            const string cls = "BossHealthBar.Slot";
+            var slot = _game.New(cls);
+            _game.Set(slot, cls, "inUse", used);
+            _game.Set(slot, cls, "bossName", _game.Text("King"));
+            _game.Set(slot, cls, "lastCur", health);
+            _game.Set(slot, cls, "lastMax", max);
+            return slot;
+        }
+        _game.Set(_game.Show("BossHealthBar"), "BossHealthBar", "_slots", _game.List(Bar(true, 2255, 2962), Bar(false, 10, 20), Bar(true, -1, -1)));
+        Assert.Equal([new BossBar("King", 2255, 2962, false)], Run().Bosses!);
+    }
+
+    [Fact]
     public void Reads_the_clock_of_the_map_when_there_is_one()
     {
         _game.StartRun();

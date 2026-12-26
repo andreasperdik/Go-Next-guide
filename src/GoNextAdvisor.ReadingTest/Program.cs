@@ -10,7 +10,7 @@ CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 Console.OutputEncoding = Encoding.UTF8;
 
 var log = Path.Combine(AppContext.BaseDirectory, "reading-test.txt");
-string? last = null;
+string? last = null, lastMap = null;
 var knowledge = Knowledge.Load();
 var advisor = new Advisor(knowledge, new SynergyEngine(knowledge)) { RunMinutes = new RunLogs().ReadIfChanged() ?? [] };
 
@@ -42,6 +42,11 @@ while (true)
     {
         var result = reader.Read();
         Show(result.Snapshot is { } run ? Text(run with { Character = knowledge.CharacterName(run.Character) }) + (reader.ChoiceProblem is { } problem ? $"\n  A choice could not be read. {problem}" : "") : result.Message);
+        if (result.Snapshot is { } now && MapText(now) is var map && map != lastMap)
+        {
+            lastMap = map;
+            Write($"  MAP {now.MapNumber} at {now.MapSeconds:0.0} s: {map}");
+        }
         Thread.Sleep(1000);
     }
     Show("The game has closed");
@@ -56,6 +61,15 @@ GameLayout Describe(string gameFolder)
     Show($"Found all {layout.Classes.Count} classes and {layout.Classes.Values.Sum(c => c.Fields.Count)} fields by name");
     if (layout.Missing.Count > 0) Show("Not found, so some choices can't be read: " + string.Join("; ", layout.Missing));
     return layout;
+}
+
+// Shows whether our rules for boss health and difficulty are right. While a boss lives, this changes with every hit.
+string MapText(Snapshot run)
+{
+    string Count((int Used, int Total)? goal) => goal is { } g ? $"{g.Used}/{g.Total}" : "unknown";
+    var bosses = run.Bosses is null ? "unknown" : run.Bosses.Count == 0 ? "none"
+        : string.Join(", ", run.Bosses.Select(b => $"{b.Name}{(b.Super ? " (superboss)" : "")} {b.Health:0}/{b.MaxHealth:0}")) + $", total damage {run.TotalDamage:0}";
+    return $"difficulty {run.Difficulty?.ToString("0.0000") ?? "unknown"}, skulls {Count(run.BossSkulls)}, extra bosses per wave {run.BonusBosses?.ToString() ?? "unknown"}, lamps {Count(run.StreetLamps)}, bosses: {bosses}";
 }
 
 string Text(Snapshot run)
@@ -85,6 +99,11 @@ void Show(string text)
 {
     if (text == last) return;
     last = text;
+    Write(text);
+}
+
+void Write(string text)
+{
     var line = $"{DateTime.Now:HH:mm:ss} {text}";
     Console.WriteLine(line);
     try { File.AppendAllText(log, line + Environment.NewLine); }
