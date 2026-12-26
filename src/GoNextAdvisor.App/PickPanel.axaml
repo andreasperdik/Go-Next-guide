@@ -1,0 +1,55 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="using:GoNextAdvisor.App"
+             x:Class="GoNextAdvisor.App.PickPanel" x:DataType="v:MainViewModel">
+  <UserControl.Styles>
+    <Style Selector="Border.choice">
+      <Setter Property="Padding" Value="12,8,12,12"/>
+      <Setter Property="BorderThickness" Value="3"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="Opacity" Value="0.75"/>
+    </Style>
+    <Style Selector="Border.choice.best">
+      <Setter Property="Background" Value="{StaticResource Changed}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Accent}"/>
+      <Setter Property="Opacity" Value="1"/>
+    </Style>
+    <Style Selector="Border.badge">
+      <Setter Property="Background" Value="{StaticResource Accent}"/>
+      <Setter Property="Padding" Value="8,2"/>
+      <Setter Property="HorizontalAlignment" Value="Left"/>
+    </Style>
+  </UserControl.Styles>
+  <Border Classes="card">
+    <StackPanel Spacing="8">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Right" Text="{Binding PickExtras}" Classes="quiet num" VerticalAlignment="Top" Margin="14,0,0,0"/>
+        <StackPanel>
+          <TextBlock Text="{Binding PickPlace}" Classes="quiet"/>
+          <TextBlock Text="{Binding PickHeadline}" FontSize="30" FontWeight="Bold" Foreground="{StaticResource Accent}"/>
+          <TextBlock Text="{Binding PickConfidence}" FontWeight="SemiBold"/>
+        </StackPanel>
+      </DockPanel>
+      <ScrollViewer MaxHeight="300">
+        <ItemsControl ItemsSource="{Binding Picks}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" ColumnSpacing="8"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="v:PickRow">
+              <Border Classes="choice" Classes.best="{Binding Best}">
+                <StackPanel Spacing="4">
+                  <Border Classes="badge" IsVisible="{Binding Best}"><TextBlock Text="{Binding Badge}" Foreground="#17110F" FontWeight="Bold"/></Border>
+                  <TextBlock FontSize="18" FontWeight="SemiBold" Foreground="{Binding Colour}"><Run Text="{Binding Place, Mode=OneTime}"/><Run Text=". "/><Run Text="{Binding Name, Mode=OneTime}"/></TextBlock>
+                  <TextBlock Text="{Binding Price}" IsVisible="{Binding HasPrice}" Classes="num" FontWeight="SemiBold"/>
+                  <ItemsControl ItemsSource="{Binding Reasons}">
+                    <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" Margin="0,1"/></DataTemplate></ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Text="{Binding Basis}" Classes="quiet small"/>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </StackPanel>
+  </Border>
+</UserControl>
