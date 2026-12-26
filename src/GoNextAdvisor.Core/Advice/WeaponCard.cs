@@ -18,12 +18,14 @@ public static partial class WeaponCard
         Number(m.Groups["old"].Value), Number(m.Groups["new"].Value), m.Groups["unit"].Value == "%", m.Groups["old"].Value.StartsWith('+'))).ToList();
 
     /// <summary>The weapon's damage after the upgrade, divided by its damage before.</summary>
-    public static double Factor(IEnumerable<UpgradeLine> lines, DamageModel model)
+    public static double Factor(IEnumerable<UpgradeLine> lines, DamageModel model, HeldWeapon? weapon = null)
     {
         var all = lines.ToList();
-        double Change(string label) => all.Where(l => l.Label == label).Sum(l => (l.New - l.Old) / (l.Percent ? 100 : 1));
+        // The card shows what the weapon has now, but only for what it changes.
+        (double Old, double New) Crit(string label, double now) => all.FirstOrDefault(l => l.Label == label) is { } l ? (l.Old / 100, l.New / 100) : (now, now);
+        var (chance, damage) = (Crit("Crit Chance", weapon?.CritChance ?? 0), Crit("Crit Damage", weapon?.CritDamage ?? 0));
         // Crit chance and crit damage multiply each other, so they count together.
-        var factor = model.CritGain(Change("Crit Chance"), Change("Crit Damage"));
+        var factor = model.CritOf(chance.New, damage.New) / model.CritOf(chance.Old, damage.Old);
         foreach (var line in all)
         {
             var ratio = line.Old > 0 && line.New > 0 ? line.New / line.Old : 1;

@@ -34,14 +34,14 @@ public class PickTests
     [InlineData("High Card: 10% → 20%", "High Card", 10, 20, true, false)]
     [InlineData("Effect Duration: 1.0s → 2.0s", "Effect Duration", 1, 2, false, false)]
     public void Reads_upgrade_lines(string text, string label, double old, double @new, bool percent, bool added) =>
-        Assert.Equal(new UpgradeLine(label, old, @new, percent, added), WeaponCard.Read("First line\n" + text + "\nLast").Single());
+        Assert.Equal(new UpgradeLine(label, old, @new, percent, added), WeaponCard.Read("Lv 2:\n" + text + "\nLast").Single());
 
     [Fact]
     public void Every_known_upgrade_label_raises_damage()
     {
         var model = new DamageModel(Run(Weapon(1, "Shuriken")));
         foreach (var label in new[] { "Damage", "Crit Chance", "Crit Dmg", "Proj. Size", "Proj. Speed", "Proj. Count", "Bounce Dmg", "High Card", "Attack Speed", "Roll Luck" })
-            Assert.True(WeaponCard.Factor(WeaponCard.Read($"{label}: 10% → 20%"), model) > 1, label);
+            Assert.True(WeaponCard.Factor(WeaponCard.Read($"{label}: 10% → 20%"), model, Weapon(1, "Shuriken")) > 1, label);
         Assert.True(WeaponCard.Factor(WeaponCard.Read("Crit Chance: 10% → 20%\nCrit Dmg: 0% → 50%"), model) > WeaponCard.Factor(WeaponCard.Read("Crit Chance: 10% → 20%"), model));
     }
 
@@ -91,6 +91,16 @@ public class PickTests
         Assert.True(advice.IsGuess);
         Assert.Contains(advice.Picks[1].Reasons, r => r.Contains("6% harder"));
         Assert.Contains("2 random stats", advice.Picks[0].Reasons[0]);
+    }
+
+    [Fact]
+    public void Crit_damage_counts_with_the_crit_chance_of_its_own_weapon()
+    {
+        var model = new DamageModel(Run(Weapon(1, "Shuriken")));
+        var line = WeaponCard.Read("Lv 3:\nCrit Dmg: 22% → 42%");
+        // Double damage plus 22% or 42%, at the weapon's own chance of 50%.
+        Assert.Equal((1 + 0.5 * 1.42) / (1 + 0.5 * 1.22), WeaponCard.Factor(line, model, Weapon(1, "Shuriken") with { CritChance = 0.5 }), 6);
+        Assert.Equal(1, WeaponCard.Factor(line, model, Weapon(1, "Shuriken") with { CritChance = 0 }), 6);
     }
 
     [Fact]
