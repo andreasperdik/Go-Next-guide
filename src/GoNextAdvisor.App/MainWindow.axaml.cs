@@ -13,7 +13,7 @@ public sealed partial class MainWindow : Window
         Closed += (_, _) => GameIcons.Loaded -= ShowNote;
     }
 
-    private void ShowNote() => Note.Text = GameIcons.Problem != "" ? GameIcons.Problem : "For solo runs. The advisor only reads the game and never changes it.";
+    private void ShowNote() => Note.Text = GameIcons.Problem != "" ? GameIcons.Problem : "For solo runs, ranked ones too. The advisor only reads the game and never changes it.";
 
     private MainViewModel Model => (MainViewModel)DataContext!;
 

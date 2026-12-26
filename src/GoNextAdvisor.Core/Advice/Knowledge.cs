@@ -183,6 +183,11 @@ public sealed class Knowledge
     /// <summary>A held weapon by the name the game shows, because a variant has the type of its original.</summary>
     public Thing? HeldWeapon(string name, string type) => Weapons.Values.FirstOrDefault(w => w.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) ?? Weapons.GetValueOrDefault(type);
 
+    /// <summary>A character's name as this app writes it. A run gives it in capitals, such as "DR. SINGULARITY". An unknown name stays as it is.</summary>
+    public string? CharacterName(string? inGame) => inGame is null || Characters.ContainsKey(inGame) ? inGame : Characters.Keys.FirstOrDefault(n => Letters(n) == Letters(inGame)) ?? inGame;
+
+    private static string Letters(string name) => new(name.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
+
     public Thing StartWeapon(string character) => Weapons[Characters[character].StartWeaponType];
 
     /// <summary>What a character has when a run starts.</summary>

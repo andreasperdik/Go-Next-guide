@@ -281,6 +281,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public void Show(MonitorState state)
     {
         var hadRun = HasRun;
+        // The game writes names in capitals, and everything here looks them up by the app's own.
+        if (state.Run is { } raw) state = state with { Run = raw with { Character = _knowledge.CharacterName(raw.Character) } };
         _state = state;
         if (state.Run is { } run) ShowBuild(run);
         else if (hadRun) (StatRows, WeaponRows, ItemRows) = ([], [], []);

@@ -41,7 +41,7 @@ while (true)
     while (game.IsAlive)
     {
         var result = reader.Read();
-        Show(result.Snapshot is { } run ? Text(run) + (reader.ChoiceProblem is { } problem ? $"\n  A choice could not be read. {problem}" : "") : result.Message);
+        Show(result.Snapshot is { } run ? Text(run with { Character = knowledge.CharacterName(run.Character) }) + (reader.ChoiceProblem is { } problem ? $"\n  A choice could not be read. {problem}" : "") : result.Message);
         Thread.Sleep(1000);
     }
     Show("The game has closed");

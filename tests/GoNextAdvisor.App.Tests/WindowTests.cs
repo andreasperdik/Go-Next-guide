@@ -31,7 +31,7 @@ public sealed class WindowTests : IDisposable
                      ("evasion", 0.13), ("maxhp", 60), ("regen", 1.7), ("thorns", 24), ("movespeed", 1.24), ("luck", 0.6), ("xp", 1.42) }) stats[key] = value;
         string[] items = ["Goblin Glue", "Resting Bitch Face", "Resting Bitch Face", "Cargo Shorts", "Energy Drink", "Energy Drink", "Energy Drink", "Granny's Glasses", "Holy Nova",
             "Pre-Workout (Expired)", "Brand New White Sneakers", "Lucky Penny", "Stinky Sock", "Personal Space", "Plot Armor", "Porcupine Panic", "Double It and Give It to the Next", .. extraItems];
-        return new Snapshot(7, 2, 3120, "Verdicta", 31, 742, 148, 190, stats,
+        return new Snapshot(7, 2, 3120, "VERDICTA", 31, 742, 148, 190, stats,
             [new(1, "JudgmentArrow", "Judgment Arrow", 12, 50, 20, 0.2, 0.4, 1, 0) { Damage = 61000 }, new(2, "Shotgun", "Shotgun", 7, 50, 12, 0.1, 0.1, 1.2, 1) { Damage = 22000 }, new(3, "BloodCrescent", "Blood Crescent", 4, 50, 9, 0.1, 0, 1, 0) { Damage = 9000 }],
             items.GroupBy(i => i).Select(g => new HeldItem(g.Key, Known.Items[g.Key].Tier, g.Count())).ToList(), offer, null);
     }
@@ -185,6 +185,22 @@ public sealed class WindowTests : IDisposable
         Assert.True(model.IsRanked);
         model.Show(new MonitorState("Live", Run(Cards())));
         Assert.False(model.IsRanked);
+    }
+
+    [Fact]
+    public void Every_character_keeps_their_build_in_a_run_that_spells_them_in_capitals()
+    {
+        foreach (var name in Known.Characters.Keys)
+        {
+            var model = Model();
+            Choose(model, name);
+            var build = model.Shown!.Written[0].Name;
+            model.Show(new MonitorState("Live", Run(Cards()) with { Character = name.ToUpperInvariant() }));
+            Assert.Equal(name, model.RunTitle);
+            Assert.Equal(build, model.BuildLine);
+            Assert.False(model.NeedsChoice);
+            Assert.Equal(name, model.Shown!.Name);
+        }
     }
 
     [Fact]
