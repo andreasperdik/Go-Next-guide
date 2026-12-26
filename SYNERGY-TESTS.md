@@ -54,7 +54,12 @@ First result (one read, 26 December 2026, 1,560 runs, 162 with damage lists):
 - One of 401 linked pairs is clear: Hot Take's own damage is close to nothing without Ignition. With Ignition it is still only 0.2% of all damage in the middle run.
 - More linked pairs don't go with more kills (0.99x per doubling, $p = 0.35$). Neither did more parts of the 26 builds written before the leaderboard was read (0.99x per part, $p = 0.09$).
 
-This doesn't show that the synergies are false. A bonus to all damage changes no share, kills are partly limited by how many monsters appear, and only top runs were seen. The builds were rebuilt from this same read, so only a later week can test them.
+Second result, same read, on the 78 builds with three per character. Only the 56 with source `Own idea` count, because the others were made from this read:
+
+- Holding one more part of the closest of them goes with 1.005x the kills (95% range 0.994 to 1.016, 1,508 runs). So the parts together are worth little on this measure, not nothing for certain.
+- 32 of the 56 have at least 30 runs of their character. None is clear of chance, for better or worse. The other 24 are untested.
+
+This doesn't show that the synergies are false. A bonus to all damage changes no share, kills are partly limited by how many monsters appear, and only top runs were seen. The authors of the 56 builds had also seen this board before they wrote them, so they are not fully independent of it. A later week is the fair test, above all for the builds made from the board.
 
 ## What logs can't settle
 
