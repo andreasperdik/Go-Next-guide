@@ -2,59 +2,78 @@
  {
   "character": "Agent Bald",
   "name": "Long-Range Hitman",
-  "label": "Likely",
-  "idea": "Crit from far away into a crowd that is held in place, and later set it on fire so every hit crits.",
+  "idea": "Stack crit chance and crit damage until every far shot is a huge crit, and let ghost swords cover you.",
   "weapons": [
    "9mm",
-   "Judgment Arrow",
-   "Black Hole",
-   "Web Shot"
+   "Phantom Blades",
+   "Implosion"
   ],
   "items": [
-   "Clanker Detector",
    "Granny's Glasses",
-   "Squeaky Hammer",
    "Sentient Calculator",
-   "Reaper's Punch Card",
-   "Brittle"
+   "Crit Inception",
+   "Gluttony",
+   "Stockholm Syndrome",
+   "Diploma of brainrot"
   ],
   "rare": [
-   "Hot Take",
-   "Blessed RNG"
+   "Holy Nova",
+   "Wombo Combo",
+   "Smite"
   ],
+  "steps": [
+   "His passive adds crit chance every level and makes far crits hit up to x2 harder.",
+   "Granny's Glasses, Sentient Calculator and Crit Inception raise how often and how hard he crits.",
+   "Phantom Blades strike monsters within 25 m by themselves, so he can stay far away.",
+   "Implosion clears groups, and its kills feed Stockholm Syndrome.",
+   "Diploma of brainrot brings levels, and each level is more crit chance."
+  ],
+  "play": "Stay about 11 m from your target and use Lock On on bosses and elites.",
+  "weak": "Fast monsters that reach you take away his distance bonus. Most of his strong runs added a fourth weapon, but they don't agree on which.",
+  "avoid": [
+   "Hand Warmer",
+   "Drill"
+  ],
+  "check": "Does the distance bonus apply to crits from all weapons or only the 9mm?",
   "stats": [
    "critchance",
    "critdamage",
    "range",
    "attackspeed"
   ],
-  "steps": [
-   "His passive adds crit chance every level and makes far crits hit up to x2 harder.",
-   "Web Shot slows monsters, which keeps them at the distance he wants and switches on Brittle's +25%.",
-   "Black Hole holds a group together far from him, and Lock On shots pierce at least 3 of them.",
-   "Squeaky Hammer and Sentient Calculator raise every crit, and Clanker Detector's range lets weapons fire earlier.",
-   "With Hot Take, each crit burns the target and every later hit on it crits, from every weapon he holds."
-  ],
-  "play": "Keep more than 10 m away, set targeting to Farthest Enemy, and use Lock On when a boss or elite is in view.",
-  "weak": "Fast monsters that reach you take away his distance bonus. Slows weaken from 7:00 on each map, and Brittle's bonus with them.",
-  "avoid": [
-   "Hand Warmer",
-   "Drill"
-  ],
-  "check": "Does the distance bonus apply to crits from all weapons or only the 9mm?",
+  "label": "Likely",
+  "source": "Top players",
+  "board": {
+   "strongRuns": 9,
+   "held": {
+    "9mm": 9,
+    "Phantom Blades": 5,
+    "Implosion": 3,
+    "Granny's Glasses": 7,
+    "Sentient Calculator": 6,
+    "Crit Inception": 9,
+    "Gluttony": 9,
+    "Stockholm Syndrome": 9,
+    "Diploma of brainrot": 6,
+    "Holy Nova": 5,
+    "Wombo Combo": 6,
+    "Smite": 4
+   },
+   "allWeapons": 1
+  },
   "why": {
    "9mm": "Lock On only works with the 9mm, so it is his boss weapon.",
-   "Judgment Arrow": "It bounces between the monsters Black Hole holds, and his crits get stronger with distance.",
-   "Black Hole": "Black Hole holds a group together far from him, and Lock On shots pierce at least 3 of them.",
-   "Web Shot": "Web Shot slows monsters, which keeps them at the distance he wants and switches on Brittle's +25%.",
-   "Clanker Detector": "Squeaky Hammer and Sentient Calculator raise every crit, and Clanker Detector's range lets weapons fire earlier.",
-   "Granny's Glasses": "+10% crit chance on top of what he gains per level.",
-   "Squeaky Hammer": "Squeaky Hammer and Sentient Calculator raise every crit, and Clanker Detector's range lets weapons fire earlier.",
-   "Sentient Calculator": "Squeaky Hammer and Sentient Calculator raise every crit, and Clanker Detector's range lets weapons fire earlier.",
-   "Reaper's Punch Card": "Every 10th hit is a sure crit until his own crit chance is high.",
-   "Brittle": "Web Shot slows monsters, which keeps them at the distance he wants and switches on Brittle's +25%.",
-   "Hot Take": "Each crit burns the target, and then every hit on it crits.",
-   "Blessed RNG": "It rolls every crit twice, so his crit chance is worth more.",
+   "Phantom Blades": "Phantom Blades strike monsters within 25 m by themselves, so he can stay far away.",
+   "Implosion": "Implosion clears groups, and its kills feed Stockholm Syndrome.",
+   "Granny's Glasses": "Granny's Glasses, Sentient Calculator and Crit Inception raise how often and how hard he crits.",
+   "Sentient Calculator": "Granny's Glasses, Sentient Calculator and Crit Inception raise how often and how hard he crits.",
+   "Crit Inception": "Granny's Glasses, Sentient Calculator and Crit Inception raise how often and how hard he crits.",
+   "Gluttony": "+6% damage for each different item, per copy. Top players collect more copies of it than of almost anything else.",
+   "Stockholm Syndrome": "Implosion clears groups, and its kills feed Stockholm Syndrome.",
+   "Diploma of brainrot": "Diploma of brainrot brings levels, and each level is more crit chance.",
+   "Holy Nova": "Every level-up kills everything close, except bosses.",
+   "Wombo Combo": "5% of kills fire every other weapon once for free. It is among the biggest damage sources in strong runs.",
+   "Smite": "Every hit has a 5% chance to chain strong lightning into the crowd.",
    "Hand Warmer": "It only works while a monster is dangerously close, and his crits get no bonus within 1 m.",
    "Drill": "The Drill only hits at close range, where his distance bonus is smallest."
   }
@@ -62,118 +81,158 @@
  {
   "character": "Frogita",
   "name": "Toxic Swamp",
-  "label": "Likely",
-  "idea": "Poison a slowed crowd in the swamp, collect the crystals, and let them pay for more poison.",
+  "idea": "Hold crowds in poison and tentacles, eat the crystals, and let free shots from kills do the rest.",
   "weapons": [
    "Mushroom",
-   "Radioactive Dust",
-   "Coronabirus",
-   "Black Hole"
+   "Void Tentacles",
+   "Aura",
+   "Whip"
   ],
   "items": [
-   "Goblin Glue",
-   "BOGO Soul",
-   "Wizard's Discount Wand",
+   "Gluttony",
+   "Full Metal Jacket",
+   "Granny's Glasses",
+   "Sentient Calculator",
    "Spike Protein",
-   "Group Chat",
-   "Vampire Floss"
+   "Ten Thousand Bees"
   ],
   "rare": [
-   "Double It and Give It to the Next",
-   "Blood Moon"
+   "Boss Music",
+   "Wombo Combo",
+   "Double It and Give It to the Next"
   ],
+  "steps": [
+   "Mushroom grows with her level and poisons whole groups.",
+   "Void Tentacles slam monsters into the ground every 1.5 s, which was the strongest weapon in her strong runs.",
+   "Aura and Ten Thousand Bees hurt everything that comes close while she collects crystals.",
+   "Spike Protein adds poison stacks from every hit, and stacks have no limit.",
+   "Granny's Glasses and Sentient Calculator make the direct hits crit.",
+   "Whip and Aura hit many monsters at once, which triggers Full Metal Jacket."
+  ],
+  "play": "Cast Swamp on the biggest pack, and stay near the crystals.",
+  "weak": "Poison ticks never crit, so her poison and her crit items help different weapons.",
+  "avoid": [],
+  "check": "Does Swamp speed up all poison or only her mushrooms?",
   "stats": [
    "xp",
    "projsize",
    "attackspeed",
    "projectiles"
   ],
-  "steps": [
-   "Black Hole and Goblin Glue hold a crowd where the mushrooms burst.",
-   "Three poison weapons and Spike Protein stack poison, and stacks have no limit.",
-   "Each poisoned death passes its stacks to monsters close by, which are packed together.",
-   "The kills drop crystals, BOGO Soul adds more, her tongue eats them, and every 25th one is another poison burp.",
-   "Poison ticks heal her through Vampire Floss."
-  ],
-  "play": "Cast Swamp on the biggest pack, stay near the crystals, and pick size and XP cards early.",
-  "weak": "Bosses can't be slowed or grouped, so boss fights are slow.",
-  "avoid": [
-   "Sentient Calculator"
-  ],
-  "check": "Do Radioactive Dust and Coronabirus also tick faster in Swamp, or only her mushrooms?",
+  "label": "Likely",
+  "source": "Top players",
+  "board": {
+   "strongRuns": 6,
+   "held": {
+    "Mushroom": 6,
+    "Void Tentacles": 4,
+    "Aura": 2,
+    "Whip": 2,
+    "Gluttony": 6,
+    "Full Metal Jacket": 6,
+    "Granny's Glasses": 6,
+    "Sentient Calculator": 5,
+    "Spike Protein": 4,
+    "Ten Thousand Bees": 5,
+    "Boss Music": 6,
+    "Wombo Combo": 4,
+    "Double It and Give It to the Next": 4
+   },
+   "allWeapons": 2
+  },
   "why": {
-   "Mushroom": "Her swamp makes shroom poison tick twice as fast, and her levels make it bigger.",
-   "Radioactive Dust": "It leaves poison behind while she walks to the crystals.",
-   "Coronabirus": "Its poison spreads when a monster dies.",
-   "Black Hole": "Black Hole and Goblin Glue hold a crowd where the mushrooms burst.",
-   "Goblin Glue": "Black Hole and Goblin Glue hold a crowd where the mushrooms burst.",
-   "BOGO Soul": "The kills drop crystals, BOGO Soul adds more, her tongue eats them, and every 25th one is another poison burp.",
-   "Wizard's Discount Wand": "Poison ticks 7% faster.",
-   "Spike Protein": "Three poison weapons and Spike Protein stack poison, and stacks have no limit.",
-   "Group Chat": "A dying monster can copy its poison and slow to everyone within 5 m.",
-   "Vampire Floss": "Poison ticks heal her through Vampire Floss.",
-   "Double It and Give It to the Next": "A poisoned death passes the poison on, doubled.",
-   "Blood Moon": "Monsters drop 5 times the XP for 20 s every minute, which feeds her tongue.",
-   "Sentient Calculator": "Poison ticks never crit, so crit damage does little here."
+   "Mushroom": "Mushroom grows with her level and poisons whole groups.",
+   "Void Tentacles": "Void Tentacles slam monsters into the ground every 1.5 s, which was the strongest weapon in her strong runs.",
+   "Aura": "Aura and Ten Thousand Bees hurt everything that comes close while she collects crystals.",
+   "Whip": "Whip and Aura hit many monsters at once, which triggers Full Metal Jacket.",
+   "Gluttony": "+6% damage for each different item, per copy. Top players collect more copies of it than of almost anything else.",
+   "Full Metal Jacket": "Whip and Aura hit many monsters at once, which triggers Full Metal Jacket.",
+   "Granny's Glasses": "Granny's Glasses and Sentient Calculator make the direct hits crit.",
+   "Sentient Calculator": "Granny's Glasses and Sentient Calculator make the direct hits crit.",
+   "Spike Protein": "Spike Protein adds poison stacks from every hit, and stacks have no limit.",
+   "Ten Thousand Bees": "Aura and Ten Thousand Bees hurt everything that comes close while she collects crystals.",
+   "Boss Music": "+50% damage and attack speed while a boss lives, and a permanent bonus for each one killed.",
+   "Wombo Combo": "5% of kills fire every other weapon once for free. It is among the biggest damage sources in strong runs.",
+   "Double It and Give It to the Next": "A poisoned death passes the poison on, doubled."
   }
  },
  {
   "character": "Freaky Panda",
   "name": "One HP Berserker",
-  "label": "Wild idea",
-  "idea": "Stay hurt on a big health pool, so missing HP turns into damage twice.",
+  "idea": "Stay hurt on a big health pool, and hit a held crowd at close range.",
   "weapons": [
    "Whip",
-   "Katana",
-   "Chainsaw",
-   "Olympus Fist"
+   "Black Hole",
+   "Circular Saw"
   ],
   "items": [
    "Pre-Workout (Expired)",
    "Participation Trophy",
    "Rage",
-   "Goblin Glue",
-   "Porcupine Panic",
-   "Resting Bitch Face"
+   "Refrigerator",
+   "Hot Skull",
+   "Gluttony"
   ],
   "rare": [
-   "Terms and Conditions",
-   "Boss Music"
-  ],
-  "stats": [
-   "maxhp",
-   "damage",
-   "attackspeed",
-   "projsize"
+   "Block Party",
+   "Wombo Combo",
+   "Terms and Conditions"
   ],
   "steps": [
-   "Max HP items make room for more missing HP, and each missing point is +1% damage.",
+   "Pre-Workout and Participation Trophy make room for more missing HP, and each missing point is +1% damage.",
    "Rage adds +2% damage per 1% of HP missing.",
-   "Every hit she takes raises max HP through the Trophy, fires Porcupine Panic's spikes, and feeds Take It.",
-   "Resting Bitch Face turns the same max HP into Thorns.",
-   "Goblin Glue packs monsters around her, so Katana, Chainsaw and Olympus Fist hit many of them, and Take It hurts everything within 8 m."
+   "Black Hole holds the crowd in front of her, and Whip hits everything in its cone.",
+   "Circular Saw bounces between the held monsters and stacks bleed.",
+   "Refrigerator slows them and adds 30% damage.",
+   "Kills in a packed crowd throw Hot Skull's skulls into the next monsters."
   ],
   "play": "Stand in the crowd, use Take It when surrounded, and keep Last Stand ready before bosses.",
-  "weak": "It has no healing on purpose, because healing lowers Rage's bonus. One big hit after Last Stand is used up ends the run. If you die too early, swap Porcupine Panic for Vampire Floss.",
+  "weak": "No healing on purpose, because it lowers Rage's bonus. If you die too early, swap Rage for Vampire Floss.",
   "avoid": [
    "Quicksave",
    "Brand New White Sneakers",
    "Ghosting Energy"
   ],
   "check": "Do Rage and her passive multiply or add?",
+  "stats": [
+   "maxhp",
+   "damage",
+   "attackspeed",
+   "projsize"
+  ],
+  "label": "Wild idea",
+  "source": "Few runs",
+  "board": {
+   "strongRuns": 3,
+   "held": {
+    "Whip": 3,
+    "Black Hole": 2,
+    "Circular Saw": 2,
+    "Pre-Workout (Expired)": 1,
+    "Participation Trophy": 2,
+    "Rage": 0,
+    "Refrigerator": 3,
+    "Hot Skull": 3,
+    "Gluttony": 3,
+    "Block Party": 3,
+    "Wombo Combo": 2,
+    "Terms and Conditions": 0
+   },
+   "allWeapons": 1
+  },
   "why": {
-   "Whip": "Close range is where she wants to be, and it pushes monsters off her when needed.",
-   "Katana": "It hits everything it crosses, right where she stands.",
-   "Chainsaw": "It grinds the crowd that stands around her.",
-   "Olympus Fist": "Heavy area damage, and its slow gives her a way out.",
-   "Pre-Workout (Expired)": "+30 max HP is up to 30 more HP to be missing, so up to +30% damage.",
-   "Participation Trophy": "Every hit she takes adds 0.5% max HP, at most once every 5 s.",
+   "Whip": "Black Hole holds the crowd in front of her, and Whip hits everything in its cone.",
+   "Black Hole": "Black Hole holds the crowd in front of her, and Whip hits everything in its cone.",
+   "Circular Saw": "Circular Saw bounces between the held monsters and stacks bleed.",
+   "Pre-Workout (Expired)": "Pre-Workout and Participation Trophy make room for more missing HP, and each missing point is +1% damage.",
+   "Participation Trophy": "Pre-Workout and Participation Trophy make room for more missing HP, and each missing point is +1% damage.",
    "Rage": "Rage adds +2% damage per 1% of HP missing.",
-   "Goblin Glue": "Goblin Glue packs monsters around her, so Katana, Chainsaw and Olympus Fist hit many of them, and Take It hurts everything within 8 m.",
-   "Porcupine Panic": "Every hit she takes raises max HP through the Trophy, fires Porcupine Panic's spikes, and feeds Take It.",
-   "Resting Bitch Face": "Resting Bitch Face turns the same max HP into Thorns.",
+   "Refrigerator": "Refrigerator slows them and adds 30% damage.",
+   "Hot Skull": "Kills in a packed crowd throw Hot Skull's skulls into the next monsters.",
+   "Gluttony": "+6% damage for each different item, per copy. Top players collect more copies of it than of almost anything else.",
+   "Block Party": "20% more monsters, and up to +1% damage per 5 of them alive.",
+   "Wombo Combo": "5% of kills fire every other weapon once for free. It is among the biggest damage sources in strong runs.",
    "Terms and Conditions": "Double damage for half the HP she can be missing.",
-   "Boss Music": "Bosses resist Take It, so she needs the +50% there.",
    "Quicksave": "Last Stand catches a lethal hit once a minute, so Quicksave gets fewer rewinds and less of its damage bonus.",
    "Brand New White Sneakers": "She gets hit all the time, so the +35% is almost never on.",
    "Ghosting Energy": "A dodged hit takes no HP and doesn't count for Take It."
@@ -182,719 +241,932 @@
  {
   "character": "Mustafa",
   "name": "Fireworks Tycoon",
-  "label": "Likely",
-  "idea": "Turn gold into chests, chests into luck and damage, and pull crowds into a firecracker chain.",
+  "idea": "Turn gold into chests, chests into items and damage, and let his firecracker chains do half the work.",
   "weapons": [
    "Firecracker",
-   "Black Hole",
-   "Meteor",
-   "Arrow Rain"
+   "Whip",
+   "Circular Saw"
   ],
   "items": [
    "Corsair",
-   "Credit Card Debt",
+   "Gluttony",
+   "Anvil Polish",
    "Refund Receipt",
-   "Goblin Glue",
    "Energy Drink",
-   "Gluttony"
+   "Sentient Calculator"
   ],
   "rare": [
-   "Angel Investor",
-   "Guardian Angel",
-   "Hoarding"
+   "Wombo Combo",
+   "Block Party",
+   "Sick Combo"
   ],
+  "steps": [
+   "His chests are 20% cheaper and every 10th is free, so he opens more than anyone.",
+   "Each chest is +2% luck, +4% damage from Corsair and usually another item for Gluttony.",
+   "Firecracker blasts set each other off at +50% per link, and his passive was 47% of the damage in strong runs.",
+   "Energy Drink puts more Firecrackers in the air for longer chains.",
+   "Whip and Circular Saw handle what the blasts leave alive.",
+   "Anvil Polish can add a bonus level whenever an anvil forges."
+  ],
+  "play": "Never save gold. Use Grand Finale inside a full crowd. If you are offered Hot Potato, it is a good replacement for Firecracker: 5 of 12 strong runs used it.",
+  "weak": "It starts slowly, and his HP is low at x0.85.",
+  "avoid": [
+   "Donation"
+  ],
+  "check": "Is Hot Potato better than Firecracker for the chain?",
   "stats": [
    "gold",
    "luck",
    "projsize",
    "attackspeed"
   ],
-  "steps": [
-   "His chests are 20% cheaper and every 10th is free, so he opens more than anyone.",
-   "Each chest is +2% luck, +4% damage from Corsair and usually another different item for Gluttony.",
-   "Spending gold raises his damage up to x1.30.",
-   "Black Hole and Goblin Glue pull monsters together, so firecracker blasts set each other off at +50% per link.",
-   "Grand Finale kills drop double gold for the next chest."
-  ],
-  "play": "Never save gold. Use Grand Finale inside a full crowd, not on single monsters.",
-  "weak": "It starts slowly, and his HP is low at x0.85.",
-  "avoid": [
-   "Donation"
-  ],
-  "check": "Do Firecrackers set each other off more often with extra projectiles?",
+  "label": "Likely",
+  "source": "Top players",
+  "board": {
+   "strongRuns": 12,
+   "held": {
+    "Firecracker": 12,
+    "Whip": 7,
+    "Circular Saw": 4,
+    "Corsair": 9,
+    "Gluttony": 11,
+    "Anvil Polish": 11,
+    "Refund Receipt": 6,
+    "Energy Drink": 10,
+    "Sentient Calculator": 11,
+    "Wombo Combo": 9,
+    "Block Party": 10,
+    "Sick Combo": 10
+   },
+   "allWeapons": 2
+  },
   "why": {
-   "Firecracker": "Only Firecracker and Hot Potato blasts chain, so level it first.",
-   "Black Hole": "Black Hole and Goblin Glue pull monsters together, so firecracker blasts set each other off at +50% per link.",
-   "Meteor": "A big area hit on the crowd that Black Hole holds.",
-   "Arrow Rain": "It covers the same crowd between the blasts.",
-   "Corsair": "Each chest is +2% luck, +4% damage from Corsair and usually another different item for Gluttony.",
-   "Credit Card Debt": "He can keep buying chests with gold he doesn't have yet.",
+   "Firecracker": "Firecracker blasts set each other off at +50% per link, and his passive was 47% of the damage in strong runs.",
+   "Whip": "Whip and Circular Saw handle what the blasts leave alive.",
+   "Circular Saw": "Whip and Circular Saw handle what the blasts leave alive.",
+   "Corsair": "Each chest is +2% luck, +4% damage from Corsair and usually another item for Gluttony.",
+   "Gluttony": "Each chest is +2% luck, +4% damage from Corsair and usually another item for Gluttony.",
+   "Anvil Polish": "Anvil Polish can add a bonus level whenever an anvil forges.",
    "Refund Receipt": "7% of purchases come back, and he buys more than anyone.",
-   "Goblin Glue": "Black Hole and Goblin Glue pull monsters together, so firecracker blasts set each other off at +50% per link.",
-   "Energy Drink": "More Firecrackers in the air make longer chains, and Grand Finale grows with it.",
-   "Gluttony": "Each chest is +2% luck, +4% damage from Corsair and usually another different item for Gluttony.",
-   "Angel Investor": "Every 3rd purchase is free and brings a bonus item.",
-   "Guardian Angel": "It multiplies the luck he collects from chests by 1.5.",
-   "Hoarding": "One more item in every chest.",
+   "Energy Drink": "Energy Drink puts more Firecrackers in the air for longer chains.",
+   "Sentient Calculator": "+30% crit damage per copy, and crits round up.",
+   "Wombo Combo": "5% of kills fire every other weapon once for free. It is among the biggest damage sources in strong runs.",
+   "Block Party": "20% more monsters, and up to +1% damage per 5 of them alive.",
+   "Sick Combo": "Up to +180% total damage for chaining different moves.",
    "Donation": "Donation needs gold held, but his passive pays for gold spent. Late in a run he can only feed one of them."
   }
  },
  {
   "character": "Cluckson",
   "name": "Panic Engine",
-  "label": "Likely",
-  "idea": "Trigger the sprint all the time and turn the speed into crits and damage.",
+  "idea": "Four summons fight for you while you get hit, sprint, and turn speed into crits.",
   "weapons": [
    "Dragon Egg",
-   "Radioactive Dust",
    "Goblin Catapult",
+   "Hungry Mimic",
    "Phantom Blades"
   ],
   "items": [
-   "Cursed Yo-Yo",
-   "Ghost Pepper",
-   "Speeding Ticket",
-   "Participation Trophy",
+   "Scepter of Annihilation",
    "Sentient Calculator",
-   "Scepter of Annihilation"
+   "Participation Trophy",
+   "Gluttony",
+   "Cursed Yo-Yo",
+   "Ghost Pepper"
   ],
   "rare": [
+   "Wombo Combo",
+   "Block Party",
    "Hyperdrive"
   ],
+  "steps": [
+   "Dragon Egg, Goblin Catapult, Hungry Mimic and Phantom Blades all count as summons, so they fight without him aiming.",
+   "Scepter of Annihilation gives each of them +5% damage per summon weapon past the first.",
+   "Cursed Yo-Yo's 1-damage rebounds count as hits taken in saved runs, so the sprint should start without real danger.",
+   "The same hits grow max HP through Participation Trophy.",
+   "Ghost Pepper adds speed in a crowd, every 1% is +0.2% crit chance, and Sentient Calculator makes those crits hit harder."
+  ],
+  "play": "Run circles around your summons and keep Panic Run for real danger.",
+  "weak": "The summons carry the damage, so upgrades for other weapons are wasted. The Yo-Yo part is my own idea.",
+  "avoid": [
+   "Ghosting Energy",
+   "Brand New White Sneakers"
+  ],
+  "check": "Does the Yo-Yo rebound start Chicken Sprint? Do summons get his crit chance?",
   "stats": [
    "movespeed",
    "critdamage",
    "maxhp",
    "attackspeed"
   ],
-  "steps": [
-   "Cursed Yo-Yo's 1-damage rebounds count as hits taken in the saved run logs, so the sprint should start without real danger.",
-   "Each sprint gives x1.5 move and attack speed and heals 1% max HP.",
-   "Ghost Pepper adds up to +100% speed in a crowd, and every 1% is +0.2% crit chance.",
-   "Speeding Ticket turns the same speed into up to +60% damage.",
-   "Dragon Egg, Goblin Catapult and Phantom Blades fight on their own while he runs, and Scepter of Annihilation makes all three stronger.",
-   "Radioactive Dust poisons his trail."
-  ],
-  "play": "Run circles through the crowd, and keep Panic Run for real danger.",
-  "weak": "Most damage comes from summons, so upgrades for other weapons are wasted, and evasion works against the plan.",
-  "avoid": [
-   "Ghosting Energy",
-   "Brand New White Sneakers",
-   "Bouncer's Badge"
-  ],
-  "check": "Does the Yo-Yo rebound start Chicken Sprint? Do summons get his crit chance?",
+  "label": "Wild idea",
+  "source": "Few runs",
+  "board": {
+   "strongRuns": 4,
+   "held": {
+    "Dragon Egg": 4,
+    "Goblin Catapult": 3,
+    "Hungry Mimic": 3,
+    "Phantom Blades": 3,
+    "Scepter of Annihilation": 3,
+    "Sentient Calculator": 4,
+    "Participation Trophy": 2,
+    "Gluttony": 4,
+    "Cursed Yo-Yo": 2,
+    "Ghost Pepper": 0,
+    "Wombo Combo": 3,
+    "Block Party": 3,
+    "Hyperdrive": 0
+   },
+   "allWeapons": 3
+  },
   "why": {
-   "Dragon Egg": "Dragon Egg, Goblin Catapult and Phantom Blades fight on their own while he runs, and Scepter of Annihilation makes all three stronger.",
-   "Radioactive Dust": "Radioactive Dust poisons his trail.",
-   "Goblin Catapult": "Dragon Egg, Goblin Catapult and Phantom Blades fight on their own while he runs, and Scepter of Annihilation makes all three stronger.",
-   "Phantom Blades": "Dragon Egg, Goblin Catapult and Phantom Blades fight on their own while he runs, and Scepter of Annihilation makes all three stronger.",
-   "Cursed Yo-Yo": "Cursed Yo-Yo's 1-damage rebounds count as hits taken in the saved run logs, so the sprint should start without real danger.",
-   "Ghost Pepper": "Ghost Pepper adds up to +100% speed in a crowd, and every 1% is +0.2% crit chance.",
-   "Speeding Ticket": "Speeding Ticket turns the same speed into up to +60% damage.",
-   "Participation Trophy": "It grows max HP from the same hits that start his sprint.",
-   "Sentient Calculator": "His speed gives him crit chance, and this makes those crits hit harder.",
-   "Scepter of Annihilation": "He holds two summon weapons, so each gets +5%. The others lose only 1%.",
+   "Dragon Egg": "Dragon Egg, Goblin Catapult, Hungry Mimic and Phantom Blades all count as summons, so they fight without him aiming.",
+   "Goblin Catapult": "Dragon Egg, Goblin Catapult, Hungry Mimic and Phantom Blades all count as summons, so they fight without him aiming.",
+   "Hungry Mimic": "Dragon Egg, Goblin Catapult, Hungry Mimic and Phantom Blades all count as summons, so they fight without him aiming.",
+   "Phantom Blades": "Dragon Egg, Goblin Catapult, Hungry Mimic and Phantom Blades all count as summons, so they fight without him aiming.",
+   "Scepter of Annihilation": "Scepter of Annihilation gives each of them +5% damage per summon weapon past the first.",
+   "Sentient Calculator": "Ghost Pepper adds speed in a crowd, every 1% is +0.2% crit chance, and Sentient Calculator makes those crits hit harder.",
+   "Participation Trophy": "The same hits grow max HP through Participation Trophy.",
+   "Gluttony": "+6% damage for each different item, per copy. Top players collect more copies of it than of almost anything else.",
+   "Cursed Yo-Yo": "Cursed Yo-Yo's 1-damage rebounds count as hits taken in saved runs, so the sprint should start without real danger.",
+   "Ghost Pepper": "Ghost Pepper adds speed in a crowd, every 1% is +0.2% crit chance, and Sentient Calculator makes those crits hit harder.",
+   "Wombo Combo": "5% of kills fire every other weapon once for free. It is among the biggest damage sources in strong runs.",
+   "Block Party": "20% more monsters, and up to +1% damage per 5 of them alive.",
    "Hyperdrive": "+50% damage per +100% move speed, on top of the crit chance from speed.",
    "Ghosting Energy": "A dodged hit is not a hit taken, so it starts no sprint.",
-   "Brand New White Sneakers": "He wants to be hit, and one hit removes the Sneakers' +35%.",
-   "Bouncer's Badge": "A blocked hit may not start his sprint."
+   "Brand New White Sneakers": "He wants to be hit, and one hit removes the Sneakers' +35%."
   }
  },
  {
   "character": "Cynja",
   "name": "Boomerang Storm",
-  "label": "Likely",
-  "idea": "Fill the air with Shurikens that bounce between packed monsters and return to be thrown again.",
+  "idea": "Keep Shurikens flying, build attack speed all run, and hold few weapons so each gets many levels.",
   "weapons": [
    "Shuriken",
-   "Black Hole",
-   "Arrow Rain",
-   "Snowball"
+   "Whip",
+   "Phantom Blades"
   ],
   "items": [
-   "Extra Hand",
    "Energy Drink",
-   "Goblin Glue",
-   "Wizard's Discount Wand",
+   "Extra Hand",
+   "Full Metal Jacket",
+   "Gluttony",
    "Hot Skull",
-   "Brittle"
+   "Stockholm Syndrome"
   ],
   "rare": [
    "Wombo Combo",
-   "Smite"
+   "Block Party",
+   "Sick Combo"
   ],
+  "steps": [
+   "Half of the caught Shurikens fly again for free, so Energy Drink and Extra Hand multiply.",
+   "Each Shuriken cuts several monsters, which triggers Full Metal Jacket for permanent attack speed.",
+   "Phantom Blades gain one sword per extra projectile, so Extra Hand counts twice.",
+   "Whip clears what gets close.",
+   "The many kills feed Stockholm Syndrome and Hot Skull, and with Wombo Combo they fire the other weapons for free."
+  ],
+  "play": "Stay close enough to catch the Shurikens. Skip a fourth weapon: 15 of 22 strong runs held three or fewer.",
+  "weak": "Weak against single bosses until Shuriken has many levels. Whip and Circular Saw are about as common as Phantom Blades here.",
+  "avoid": [],
+  "check": "Does each caught Shuriken roll its own 50%?",
   "stats": [
    "projectiles",
    "attackspeed",
    "damage",
    "projsize"
   ],
-  "steps": [
-   "Black Hole and Goblin Glue pack monsters, so every bounce and every return cut hits more of them.",
-   "Extra Hand and attack speed put more Shurikens in the air, and half of the caught ones fly again for free.",
-   "Shuriken and Arrow Rain keep bleed at its 5 stacks, and the Wand makes it tick faster.",
-   "Snowball gains projectiles from every kill, and its slow feeds Brittle.",
-   "Smite rolls its 5% on every one of these hits."
-  ],
-  "play": "Stay near the pack so the Shurikens come back quickly. Use Shuriken Storm in the middle of it.",
-  "weak": "Little single-target damage against bosses, so level Shuriken first. Slows weaken from 7:00 on each map, and Brittle's bonus with them.",
-  "avoid": [
-   "Shockwave"
-  ],
-  "check": "Does each caught Shuriken roll its own 50%?",
+  "label": "Likely",
+  "source": "Top players",
+  "board": {
+   "strongRuns": 22,
+   "held": {
+    "Shuriken": 22,
+    "Whip": 8,
+    "Phantom Blades": 5,
+    "Energy Drink": 19,
+    "Extra Hand": 15,
+    "Full Metal Jacket": 19,
+    "Gluttony": 22,
+    "Hot Skull": 16,
+    "Stockholm Syndrome": 18,
+    "Wombo Combo": 19,
+    "Block Party": 13,
+    "Sick Combo": 12
+   },
+   "allWeapons": 1
+  },
   "why": {
-   "Shuriken": "Extra Hand and attack speed put more Shurikens in the air, and half of the caught ones fly again for free.",
-   "Black Hole": "Black Hole and Goblin Glue pack monsters, so every bounce and every return cut hits more of them.",
-   "Arrow Rain": "Shuriken and Arrow Rain keep bleed at its 5 stacks, and the Wand makes it tick faster.",
-   "Snowball": "Snowball gains projectiles from every kill, and its slow feeds Brittle.",
-   "Extra Hand": "Extra Hand and attack speed put more Shurikens in the air, and half of the caught ones fly again for free.",
-   "Energy Drink": "More throws, more catches, more free throws.",
-   "Goblin Glue": "Black Hole and Goblin Glue pack monsters, so every bounce and every return cut hits more of them.",
-   "Wizard's Discount Wand": "Bleed stops at 5 stacks, so faster ticks are the way to more bleed damage.",
-   "Hot Skull": "Kills in a packed crowd throw skulls onto the next monsters.",
-   "Brittle": "Snowball gains projectiles from every kill, and its slow feeds Brittle.",
-   "Wombo Combo": "Kills can fire his other weapons for free.",
-   "Smite": "Smite rolls its 5% on every one of these hits.",
-   "Shockwave": "Knockback spreads the crowd that his bounces need."
+   "Shuriken": "Half of the caught Shurikens fly again for free, so Energy Drink and Extra Hand multiply.",
+   "Whip": "Whip clears what gets close.",
+   "Phantom Blades": "Phantom Blades gain one sword per extra projectile, so Extra Hand counts twice.",
+   "Energy Drink": "Half of the caught Shurikens fly again for free, so Energy Drink and Extra Hand multiply.",
+   "Extra Hand": "Half of the caught Shurikens fly again for free, so Energy Drink and Extra Hand multiply.",
+   "Full Metal Jacket": "Each Shuriken cuts several monsters, which triggers Full Metal Jacket for permanent attack speed.",
+   "Gluttony": "+6% damage for each different item, per copy. Top players collect more copies of it than of almost anything else.",
+   "Hot Skull": "The many kills feed Stockholm Syndrome and Hot Skull, and with Wombo Combo they fire the other weapons for free.",
+   "Stockholm Syndrome": "The many kills feed Stockholm Syndrome and Hot Skull, and with Wombo Combo they fire the other weapons for free.",
+   "Wombo Combo": "The many kills feed Stockholm Syndrome and Hot Skull, and with Wombo Combo they fire the other weapons for free.",
+   "Block Party": "20% more monsters, and up to +1% damage per 5 of them alive.",
+   "Sick Combo": "Up to +180% total damage for chaining different moves."
   }
  },
  {
   "character": "Tenzai",
   "name": "Endless Dash",
-  "label": "Likely",
-  "idea": "Dash through a packed line, kill, and get the dash back.",
+  "idea": "Two weapons, many levels each: dash through a line, kill, and get the dash back.",
   "weapons": [
    "Katana",
-   "Black Hole",
-   "Blood Crescent",
-   "Olympus Fist"
+   "Phantom Blades"
   ],
   "items": [
    "Day-One DLC: The Dash",
    "BIC Pen Springs",
+   "Granny's Glasses",
+   "Full Metal Jacket",
    "Edge of the Mirror",
-   "Goblin Glue",
-   "Knockoff Sword",
-   "Fresh Meat Detector"
+   "Gluttony"
   ],
   "rare": [
-   "Spicy Sneakers",
-   "Hyperdrive",
-   "Skill Issue"
+   "Wombo Combo",
+   "Holy Nova",
+   "Spicy Sneakers"
   ],
+  "steps": [
+   "A dash cuts every monster on its line for a Katana hit plus 15% of max HP.",
+   "Every kill refunds 25% of a charge, so 4 kills pay for the next dash.",
+   "Day-One DLC adds a charge and BIC Pen Springs make each dash longer.",
+   "Katana hits several monsters per cut, which triggers Full Metal Jacket.",
+   "Phantom Blades kill between his dashes.",
+   "Each dash also raises Edge of the Mirror."
+  ],
+  "play": "Wait until monsters stand in a line, then dash through it. Keep Tsubame Gaeshi for bosses.",
+  "weak": "Bosses give no refunds, so save charges for dodging there.",
+  "avoid": [],
+  "check": "Do item kills during a dash also refund charges?",
   "stats": [
    "damage",
    "dashdistance",
    "attackspeed",
    "projsize"
   ],
-  "steps": [
-   "Black Hole and Goblin Glue put many monsters on one line.",
-   "A dash cuts all of them for a Katana hit plus 15% of their max HP.",
-   "Every kill refunds 25% of a charge, so 4 kills pay for the next dash.",
-   "Each dash also raises Edge of the Mirror, and with Spicy Sneakers it leaves a fire trail.",
-   "Every dash that kills gives +0.3% damage for the run."
-  ],
-  "play": "Wait for the pack, then dash through its longest side. Keep Tsubame Gaeshi for bosses.",
-  "weak": "Bosses give no refunds, so save charges for dodging there.",
-  "avoid": [
-   "Shockwave"
-  ],
-  "check": "Do item kills during a dash also refund charges?",
+  "label": "Wild idea",
+  "source": "Few runs",
+  "board": {
+   "strongRuns": 2,
+   "held": {
+    "Katana": 2,
+    "Phantom Blades": 1,
+    "Day-One DLC: The Dash": 0,
+    "BIC Pen Springs": 0,
+    "Granny's Glasses": 2,
+    "Full Metal Jacket": 2,
+    "Edge of the Mirror": 0,
+    "Gluttony": 2,
+    "Wombo Combo": 2,
+    "Holy Nova": 1,
+    "Spicy Sneakers": 1
+   },
+   "allWeapons": 1
+  },
   "why": {
-   "Katana": "A dash cuts all of them for a Katana hit plus 15% of their max HP.",
-   "Black Hole": "Black Hole and Goblin Glue put many monsters on one line.",
-   "Blood Crescent": "It pierces the same lines he dashes through.",
-   "Olympus Fist": "It hits the pack hard and slows the survivors for his next dash.",
-   "Day-One DLC: The Dash": "One more charge and 0.3 s more invulnerability per dash.",
-   "BIC Pen Springs": "Longer dashes cut more monsters.",
-   "Edge of the Mirror": "Each dash also raises Edge of the Mirror, and with Spicy Sneakers it leaves a fire trail.",
-   "Goblin Glue": "Black Hole and Goblin Glue put many monsters on one line.",
-   "Knockoff Sword": "+20% damage for the Katana hit that each dash deals.",
-   "Fresh Meat Detector": "Its bonus is for the first hit on a monster, and a dash often is that first hit.",
-   "Spicy Sneakers": "Each dash also raises Edge of the Mirror, and with Spicy Sneakers it leaves a fire trail.",
-   "Hyperdrive": "Double dash distance again, and the lane erases what survives.",
-   "Skill Issue": "It finishes monsters that a dash leaves below 30% HP.",
-   "Shockwave": "Knockback breaks up the line he wants to cut."
+   "Katana": "A dash cuts every monster on its line for a Katana hit plus 15% of max HP.",
+   "Phantom Blades": "Phantom Blades kill between his dashes.",
+   "Day-One DLC: The Dash": "Day-One DLC adds a charge and BIC Pen Springs make each dash longer.",
+   "BIC Pen Springs": "Day-One DLC adds a charge and BIC Pen Springs make each dash longer.",
+   "Granny's Glasses": "+10% crit chance, and crit chance above 100% becomes crit damage.",
+   "Full Metal Jacket": "Katana hits several monsters per cut, which triggers Full Metal Jacket.",
+   "Edge of the Mirror": "Each dash also raises Edge of the Mirror.",
+   "Gluttony": "+6% damage for each different item, per copy. Top players collect more copies of it than of almost anything else.",
+   "Wombo Combo": "5% of kills fire every other weapon once for free. It is among the biggest damage sources in strong runs.",
+   "Holy Nova": "Every level-up kills everything close, except bosses.",
+   "Spicy Sneakers": "Dashes and wall runs leave fire behind."
   }
  },
  {
   "character": "Nekage",
   "name": "Third Scratch",
-  "label": "Likely",
   "idea": "Hit so often that every monster gets its third scratch, and keep the attack speed chain alive.",
   "weapons": [
    "Blood Crescent",
-   "Black Hole",
-   "Katana",
-   "Mjolnir"
+   "Whip",
+   "Circular Saw"
   ],
   "items": [
    "Energy Drink",
    "Extra Hand",
    "Full Metal Jacket",
-   "Goblin Glue",
    "Hand Warmer",
-   "Vampire Floss"
+   "Sentient Calculator",
+   "Gluttony"
   ],
   "rare": [
    "Overclocked GPU",
+   "Sick Combo",
    "Pocket Black Hole"
   ],
+  "steps": [
+   "Each crescent scratches every enemy it crosses, and every 3rd scratch tears off 5% max HP.",
+   "Kills by it stack up to x1.30 attack speed, so the next third scratch comes sooner.",
+   "Energy Drink, Hand Warmer and Full Metal Jacket raise attack speed too.",
+   "Whip and Circular Saw bring targets low, so the scratch gets the kill."
+  ],
+  "play": "Stay close to the pack and use Blood Moon when it is fullest.",
+  "weak": "He has x0.85 HP and must stay close. Take defence early.",
+  "avoid": [
+   "Skill Issue"
+  ],
+  "check": "Does each extra projectile add its own scratch?",
   "stats": [
    "attackspeed",
    "projectiles",
    "projsize",
    "damage"
   ],
-  "steps": [
-   "Black Hole and Goblin Glue pack monsters so each piercing crescent scratches many at once.",
-   "Every 3rd scratch tears off 5% max HP, which stays strong when monsters get more HP.",
-   "Kills by it stack up to x1.30 attack speed, and more speed means the next third scratch comes sooner.",
-   "Katana and Mjolnir bring targets low, so the scratch gets the kill.",
-   "His Blood Moon drains the same crowd and heals him."
-  ],
-  "play": "Stay close to the pack and use Blood Moon when it is fullest.",
-  "weak": "He has x0.85 HP and must stay close. Take defence early.",
-  "avoid": [
-   "Skill Issue",
-   "Shockwave"
-  ],
-  "check": "Does each extra projectile add its own scratch?",
+  "label": "Wild idea",
+  "source": "Few runs",
+  "board": {
+   "strongRuns": 3,
+   "held": {
+    "Blood Crescent": 3,
+    "Whip": 2,
+    "Circular Saw": 1,
+    "Energy Drink": 3,
+    "Extra Hand": 2,
+    "Full Metal Jacket": 3,
+    "Hand Warmer": 3,
+    "Sentient Calculator": 3,
+    "Gluttony": 3,
+    "Overclocked GPU": 3,
+    "Sick Combo": 3,
+    "Pocket Black Hole": 2
+   },
+   "allWeapons": 1
+  },
   "why": {
    "Blood Crescent": "Only its hits scratch.",
-   "Black Hole": "Black Hole and Goblin Glue pack monsters so each piercing crescent scratches many at once.",
-   "Katana": "Katana and Mjolnir bring targets low, so the scratch gets the kill.",
-   "Mjolnir": "Katana and Mjolnir bring targets low, so the scratch gets the kill.",
-   "Energy Drink": "More hits mean faster third scratches.",
-   "Extra Hand": "One more crescent gives more chances to scratch.",
-   "Full Metal Jacket": "Piercing hits on 2+ enemies build attack speed over the run.",
-   "Goblin Glue": "Black Hole and Goblin Glue pack monsters so each piercing crescent scratches many at once.",
-   "Hand Warmer": "He fights close anyway, and it gives +30% attack speed there.",
-   "Vampire Floss": "It keeps him alive at close range with x0.85 HP.",
-   "Overclocked GPU": "+100% attack speed gives many more scratches between its short overheats.",
-   "Pocket Black Hole": "His kills open black holes that pack the next crowd.",
-   "Skill Issue": "Killing below 30% HP takes kills away from the 3rd scratch, and only those kills give his attack speed.",
-   "Shockwave": "Knockback pushes monsters away before their third scratch."
+   "Whip": "Whip and Circular Saw bring targets low, so the scratch gets the kill.",
+   "Circular Saw": "Whip and Circular Saw bring targets low, so the scratch gets the kill.",
+   "Energy Drink": "Energy Drink, Hand Warmer and Full Metal Jacket raise attack speed too.",
+   "Extra Hand": "One more projectile for every weapon.",
+   "Full Metal Jacket": "Energy Drink, Hand Warmer and Full Metal Jacket raise attack speed too.",
+   "Hand Warmer": "Energy Drink, Hand Warmer and Full Metal Jacket raise attack speed too.",
+   "Sentient Calculator": "+30% crit damage per copy, and crits round up.",
+   "Gluttony": "+6% damage for each different item, per copy. Top players collect more copies of it than of almost anything else.",
+   "Overclocked GPU": "+100% attack speed between short overheats.",
+   "Sick Combo": "Up to +180% total damage for chaining different moves.",
+   "Pocket Black Hole": "Kills can open a black hole that crushes the crowd.",
+   "Skill Issue": "Killing below 30% HP takes kills away from the 3rd scratch, and only those kills give his attack speed."
   }
  },
  {
   "character": "Lillia",
   "name": "Going Viral",
-  "label": "Likely",
-  "idea": "One poisoned monster infects the whole crowd, and every death makes the poison stronger.",
+  "idea": "Slow the crowd in webs, poison it, and let every death pass the poison on.",
   "weapons": [
    "Coronabirus",
-   "Radioactive Dust",
-   "Mushroom",
-   "Black Hole"
+   "Sword of Damocles",
+   "Mjolnir",
+   "Web Shot"
   ],
   "items": [
-   "Goblin Glue",
-   "Group Chat",
    "Spike Protein",
    "Wizard's Discount Wand",
-   "Vampire Floss",
-   "Schrodinger's Box"
+   "Group Chat",
+   "Ten Thousand Bees",
+   "Full Metal Jacket",
+   "Refrigerator"
   ],
   "rare": [
    "Double It and Give It to the Next",
-   "Block Party"
+   "Block Party",
+   "Wombo Combo"
   ],
+  "steps": [
+   "Coronabirus and Spike Protein stack poison without a limit.",
+   "Web Shot holds monsters together, so a poisoned death always has neighbours to infect.",
+   "Group Chat can copy the poison to everyone within 5 m.",
+   "Every poisoned death earns views, and views add damage to poisoned monsters without a cap.",
+   "Mjolnir hits everything on its path, and Sword of Damocles takes 20% of max HP, so she can also kill bosses.",
+   "Refrigerator adds 30% damage to slowed monsters."
+  ],
+  "play": "Poison many monsters instead of killing one. Use Going Live in the biggest crowd.",
+  "weak": "Only 2 strong runs exist. The poison items are my idea, the weapons come from the better run.",
+  "avoid": [
+   "Sticky Note"
+  ],
+  "check": "Do Double It and her own spread both work on the same death?",
   "stats": [
    "projectiles",
    "attackspeed",
    "projsize",
    "xp"
   ],
-  "steps": [
-   "Black Hole and Goblin Glue pack monsters, so poison always has neighbours to jump to.",
-   "Three poison weapons and Spike Protein stack it without a limit.",
-   "A poisoned death passes the poison on through her, and Group Chat can copy it to everyone within 5 m.",
-   "Double It passes on a doubled dose.",
-   "Every death earns views, elites 10 of them, and views add damage to poisoned monsters without a cap.",
-   "Lifesteal works on poison ticks, so the crowd heals her."
-  ],
-  "play": "Poison many monsters instead of killing one. Use Going Live in the biggest crowd.",
-  "weak": "Bosses have no neighbours, so they only take plain poison.",
-  "avoid": [
-   "Brittle",
-   "Sticky Note"
-  ],
-  "check": "Do Double It and her own spread both work on the same death?",
+  "label": "Wild idea",
+  "source": "Few runs",
+  "board": {
+   "strongRuns": 2,
+   "held": {
+    "Coronabirus": 2,
+    "Sword of Damocles": 1,
+    "Mjolnir": 1,
+    "Web Shot": 1,
+    "Spike Protein": 1,
+    "Wizard's Discount Wand": 1,
+    "Group Chat": 1,
+    "Ten Thousand Bees": 2,
+    "Full Metal Jacket": 2,
+    "Refrigerator": 2,
+    "Double It and Give It to the Next": 2,
+    "Block Party": 2,
+    "Wombo Combo": 1
+   },
+   "allWeapons": 1
+  },
   "why": {
-   "Coronabirus": "Going Live uses its level, so it is the weapon to level first.",
-   "Radioactive Dust": "It poisons everything that follows her.",
-   "Mushroom": "Its clouds poison whole groups at once.",
-   "Black Hole": "Black Hole and Goblin Glue pack monsters, so poison always has neighbours to jump to.",
-   "Goblin Glue": "Black Hole and Goblin Glue pack monsters, so poison always has neighbours to jump to.",
-   "Group Chat": "A poisoned death passes the poison on through her, and Group Chat can copy it to everyone within 5 m.",
-   "Spike Protein": "Three poison weapons and Spike Protein stack it without a limit.",
+   "Coronabirus": "Coronabirus and Spike Protein stack poison without a limit.",
+   "Sword of Damocles": "Mjolnir hits everything on its path, and Sword of Damocles takes 20% of max HP, so she can also kill bosses.",
+   "Mjolnir": "Mjolnir hits everything on its path, and Sword of Damocles takes 20% of max HP, so she can also kill bosses.",
+   "Web Shot": "Web Shot holds monsters together, so a poisoned death always has neighbours to infect.",
+   "Spike Protein": "Coronabirus and Spike Protein stack poison without a limit.",
    "Wizard's Discount Wand": "Poison ticks 7% faster.",
-   "Vampire Floss": "Poison ticks heal her.",
-   "Schrodinger's Box": "More elites, and each poisoned elite is worth 10 views.",
+   "Group Chat": "Group Chat can copy the poison to everyone within 5 m.",
+   "Ten Thousand Bees": "Its swarm hurts everything within 10 m all the time and kills weak monsters.",
+   "Full Metal Jacket": "Hits on 2 or more enemies give +1% attack speed, at most once every 10 s.",
+   "Refrigerator": "Refrigerator adds 30% damage to slowed monsters.",
    "Double It and Give It to the Next": "It sends a doubled dose to the next monster.",
-   "Block Party": "More monsters mean more poisoned deaths and views.",
-   "Brittle": "Its bonus applies to hits, not to poison ticks, which are most of her damage.",
+   "Block Party": "20% more monsters, and up to +1% damage per 5 of them alive.",
+   "Wombo Combo": "5% of kills fire every other weapon once for free. It is among the biggest damage sources in strong runs.",
    "Sticky Note": "Its +15% works on direct hits, not on poison ticks."
   }
  },
  {
   "character": "Al Pachinko",
   "name": "House Always Loses",
-  "label": "Wild idea",
-  "idea": "Live on free chests, flip the coin on each one, and let the price go up for nobody.",
+  "idea": "Live on free chests from elites and bosses, and kill them with weapons that take a share of max HP.",
   "weapons": [
    "Heads or Tails",
-   "Donation",
-   "Dice Roll",
-   "Black Hole"
+   "Void Tentacles",
+   "Sword of Damocles",
+   "Super Combo"
   ],
   "items": [
    "Magnetism",
    "Corsair",
    "Schrodinger's Box",
-   "Eat the Rich",
+   "Sentient Calculator",
    "Vampire Floss",
    "Gluttony"
   ],
   "rare": [
-   "Haunted Backpack",
-   "Hoarding",
-   "Angel Investor"
+   "Holy Nova",
+   "Block Party",
+   "Haunted Backpack"
   ],
+  "steps": [
+   "Schrodinger's Box brings more elites, and Sword of Damocles takes 20% of their max HP at 3 marks.",
+   "Elites and bosses can drop free chests, which Magnetism collects every minute.",
+   "Each chest can flip his coin for one more item without paying a price raised by tails.",
+   "Corsair gets +4% damage per chest, and every different item feeds Gluttony.",
+   "Void Tentacles and Super Combo clear the crowd around the elites.",
+   "All In costs 20% of his HP on tails, which Vampire Floss brings back."
+  ],
+  "play": "Hunt elites first and buy chests only while they are cheap.",
+  "weak": "Tails makes chests dearer all run. Only 2 strong runs exist, and the chest plan is my idea.",
+  "avoid": [],
+  "check": "Do free chests flip his coin, and do they count for Corsair?",
   "stats": [
    "gold",
    "luck",
    "elitedamage",
    "chestdrop"
   ],
-  "steps": [
-   "Schrodinger's Box brings more elites, and Eat the Rich kills them.",
-   "Elites and bosses can drop free chests, which Magnetism collects every minute.",
-   "Each chest can flip his coin for one more item without paying a price raised by tails.",
-   "Corsair gets +4% damage per chest, and every different item feeds Gluttony.",
-   "Gold you don't spend makes Donation hit harder.",
-   "All In kills a gathered crowd on heads. On tails it costs 20% of his HP, which Vampire Floss brings back.",
-   "With Haunted Backpack every chest is cursed and brings more elites. Only then is Skeleton Key worth a place."
-  ],
-  "play": "Hunt elites first and buy chests only while they are cheap. Use All In on a gathered crowd at high HP.",
-  "weak": "Tails makes chests dearer all run, and early elites are dangerous.",
-  "avoid": [],
-  "check": "Do free chests flip his coin, and do they count for Corsair?",
+  "label": "Wild idea",
+  "source": "Few runs",
+  "board": {
+   "strongRuns": 2,
+   "held": {
+    "Heads or Tails": 2,
+    "Void Tentacles": 1,
+    "Sword of Damocles": 1,
+    "Super Combo": 1,
+    "Magnetism": 2,
+    "Corsair": 2,
+    "Schrodinger's Box": 1,
+    "Sentient Calculator": 2,
+    "Vampire Floss": 1,
+    "Gluttony": 2,
+    "Holy Nova": 2,
+    "Block Party": 2,
+    "Haunted Backpack": 0
+   },
+   "allWeapons": 1
+  },
   "why": {
    "Heads or Tails": "It is his start weapon, and heads doubles its damage again and again.",
-   "Donation": "Gold you don't spend makes Donation hit harder.",
-   "Dice Roll": "Its explosions clear the crowd around the elites.",
-   "Black Hole": "It gathers the crowd for All In.",
+   "Void Tentacles": "Void Tentacles and Super Combo clear the crowd around the elites.",
+   "Sword of Damocles": "Schrodinger's Box brings more elites, and Sword of Damocles takes 20% of their max HP at 3 marks.",
+   "Super Combo": "Void Tentacles and Super Combo clear the crowd around the elites.",
    "Magnetism": "Elites and bosses can drop free chests, which Magnetism collects every minute.",
    "Corsair": "Corsair gets +4% damage per chest, and every different item feeds Gluttony.",
-   "Schrodinger's Box": "Schrodinger's Box brings more elites, and Eat the Rich kills them.",
-   "Eat the Rich": "Schrodinger's Box brings more elites, and Eat the Rich kills them.",
-   "Vampire Floss": "All In kills a gathered crowd on heads. On tails it costs 20% of his HP, which Vampire Floss brings back.",
+   "Schrodinger's Box": "Schrodinger's Box brings more elites, and Sword of Damocles takes 20% of their max HP at 3 marks.",
+   "Sentient Calculator": "+30% crit damage per copy, and crits round up.",
+   "Vampire Floss": "All In costs 20% of his HP on tails, which Vampire Floss brings back.",
    "Gluttony": "Corsair gets +4% damage per chest, and every different item feeds Gluttony.",
-   "Haunted Backpack": "With Haunted Backpack every chest is cursed and brings more elites. Only then is Skeleton Key worth a place.",
-   "Hoarding": "One more item per chest, on top of his coin.",
-   "Angel Investor": "Free purchases are worth most when tails has raised the price."
+   "Holy Nova": "Every level-up kills everything close, except bosses.",
+   "Block Party": "20% more monsters, and up to +1% damage per 5 of them alive.",
+   "Haunted Backpack": "Every chest is cursed, which brings elites, and every item inside is one rarity better."
   }
  },
  {
   "character": "Verdicta",
   "name": "Supreme Court",
-  "label": "Likely",
-  "idea": "Soften the whole crowd at once, then let any small hit execute it.",
+  "idea": "Mark monsters until giant swords fall, and let any small hit execute what is left.",
   "weapons": [
-   "Judgment Arrow",
-   "Arrow Rain",
-   "Solar System",
-   "Black Hole"
+   "Sword of Damocles",
+   "Whip",
+   "Circular Saw"
   ],
   "items": [
-   "Extra Hand",
    "Energy Drink",
-   "Goblin Glue",
-   "Brittle",
-   "Snowball",
-   "Hot Skull"
+   "Hot Skull",
+   "Corsair",
+   "Sentient Calculator",
+   "Diploma of brainrot",
+   "Gluttony"
   ],
   "rare": [
-   "Boss Music",
-   "Lava Lamp",
-   "Ratio'd"
+   "Holy Nova",
+   "Wombo Combo",
+   "Smite"
   ],
+  "steps": [
+   "Corsair adds +4% damage for every chest she opens.",
+   "Every arrow hit leaves a mark, and at 3 marks Sword of Damocles takes 20% of the monster's max HP.",
+   "That brings even strong monsters close to her execution line, which starts at 15% and grows to 30% with her level.",
+   "Whip and Circular Saw hit many monsters, so something always lands the final hit.",
+   "Each execution has a 25% chance to fire a free arrow.",
+   "Kills throw Hot Skull's skulls, and with Wombo Combo they fire her other weapons.",
+   "Diploma of brainrot brings the levels that raise the line."
+  ],
+  "play": "Start with Judgment Arrow and take Sword of Damocles as soon as you can: all 6 strong runs held it.",
+  "weak": "Bosses are only executed below 5% HP, so she needs real damage too.",
+  "avoid": [
+   "Skill Issue"
+  ],
+  "check": "Do Whip and Circular Saw hits trigger the execution?",
   "stats": [
    "projectiles",
    "attackspeed",
    "damage",
    "xp"
   ],
-  "steps": [
-   "Black Hole and Goblin Glue pack and slow the crowd, and Brittle adds 25% to every hit on it.",
-   "Arrow Rain and Solar System hit everything often, so something always lands when a monster drops below 15% HP.",
-   "Each execution has a 25% chance to fire a free Judgment Arrow, which can execute the next one.",
-   "Extra projectiles raise Judgment Arrow's damage, which the game's code confirms.",
-   "Every kill counts for the Snowball item, executions included.",
-   "Levels move the execution line up to 30%."
-  ],
-  "play": "Spread damage instead of focusing. Use Court in Session when many monsters are within 10 m.",
-  "weak": "Bosses are only executed below 5% HP, so she needs real damage too. Slows weaken from 7:00 on each map, and Brittle's bonus with them.",
-  "avoid": [
-   "Skill Issue"
-  ],
-  "check": "Do Solar System and Arrow Rain hits trigger the execution?",
+  "label": "Likely",
+  "source": "Top players",
+  "board": {
+   "strongRuns": 6,
+   "held": {
+    "Sword of Damocles": 6,
+    "Whip": 3,
+    "Circular Saw": 3,
+    "Energy Drink": 6,
+    "Hot Skull": 5,
+    "Corsair": 6,
+    "Sentient Calculator": 5,
+    "Diploma of brainrot": 5,
+    "Gluttony": 6,
+    "Holy Nova": 4,
+    "Wombo Combo": 5,
+    "Smite": 6
+   },
+   "allWeapons": 2
+  },
   "why": {
-   "Judgment Arrow": "Each execution has a 25% chance to fire a free Judgment Arrow, which can execute the next one.",
-   "Arrow Rain": "Arrow Rain and Solar System hit everything often, so something always lands when a monster drops below 15% HP.",
-   "Solar System": "Arrow Rain and Solar System hit everything often, so something always lands when a monster drops below 15% HP.",
-   "Black Hole": "Black Hole and Goblin Glue pack and slow the crowd, and Brittle adds 25% to every hit on it.",
-   "Extra Hand": "It raises Judgment Arrow's damage and gives the other weapons more hits.",
-   "Energy Drink": "Any hit below the line executes, so more hits are better than bigger ones.",
-   "Goblin Glue": "Black Hole and Goblin Glue pack and slow the crowd, and Brittle adds 25% to every hit on it.",
-   "Brittle": "Black Hole and Goblin Glue pack and slow the crowd, and Brittle adds 25% to every hit on it.",
-   "Snowball": "Every kill counts for the Snowball item, executions included.",
-   "Hot Skull": "Each kill can throw a skull that softens the next monsters.",
-   "Boss Music": "Bosses must fall below 5% first, and this adds 50% damage.",
-   "Lava Lamp": "It takes 25% of max HP from 8 enemies at once, which softens the whole crowd.",
-   "Ratio'd": "It takes 33% of max HP from the toughest enemy and everything around it.",
-   "Skill Issue": "Her own line reaches 30% around level 100, so it adds little later and may take her kills."
+   "Sword of Damocles": "Every arrow hit leaves a mark, and at 3 marks Sword of Damocles takes 20% of the monster's max HP.",
+   "Whip": "Whip and Circular Saw hit many monsters, so something always lands the final hit.",
+   "Circular Saw": "Whip and Circular Saw hit many monsters, so something always lands the final hit.",
+   "Energy Drink": "+10% attack speed from a common item, so it is easy to stack.",
+   "Hot Skull": "Kills throw Hot Skull's skulls, and with Wombo Combo they fire her other weapons.",
+   "Corsair": "Corsair adds +4% damage for every chest she opens.",
+   "Sentient Calculator": "+30% crit damage per copy, and crits round up.",
+   "Diploma of brainrot": "Diploma of brainrot brings the levels that raise the line.",
+   "Gluttony": "+6% damage for each different item, per copy. Top players collect more copies of it than of almost anything else.",
+   "Holy Nova": "Every level-up kills everything close, except bosses.",
+   "Wombo Combo": "Kills throw Hot Skull's skulls, and with Wombo Combo they fire her other weapons.",
+   "Smite": "Every hit has a 5% chance to chain strong lightning into the crowd.",
+   "Skill Issue": "It kills below 30% HP by itself, and her own line reaches 30% around level 100. From then on it adds little for normal monsters and may take the kills that fire free arrows."
   }
  },
  {
   "character": "Zeus",
   "name": "Level-Up Titan",
-  "label": "Likely",
-  "idea": "Collect XP faster than anyone, and grow damage, HP and Thorns with every level.",
+  "idea": "Collect XP faster than anyone, and grow damage and HP with every level.",
   "weapons": [
    "Zeus Lightning",
-   "Black Hole",
-   "Aura",
-   "Mysterious Trap"
+   "Sword of Damocles",
+   "Circular Saw",
+   "Spiritual spear"
   ],
   "items": [
    "Diploma of brainrot",
    "Discovery",
-   "Tax Return",
    "BOGO Soul",
-   "Resting Bitch Face",
-   "Personal Space"
+   "Refrigerator",
+   "Lazy Bullets",
+   "Gluttony"
   ],
   "rare": [
    "Holy Nova",
-   "Blood Moon"
+   "Wombo Combo",
+   "Boss Music"
   ],
+  "steps": [
+   "Diploma of brainrot, Discovery and BOGO Soul make levels come faster.",
+   "Every level is +1% damage and +1% max HP.",
+   "Holy Nova kills everything close at each level-up, and it was his biggest damage source in strong runs.",
+   "Zeus Lightning forks between monsters, Circular Saw bounces between them and Spiritual spear pierces them, so crowds turn into XP.",
+   "Sword of Damocles takes a share of max HP from the tough ones.",
+   "Refrigerator slows monsters and adds 30% damage to them."
+  ],
+  "play": "Take XP items first and collect every crystal. Use Thunderclap on bosses and elites.",
+  "weak": "He is slow. The partner weapons are uncertain: his 9 strong runs hardly agree on any, and the best one held only Zeus Lightning and Hungry Mimic.",
+  "avoid": [
+   "Terms and Conditions"
+  ],
+  "check": "Do Holy Nova kills drop crystals?",
   "stats": [
    "xp",
    "maxhp",
    "damage",
    "attackspeed"
   ],
-  "steps": [
-   "Diploma, Discovery, BOGO Soul and Tax Return all make levels come faster.",
-   "Every level is +1% damage and +1% max HP.",
-   "Resting Bitch Face turns that HP into Thorns, and Personal Space makes monsters with 10 Thorns marks take +20% from everything.",
-   "Black Hole feeds crowds to the forking Zeus Lightning, which drops more XP.",
-   "Holy Nova kills everything close at each level-up, which starts the next one."
-  ],
-  "play": "Take XP items first, collect every crystal, and use Thunderclap on bosses and elites.",
-  "weak": "He is slow and stays slow, so he can't escape a bad position.",
-  "avoid": [
-   "Terms and Conditions",
-   "Ghosting Energy"
-  ],
-  "check": "Do Holy Nova kills drop crystals?",
+  "label": "Likely",
+  "source": "Top players",
+  "board": {
+   "strongRuns": 9,
+   "held": {
+    "Zeus Lightning": 9,
+    "Sword of Damocles": 3,
+    "Circular Saw": 2,
+    "Spiritual spear": 1,
+    "Diploma of brainrot": 9,
+    "Discovery": 8,
+    "BOGO Soul": 6,
+    "Refrigerator": 9,
+    "Lazy Bullets": 5,
+    "Gluttony": 9,
+    "Holy Nova": 5,
+    "Wombo Combo": 4,
+    "Boss Music": 8
+   },
+   "allWeapons": 1
+  },
   "why": {
-   "Zeus Lightning": "Black Hole feeds crowds to the forking Zeus Lightning, which drops more XP.",
-   "Black Hole": "Black Hole feeds crowds to the forking Zeus Lightning, which drops more XP.",
-   "Aura": "He is slow and gets surrounded, so damage around him always works.",
-   "Mysterious Trap": "Traps kill or gather monsters behind him while he walks.",
-   "Diploma of brainrot": "+8% XP from a common item that is easy to find.",
-   "Discovery": "Diploma, Discovery, BOGO Soul and Tax Return all make levels come faster.",
-   "Tax Return": "Diploma, Discovery, BOGO Soul and Tax Return all make levels come faster.",
-   "BOGO Soul": "Diploma, Discovery, BOGO Soul and Tax Return all make levels come faster.",
-   "Resting Bitch Face": "Resting Bitch Face turns that HP into Thorns, and Personal Space makes monsters with 10 Thorns marks take +20% from everything.",
-   "Personal Space": "Resting Bitch Face turns that HP into Thorns, and Personal Space makes monsters with 10 Thorns marks take +20% from everything.",
-   "Holy Nova": "Holy Nova kills everything close at each level-up, which starts the next one.",
-   "Blood Moon": "Five times the XP for 20 s every minute.",
-   "Terms and Conditions": "It halves the max HP he collects. The doubled damage is still strong, so this is a trade.",
-   "Ghosting Energy": "Thorns need monsters to hit him, and a dodged hit may not count."
+   "Zeus Lightning": "Zeus Lightning forks between monsters, Circular Saw bounces between them and Spiritual spear pierces them, so crowds turn into XP.",
+   "Sword of Damocles": "Sword of Damocles takes a share of max HP from the tough ones.",
+   "Circular Saw": "Zeus Lightning forks between monsters, Circular Saw bounces between them and Spiritual spear pierces them, so crowds turn into XP.",
+   "Spiritual spear": "Zeus Lightning forks between monsters, Circular Saw bounces between them and Spiritual spear pierces them, so crowds turn into XP.",
+   "Diploma of brainrot": "Diploma of brainrot, Discovery and BOGO Soul make levels come faster.",
+   "Discovery": "Diploma of brainrot, Discovery and BOGO Soul make levels come faster.",
+   "BOGO Soul": "Diploma of brainrot, Discovery and BOGO Soul make levels come faster.",
+   "Refrigerator": "Refrigerator slows monsters and adds 30% damage to them.",
+   "Lazy Bullets": "+60% damage, and slower projectiles hardly matter for lightning.",
+   "Gluttony": "+6% damage for each different item, per copy. Top players collect more copies of it than of almost anything else.",
+   "Holy Nova": "Holy Nova kills everything close at each level-up, and it was his biggest damage source in strong runs.",
+   "Wombo Combo": "5% of kills fire every other weapon once for free. It is among the biggest damage sources in strong runs.",
+   "Boss Music": "+50% damage and attack speed while a boss lives, and a permanent bonus for each one killed.",
+   "Terms and Conditions": "It halves the max HP he collects. The doubled damage is still strong, so this is a trade."
   }
  },
  {
   "character": "Plaguey",
   "name": "Patient Zero",
-  "label": "Likely",
-  "idea": "Make every Plague strike hit more than 3, grow forever, and burst poison, bleed and burn together.",
+  "idea": "Make every Plague strike hit more than 3, grow all run, and let three other weapons clear the rest.",
   "weapons": [
    "Plague",
-   "Black Hole",
-   "Mushroom",
-   "Pyromaniac"
+   "Circular Saw",
+   "Whip",
+   "Phantom Blades"
   ],
   "items": [
-   "Extra Hand",
    "Goblin Glue",
+   "Extra Hand",
    "Energy Drink",
-   "Group Chat",
-   "Resting Bitch Face",
-   "Wizard's Discount Wand"
+   "Sentient Calculator",
+   "Diploma of brainrot",
+   "Gluttony"
   ],
   "rare": [
-   "Double It and Give It to the Next",
-   "Block Party"
+   "Block Party",
+   "Wombo Combo",
+   "Holy Nova"
   ],
+  "steps": [
+   "Goblin Glue keeps enemies together, which Plague's jumps need.",
+   "Every strike on more than 3 enemies gives +1 max HP and +0.05% damage for the run.",
+   "Energy Drink and Extra Hand mean more strikes, so he grows faster.",
+   "Block Party adds more monsters to hit.",
+   "Circular Saw bounces through the same groups, Phantom Blades hunt within 25 m, and Whip clears what gets close."
+  ],
+  "play": "Upgrade Plague's reach or projectiles before anything else, then keep the crowd together.",
+  "weak": "Until Plague hits more than 3 enemies, his passive does nothing. Top players agree on Plague only. These partners are the most common, but no run held all of them.",
+  "avoid": [
+   "Terms and Conditions"
+  ],
+  "check": "Which Plague upgrade first makes it hit more than 3?",
   "stats": [
    "projectiles",
    "attackspeed",
    "maxhp",
    "projsize"
   ],
-  "steps": [
-   "Black Hole and Goblin Glue pack monsters, which Plague's jumps need.",
-   "Every strike on more than 3 enemies gives +1 max HP and +0.05% damage for the run.",
-   "Attack speed means more strikes, so he grows faster.",
-   "Resting Bitch Face turns the collected HP into Thorns.",
-   "Mushroom poisons and Pyromaniac burns, so Group Chat and Double It always have something to spread.",
-   "Plague of Ruin puts all of it on everything within 15 m and heals him to full."
-  ],
-  "play": "Upgrade Plague's reach or projectiles before anything else, then hold the crowd together.",
-  "weak": "Until Plague hits more than 3 enemies, his passive does nothing.",
-  "avoid": [
-   "Terms and Conditions",
-   "Rage"
-  ],
-  "check": "Which Plague upgrade first makes it hit more than 3?",
+  "label": "Likely",
+  "source": "Top players",
+  "board": {
+   "strongRuns": 25,
+   "held": {
+    "Plague": 25,
+    "Circular Saw": 8,
+    "Whip": 8,
+    "Phantom Blades": 6,
+    "Goblin Glue": 15,
+    "Extra Hand": 14,
+    "Energy Drink": 20,
+    "Sentient Calculator": 18,
+    "Diploma of brainrot": 22,
+    "Gluttony": 24,
+    "Block Party": 19,
+    "Wombo Combo": 12,
+    "Holy Nova": 15
+   },
+   "allWeapons": 0
+  },
   "why": {
-   "Plague": "Black Hole and Goblin Glue pack monsters, which Plague's jumps need.",
-   "Black Hole": "Black Hole and Goblin Glue pack monsters, which Plague's jumps need.",
-   "Mushroom": "Mushroom poisons and Pyromaniac burns, so Group Chat and Double It always have something to spread.",
-   "Pyromaniac": "Mushroom poisons and Pyromaniac burns, so Group Chat and Double It always have something to spread.",
-   "Extra Hand": "One more strike per attack.",
-   "Goblin Glue": "Black Hole and Goblin Glue pack monsters, which Plague's jumps need.",
-   "Energy Drink": "More strikes, more +1 max HP.",
-   "Group Chat": "Mushroom poisons and Pyromaniac burns, so Group Chat and Double It always have something to spread.",
-   "Resting Bitch Face": "Resting Bitch Face turns the collected HP into Thorns.",
-   "Wizard's Discount Wand": "It speeds up poison and burn.",
-   "Double It and Give It to the Next": "He brings poison and burn, which it doubles.",
-   "Block Party": "More monsters make it easier to hit more than 3.",
-   "Terms and Conditions": "It halves the max HP his passive collects.",
-   "Rage": "Rage wants missing HP, and the active heals him to full."
+   "Plague": "Goblin Glue keeps enemies together, which Plague's jumps need.",
+   "Circular Saw": "Circular Saw bounces through the same groups, Phantom Blades hunt within 25 m, and Whip clears what gets close.",
+   "Whip": "Circular Saw bounces through the same groups, Phantom Blades hunt within 25 m, and Whip clears what gets close.",
+   "Phantom Blades": "Circular Saw bounces through the same groups, Phantom Blades hunt within 25 m, and Whip clears what gets close.",
+   "Goblin Glue": "Goblin Glue keeps enemies together, which Plague's jumps need.",
+   "Extra Hand": "Energy Drink and Extra Hand mean more strikes, so he grows faster.",
+   "Energy Drink": "Energy Drink and Extra Hand mean more strikes, so he grows faster.",
+   "Sentient Calculator": "+30% crit damage per copy, and crits round up.",
+   "Diploma of brainrot": "+8% XP from a common item, so it is easy to stack.",
+   "Gluttony": "+6% damage for each different item, per copy. Top players collect more copies of it than of almost anything else.",
+   "Block Party": "Block Party adds more monsters to hit.",
+   "Wombo Combo": "5% of kills fire every other weapon once for free. It is among the biggest damage sources in strong runs.",
+   "Holy Nova": "Every level-up kills everything close, except bosses.",
+   "Terms and Conditions": "It halves the max HP his passive collects."
   }
  },
  {
   "character": "Dr. Singularity",
   "name": "Event Horizon",
-  "label": "Likely",
-  "idea": "One giant Black Hole that slows, holds and blows up everything, while other weapons fire into it.",
+  "idea": "Giant Black Holes hold everything in place while Whip and tentacles hit the whole pile.",
   "weapons": [
    "Black Hole",
-   "Firecracker",
-   "Meteor",
-   "Arrow Rain"
+   "Whip",
+   "Pulse Aura",
+   "Void Tentacles"
   ],
   "items": [
-   "Brittle",
    "Refrigerator",
+   "Brittle",
    "Ice Cube Tray",
+   "Lucky Penny",
    "Extra Hand",
-   "Hot Skull",
-   "Last-Minute Essay"
+   "Gluttony"
   ],
   "rare": [
-   "Wombo Combo",
-   "Pocket Black Hole"
+   "Block Party",
+   "Holy Nova",
+   "Overclocked GPU"
   ],
+  "steps": [
+   "His Black Holes are 1.5x bigger, pull 2x harder and slow by 50%.",
+   "The slow switches on Refrigerator (+30%) and Brittle (+25%) for every hit.",
+   "Whip, Pulse Aura and Void Tentacles hit areas, and the hole keeps the whole crowd inside them.",
+   "Monsters that die slowed shatter through Ice Cube Tray into their packed neighbours.",
+   "The hole explodes harder the more it pulled in. His passive was 34% of the damage in strong runs.",
+   "Block Party puts more monsters into every hole."
+  ],
+  "play": "Fight at the edge of the hole. Use Exotic Matter only to escape, or right after a hole has exploded.",
+  "weak": "Exotic Matter can push monsters out of his own hole. Slows weaken from 7:00 on each map and stop at 20:00, so Brittle, Refrigerator and Ice Cube Tray fade late.",
+  "avoid": [],
+  "check": "Do Black Hole ticks get the Brittle and Refrigerator bonus?",
   "stats": [
    "projsize",
    "attackspeed",
    "projectiles",
    "damage"
   ],
-  "steps": [
-   "His Black Holes are 1.5x bigger, pull 2x harder and slow by 50%.",
-   "The slow switches on Brittle (+25%) and Refrigerator (+30%) for every hit.",
-   "Firecracker, Meteor and Arrow Rain hit areas, and the hole keeps the whole crowd inside them.",
-   "Monsters that die slowed shatter through Ice Cube Tray into their packed neighbours.",
-   "The hole explodes harder the more it pulled in and leaves a smaller one behind.",
-   "100 blast kills make the next holes 2% bigger."
-  ],
-  "play": "Fight at the edge of the hole. Use Exotic Matter only to escape, or right after a hole has exploded.",
-  "weak": "Exotic Matter pushes monsters away from him, so using it inside a Black Hole can empty the hole. Bosses can't be slowed. Other monsters resist slows from 7:00 and are immune at 20:00, so Brittle, Refrigerator and Ice Cube Tray fade late in each map.",
-  "avoid": [
-   "Shockwave",
-   "Whip"
-  ],
-  "check": "Do Black Hole ticks get the Brittle and Refrigerator bonus?",
+  "label": "Wild idea",
+  "source": "Few runs",
+  "board": {
+   "strongRuns": 4,
+   "held": {
+    "Black Hole": 4,
+    "Whip": 2,
+    "Pulse Aura": 1,
+    "Void Tentacles": 1,
+    "Refrigerator": 4,
+    "Brittle": 2,
+    "Ice Cube Tray": 2,
+    "Lucky Penny": 4,
+    "Extra Hand": 2,
+    "Gluttony": 4,
+    "Block Party": 4,
+    "Holy Nova": 4,
+    "Overclocked GPU": 4
+   },
+   "allWeapons": 1
+  },
   "why": {
    "Black Hole": "His Black Holes are 1.5x bigger, pull 2x harder and slow by 50%.",
-   "Firecracker": "Firecracker, Meteor and Arrow Rain hit areas, and the hole keeps the whole crowd inside them.",
-   "Meteor": "Firecracker, Meteor and Arrow Rain hit areas, and the hole keeps the whole crowd inside them.",
-   "Arrow Rain": "Firecracker, Meteor and Arrow Rain hit areas, and the hole keeps the whole crowd inside them.",
-   "Brittle": "The slow switches on Brittle (+25%) and Refrigerator (+30%) for every hit.",
-   "Refrigerator": "The slow switches on Brittle (+25%) and Refrigerator (+30%) for every hit.",
+   "Whip": "Whip, Pulse Aura and Void Tentacles hit areas, and the hole keeps the whole crowd inside them.",
+   "Pulse Aura": "Whip, Pulse Aura and Void Tentacles hit areas, and the hole keeps the whole crowd inside them.",
+   "Void Tentacles": "Whip, Pulse Aura and Void Tentacles hit areas, and the hole keeps the whole crowd inside them.",
+   "Refrigerator": "The slow switches on Refrigerator (+30%) and Brittle (+25%) for every hit.",
+   "Brittle": "The slow switches on Refrigerator (+30%) and Brittle (+25%) for every hit.",
    "Ice Cube Tray": "Monsters that die slowed shatter through Ice Cube Tray into their packed neighbours.",
-   "Extra Hand": "More projectiles for all four weapons on the same trapped crowd.",
-   "Hot Skull": "Skulls jump to the nearest monster, and inside the hole one is always near.",
-   "Last-Minute Essay": "Plain damage that grows during the long fights he is good at.",
-   "Wombo Combo": "Kills in the hole fire his other weapons into it.",
-   "Pocket Black Hole": "A second kind of black hole from kills.",
-   "Shockwave": "Knockback works against the pull.",
-   "Whip": "Knockback works against the pull."
+   "Lucky Penny": "+10% luck from a common item, for better cards and chests.",
+   "Extra Hand": "One more projectile for every weapon.",
+   "Gluttony": "+6% damage for each different item, per copy. Top players collect more copies of it than of almost anything else.",
+   "Block Party": "Block Party puts more monsters into every hole.",
+   "Holy Nova": "Every level-up kills everything close, except bosses.",
+   "Overclocked GPU": "+100% attack speed between short overheats."
   }
  },
  {
   "character": "Kaiju-Kun",
   "name": "Scrap Fortress",
-  "label": "Wild idea",
-  "idea": "Stand in the fire, let the plates take the hits, and let every burst hurt the crowd.",
+  "idea": "Two weapons, plates for safety, and a burning crowd that he can stand in.",
   "weapons": [
    "Pyromaniac",
-   "Burning Forge",
-   "Aura",
-   "Olympus Fist"
+   "Circular Saw"
   ],
   "items": [
+   "Participation Trophy",
+   "Pre-Workout (Expired)",
+   "Refrigerator",
    "Forbidden Candy",
-   "Bubble Wrap",
-   "Brand New White Sneakers",
-   "Goblin Glue",
-   "Ignition",
-   "Ghost Pepper"
+   "Energy Drink",
+   "Gluttony"
   ],
   "rare": [
-   "Hot Take",
+   "Wombo Combo",
+   "Block Party",
    "Plot Armor"
   ],
+  "steps": [
+   "Pyromaniac sets the ground on fire, and Refrigerator slows monsters so they stay in it.",
+   "Circular Saw bounces between them and stacks bleed.",
+   "A monster that reaches him breaks a plate, which takes 20% of max HP from everything near.",
+   "If plates count as shields, each break is also +10% damage from Forbidden Candy.",
+   "Pre-Workout and Participation Trophy make him hard to kill between plates."
+  ],
+  "play": "Go into the crowd with full plates, leave when they are gone, and return when they refit.",
+  "weak": "Forbidden Candy depends on an open question. If plates don't count, take Hot Skull instead.",
+  "avoid": [
+   "Cursed Yo-Yo"
+  ],
+  "check": "Do plates count as shields for Forbidden Candy?",
   "stats": [
    "attackspeed",
    "armor",
    "maxhp",
    "projsize"
   ],
-  "steps": [
-   "Olympus Fist and Goblin Glue slow the crowd, so it stays in his ground fire.",
-   "Monsters that reach him break a plate, which takes 20% of max HP from everything near.",
-   "If plates count as shields, each break is also +10% damage from Forbidden Candy.",
-   "If a blocked hit leaves the Sneakers clean, their +35% stays on.",
-   "Titanium Plate lets him stand in the middle, where Aura, Ghost Pepper and contact damage all work."
-  ],
-  "play": "Go into the crowd with full plates, leave when they are gone, and return when they refit.",
-  "weak": "Two of its links are open questions. Standing in the crowd with Aura also means more hits than the plates can block, and one unblocked hit removes the Sneakers' bonus. If both links fail, use Knockoff Sword and Energy Drink instead.",
-  "avoid": [
-   "Cursed Yo-Yo"
-  ],
-  "check": "Do plates count as shields for Forbidden Candy, and do blocked hits stain the Sneakers?",
+  "label": "Wild idea",
+  "source": "Few runs",
+  "board": {
+   "strongRuns": 3,
+   "held": {
+    "Pyromaniac": 2,
+    "Circular Saw": 2,
+    "Participation Trophy": 3,
+    "Pre-Workout (Expired)": 3,
+    "Refrigerator": 2,
+    "Forbidden Candy": 2,
+    "Energy Drink": 3,
+    "Gluttony": 3,
+    "Wombo Combo": 1,
+    "Block Party": 2,
+    "Plot Armor": 1
+   },
+   "allWeapons": 2
+  },
   "why": {
-   "Pyromaniac": "Titanium Plate's contact damage is based on its hit, so level it first.",
-   "Burning Forge": "Its burning pools add to the fire around him.",
-   "Aura": "Titanium Plate lets him stand in the middle, where Aura, Ghost Pepper and contact damage all work.",
-   "Olympus Fist": "Olympus Fist and Goblin Glue slow the crowd, so it stays in his ground fire.",
+   "Pyromaniac": "Pyromaniac sets the ground on fire, and Refrigerator slows monsters so they stay in it.",
+   "Circular Saw": "Circular Saw bounces between them and stacks bleed.",
+   "Participation Trophy": "Pre-Workout and Participation Trophy make him hard to kill between plates.",
+   "Pre-Workout (Expired)": "Pre-Workout and Participation Trophy make him hard to kill between plates.",
+   "Refrigerator": "Pyromaniac sets the ground on fire, and Refrigerator slows monsters so they stay in it.",
    "Forbidden Candy": "If plates count as shields, each break is also +10% damage from Forbidden Candy.",
-   "Bubble Wrap": "A real shield for Forbidden Candy, even if plates don't count.",
-   "Brand New White Sneakers": "+35% damage while clean, if blocked hits leave them clean.",
-   "Goblin Glue": "Olympus Fist and Goblin Glue slow the crowd, so it stays in his ground fire.",
-   "Ignition": "Many small fire hits roll its 3% burn, and burning monsters explode.",
-   "Ghost Pepper": "Titanium Plate lets him stand in the middle, where Aura, Ghost Pepper and contact damage all work.",
-   "Hot Take": "His monsters burn all the time, so every hit on them crits.",
+   "Energy Drink": "+10% attack speed from a common item, so it is easy to stack.",
+   "Gluttony": "+6% damage for each different item, per copy. Top players collect more copies of it than of almost anything else.",
+   "Wombo Combo": "5% of kills fire every other weapon once for free. It is among the biggest damage sources in strong runs.",
+   "Block Party": "20% more monsters, and up to +1% damage per 5 of them alive.",
    "Plot Armor": "It doubles armor, and he stands in the crowd.",
    "Cursed Yo-Yo": "Its 1-damage rebounds may waste plates, which he needs full for the +5% random stat every 2 minutes."
   }
@@ -902,313 +1174,398 @@
  {
   "character": "Zorp",
   "name": "Mass Abduction",
-  "label": "Likely",
-  "idea": "Gather a huge crowd, lift all of it at once for triple XP, and level the beam faster.",
+  "idea": "Let three strong weapons gather kills, then lift a whole crowd for triple XP.",
   "weapons": [
    "Guided Missile",
-   "Black Hole",
-   "Web Shot",
-   "Zeus Lightning"
+   "Whip",
+   "Circular Saw",
+   "Phantom Blades"
   ],
   "items": [
-   "Goblin Glue",
-   "Diploma of brainrot",
    "Discovery",
+   "Diploma of brainrot",
    "Tax Return",
+   "Energy Drink",
    "Extra Hand",
-   "Stockholm Syndrome"
+   "Gluttony"
   ],
   "rare": [
    "Block Party",
+   "Wombo Combo",
    "Holy Nova"
   ],
+  "steps": [
+   "The beam kills every normal monster under it for triple XP and heals him.",
+   "Discovery, Diploma of brainrot and Tax Return turn that into levels, and each level shortens the cooldown and widens the beam.",
+   "Block Party puts more monsters under it.",
+   "Whip, Circular Saw and Phantom Blades cover the time between beams. Top players use them with other characters.",
+   "Extra Hand gives more missiles and more swords."
+  ],
+  "play": "Lead the crowd behind you, then fly over it and fire. Never use the beam on a few monsters.",
+  "weak": "Nobody had a strong run with him this week, so this build is untested in every part. The beam does nothing to bosses.",
+  "avoid": [],
+  "check": "Do abductions count as kills for items?",
   "stats": [
    "xp",
    "attackspeed",
    "projectiles",
    "movespeed"
   ],
-  "steps": [
-   "Black Hole, Web Shot and Goblin Glue pack and slow the crowd in one place.",
-   "The beam kills every normal monster under it for triple XP and heals him.",
-   "XP items and Tax Return turn that into levels, and each level shortens the cooldown and widens the beam.",
-   "Every 50 abducted monsters widen it again, and Stockholm Syndrome adds damage per kill.",
-   "Missiles and Zeus Lightning cover the time between beams."
-  ],
-  "play": "Let the crowd collect at a Black Hole, then fly over it and fire. Never use the beam on a few monsters.",
-  "weak": "The beam does nothing to bosses, so keep levelling Guided Missile for them.",
-  "avoid": [
-   "Shockwave"
-  ],
-  "check": "Do abductions count as kills for Stockholm Syndrome?",
+  "label": "Wild idea",
+  "source": "Own idea",
+  "board": {
+   "strongRuns": 0,
+   "held": {
+    "Guided Missile": 0,
+    "Whip": 0,
+    "Circular Saw": 0,
+    "Phantom Blades": 0,
+    "Discovery": 0,
+    "Diploma of brainrot": 0,
+    "Tax Return": 0,
+    "Energy Drink": 0,
+    "Extra Hand": 0,
+    "Gluttony": 0,
+    "Block Party": 0,
+    "Wombo Combo": 0,
+    "Holy Nova": 0
+   },
+   "allWeapons": 0
+  },
   "why": {
    "Guided Missile": "It fires 2 at once and is his boss weapon.",
-   "Black Hole": "Black Hole, Web Shot and Goblin Glue pack and slow the crowd in one place.",
-   "Web Shot": "Black Hole, Web Shot and Goblin Glue pack and slow the crowd in one place.",
-   "Zeus Lightning": "Missiles and Zeus Lightning cover the time between beams.",
-   "Goblin Glue": "Black Hole, Web Shot and Goblin Glue pack and slow the crowd in one place.",
-   "Diploma of brainrot": "+8% XP on top of the triple XP.",
-   "Discovery": "+25% XP on top of the triple XP.",
-   "Tax Return": "XP items and Tax Return turn that into levels, and each level shortens the cooldown and widens the beam.",
-   "Extra Hand": "More missiles for the time between beams.",
-   "Stockholm Syndrome": "Every 50 abducted monsters widen it again, and Stockholm Syndrome adds damage per kill.",
-   "Block Party": "20% more monsters under every beam.",
-   "Holy Nova": "He levels fast, and each level-up kills everything close.",
-   "Shockwave": "Knockback spreads the crowd before the beam."
+   "Whip": "Whip, Circular Saw and Phantom Blades cover the time between beams. Top players use them with other characters.",
+   "Circular Saw": "Whip, Circular Saw and Phantom Blades cover the time between beams. Top players use them with other characters.",
+   "Phantom Blades": "Whip, Circular Saw and Phantom Blades cover the time between beams. Top players use them with other characters.",
+   "Discovery": "Discovery, Diploma of brainrot and Tax Return turn that into levels, and each level shortens the cooldown and widens the beam.",
+   "Diploma of brainrot": "Discovery, Diploma of brainrot and Tax Return turn that into levels, and each level shortens the cooldown and widens the beam.",
+   "Tax Return": "Discovery, Diploma of brainrot and Tax Return turn that into levels, and each level shortens the cooldown and widens the beam.",
+   "Energy Drink": "+10% attack speed from a common item, so it is easy to stack.",
+   "Extra Hand": "Extra Hand gives more missiles and more swords.",
+   "Gluttony": "+6% damage for each different item, per copy. Top players collect more copies of it than of almost anything else.",
+   "Block Party": "Block Party puts more monsters under it.",
+   "Wombo Combo": "5% of kills fire every other weapon once for free. It is among the biggest damage sources in strong runs.",
+   "Holy Nova": "Every level-up kills everything close, except bosses."
   }
  },
  {
   "character": "Boingo",
   "name": "Pinball Wizard",
-  "label": "Likely",
   "idea": "Never land for long, and turn every bounce into a crowd crashing into itself.",
   "weapons": [
    "Playing Card",
-   "Tornado",
-   "Gravity Cannon",
-   "Meteor"
+   "Hungry Mimic",
+   "Donation",
+   "Whip"
   ],
   "items": [
    "Yeet Energy",
    "Bowling Ball",
    "Pigeon Trauma",
-   "Shockwave",
-   "Extra Hand",
-   "Goblin Glue"
+   "Granny's Glasses",
+   "Energy Drink",
+   "Gluttony"
   ],
   "rare": [
    "Sick Combo",
-   "Smite"
+   "Smite",
+   "Overclocked GPU"
   ],
+  "steps": [
+   "Bouncing keeps him in the air, so Yeet Energy's +50% should be on almost all the time.",
+   "Every landing and every Whip crack knocks monsters back, and Bowling Ball makes them hurt whatever they crash into.",
+   "Pigeon Trauma adds 40% to flying or knocked-back targets.",
+   "Hungry Mimic bites whatever comes close and burps out gold, and Donation gets stronger with gold held.",
+   "Every 5th bounce deals free Playing Cards."
+  ],
+  "play": "Hold Jump and steer from crowd to crowd. Save Mega Bounce for the fullest one.",
+  "weak": "The weapons come from one single run, and the knockback items are my idea. Bosses can't be knocked back.",
+  "avoid": [
+   "Rented Wings"
+  ],
+  "check": "Does the bounce count as airborne for Yeet Energy the whole time?",
   "stats": [
    "damage",
    "jumps",
    "projectiles",
    "knockback"
   ],
-  "steps": [
-   "Bouncing keeps him in the air, so Yeet Energy's +50% is on almost all the time.",
-   "Every landing knocks monsters back, and Bowling Ball makes them hurt whatever they crash into.",
-   "Tornado and Gravity Cannon also lift monsters, so Pigeon Trauma's +40% applies to most targets.",
-   "Every 5th bounce deals free Playing Cards, and Extra Hand adds more.",
-   "Goblin Glue pulls new monsters into the next landing."
-  ],
-  "play": "Hold Jump and steer from crowd to crowd. Save Mega Bounce for the fullest one.",
-  "weak": "Bosses can't be knocked back, so there the damage comes from landings and cards alone.",
-  "avoid": [
-   "Rented Wings"
-  ],
-  "check": "Does the bounce count as airborne for Yeet Energy the whole time?",
+  "label": "Wild idea",
+  "source": "Few runs",
+  "board": {
+   "strongRuns": 2,
+   "held": {
+    "Playing Card": 2,
+    "Hungry Mimic": 1,
+    "Donation": 1,
+    "Whip": 1,
+    "Yeet Energy": 1,
+    "Bowling Ball": 0,
+    "Pigeon Trauma": 0,
+    "Granny's Glasses": 2,
+    "Energy Drink": 2,
+    "Gluttony": 2,
+    "Sick Combo": 2,
+    "Smite": 2,
+    "Overclocked GPU": 2
+   },
+   "allWeapons": 1
+  },
   "why": {
-   "Playing Card": "Every 5th bounce deals free Playing Cards, and Extra Hand adds more.",
-   "Tornado": "Tornado and Gravity Cannon also lift monsters, so Pigeon Trauma's +40% applies to most targets.",
-   "Gravity Cannon": "Tornado and Gravity Cannon also lift monsters, so Pigeon Trauma's +40% applies to most targets.",
-   "Meteor": "It hits an area, so it works while he only passes by.",
-   "Yeet Energy": "Bouncing keeps him in the air, so Yeet Energy's +50% is on almost all the time.",
-   "Bowling Ball": "Every landing knocks monsters back, and Bowling Ball makes them hurt whatever they crash into.",
-   "Pigeon Trauma": "Tornado and Gravity Cannon also lift monsters, so Pigeon Trauma's +40% applies to most targets.",
-   "Shockwave": "3% of hits knock monsters back, also from his cards.",
-   "Extra Hand": "Every 5th bounce deals free Playing Cards, and Extra Hand adds more.",
-   "Goblin Glue": "Goblin Glue pulls new monsters into the next landing.",
-   "Sick Combo": "He hardly touches the ground, so the chain is easy to keep once he adds dashes and walls.",
-   "Smite": "Free Playing Cards are many hits, each with a 5% chance.",
+   "Playing Card": "Every 5th bounce deals free Playing Cards.",
+   "Hungry Mimic": "Hungry Mimic bites whatever comes close and burps out gold, and Donation gets stronger with gold held.",
+   "Donation": "Hungry Mimic bites whatever comes close and burps out gold, and Donation gets stronger with gold held.",
+   "Whip": "Every landing and every Whip crack knocks monsters back, and Bowling Ball makes them hurt whatever they crash into.",
+   "Yeet Energy": "Bouncing keeps him in the air, so Yeet Energy's +50% should be on almost all the time.",
+   "Bowling Ball": "Every landing and every Whip crack knocks monsters back, and Bowling Ball makes them hurt whatever they crash into.",
+   "Pigeon Trauma": "Pigeon Trauma adds 40% to flying or knocked-back targets.",
+   "Granny's Glasses": "+10% crit chance, and crit chance above 100% becomes crit damage.",
+   "Energy Drink": "+10% attack speed from a common item, so it is easy to stack.",
+   "Gluttony": "+6% damage for each different item, per copy. Top players collect more copies of it than of almost anything else.",
+   "Sick Combo": "Up to +180% total damage for chaining different moves.",
+   "Smite": "Every hit has a 5% chance to chain strong lightning into the crowd.",
+   "Overclocked GPU": "+100% attack speed between short overheats.",
    "Rented Wings": "Both use Hold Jump: his bounce and the glide. Gliding may delay or break the bounce chain."
   }
  },
  {
   "character": "Mister Jackpot",
   "name": "Blind Luck",
-  "label": "Likely",
-  "idea": "Reach 100 blind picks as fast as possible and let luck raise every card and chest after it.",
+  "idea": "Reach 100 blind picks fast, and let few weapons with many levels carry the run.",
   "weapons": [
    "Wheel of Fortune",
-   "Black Hole",
-   "Dice Roll",
-   "Aura"
+   "Mjolnir",
+   "Circular Saw"
   ],
   "items": [
-   "Tax Return",
    "Discovery",
    "Diploma of brainrot",
+   "BOGO Soul",
    "Lucky Penny",
-   "Energy Drink",
-   "Ctrl+Z"
+   "Full Metal Jacket",
+   "Gluttony"
   ],
   "rare": [
-   "Pity Timer",
-   "Guardian Angel",
-   "Buy Now, Pay Later"
+   "Wombo Combo",
+   "Block Party",
+   "Smite"
   ],
+  "steps": [
+   "Discovery, Diploma of brainrot and BOGO Soul bring level-ups faster, and each one offers a face-down card one rarity higher.",
+   "Each blind pick adds +2% luck and +1% damage, and every 10th adds +10% to a random stat.",
+   "Lucky Penny adds to that luck, which improves cards, chests and anvils.",
+   "Mjolnir hits everything on its way out and back, and it did 21% of the damage in strong runs.",
+   "Circular Saw and Mjolnir hit groups, which triggers Full Metal Jacket."
+  ],
+  "play": "Always take the face-down card until 100 picks, then choose cards normally.",
+  "weak": "You can't aim for certain weapons while picking blind.",
+  "avoid": [],
+  "check": "Does the blind card respect banished weapons?",
   "stats": [
    "xp",
    "luck",
    "attackspeed",
    "projectiles"
   ],
-  "steps": [
-   "XP items and Tax Return bring level-ups faster, and each one offers a face-down card one rarity higher.",
-   "Each blind pick adds +2% luck and +1% damage, and every 10th adds +10% to a random stat.",
-   "Luck improves later cards, chests and anvils.",
-   "Guardian Angel multiplies all of that luck by 1.5.",
-   "Black Hole gathers a crowd for Wheel of Fortune, and Roulette hits everything within 12 m."
-  ],
-  "play": "Always take the face-down card until 100 picks, then choose cards normally.",
-  "weak": "You can't aim for certain weapons while picking blind, so expect to change the weapon plan.",
-  "avoid": [],
-  "check": "Does the blind card respect banished weapons?",
+  "label": "Likely",
+  "source": "Top players",
+  "board": {
+   "strongRuns": 9,
+   "held": {
+    "Wheel of Fortune": 9,
+    "Mjolnir": 5,
+    "Circular Saw": 3,
+    "Discovery": 8,
+    "Diploma of brainrot": 9,
+    "BOGO Soul": 8,
+    "Lucky Penny": 9,
+    "Full Metal Jacket": 8,
+    "Gluttony": 9,
+    "Wombo Combo": 6,
+    "Block Party": 8,
+    "Smite": 7
+   },
+   "allWeapons": 2
+  },
   "why": {
-   "Wheel of Fortune": "Black Hole gathers a crowd for Wheel of Fortune, and Roulette hits everything within 12 m.",
-   "Black Hole": "Black Hole gathers a crowd for Wheel of Fortune, and Roulette hits everything within 12 m.",
-   "Dice Roll": "Its explosions clear the crowd that Black Hole gathers.",
-   "Aura": "Safe damage around him that needs no plan.",
-   "Tax Return": "XP items and Tax Return bring level-ups faster, and each one offers a face-down card one rarity higher.",
-   "Discovery": "+25% XP brings blind picks sooner.",
-   "Diploma of brainrot": "+8% XP from a common item.",
-   "Lucky Penny": "+10% luck at the start, before the blind picks add up.",
-   "Energy Drink": "Roulette's red and the Wheel both grow with attack speed.",
-   "Ctrl+Z": "Refreshes help once his 100 blind picks are used.",
-   "Pity Timer": "Many level-ups reach its guarantee sooner.",
-   "Guardian Angel": "Guardian Angel multiplies all of that luck by 1.5.",
-   "Buy Now, Pay Later": "Two cards per level-up, perhaps the blind one and a known one."
+   "Wheel of Fortune": "It is his start weapon and fires random weapons' shots. All strong runs kept it.",
+   "Mjolnir": "Mjolnir hits everything on its way out and back, and it did 21% of the damage in strong runs.",
+   "Circular Saw": "Circular Saw and Mjolnir hit groups, which triggers Full Metal Jacket.",
+   "Discovery": "Discovery, Diploma of brainrot and BOGO Soul bring level-ups faster, and each one offers a face-down card one rarity higher.",
+   "Diploma of brainrot": "Discovery, Diploma of brainrot and BOGO Soul bring level-ups faster, and each one offers a face-down card one rarity higher.",
+   "BOGO Soul": "Discovery, Diploma of brainrot and BOGO Soul bring level-ups faster, and each one offers a face-down card one rarity higher.",
+   "Lucky Penny": "Lucky Penny adds to that luck, which improves cards, chests and anvils.",
+   "Full Metal Jacket": "Circular Saw and Mjolnir hit groups, which triggers Full Metal Jacket.",
+   "Gluttony": "+6% damage for each different item, per copy. Top players collect more copies of it than of almost anything else.",
+   "Wombo Combo": "5% of kills fire every other weapon once for free. It is among the biggest damage sources in strong runs.",
+   "Block Party": "20% more monsters, and up to +1% damage per 5 of them alive.",
+   "Smite": "Every hit has a 5% chance to chain strong lightning into the crowd."
   }
  },
  {
   "character": "Gumi",
   "name": "Never Jump",
-  "label": "Likely",
-  "idea": "Run on the ground at full speed, slow everything near the orbits, and stack bonuses against slowed monsters.",
+  "idea": "Run at full speed, slow everything near the orbits, and hit it with tentacles.",
   "weapons": [
    "Solar System",
-   "Aura",
-   "Radioactive Dust",
-   "Olympus Fist"
+   "Void Tentacles",
+   "Implosion",
+   "Fallout"
   ],
   "items": [
-   "Brittle",
    "Refrigerator",
-   "Speeding Ticket",
+   "Brittle",
    "Cargo Shorts",
-   "Ice Cube Tray",
-   "Ghost Pepper"
+   "Speeding Ticket",
+   "Granny's Glasses",
+   "Gluttony"
   ],
   "rare": [
+   "Boss Music",
+   "Wombo Combo",
    "Hyperdrive"
   ],
+  "steps": [
+   "His field slows monsters near his orbits and makes them take x1.20 damage.",
+   "Brittle adds 25% and Refrigerator 30% against anything slowed.",
+   "The game's wiki says monsters never resist his field, so this keeps working late, when other slows stop.",
+   "Void Tentacles did 60% of the damage in his one strong run.",
+   "Fallout sends poison rings out of him while he runs, and Implosion clears groups.",
+   "Cargo Shorts and Speeding Ticket turn his run into up to +60% damage."
+  ],
+  "play": "Run big circles on flat ground, never jump, and use Gravity Overload when the circle closes.",
+  "weak": "The weapons come from one single run. Bosses ignore his field.",
+  "avoid": [
+   "Yeet Energy",
+   "Rented Wings"
+  ],
+  "check": "Does a dash or running off a ledge reset the speed?",
   "stats": [
    "movespeed",
    "projsize",
    "damage",
    "attackspeed"
   ],
-  "steps": [
-   "His field slows monsters near his orbits and makes them take x1.20 damage.",
-   "Brittle adds 25% and Refrigerator 30% against anything slowed.",
-   "The game's wiki says monsters never resist his field, so this keeps working late, when other slows stop.",
-   "Running builds +80% speed, and Speeding Ticket turns speed into up to +60% damage.",
-   "Radioactive Dust poisons his trail, and the faster he runs, the longer it is.",
-   "At full speed he rams through the crowd, and slowed monsters that die shatter."
-  ],
-  "play": "Run big circles on flat ground, never jump, and use Gravity Overload when the circle closes.",
-  "weak": "Terrain with ledges breaks the run streak, and bosses ignore the field.",
-  "avoid": [
-   "Yeet Energy",
-   "Sick Combo",
-   "Rented Wings"
-  ],
-  "check": "Does a dash or running off a ledge reset the speed?",
+  "label": "Wild idea",
+  "source": "Few runs",
+  "board": {
+   "strongRuns": 1,
+   "held": {
+    "Solar System": 1,
+    "Void Tentacles": 1,
+    "Implosion": 1,
+    "Fallout": 1,
+    "Refrigerator": 0,
+    "Brittle": 0,
+    "Cargo Shorts": 1,
+    "Speeding Ticket": 1,
+    "Granny's Glasses": 1,
+    "Gluttony": 1,
+    "Boss Music": 1,
+    "Wombo Combo": 1,
+    "Hyperdrive": 0
+   },
+   "allWeapons": 1
+  },
   "why": {
    "Solar System": "His slowing field sits around its orbits, so size and orbit upgrades widen it.",
-   "Aura": "It hits the slowed monsters around him while he runs.",
-   "Radioactive Dust": "Radioactive Dust poisons his trail, and the faster he runs, the longer it is.",
-   "Olympus Fist": "Heavy hits that use the slow bonuses.",
-   "Brittle": "Brittle adds 25% and Refrigerator 30% against anything slowed.",
+   "Void Tentacles": "Void Tentacles did 60% of the damage in his one strong run.",
+   "Implosion": "Fallout sends poison rings out of him while he runs, and Implosion clears groups.",
+   "Fallout": "Fallout sends poison rings out of him while he runs, and Implosion clears groups.",
    "Refrigerator": "Brittle adds 25% and Refrigerator 30% against anything slowed.",
-   "Speeding Ticket": "Running builds +80% speed, and Speeding Ticket turns speed into up to +60% damage.",
-   "Cargo Shorts": "+10% move speed from a common item.",
-   "Ice Cube Tray": "Slowed monsters that die shatter and hurt their neighbours.",
-   "Ghost Pepper": "Up to +100% speed while he runs through the crowd.",
+   "Brittle": "Brittle adds 25% and Refrigerator 30% against anything slowed.",
+   "Cargo Shorts": "Cargo Shorts and Speeding Ticket turn his run into up to +60% damage.",
+   "Speeding Ticket": "Cargo Shorts and Speeding Ticket turn his run into up to +60% damage.",
+   "Granny's Glasses": "+10% crit chance, and crit chance above 100% becomes crit damage.",
+   "Gluttony": "+6% damage for each different item, per copy. Top players collect more copies of it than of almost anything else.",
+   "Boss Music": "+50% damage and attack speed while a boss lives, and a permanent bonus for each one killed.",
+   "Wombo Combo": "5% of kills fire every other weapon once for free. It is among the biggest damage sources in strong runs.",
    "Hyperdrive": "+50% damage per +100% move speed.",
    "Yeet Energy": "It needs him airborne, but a jump resets his speed bonus.",
-   "Sick Combo": "Its chain starts with jumps, and each jump resets his speed.",
    "Rented Wings": "Jumps reset his speed, so an extra jump is wasted."
   }
  },
  {
   "character": "Professor Mole",
-  "name": "Boss Driller",
-  "label": "Likely",
-  "idea": "Fix the Drill on one tough target after another and let ten hits a second trigger everything.",
+  "name": "Two-Weapon Driller",
+  "idea": "Hold only Drill and Whip, put every level into them, and let his passive do the damage.",
   "weapons": [
    "Drill",
-   "Black Hole",
-   "Shotgun",
-   "Web Shot"
+   "Whip"
   ],
   "items": [
    "Energy Drink",
-   "Vampire Floss",
-   "Reaper's Punch Card",
-   "Eat the Rich",
-   "Cross Necklace",
-   "Schrodinger's Box"
+   "Sentient Calculator",
+   "Crit Inception",
+   "Tax Return",
+   "Schrodinger's Box",
+   "Gluttony"
   ],
   "rare": [
-   "Hot Take",
-   "Smite",
-   "Boss Music"
+   "Sick Combo",
+   "Wombo Combo",
+   "Block Party"
   ],
+  "steps": [
+   "Every Drill hit adds +10% damage up to +100%, and the tip hits everything around the target. His passive was 38% of the damage in strong runs.",
+   "Energy Drink stacks that bonus faster.",
+   "Whip clears the monsters in front of him that the Drill doesn't reach.",
+   "With only two weapons, almost every upgrade goes into one of them: the three best runs reached weapon levels from 103 to 150.",
+   "Schrodinger's Box brings elites, and each one the Drill kills adds damage for the run.",
+   "Sentient Calculator and Crit Inception turn ten hits a second into big crits, and Tax Return brings the levels."
+  ],
+  "play": "Leave the other two slots empty: 31 of 40 strong runs held exactly two weapons. Use Overdrive on bosses.",
+  "weak": "He must stay close to his target, so take armor and HP on the way.",
+  "avoid": [],
+  "check": "Why does Whip's knockback not reset his Drill bonus?",
   "stats": [
    "attackspeed",
    "critchance",
    "critdamage",
    "maxhp"
   ],
-  "steps": [
-   "Attack speed stacks his +10% per hit up to +100% within moments.",
-   "More elites through Schrodinger's Box mean more tough targets, and each one the Drill kills is +0.075% damage for the run.",
-   "Reaper's Punch Card counts hits, so the Drill gives a crit about every second.",
-   "Hot Take burns the target with a crit, and then every Drill hit crits.",
-   "Smite rolls its 5% on every hit.",
-   "Web Shot keeps the target in reach, and Black Hole packs others around it, where the drill tip hits them too.",
-   "Vampire Floss heals him from ten hits a second, and Cross Necklace covers him up close."
-  ],
-  "play": "Go for elites and bosses, switch targets quickly, and use Overdrive on bosses.",
-  "weak": "Crowds. The drill tip and Shotgun must handle the small ones.",
-  "avoid": [
-   "Stinky Sock",
-   "Whip",
-   "Shockwave"
-  ],
-  "check": "Do Drill ticks count as full hits for item chances?",
+  "label": "Likely",
+  "source": "Top players",
+  "board": {
+   "strongRuns": 40,
+   "held": {
+    "Drill": 40,
+    "Whip": 33,
+    "Energy Drink": 35,
+    "Sentient Calculator": 33,
+    "Crit Inception": 35,
+    "Tax Return": 33,
+    "Schrodinger's Box": 29,
+    "Gluttony": 39,
+    "Sick Combo": 27,
+    "Wombo Combo": 28,
+    "Block Party": 26
+   },
+   "allWeapons": 33
+  },
   "why": {
-   "Drill": "More elites through Schrodinger's Box mean more tough targets, and each one the Drill kills is +0.075% damage for the run.",
-   "Black Hole": "Web Shot keeps the target in reach, and Black Hole packs others around it, where the drill tip hits them too.",
-   "Shotgun": "10 pellets at close range, where he already stands.",
-   "Web Shot": "Web Shot keeps the target in reach, and Black Hole packs others around it, where the drill tip hits them too.",
-   "Energy Drink": "Faster Drill hits stack his bonus faster.",
-   "Vampire Floss": "Vampire Floss heals him from ten hits a second, and Cross Necklace covers him up close.",
-   "Reaper's Punch Card": "Reaper's Punch Card counts hits, so the Drill gives a crit about every second.",
-   "Eat the Rich": "+25% damage to elites, his best targets.",
-   "Cross Necklace": "Vampire Floss heals him from ten hits a second, and Cross Necklace covers him up close.",
-   "Schrodinger's Box": "More elites through Schrodinger's Box mean more tough targets, and each one the Drill kills is +0.075% damage for the run.",
-   "Hot Take": "Hot Take burns the target with a crit, and then every Drill hit crits.",
-   "Smite": "Smite rolls its 5% on every hit.",
-   "Boss Music": "+50% damage and attack speed during bosses.",
-   "Stinky Sock": "Nauseated monsters walk away, and 2 s without a Drill hit resets the bonus.",
-   "Whip": "Knockback pushes his target out of the Drill.",
-   "Shockwave": "Knockback pushes his target out of the Drill."
+   "Drill": "Every Drill hit adds +10% damage up to +100%, and the tip hits everything around the target. His passive was 38% of the damage in strong runs.",
+   "Whip": "Whip clears the monsters in front of him that the Drill doesn't reach.",
+   "Energy Drink": "Energy Drink stacks that bonus faster.",
+   "Sentient Calculator": "Sentient Calculator and Crit Inception turn ten hits a second into big crits, and Tax Return brings the levels.",
+   "Crit Inception": "Sentient Calculator and Crit Inception turn ten hits a second into big crits, and Tax Return brings the levels.",
+   "Tax Return": "Sentient Calculator and Crit Inception turn ten hits a second into big crits, and Tax Return brings the levels.",
+   "Schrodinger's Box": "Schrodinger's Box brings elites, and each one the Drill kills adds damage for the run.",
+   "Gluttony": "+6% damage for each different item, per copy. Top players collect more copies of it than of almost anything else.",
+   "Sick Combo": "Up to +180% total damage for chaining different moves.",
+   "Wombo Combo": "5% of kills fire every other weapon once for free. It is among the biggest damage sources in strong runs.",
+   "Block Party": "20% more monsters, and up to +1% damage per 5 of them alive."
   }
  },
  {
   "character": "Pink Zeppelin",
   "name": "Wall of Sound",
-  "label": "Likely",
-  "idea": "Every second Claws hit throws the crowd into itself, and every crash counts more than once.",
+  "idea": "Every second Claws hit throws the crowd into itself, and Whip pushes along.",
   "weapons": [
    "Claws",
-   "Tornado",
-   "Shotgun",
-   "Zeus Lightning"
+   "Whip",
+   "Phantom Blades",
+   "Circular Saw"
   ],
   "items": [
    "Bowling Ball",
@@ -1216,347 +1573,457 @@
    "Shockwave",
    "Energy Drink",
    "Full Metal Jacket",
-   "Goblin Glue"
+   "Gluttony"
   ],
   "rare": [
    "Wombo Combo",
-   "Overclocked GPU"
+   "Overclocked GPU",
+   "Block Party"
   ],
+  "steps": [
+   "Energy Drink gives more Claws hits, and every 2nd one plays a Riff that knocks back a whole cone.",
+   "Whip knocks back everything in front of her as well.",
+   "Monsters thrown into others hurt both, through Riff and again through Bowling Ball.",
+   "Pigeon Trauma adds 40% damage to everything that is flying or knocked back, and Shockwave adds more of it.",
+   "Phantom Blades and Circular Saw reach monsters that were pushed away.",
+   "Hits on several monsters trigger Full Metal Jacket."
+  ],
+  "play": "Face the thickest part of the crowd and use Solo when surrounded.",
+  "weak": "Nobody had a strong run with her this week, so this build is untested in every part. Bosses can't be pushed.",
+  "avoid": [
+   "Pyromaniac",
+   "Mushroom"
+  ],
+  "check": "Do Riff's crash damage and Bowling Ball both apply?",
   "stats": [
    "attackspeed",
    "damage",
    "projectiles",
    "knockback"
   ],
-  "steps": [
-   "Attack speed gives more Claws hits, and every 2nd one plays a Riff that knocks back a whole cone.",
-   "Monsters thrown into others hurt both, through Riff and again through Bowling Ball.",
-   "Pigeon Trauma adds 40% damage to everything that is flying or knocked back.",
-   "Tornado and Shockwave keep more monsters in that state.",
-   "Goblin Glue pulls the crowd back together for the next wave."
-  ],
-  "play": "Face the thickest part of the crowd and use Solo when surrounded.",
-  "weak": "Bosses can't be pushed, and knockback scatters crystals and targets.",
-  "avoid": [
-   "Pyromaniac",
-   "Mushroom",
-   "Burning Forge"
-  ],
-  "check": "Do Riff's crash damage and Bowling Ball both apply?",
+  "label": "Wild idea",
+  "source": "Own idea",
+  "board": {
+   "strongRuns": 0,
+   "held": {
+    "Claws": 0,
+    "Whip": 0,
+    "Phantom Blades": 0,
+    "Circular Saw": 0,
+    "Bowling Ball": 0,
+    "Pigeon Trauma": 0,
+    "Shockwave": 0,
+    "Energy Drink": 0,
+    "Full Metal Jacket": 0,
+    "Gluttony": 0,
+    "Wombo Combo": 0,
+    "Overclocked GPU": 0,
+    "Block Party": 0
+   },
+   "allWeapons": 0
+  },
   "why": {
-   "Claws": "Attack speed gives more Claws hits, and every 2nd one plays a Riff that knocks back a whole cone.",
-   "Tornado": "Tornado and Shockwave keep more monsters in that state.",
-   "Shotgun": "Its cone hits the same crowd in front of her.",
-   "Zeus Lightning": "It forks between monsters even after a wave spreads them.",
+   "Claws": "Energy Drink gives more Claws hits, and every 2nd one plays a Riff that knocks back a whole cone.",
+   "Whip": "Whip knocks back everything in front of her as well.",
+   "Phantom Blades": "Phantom Blades and Circular Saw reach monsters that were pushed away.",
+   "Circular Saw": "Phantom Blades and Circular Saw reach monsters that were pushed away.",
    "Bowling Ball": "Monsters thrown into others hurt both, through Riff and again through Bowling Ball.",
-   "Pigeon Trauma": "Pigeon Trauma adds 40% damage to everything that is flying or knocked back.",
-   "Shockwave": "Tornado and Shockwave keep more monsters in that state.",
-   "Energy Drink": "More Claws hits, more Riffs.",
-   "Full Metal Jacket": "Claws and Riff hit several monsters, which builds attack speed.",
-   "Goblin Glue": "Goblin Glue pulls the crowd back together for the next wave.",
-   "Wombo Combo": "Crash kills can fire the other weapons for free.",
-   "Overclocked GPU": "+100% attack speed gives many more Riffs between its short overheats.",
+   "Pigeon Trauma": "Pigeon Trauma adds 40% damage to everything that is flying or knocked back, and Shockwave adds more of it.",
+   "Shockwave": "Pigeon Trauma adds 40% damage to everything that is flying or knocked back, and Shockwave adds more of it.",
+   "Energy Drink": "Energy Drink gives more Claws hits, and every 2nd one plays a Riff that knocks back a whole cone.",
+   "Full Metal Jacket": "Hits on several monsters trigger Full Metal Jacket.",
+   "Gluttony": "+6% damage for each different item, per copy. Top players collect more copies of it than of almost anything else.",
+   "Wombo Combo": "5% of kills fire every other weapon once for free. It is among the biggest damage sources in strong runs.",
+   "Overclocked GPU": "+100% attack speed between short overheats.",
+   "Block Party": "20% more monsters, and up to +1% damage per 5 of them alive.",
    "Pyromaniac": "Her knockback pushes monsters out of ground fire.",
-   "Mushroom": "Her knockback pushes monsters out of the toxic cloud.",
-   "Burning Forge": "Her knockback pushes monsters out of its burning pool."
+   "Mushroom": "Her knockback pushes monsters out of the toxic cloud."
   }
  },
  {
   "character": "Auresaurus Jr.",
   "name": "Parkour Extinction",
-  "label": "Likely",
-  "idea": "Chain moves along walls and through the air, so meteors, lightning and damage bonuses all charge together.",
+  "idea": "Keep moving over walls and through the air, so meteors and distance bonuses build up together.",
   "weapons": [
    "Meteor",
-   "Radioactive Dust",
-   "Black Hole",
-   "Zeus Lightning"
+   "Whip",
+   "Circular Saw"
   ],
   "items": [
-   "Yeet Energy",
+   "Wanderer's Boots",
    "Rented Wings",
+   "Yeet Energy",
    "Static Sweater",
-   "Edge of the Mirror",
-   "Speeding Ticket",
-   "Cargo Shorts"
+   "Sentient Calculator",
+   "Gluttony"
   ],
   "rare": [
    "Sick Combo",
+   "Wombo Combo",
    "Spicy Sneakers"
   ],
+  "steps": [
+   "Jumps, wall runs and vaults build his 12-trick chain, and each finished chain drops the giant meteor.",
+   "The distance he covers grows Wanderer's Boots up to +200% damage.",
+   "The same moves switch on Yeet Energy and charge Static Sweater.",
+   "Rented Wings adds a jump and a glide, so he touches the ground less.",
+   "Sick Combo rewards the same variety with up to +180% damage.",
+   "Whip and Circular Saw work at close range while he passes by."
+  ],
+  "play": "Stay near walls and rocks, alternate moves, and never stop. Stampede gives 3 tricks at once.",
+  "weak": "It needs practice and good terrain. Only 3 strong runs exist.",
+  "avoid": [
+   "Mental Health Day"
+  ],
+  "check": "Does gliding pause the loss of tricks?",
   "stats": [
    "jumps",
    "movespeed",
    "damage",
    "projsize"
   ],
-  "steps": [
-   "Jumps, wall runs and vaults build his 12-trick chain, and each finished chain drops the giant meteor.",
-   "The same moves switch on Yeet Energy, charge Static Sweater and raise Edge of the Mirror.",
-   "Rented Wings adds a jump and a glide, so he touches the ground less.",
-   "Sick Combo rewards the same variety with up to +180% damage.",
-   "He never stands still, so Radioactive Dust leaves a long poison trail.",
-   "Black Hole holds a crowd where the meteors land, and Zeus Lightning forks through it."
-  ],
-  "play": "Stay near walls and rocks, alternate moves, and never stop. Stampede gives 3 tricks at once.",
-  "weak": "It needs practice and good terrain. On open ground he loses the chain.",
-  "avoid": [
-   "Mental Health Day"
-  ],
-  "check": "Does gliding pause the loss of tricks?",
+  "label": "Wild idea",
+  "source": "Few runs",
+  "board": {
+   "strongRuns": 3,
+   "held": {
+    "Meteor": 2,
+    "Whip": 2,
+    "Circular Saw": 2,
+    "Wanderer's Boots": 2,
+    "Rented Wings": 1,
+    "Yeet Energy": 1,
+    "Static Sweater": 0,
+    "Sentient Calculator": 3,
+    "Gluttony": 3,
+    "Sick Combo": 3,
+    "Wombo Combo": 2,
+    "Spicy Sneakers": 1
+   },
+   "allWeapons": 1
+  },
   "why": {
    "Meteor": "It is his start weapon and hits areas while he moves.",
-   "Radioactive Dust": "He never stands still, so Radioactive Dust leaves a long poison trail.",
-   "Black Hole": "Black Hole holds a crowd where the meteors land, and Zeus Lightning forks through it.",
-   "Zeus Lightning": "Black Hole holds a crowd where the meteors land, and Zeus Lightning forks through it.",
-   "Yeet Energy": "The same moves switch on Yeet Energy, charge Static Sweater and raise Edge of the Mirror.",
+   "Whip": "Whip and Circular Saw work at close range while he passes by.",
+   "Circular Saw": "Whip and Circular Saw work at close range while he passes by.",
+   "Wanderer's Boots": "The distance he covers grows Wanderer's Boots up to +200% damage.",
    "Rented Wings": "Rented Wings adds a jump and a glide, so he touches the ground less.",
-   "Static Sweater": "The same moves switch on Yeet Energy, charge Static Sweater and raise Edge of the Mirror.",
-   "Edge of the Mirror": "The same moves switch on Yeet Energy, charge Static Sweater and raise Edge of the Mirror.",
-   "Speeding Ticket": "He is fast all the time, and this turns speed into up to +60% damage.",
-   "Cargo Shorts": "+10% move speed from a common item.",
+   "Yeet Energy": "The same moves switch on Yeet Energy and charge Static Sweater.",
+   "Static Sweater": "The same moves switch on Yeet Energy and charge Static Sweater.",
+   "Sentient Calculator": "+30% crit damage per copy, and crits round up.",
+   "Gluttony": "+6% damage for each different item, per copy. Top players collect more copies of it than of almost anything else.",
    "Sick Combo": "Sick Combo rewards the same variety with up to +180% damage.",
-   "Spicy Sneakers": "Wall runs and dashes leave fire behind.",
+   "Wombo Combo": "5% of kills fire every other weapon once for free. It is among the biggest damage sources in strong runs.",
+   "Spicy Sneakers": "Dashes and wall runs leave fire behind.",
    "Mental Health Day": "It heals while standing still, but he loses his moving bonus after 1 s and 3 tricks per second."
   }
  },
  {
   "character": "TV Head",
   "name": "Full Channel",
-  "label": "Likely",
-  "idea": "Get four area weapons early, then let cartridges level all of them for free.",
+  "idea": "Three weapons that hurt everything close, levelled for free by cartridges.",
   "weapons": [
    "Electrostatic Generator",
-   "Black Hole",
-   "Aura",
-   "Meteor"
+   "Future Shotgun",
+   "Drill"
   ],
   "items": [
    "Cargo Shorts",
-   "Fight or Flight",
-   "Discovery",
    "Anvil Polish",
-   "Extra Hand",
-   "Wanderer's Boots"
+   "Diploma of brainrot",
+   "Rusty Spoon",
+   "Sentient Calculator",
+   "Gluttony"
   ],
   "rare": [
-   "Answered Prayers",
-   "Wombo Combo"
+   "Sick Combo",
+   "Wombo Combo",
+   "Holy Nova"
   ],
+  "steps": [
+   "Every 5 cartridges of a slot's colour give that weapon one level.",
+   "Cargo Shorts collect them faster.",
+   "Future Shotgun makes monsters take up to +100% damage from all his weapons.",
+   "Drill and Electrostatic Generator hit very often, so they use that bonus well.",
+   "If cartridge levels count as anvil levels, Anvil Polish doubles a quarter of them.",
+   "Diploma of brainrot brings upgrade cards on top."
+  ],
+  "play": "Run a route between cartridges, then fight close to your generators. Rewind when it goes wrong.",
+  "weak": "The weapons come from one single run. It used three slots, so cartridges of the fourth colour did nothing. A fourth weapon may be better.",
+  "avoid": [
+   "Mental Health Day"
+  ],
+  "check": "What happens to cartridges for an empty slot or a weapon at its maximum level?",
   "stats": [
    "pickup",
    "movespeed",
    "projectiles",
    "damage"
   ],
-  "steps": [
-   "Each weapon slot has its own cartridge colour, so four weapons use every cartridge and one weapon wastes three quarters.",
-   "Speed and pickup range collect them faster.",
-   "The running also grows Wanderer's Boots up to +200% damage.",
-   "Free levels go to the weapons, so level-up cards can go to armour and missing weapons.",
-   "Black Hole holds monsters over the generator, and Extra Hand helps all four weapons.",
-   "If cartridge levels count as anvil levels, Anvil Polish doubles a quarter of them."
-  ],
-  "play": "Fill all 4 slots first, then run a route between cartridges. Leave a Black Hole behind and Rewind into it.",
-  "weak": "He has no damage passive of his own, so the first minutes are weak.",
-  "avoid": [
-   "Mental Health Day"
-  ],
-  "check": "What happens to cartridges for an empty slot or a weapon at its maximum level?",
+  "label": "Wild idea",
+  "source": "Few runs",
+  "board": {
+   "strongRuns": 1,
+   "held": {
+    "Electrostatic Generator": 1,
+    "Future Shotgun": 1,
+    "Drill": 1,
+    "Cargo Shorts": 1,
+    "Anvil Polish": 1,
+    "Diploma of brainrot": 1,
+    "Rusty Spoon": 1,
+    "Sentient Calculator": 1,
+    "Gluttony": 1,
+    "Sick Combo": 1,
+    "Wombo Combo": 1,
+    "Holy Nova": 1
+   },
+   "allWeapons": 1
+  },
   "why": {
-   "Electrostatic Generator": "Rewind's damage is based on its hit, so give it the first levels.",
-   "Black Hole": "Black Hole holds monsters over the generator, and Extra Hand helps all four weapons.",
-   "Aura": "It profits from free levels without any aiming.",
-   "Meteor": "A big area hit on the crowd that Black Hole holds.",
-   "Cargo Shorts": "Faster between cartridges.",
-   "Fight or Flight": "A speed burst when a route goes through monsters.",
-   "Discovery": "It reveals the map for planning a route, and adds 25% XP.",
+   "Electrostatic Generator": "Drill and Electrostatic Generator hit very often, so they use that bonus well.",
+   "Future Shotgun": "Future Shotgun makes monsters take up to +100% damage from all his weapons.",
+   "Drill": "Drill and Electrostatic Generator hit very often, so they use that bonus well.",
+   "Cargo Shorts": "Cargo Shorts collect them faster.",
    "Anvil Polish": "If cartridge levels count as anvil levels, Anvil Polish doubles a quarter of them.",
-   "Extra Hand": "Black Hole holds monsters over the generator, and Extra Hand helps all four weapons.",
-   "Wanderer's Boots": "The running also grows Wanderer's Boots up to +200% damage.",
-   "Answered Prayers": "Some crates raise a weapon's maximum level, which leaves room for his free levels.",
-   "Wombo Combo": "Four well-levelled weapons make every free shot strong.",
+   "Diploma of brainrot": "Diploma of brainrot brings upgrade cards on top.",
+   "Rusty Spoon": "+10% damage from a common item, so it is easy to stack.",
+   "Sentient Calculator": "+30% crit damage per copy, and crits round up.",
+   "Gluttony": "+6% damage for each different item, per copy. Top players collect more copies of it than of almost anything else.",
+   "Sick Combo": "Up to +180% total damage for chaining different moves.",
+   "Wombo Combo": "5% of kills fire every other weapon once for free. It is among the biggest damage sources in strong runs.",
+   "Holy Nova": "Every level-up kills everything close, except bosses.",
    "Mental Health Day": "It needs standing still, and he needs to keep collecting."
   }
  },
  {
   "character": "Vivitch",
   "name": "Coven Curse",
-  "label": "Likely",
-  "idea": "Curse the whole crowd with wide weapons, then multiply every hit on it.",
+  "idea": "Curse everything near you and hit it with four weapons that never need aiming.",
   "weapons": [
-   "Void Rain",
-   "Arrow Rain",
-   "Black Hole",
-   "Solar System"
+   "Void Tentacles",
+   "Pulse Aura",
+   "Whip",
+   "Circular Saw"
   ],
   "items": [
-   "Extra Hand",
-   "Goblin Glue",
-   "Sticky Note",
-   "Brittle",
+   "Hand Warmer",
    "Energy Drink",
-   "Group Chat"
+   "Full Metal Jacket",
+   "Crit Inception",
+   "Sentient Calculator",
+   "Gluttony"
   ],
   "rare": [
-   "Smite",
-   "Wombo Combo"
+   "Boss Music",
+   "Wombo Combo",
+   "Pocket Black Hole"
   ],
+  "steps": [
+   "Monsters she hits are cursed and take 20% more damage from all sources.",
+   "Void Tentacles set off her small explosions and can open extra rifts.",
+   "Pulse Aura hits everything around her, so everything close is cursed, and each crit sets off another pulse.",
+   "Sentient Calculator and Crit Inception make those crits count more.",
+   "Whip and Circular Saw hit the cursed crowd.",
+   "Monsters stand close, so Hand Warmer's +30% attack speed is on, and hits on groups trigger Full Metal Jacket."
+  ],
+  "play": "Start with Void Rain and switch to Void Tentacles when you can: 8 of 12 strong runs did. Fight close and use Hex Burst when the crowd is cursed.",
+  "weak": "Her HP is the lowest of all at x0.80, and this build fights close. Take defence early.",
+  "avoid": [],
+  "check": "Do her curse and other damage bonuses multiply or add?",
   "stats": [
    "projectiles",
    "attackspeed",
    "projsize",
    "luck"
   ],
-  "steps": [
-   "Arrow Rain and Solar System touch many monsters, so everything gets her curse and takes 20% more damage.",
-   "Sticky Note adds 15%, and Brittle adds 25% because Black Hole and Goblin Glue slow.",
-   "More projectiles mean more Void Rain hits, each with a small explosion and a 5% chance of another portal.",
-   "Deaths spread the curse, and Group Chat copies marks, slow and curse to everyone within 5 m.",
-   "Hex Burst then hits every cursed monster within 35 m at once."
-  ],
-  "play": "Wait until the crowd is cursed, then use Hex Burst and let all weapons fire during its 6 s.",
-  "weak": "Her HP is the lowest of all at x0.80, so take defence early. Slows weaken from 7:00 on each map, and Brittle's bonus with them.",
-  "avoid": [],
-  "check": "Do her curse, Sticky Note and Brittle multiply or add?",
+  "label": "Likely",
+  "source": "Top players",
+  "board": {
+   "strongRuns": 12,
+   "held": {
+    "Void Tentacles": 11,
+    "Pulse Aura": 3,
+    "Whip": 5,
+    "Circular Saw": 4,
+    "Hand Warmer": 12,
+    "Energy Drink": 11,
+    "Full Metal Jacket": 10,
+    "Crit Inception": 12,
+    "Sentient Calculator": 9,
+    "Gluttony": 10,
+    "Boss Music": 11,
+    "Wombo Combo": 7,
+    "Pocket Black Hole": 8
+   },
+   "allWeapons": 3
+  },
   "why": {
-   "Void Rain": "More projectiles mean more Void Rain hits, each with a small explosion and a 5% chance of another portal.",
-   "Arrow Rain": "Arrow Rain and Solar System touch many monsters, so everything gets her curse and takes 20% more damage.",
-   "Black Hole": "Sticky Note adds 15%, and Brittle adds 25% because Black Hole and Goblin Glue slow.",
-   "Solar System": "Arrow Rain and Solar System touch many monsters, so everything gets her curse and takes 20% more damage.",
-   "Extra Hand": "More Void Rain hits, more explosions and portals.",
-   "Goblin Glue": "Sticky Note adds 15%, and Brittle adds 25% because Black Hole and Goblin Glue slow.",
-   "Sticky Note": "Sticky Note adds 15%, and Brittle adds 25% because Black Hole and Goblin Glue slow.",
-   "Brittle": "Sticky Note adds 15%, and Brittle adds 25% because Black Hole and Goblin Glue slow.",
-   "Energy Drink": "More hits, and Hex Burst grows with it.",
-   "Group Chat": "Deaths spread the curse, and Group Chat copies marks, slow and curse to everyone within 5 m.",
-   "Smite": "Her weapons land many hits, each with a 5% chance.",
-   "Wombo Combo": "Kills fire her other weapons into the cursed crowd."
+   "Void Tentacles": "Void Tentacles set off her small explosions and can open extra rifts.",
+   "Pulse Aura": "Pulse Aura hits everything around her, so everything close is cursed, and each crit sets off another pulse.",
+   "Whip": "Whip and Circular Saw hit the cursed crowd.",
+   "Circular Saw": "Whip and Circular Saw hit the cursed crowd.",
+   "Hand Warmer": "Monsters stand close, so Hand Warmer's +30% attack speed is on, and hits on groups trigger Full Metal Jacket.",
+   "Energy Drink": "+10% attack speed from a common item, so it is easy to stack.",
+   "Full Metal Jacket": "Monsters stand close, so Hand Warmer's +30% attack speed is on, and hits on groups trigger Full Metal Jacket.",
+   "Crit Inception": "Sentient Calculator and Crit Inception make those crits count more.",
+   "Sentient Calculator": "Sentient Calculator and Crit Inception make those crits count more.",
+   "Gluttony": "+6% damage for each different item, per copy. Top players collect more copies of it than of almost anything else.",
+   "Boss Music": "+50% damage and attack speed while a boss lives, and a permanent bonus for each one killed.",
+   "Wombo Combo": "5% of kills fire every other weapon once for free. It is among the biggest damage sources in strong runs.",
+   "Pocket Black Hole": "Kills can open a black hole that crushes the crowd."
   }
  },
  {
   "character": "Os",
   "name": "Bubble Trouble",
-  "label": "Wild idea",
-  "idea": "Pop as many bubbles as possible and let every pop make her stronger for good.",
+  "idea": "Close-range weapons and stacked crits, with the bubble as safety and a damage burst.",
   "weapons": [
    "Water Drop",
-   "Black Hole",
-   "Snowball",
-   "Aura"
+   "Whip",
+   "Phantom Blades"
   ],
   "items": [
-   "Forbidden Candy",
-   "Bubble Wrap",
-   "Cursed Yo-Yo",
    "Energy Drink",
-   "Goblin Glue",
-   "Brittle"
+   "Full Metal Jacket",
+   "Sentient Calculator",
+   "Crit Inception",
+   "Hot Skull",
+   "Gluttony"
   ],
   "rare": [
-   "Smite",
-   "Overclocked GPU"
+   "Block Party",
+   "Wombo Combo",
+   "Smite"
   ],
+  "steps": [
+   "Whip and Water Drop hit groups, which triggers Full Metal Jacket.",
+   "Phantom Blades fight within 25 m by themselves.",
+   "Sentient Calculator and Crit Inception raise crit damage.",
+   "Every bubble pop gives x1.10 damage and attack speed for 5 s, on top of Energy Drink.",
+   "Kills throw Hot Skull's skulls, and with Wombo Combo they fire the other weapons for free. That was 29% of the damage in strong runs."
+  ],
+  "play": "Fight close to the crowd and use Bubble Up as soon as it is ready.",
+  "weak": "Only 5 strong runs exist. If you find Forbidden Candy, test whether her bubble feeds it.",
+  "avoid": [
+   "Bouncer's Badge"
+  ],
+  "check": "Does popping her bubble count as a broken shield for Forbidden Candy?",
   "stats": [
    "attackspeed",
    "damage",
    "projsize",
    "maxhp"
   ],
-  "steps": [
-   "Her bubble absorbs a hit every 20 s, and Bubble Wrap adds a shield of its own every 8 s.",
-   "If both count as shields, each break is +10% damage from Forbidden Candy.",
-   "Cursed Yo-Yo hits her for only 1 damage, and the saved run logs show those count as hits taken, so shields may break without real danger.",
-   "Every pop also gives x1.10 damage and attack speed for 5 s.",
-   "Black Hole and Goblin Glue hold the crowd inside the pop and slow it for Brittle."
-  ],
-  "play": "Use Bubble Up as soon as it is ready, inside a crowd.",
-  "weak": "If the 1-damage hits don't break shields, the plan needs real hits. Slows weaken from 7:00 on each map, and Brittle's bonus with them.",
-  "avoid": [
-   "Bouncer's Badge",
-   "Ghosting Energy"
-  ],
-  "check": "Does a 1-damage Yo-Yo rebound break her bubble or Bubble Wrap?",
+  "label": "Likely",
+  "source": "Top players",
+  "board": {
+   "strongRuns": 5,
+   "held": {
+    "Water Drop": 5,
+    "Whip": 4,
+    "Phantom Blades": 3,
+    "Energy Drink": 5,
+    "Full Metal Jacket": 3,
+    "Sentient Calculator": 5,
+    "Crit Inception": 5,
+    "Hot Skull": 4,
+    "Gluttony": 5,
+    "Block Party": 5,
+    "Wombo Combo": 5,
+    "Smite": 5
+   },
+   "allWeapons": 3
+  },
   "why": {
-   "Water Drop": "Bubble Up's pop is based on its hit, so level it first.",
-   "Black Hole": "Black Hole and Goblin Glue hold the crowd inside the pop and slow it for Brittle.",
-   "Snowball": "Kills add projectiles, and its slow helps Brittle.",
-   "Aura": "It works while she stands in the crowd.",
-   "Forbidden Candy": "If both count as shields, each break is +10% damage from Forbidden Candy.",
-   "Bubble Wrap": "Her bubble absorbs a hit every 20 s, and Bubble Wrap adds a shield of its own every 8 s.",
-   "Cursed Yo-Yo": "Cursed Yo-Yo hits her for only 1 damage, and the saved run logs show those count as hits taken, so shields may break without real danger.",
-   "Energy Drink": "Attack speed on top of what each pop gives.",
-   "Goblin Glue": "Black Hole and Goblin Glue hold the crowd inside the pop and slow it for Brittle.",
-   "Brittle": "Black Hole and Goblin Glue hold the crowd inside the pop and slow it for Brittle.",
-   "Smite": "The faster she attacks after a pop, the more often it rolls.",
-   "Overclocked GPU": "+100% attack speed, on top of the pop's bonus.",
-   "Bouncer's Badge": "If it blocks first, her bubble doesn't pop.",
-   "Ghosting Energy": "A dodged hit doesn't pop a bubble."
+   "Water Drop": "Whip and Water Drop hit groups, which triggers Full Metal Jacket.",
+   "Whip": "Whip and Water Drop hit groups, which triggers Full Metal Jacket.",
+   "Phantom Blades": "Phantom Blades fight within 25 m by themselves.",
+   "Energy Drink": "Every bubble pop gives x1.10 damage and attack speed for 5 s, on top of Energy Drink.",
+   "Full Metal Jacket": "Whip and Water Drop hit groups, which triggers Full Metal Jacket.",
+   "Sentient Calculator": "Sentient Calculator and Crit Inception raise crit damage.",
+   "Crit Inception": "Sentient Calculator and Crit Inception raise crit damage.",
+   "Hot Skull": "Kills throw Hot Skull's skulls, and with Wombo Combo they fire the other weapons for free. That was 29% of the damage in strong runs.",
+   "Gluttony": "+6% damage for each different item, per copy. Top players collect more copies of it than of almost anything else.",
+   "Block Party": "20% more monsters, and up to +1% damage per 5 of them alive.",
+   "Wombo Combo": "Kills throw Hot Skull's skulls, and with Wombo Combo they fire the other weapons for free. That was 29% of the damage in strong runs.",
+   "Smite": "Every hit has a 5% chance to chain strong lightning into the crowd.",
+   "Bouncer's Badge": "It also blocks a hit. If it goes first, her bubble doesn't pop."
   }
  },
  {
   "character": "Giggles",
   "name": "Magma Forge",
-  "label": "Likely",
-  "idea": "Hold the crowd in magma, burn it from four sides, and forge the weapons far past everyone else.",
+  "idea": "Forge weapon levels at every anvil and burn whatever stands in the magma.",
   "weapons": [
    "Burning Forge",
-   "Pyromaniac",
-   "Fireball",
-   "Black Hole"
+   "Whip",
+   "Circular Saw"
   ],
   "items": [
-   "Goblin Glue",
-   "Ignition",
    "Anvil Polish",
-   "Wizard's Discount Wand",
-   "Knockoff Sword",
-   "Vampire Floss"
+   "Ignition",
+   "Energy Drink",
+   "Diploma of brainrot",
+   "Lucky Penny",
+   "Gluttony"
   ],
   "rare": [
-   "Hot Take",
-   "Double It and Give It to the Next",
-   "Overclocked GPU"
+   "Overclocked GPU",
+   "Wombo Combo",
+   "Smite"
   ],
+  "steps": [
+   "His anvils are at least Rare and forge one extra level, and Anvil Polish can add more.",
+   "Lucky Penny improves anvils, cards and chests.",
+   "In his magma, monsters take 2x fire damage from him, which helps Burning Forge and Ignition.",
+   "Ignition adds burns and explosions from every weapon's hits.",
+   "Overclocked GPU burns everything within 8 m when it overheats.",
+   "Whip was his second-biggest damage source, and Circular Saw bounces through the crowd."
+  ],
+  "play": "Visit every anvil and put the levels into two or three weapons. Forge Strike goes on the fullest pool.",
+  "weak": "Slow start and slow feet. Whip's knockback may push monsters out of the magma, but 3 of 7 strong runs used it anyway.",
+  "avoid": [],
+  "check": "Does the 2x count for Ignition, or only for the Forge and magma?",
   "stats": [
    "damage",
    "projsize",
    "attackspeed",
    "maxhp"
   ],
-  "steps": [
-   "Black Hole and Goblin Glue keep monsters standing in his magma.",
-   "In magma they take 2x fire damage from him, and three of his four weapons are fire.",
-   "Ignition adds burns and explosions, the Wand makes burns tick faster, and Vampire Floss heals from the ticks.",
-   "A burning death explodes, and Double It passes the burn on, doubled.",
-   "His anvils forge one extra level, and Anvil Polish can add more.",
-   "With Hot Take, every hit on a burning monster is a crit."
-  ],
-  "play": "Fight around the magma pools and visit every anvil. Forge Strike goes on the fullest pool.",
-  "weak": "Slow start and slow feet. Monsters outside the magma take normal damage.",
-  "avoid": [
-   "Shockwave",
-   "Whip",
-   "Tornado"
-  ],
-  "check": "Does the 2x count for Fireball and Ignition, or only the Forge?",
+  "label": "Likely",
+  "source": "Top players",
+  "board": {
+   "strongRuns": 7,
+   "held": {
+    "Burning Forge": 6,
+    "Whip": 3,
+    "Circular Saw": 2,
+    "Anvil Polish": 6,
+    "Ignition": 6,
+    "Energy Drink": 7,
+    "Diploma of brainrot": 7,
+    "Lucky Penny": 7,
+    "Gluttony": 7,
+    "Overclocked GPU": 6,
+    "Wombo Combo": 7,
+    "Smite": 6
+   },
+   "allWeapons": 1
+  },
   "why": {
-   "Burning Forge": "Forge Strike and the magma grow with it, so level it first.",
-   "Pyromaniac": "It covers the same ground as the magma with fire.",
-   "Fireball": "More fire on targets inside the magma.",
-   "Black Hole": "Black Hole and Goblin Glue keep monsters standing in his magma.",
-   "Goblin Glue": "Black Hole and Goblin Glue keep monsters standing in his magma.",
-   "Ignition": "Ignition adds burns and explosions, the Wand makes burns tick faster, and Vampire Floss heals from the ticks.",
-   "Anvil Polish": "His anvils forge one extra level, and Anvil Polish can add more.",
-   "Wizard's Discount Wand": "Burns tick 7% faster.",
-   "Knockoff Sword": "+20% plain damage, which his x1.20 start bonus suits.",
-   "Vampire Floss": "Ignition adds burns and explosions, the Wand makes burns tick faster, and Vampire Floss heals from the ticks.",
-   "Hot Take": "With Hot Take, every hit on a burning monster is a crit.",
-   "Double It and Give It to the Next": "Burning deaths pass the burn on, doubled.",
-   "Overclocked GPU": "It burns everything within 8 m when it overheats, and gives +100% attack speed before that.",
-   "Shockwave": "Its knockback pushes monsters out of the magma.",
-   "Whip": "Knockback pushes monsters out of the magma.",
-   "Tornado": "It carries monsters out of the magma."
+   "Burning Forge": "In his magma, monsters take 2x fire damage from him, which helps Burning Forge and Ignition.",
+   "Whip": "Whip was his second-biggest damage source, and Circular Saw bounces through the crowd.",
+   "Circular Saw": "Whip was his second-biggest damage source, and Circular Saw bounces through the crowd.",
+   "Anvil Polish": "His anvils are at least Rare and forge one extra level, and Anvil Polish can add more.",
+   "Ignition": "In his magma, monsters take 2x fire damage from him, which helps Burning Forge and Ignition.",
+   "Energy Drink": "+10% attack speed from a common item, so it is easy to stack.",
+   "Diploma of brainrot": "+8% XP from a common item, so it is easy to stack.",
+   "Lucky Penny": "Lucky Penny improves anvils, cards and chests.",
+   "Gluttony": "+6% damage for each different item, per copy. Top players collect more copies of it than of almost anything else.",
+   "Overclocked GPU": "Overclocked GPU burns everything within 8 m when it overheats.",
+   "Wombo Combo": "5% of kills fire every other weapon once for free. It is among the biggest damage sources in strong runs.",
+   "Smite": "Every hit has a 5% chance to chain strong lightning into the crowd."
   }
  }
 ]
