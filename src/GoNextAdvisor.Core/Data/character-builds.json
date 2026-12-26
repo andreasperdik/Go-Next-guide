@@ -268,7 +268,7 @@
    "Whip and Circular Saw handle what the blasts leave alive.",
    "Anvil Polish can add a bonus level whenever an anvil forges."
   ],
-  "play": "Never save gold. Use Grand Finale inside a full crowd. If you are offered Hot Potato, it is a good replacement for Firecracker: 5 of 12 strong runs used it.",
+  "play": "Never save gold. Use Grand Finale inside a full crowd. If you own Hot Potato, you can equip it in place of Firecracker before a run: 5 of 12 strong runs used it.",
   "weak": "It starts slowly, and his HP is low at x0.85.",
   "avoid": [
    "Donation"
@@ -810,7 +810,7 @@
    "Kills throw Hot Skull's skulls, and with Wombo Combo they fire her other weapons.",
    "Diploma of brainrot brings the levels that raise the line."
   ],
-  "play": "Start with Judgment Arrow and take Sword of Damocles as soon as you can: all 6 strong runs held it.",
+  "play": "Before the run, equip Sword of Damocles in place of Judgment Arrow: all 6 strong runs held it.",
   "weak": "Bosses are only executed below 5% HP, so she needs real damage too.",
   "avoid": [
    "Skill Issue"
@@ -1827,7 +1827,7 @@
    "Whip and Circular Saw hit the cursed crowd.",
    "Monsters stand close, so Hand Warmer's +30% attack speed is on, and hits on groups trigger Full Metal Jacket."
   ],
-  "play": "Start with Void Rain and switch to Void Tentacles when you can: 8 of 12 strong runs did. Fight close and use Hex Burst when the crowd is cursed.",
+  "play": "Before the run, equip Void Tentacles in place of Void Rain: 8 of 12 strong runs did. Fight close and use Hex Burst when the crowd is cursed.",
   "weak": "Her HP is the lowest of all at x0.80, and this build fights close. Take defence early.",
   "avoid": [],
   "check": "Do her curse and other damage bonuses multiply or add?",

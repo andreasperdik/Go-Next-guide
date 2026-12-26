@@ -486,7 +486,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     /// <summary>A variant is chosen before a run, so one that is missing now can't come up while its original is held, or the other way round.</summary>
     private string InPlace(IEnumerable<Thing> needed) => string.Concat(needed.Select(n => (Needed: n, Held: _build.FirstOrDefault(n.SameSlotAs))).Where(p => p.Held is not null)
-        .Select(p => $". This run has {p.Held!.Name} in place of {p.Needed.Name}. You choose between them before a run"));
+        .Select(p => $". This run has {p.Held!.Name} in place of {p.Needed.Name}. You choose between them before a run."));
 
     private BuildRow RowOf(string key, string title, Certainty certainty, Character character, IReadOnlyList<Thing> parts, IEnumerable<Thing> rare, IReadOnlyList<string> stats,
         IReadOnlyDictionary<string, string>? why = null)
