@@ -30,6 +30,7 @@ public sealed class RiskAdvisor(Advisor advisor)
     // Damage can still jump before the wave comes, so a no needs a larger distance to be sure.
     private const double SureYes = 1.6, SureNo = 3;
     private const double LowHealth = 1.5;
+    private const double Loading = 5;
 
     private readonly DamageRate _rate = new();
     private (int Run, int Map, double Wave) _last;
@@ -38,7 +39,8 @@ public sealed class RiskAdvisor(Advisor advisor)
     public RiskAdvice Look(Snapshot run)
     {
         var (damage, measured) = _rate.Add(run, advisor.RunMinutes);
-        if (run.MapSeconds is not { } clock || damage is not > 0) return new(null, null);
+        // In its first moments a new map still has the wrong difficulty.
+        if (run.MapSeconds is not { } clock || clock < Loading || damage is not > 0) return new(null, null);
 
         var wave = BossWaves.Next(clock);
         // A new wave is a new question.

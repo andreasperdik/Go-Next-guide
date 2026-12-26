@@ -6,9 +6,11 @@ namespace GoNextAdvisor.Core.Advice;
 internal static class BossWaves
 {
     private const double First = 180, Second = 420, SuperBoss = 600, Every = 180;
-    // Worked out from the health bars of seven bosses in two runs on the first map, all to within 0.2%. The King is the
-    // tougher regular boss, the Anvil Titan has 350. The game's files say 50 less for each, and why isn't known.
-    private const double King = 410, Golem = 570;
+    // At these times on a map's clock all monsters get twice the health, and the health starts to double each minute once more.
+    private const double Eclipse = 660, EndOfWorld = 900;
+    // The King is the tougher regular boss, the Anvil Titan has 350. Both are worked out from health bars in two runs on the
+    // first map. The game's files say 50 less, and why isn't known. The Golem, the first map's superboss, fits the files.
+    private const double King = 410, Golem = 520;
     private static readonly double[] MapHealth = [0.7, 11.9, 185.94, 2707.25];
     // On later maps the health clock starts at this many seconds.
     private static readonly double[] ClockFloor = [0, 326, 430, 517];
@@ -19,7 +21,9 @@ internal static class BossWaves
 
     /// <summary>The health of a whole wave, if every regular boss is the tougher one. From 10:00 on, one boss is the superboss.</summary>
     public static double WaveHealth(int map, double clock, double difficulty, int bosses) =>
-        bosses * Health(map, clock, difficulty) + (clock < SuperBoss ? 0 : Health(map, clock, difficulty, Golem) - Health(map, clock, difficulty));
+        bosses * Health(map, clock, difficulty) + (clock < SuperBoss ? 0 : SuperBossHealth(map, clock, difficulty) - Health(map, clock, difficulty));
+
+    public static double SuperBossHealth(int map, double clock, double difficulty) => (map <= 1 ? 1.1 : 0.941177) * Health(map, clock, difficulty, Golem);
 
     /// <summary>The health of one boss that comes at this time.</summary>
     /// <param name="difficulty">0.08 for +8%.</param>
@@ -33,9 +37,11 @@ internal static class BossWaves
 
     private static double Growth(int m, double clock)
     {
-        var t = clock < SuperBoss ? ClockFloor[m] + (SuperBoss - ClockFloor[m]) / SuperBoss * clock : clock;
-        var grown = 1 + 149 * Math.Pow(Math.Min(1, t / 1800), 1.796);
-        return clock <= SuperBoss ? grown : grown * Math.Pow(1 + Math.Min(1 + 0.3 * m, 1.6), (clock - SuperBoss) / 60);
+        // The slow growth stops at 10:00. From then on the game takes the middle between it and one that multiplies each minute.
+        var t = Math.Min(SuperBoss, ClockFloor[m] + (SuperBoss - ClockFloor[m]) / SuperBoss * clock);
+        var grown = 1 + 149 * Math.Pow(t / 1800, 1.796);
+        var fast = Math.Pow(1 + Math.Min(1 + 0.3 * m, 1.6), Math.Max(0, clock - SuperBoss) / 60) * Math.Pow(2, Math.Max(0, clock - EndOfWorld) / 60);
+        return grown * (1 + fast) / 2 * (clock >= Eclipse ? 2 : 1);
     }
 
     /// <summary>

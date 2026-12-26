@@ -35,8 +35,8 @@ public class RiskAdviceTests
     public void Boss_health_follows_the_games_rules()
     {
         Assert.Equal(1.6, BossWaves.Health(1, 420, 0.1) / BossWaves.Health(1, 420, 0), 6);
-        // After 10:00 it doubles every minute on the first map, on top of the usual growth.
-        Assert.InRange(BossWaves.Health(1, 660, 0) / BossWaves.Health(1, 600, 0), 2, 2.5);
+        // A minute later the middle of 1 and 2, and twice that from the eclipse on.
+        Assert.Equal(3, BossWaves.Health(1, 660, 0) / BossWaves.Health(1, 600, 0), 6);
     }
 
     [Theory]
@@ -44,7 +44,10 @@ public class RiskAdviceTests
     [InlineData(350, 420, 0.23, 11160)]
     [InlineData(410, 600, 0.29, 21944)]
     [InlineData(350, 600, 0.29, 18733)]
-    [InlineData(570, 600, 0.29, 30614)]
+    [InlineData(520 * 1.1, 600, 0.29, 30614)]
+    [InlineData(410, 780, 0.41, 249399)]
+    [InlineData(350, 780, 0.41, 212901)]
+    [InlineData(520 * 1.1, 780, 0.41, 347942)]
     public void Boss_health_matches_the_bars_of_a_live_run(double boss, double clock, double difficulty, double seen) =>
         Assert.Equal(1, BossWaves.Health(1, clock, difficulty, boss) / seen, 0.005);
 
@@ -52,7 +55,7 @@ public class RiskAdviceTests
     public void From_ten_minutes_on_one_boss_is_the_superboss()
     {
         Assert.Equal(2 * BossWaves.Health(1, 420, 0), BossWaves.WaveHealth(1, 420, 0, 2), 3);
-        Assert.Equal(BossWaves.Health(1, 600, 0, 570) + BossWaves.Health(1, 600, 0), BossWaves.WaveHealth(1, 600, 0, 2), 3);
+        Assert.Equal(BossWaves.SuperBossHealth(1, 600, 0) + BossWaves.Health(1, 600, 0), BossWaves.WaveHealth(1, 600, 0, 2), 3);
     }
 
     [Fact]
@@ -110,6 +113,7 @@ public class RiskAdviceTests
         Assert.NotNull(After(400, 700, r => r with { BossSkulls = (4, 4) }).Difficulty);
         Assert.Equal(new RiskAdvice(null, null), After(400, 700, r => r with { BossSkulls = (0, 0), StreetLamps = (0, 0) }));
         Assert.Equal(new RiskAdvice(null, null), After(400, 700, r => r with { MapSeconds = null }));
+        Assert.Equal(new RiskAdvice(null, null), new RiskAdvisor(_advisor).Look(Run(0, 100_000, 2) with { Kills = 3000 }));
     }
 
     [Fact]
