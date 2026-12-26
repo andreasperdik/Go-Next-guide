@@ -3,7 +3,7 @@
 `GoNextSynergyTest` reads the logs that the game saves after each run and checks the synergies against them. It needs neither the game nor the internet, and it only reads the logs. Its report is `synergy-test.txt`, next to the program.
 
 ```
-dotnet run --project src/GoNextAdvisor.SynergyTest -- <folder with run_*.txt> [evidence.json to update]
+dotnet run --project src/GoNextAdvisor.SynergyTest -- <folder with run_*.txt> [evidence.json to update] [leaderboard-runs.json]
 ```
 
 After a double click it looks in `Documents\GoNext-SaveBackups`. With a second argument it updates the results that the app shows. Results read from the game's code (`"source": "code"`) are always kept.
@@ -35,6 +35,26 @@ The report also judges every build in `builds.json` and `character-builds.json`.
 | Did runs with at least 75% of the build kill faster than runs of the same character with less than half, minute by minute? | Needs 6 runs of each, and is a hint at best |
 
 `Tested` means that every part hangs on a tested link. It doesn't mean that the build is strong. To measure that, play it whole and then once without each part. $D / D_{-i}$ is what part $i$ adds, where $D_{-i}$ is the damage without it. A part with a value near 1 can be swapped.
+
+## Top players' runs
+
+With a third argument the program also reads `leaderboard-runs.json` (without names or ids, and not in this repository). It asks three things:
+
+| It asks | How |
+|---|---|
+| Does an item or weapon deal a bigger share of the damage with its partner? | Runs are compared inside one character, with run length, copies and the size of the build taken out. A permutation test gives $p$, and Benjamini-Hochberg keeps false hits to about 1 in 10 |
+| Does an item deal next to nothing without what it needs? | The middle share of runs with and without a known source. Needs that level-up cards can meet are left out |
+| Do more linked pairs, or one weapon or item, go with more kills? | The same comparison, on kills. The number of items of each tier is taken out too, because lucky runs hold more rare items and every rare item would look good |
+
+Pairs that the effects map does not link are tested as well. If linked pairs don't do better than those, the map predicts nothing on that measure.
+
+First result (one read, 26 December 2026, 1,560 runs, 162 with damage lists):
+
+- Linked pairs do no better than unlinked ones: 59% against 58% deal a bigger share together, and 4% against 5% have $p < 0.05$, which is what chance gives.
+- One of 401 linked pairs is clear: Hot Take's own damage is close to nothing without Ignition. With Ignition it is still only 0.2% of all damage in the middle run.
+- More linked pairs don't go with more kills (0.99x per doubling, $p = 0.35$). Neither did more parts of the 26 builds written before the leaderboard was read (0.99x per part, $p = 0.09$).
+
+This doesn't show that the synergies are false. A bonus to all damage changes no share, kills are partly limited by how many monsters appear, and only top runs were seen. The builds were rebuilt from this same read, so only a later week can test them.
 
 ## What logs can't settle
 

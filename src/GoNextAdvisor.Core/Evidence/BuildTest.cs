@@ -38,6 +38,7 @@ public sealed class BuildTest(Knowledge knowledge, IReadOnlyList<Evidence> evide
 {
     private readonly SynergyEngine _engine = new(knowledge);
     private readonly Dictionary<(string, string), Evidence> _evidence = evidence.ToDictionary(e => (e.A, e.B));
+    private readonly HashSet<string> _onCards = [.. SynergyTests.OnCards.Select(t => knowledge.Tags[t].Name)];
     private readonly List<RunLog> _runs = logs.Where(r => r.IsNormal && r.Seconds >= 180).ToList();
 
     public static IReadOnlyList<BuildPlan> ReadPlans(string json) => JsonSerializer.Deserialize(json, EvidenceJson.Default.ListBuildPlan) ?? [];
@@ -49,7 +50,7 @@ public sealed class BuildTest(Knowledge knowledge, IReadOnlyList<Evidence> evide
         var things = parts.Select(p => p.Thing).OfType<Thing>().ToList();
         var links = _engine.LinksWithin(things);
 
-        var problems = things.SelectMany(t => _engine.MissingNeeds(t, things).Select(m => $"{t.Name} needs {m}, and nothing in the build gives it.")).ToList();
+        var problems = things.SelectMany(t => _engine.MissingNeeds(t, things).Where(m => !_onCards.Contains(m)).Select(m => $"{t.Name} needs {m}, and nothing in the build gives it.")).ToList();
         problems.AddRange(_engine.ConflictsWithin(things).Select(c => c.Explanation));
         var refuted = links.Where(l => StatusOf(l) is "code-refuted" or "log-against").Select(l => $"{l.From.Name} was found not to help {l.To.Name}.").Distinct();
         problems.AddRange(refuted);
@@ -101,7 +102,8 @@ public sealed class BuildTest(Knowledge knowledge, IReadOnlyList<Evidence> evide
     private string InRuns(BuildPlan plan, List<Thing> things)
     {
         if (_runs.Count == 0 || things.Count == 0) return "No runs to compare.";
-        double Share(RunLog run) => things.Count(t => t.Kind == ThingKind.Weapon ? run.Weapons.ContainsKey(t.Key) : run.Items.ContainsKey(t.Key)) / (double)things.Count;
+        // The logs name a variant by the type of its original.
+        double Share(RunLog run) => things.Count(t => t.Kind == ThingKind.Weapon ? run.Weapons.ContainsKey(t.VariantOf ?? t.Key) : run.Items.ContainsKey(t.Key)) / (double)things.Count;
         bool Character(RunLog run) => plan.Character is null || run.Character == plan.Character;
         var most = _runs.Where(Character).Select(Share).DefaultIfEmpty(0).Max();
         var held = $"The closest run{(plan.Character is null ? "" : $" with {plan.Character}")} had {most * things.Count:0} of {things.Count} parts.";

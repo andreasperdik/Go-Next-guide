@@ -19,6 +19,8 @@ public static class SynergyTests
 {
     /// <summary>Runs needed on each side before runs are compared at all.</summary>
     public const int MinimumRuns = 6;
+    /// <summary>What level-up cards can raise too, so a build without another source of it still has it.</summary>
+    internal static readonly HashSet<string> OnCards = ["crit", "critdmg", "speed", "armor", "thorns", "evasion", "maxhp", "projectiles", "xp", "luck"];
     private const double ShortestRun = 180;
     private const int Shuffles = 10_000;
 
