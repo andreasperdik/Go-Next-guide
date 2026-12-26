@@ -37,3 +37,4 @@ Use a solo run with "Upload score to Leaderboards" turned off. Results marked "l
 | 31 | Press "Hide for this run" on the ranked warning, then start another ranked run | The warning stays away until the next ranked run | Not run |
 | 32 | Play the first ten minutes of a map with boss skulls and street lamps | Two answers stand above the page, on boss skulls and on difficulty, and give way to a choice. The time they expect for the next bosses is about right | Not run |
 | 33 | Hold Gluttony or Stockholm Syndrome, pause, and compare Damage, Attack speed and Thorns with the game's Stats panel | All three match. Speeding Ticket and Yeet Energy may add more in the game's panel | Not run |
+| 34 | Pick up Rage, and compare Damage and Attack speed with the game's Stats panel while it lasts | They match, and the advice stays the same as before Rage | Not run |

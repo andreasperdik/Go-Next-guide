@@ -63,6 +63,9 @@ public static class StatSheet
     /// <summary>Every critical hit does this much before any bonus: twice the damage.</summary>
     public const double BaseCrit = 2;
 
+    /// <summary>What the stored powerup power really does.</summary>
+    internal static double PowerupPower(double stored) => stored > 1 ? 1 + 2 * (stored - 1) / (stored + 1) : stored;
+
     public static IReadOnlyDictionary<string, double> Shown(IReadOnlyDictionary<string, double> stored, double damageTaken, double damageMultiplier = 1)
     {
         double Of(string key) => stored.GetValueOrDefault(key);
@@ -70,12 +73,13 @@ public static class StatSheet
         return new Dictionary<string, double>
         {
             ["damage"] = Of("damage") * damageMultiplier,
+            ["attackspeed"] = Of("attackspeed"), ["movespeed"] = Of("movespeed"), ["gold"] = Of("gold"),
             // Crit chance above 100% turns into crit damage.
             ["critdamage"] = Math.Max(1, BaseCrit + Of("critdamage") - 1 + Math.Max(0, Of("critchance") - 1)),
             ["armor"] = 1 - damageTaken,
             ["evasion"] = evasion > 0 ? 0.995 * evasion / (evasion + 1) : evasion,
             ["chestdrop"] = drop > 0 ? (0.02 - 0.0175 / (1 + drop / 7)) / 0.0025 - 1 : Math.Max(-1, drop),
-            ["poweruppower"] = power > 1 ? 1 + 2 * (power - 1) / (power + 1) : power,
+            ["poweruppower"] = PowerupPower(power),
         };
     }
 }
@@ -111,5 +115,27 @@ public sealed class LiveBonuses(IReadOnlyDictionary<string, double> values)
         // Doubles 6 times, and then adds 1 for each more.
         double Doubled(double times) => times <= 0 ? 1 : Math.Pow(2, Math.Min(times, 6)) + Math.Max(0, times - 6);
         return Doubled(terms) * (1 + Math.Max(0, values["sickComboDamageBonus"])) * (1 + Math.Max(0, moveSpeed - 1) * values["hyperdriveDamagePerSpeed"]) * Doubled(rebirths);
+    }
+}
+
+/// <summary>
+/// Powerups that multiply a stat for up to 30 seconds. The game multiplies the stored stat itself, so the advice has to take
+/// them out, or it would treat a few strong seconds as lasting strength. From the game's code, build 27672196, and a live
+/// run: Rage with 121% powerup power took damage from 548.8% to 1012.3% and attack speed from 352% to 795.9%.
+/// </summary>
+internal static class Boosts
+{
+    /// <summary>By the game's number for each.</summary>
+    internal static readonly IReadOnlyDictionary<int, string> Names = new Dictionary<int, string> { [4] = "Rage", [5] = "Haste", [6] = "Homerun" };
+
+    private static readonly (string Boost, string Stat, double Times)[] Effects =
+        [("Rage", "damage", 1.55), ("Rage", "attackspeed", 1.9), ("Haste", "movespeed", 1.8), ("Homerun", "gold", 2.2)];
+
+    /// <summary>What the player gained since the powerup started is divided as well. That is little.</summary>
+    public static void TakeOut(Dictionary<string, double> stats, IReadOnlyList<string> active)
+    {
+        var power = StatSheet.PowerupPower(Math.Max(0.01, stats["poweruppower"]));
+        foreach (var (boost, stat, times) in Effects)
+            if (active.Contains(boost)) stats[stat] /= times * power;
     }
 }

@@ -80,9 +80,11 @@ public sealed class GameReader(IMemorySource source, ulong gameAssembly, GameLay
         var maxHealth = MaxHealth(health, stats);
         var damageTaken = PlayerFloat(stats, "damageReductionMult");
         var live = new LiveBonuses(LiveBonuses.Fields.ToDictionary(f => f, f => (double)PlayerFloat(stats, f)));
-        values["damage"] += live.Damage(damageTaken, maxHealth > 0 ? (double)Int(health, "PlayerHealth", "currentHealth") / maxHealth : 1);
-        values["attackspeed"] += live.AttackSpeed;
-        values["thorns"] += live.Thorns(maxHealth);
+        var boosts = Boosts();
+        var boosted = new Dictionary<string, double>(values);
+        Core.Game.Boosts.TakeOut(values, boosts);
+        var added = new Dictionary<string, double> { ["damage"] = live.Damage(damageTaken, maxHealth > 0 ? (double)Int(health, "PlayerHealth", "currentHealth") / maxHealth : 1), ["attackspeed"] = live.AttackSpeed, ["thorns"] = live.Thorns(maxHealth) };
+        foreach (var (stat, more) in added) (values[stat], boosted[stat]) = (values[stat] + more, boosted[stat] + more);
 
         return new Snapshot(
             _memory.Read<int>(Static("RunSession", "RunId")),
@@ -93,7 +95,8 @@ public sealed class GameReader(IMemorySource source, ulong gameAssembly, GameLay
             Int(health, "PlayerHealth", "currentHealth"), maxHealth,
             values, Weapons(character), Items(), offer, NotSolo())
         {
-            Shown = StatSheet.Shown(values, damageTaken, live.DamageMultiplier(values["movespeed"], PlayerFloat(stats, "termsHalvings"), PlayerFloat(stats, "supremePhoenixRebirths"))),
+            Boosts = boosts,
+            Shown = StatSheet.Shown(boosted, damageTaken, live.DamageMultiplier(boosted["movespeed"], PlayerFloat(stats, "termsHalvings"), PlayerFloat(stats, "supremePhoenixRebirths"))),
             MapSeconds = mapSeconds,
             BossSkulls = Goal("s_skullsUsed", "s_skullTotal"),
             StreetLamps = Goal("s_lampsUsed", "s_lampTotal"),
@@ -125,6 +128,18 @@ public sealed class GameReader(IMemorySource source, ulong gameAssembly, GameLay
     // The game counts a map's skulls and lamps shortly after it loads, and has -1 until then.
     private (int Used, int Total)? Goal(string used, string total) =>
         Extra<int>("PrestigeObjectives", used) is >= 0 and <= 1000 and var u && Extra<int>("PrestigeObjectives", total) is >= 0 and <= 1000 and var t ? (u, t) : null;
+
+    private IReadOnlyList<string> Boosts()
+    {
+        // A buff is a type, a start, an end and what takes it back.
+        const int buffSize = 24;
+        try
+        {
+            return TryClass("PowerupManager", out _) && _memory.Pointer(Static("PowerupManager", "s_buffs")) is not 0 and var list
+                ? [.. _memory.FirstNumbers(list, 50, buffSize).Select(t => Core.Game.Boosts.Names.GetValueOrDefault(t)).OfType<string>().Distinct()] : [];
+        }
+        catch (UnreadableException) { return []; }
+    }
 
     private List<BossBar>? Bosses()
     {

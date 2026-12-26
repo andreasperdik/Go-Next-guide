@@ -59,7 +59,9 @@ public sealed record Snapshot(
     public bool Ranked { get; init; }
     /// <summary>How many weapons this run can hold, where the player's own setting doesn't count. Otherwise null.</summary>
     public int? WeaponSlots { get; init; }
-    /// <summary>Stats that the game's own stats page shows differently from the stored number.</summary>
+    /// <summary>The powerups that raise a stat for some seconds right now. <see cref="Stats"/> leaves them out, and <see cref="Shown"/> has them.</summary>
+    public IReadOnlyList<string> Boosts { get; init; } = [];
+    /// <summary>What the game's own stats page shows, where it differs from <see cref="Stats"/>.</summary>
     public IReadOnlyDictionary<string, double> Shown { get; init; } = new Dictionary<string, double>();
     /// <summary>What the clock of this map shows. Null if it can't be read.</summary>
     public double? MapSeconds { get; init; }

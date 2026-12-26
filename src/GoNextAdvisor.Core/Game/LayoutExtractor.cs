@@ -57,6 +57,7 @@ public static class LayoutExtractor
         ("BanishCharges", "", "s_left:int"),
         ("GameTimer", "", "@Instance:GameTimer @Elapsed:float"),
         ("AstronomyItems", "", "s_run:int"),
+        ("PowerupManager", "", "s_buffs:List`1<ActiveBuff>"),
         ("RankedRandomAll", "", "s_latched:bool"),
         ("WeaponVariants", "", "All:List`1<Variant> s_active:HashSet`1<string> s_heroOff:HashSet`1<string>"),
         ("Variant", "", "Id:string Base:WeaponType Name:string Description:string Hero:string"),

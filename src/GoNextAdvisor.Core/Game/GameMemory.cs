@@ -106,14 +106,20 @@ public sealed class GameMemory(IMemorySource source)
     }
 
     /// <summary>The objects in a List. Fails if the game changed the list during the read.</summary>
-    public ulong[] ObjectList(ulong list, int limit)
+    public ulong[] ObjectList(ulong list, int limit) => ListValues(list, limit, Items<ulong>);
+
+    /// <summary>The first number of each value in a List whose values stand in the list itself.</summary>
+    public int[] FirstNumbers(ulong list, int limit, int valueSize) =>
+        ListValues(list, limit, (array, size) => Enumerable.Range(0, size).Select(i => Read<int>(array + ArrayItems + (ulong)(i * valueSize))).ToArray());
+
+    private T[] ListValues<T>(ulong list, int limit, Func<ulong, int, T[]> read)
     {
         var version = Read<int>(list + ListVersion);
         var size = Read<int>(list + ListSize);
         var array = Pointer(list + ListItems);
         if (size < 0 || size > limit) throw new UnreadableException("found a list with an impossible length");
         if (size > 0 && (ulong)size > Read<ulong>(array + ArrayLength)) throw new UnreadableException("found a list longer than its storage");
-        var items = size == 0 ? [] : Items<ulong>(array, size);
+        var items = size == 0 ? [] : read(array, size);
         if (Read<int>(list + ListVersion) != version) throw new UnreadableException("the list changed while it was read");
         return items;
     }

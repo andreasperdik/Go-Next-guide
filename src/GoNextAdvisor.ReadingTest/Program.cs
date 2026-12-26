@@ -76,7 +76,7 @@ string Text(Snapshot run)
 {
     var text = new StringBuilder();
     text.AppendLine($"RUN {run.RunId}, map {run.MapNumber}: {run.Character ?? "unknown character"}, level {run.Level}, {run.Health}/{run.MaxHealth} HP, {run.Gold} gold");
-    text.AppendLine("  Solo run: " + (run.NotSoloReason is null ? "yes" : $"no, {run.NotSoloReason}") + (run.Ranked ? ", RANKED" : ""));
+    text.AppendLine("  Solo run: " + (run.NotSoloReason is null ? "yes" : $"no, {run.NotSoloReason}") + (run.Ranked ? ", RANKED" : "") + (run.Boosts.Count > 0 ? $", powerups on: {string.Join(", ", run.Boosts)}" : ""));
     text.AppendLine("  Stats:   " + string.Join(", ", Stats.All.Select(s => $"{s.Name} {s.Format(run.Shown.GetValueOrDefault(s.Key, run.Stats[s.Key]))}")));
     text.AppendLine("  Weapons: " + string.Join(", ", run.Weapons.Select(w => $"[{w.Slot}] {w.Name} {w.Level}/{w.MaxLevel}")));
     text.AppendLine("  Items:   " + string.Join(", ", run.Items.Select(i => i.Count == 1 ? i.Name : $"{i.Name} x{i.Count}")));

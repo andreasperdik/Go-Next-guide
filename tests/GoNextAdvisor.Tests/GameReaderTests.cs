@@ -187,6 +187,26 @@ public class GameReaderTests
     }
 
     [Fact]
+    public void Powerups_that_last_seconds_show_but_do_not_count_as_strength()
+    {
+        // The live run of 2026-12-26 at 21:44:33.
+        _game.StartRun();
+        _game.SetStat("damageMult", 10.123f);
+        _game.SetStat("fireRateMult", 7.959f);
+        _game.SetStat("powerupBoostMult", 1.21f);
+        _game.SetStat("perKillDamageStack", 1);
+        Assert.Equal(11.123, Run().Stats["damage"], 3);
+        // Rage after a powerup that has no stat.
+        _game.Write(_game.Static("PowerupManager", "s_buffs"), _game.Buffs(3, 4));
+        var run = Run();
+        Assert.Equal(["Rage"], run.Boosts);
+        Assert.Equal(6.488, run.Stats["damage"], 0.002);
+        Assert.Equal(3.52, run.Stats["attackspeed"], 0.002);
+        Assert.Equal(11.123, run.Shown["damage"], 3);
+        Assert.Equal(7.959, run.Shown["attackspeed"], 3);
+    }
+
+    [Fact]
     public void The_first_moments_of_a_map_are_not_read()
     {
         // In the live run of 2026-12-26, nearly every stat was too low in the first reading on the third map.

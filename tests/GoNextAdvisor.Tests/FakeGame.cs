@@ -114,6 +114,17 @@ internal sealed class FakeGame : IMemorySource
         return o;
     }
 
+    /// <summary>The list of powerups that are on. Its values stand in the list itself.</summary>
+    public ulong Buffs(params int[] types)
+    {
+        var (list, array) = (Allocate(0x30), Allocate(0x20 + types.Length * 24));
+        Write(array + 0x18, (ulong)types.Length);
+        for (var i = 0; i < types.Length; i++) Write(array + 0x20 + (ulong)i * 24, types[i]);
+        Write(list + 0x10, array);
+        Write(list + 0x18, types.Length);
+        return list;
+    }
+
     /// <summary>A HashSet of texts. Every second slot is one that the game has freed.</summary>
     public ulong TextSet(params string[] values)
     {
