@@ -3,8 +3,11 @@ using System.Globalization;
 namespace GoNextAdvisor.Core.Evidence;
 
 /// <summary>An item gained or lost during the run.</summary>
-/// <param name="Source">The game's letter for how it happened. "r" and "m" are losses in the logs seen so far.</param>
-public sealed record ItemEvent(double Seconds, string Item, char Source);
+/// <param name="Source">The game's letter for how it happened. Only "r" is a loss: with that, the events add up to the items held at the end in all 28 logs checked.</param>
+public sealed record ItemEvent(double Seconds, string Item, char Source)
+{
+    public bool IsLoss => Source == 'r';
+}
 
 /// <summary>One sample of the run, usually a minute long.</summary>
 public sealed record RunMinute(double Start, double End, double Kills, double MaxHpGained, double HitsTaken)
@@ -37,7 +40,7 @@ public sealed class RunLog
         && double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ? value : null;
 
     /// <summary>When the item was first gained, or null if the log doesn't say.</summary>
-    public double? PickedUpAt(string item) => ItemEvents.FirstOrDefault(e => e.Item == item)?.Seconds;
+    public double? PickedUpAt(string item) => ItemEvents.FirstOrDefault(e => e.Item == item && !e.IsLoss)?.Seconds;
 
     public static RunLog Parse(string name, string text)
     {

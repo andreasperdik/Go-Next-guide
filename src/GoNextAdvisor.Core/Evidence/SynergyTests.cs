@@ -44,18 +44,20 @@ public static class SynergyTests
         yield return Exact("Hand Warmer and Boss Music add to attack speed, they don't multiply it", null, null,
             runs.Where(r => r.Stat("s.closeRangeFireRateBonus") > 0), r =>
         {
-            var sum = r.Stat("s.fireRateMult") + r.Stat("s.closeRangeFireRateBonus");
-            return (r.Stat("w0.PlayerAttackRateFactor"), sum, sum + r.Stat("s.bossMusicBonus"));
-        });
+            // Each bonus only counts while its condition holds: a monster close by, or a boss alive.
+            var (fire, close, boss) = (r.Stat("s.fireRateMult"), r.Stat("s.closeRangeFireRateBonus"), r.Stat("s.bossMusicBonus") ?? 0);
+            var seen = r.Stat("w0.PlayerAttackRateFactor");
+            var best = new[] { fire + close, fire + close + boss, fire, fire + boss }.OrderBy(x => Math.Abs((x - seen) ?? 0)).First();
+            return (seen, best, best);
+        }, more: "Runs that ended with no monster close show no Hand Warmer bonus, as its text says.");
 
-        foreach (var hasItem in new[] { true, false })
-            yield return Exact("Judgment Arrow turns extra projectiles into a damage factor of 1 + extra projectiles", hasItem ? "Extra Hand" : null, hasItem ? "Judgment Arrow" : null,
-                runs.Where(r => r.Weapons.ContainsKey("JudgmentArrow") && r.Stat("s.extraProjectiles") >= 1 && r.Items.ContainsKey("Extra Hand") == hasItem), r =>
-            {
-                var slot = Enumerable.Range(0, 4).First(i => r.Stats.GetValueOrDefault($"w{i}") == "JudgmentArrow");
-                var factor = 1 + r.Stat("s.extraProjectiles") + r.Stat($"w{slot}.ExtraProjectiles");
-                return (r.Stat($"w{slot}.UnusedStatDamageMult"), factor, factor);
-            }, Strength.Medium, "The log holds the factor. That the damage uses it is read from the field's name.");
+        yield return Exact("Judgment Arrow turns extra projectiles into a damage factor of 1 + extra projectiles", "Extra Hand", "Judgment Arrow",
+            runs.Where(r => r.Weapons.ContainsKey("JudgmentArrow") && r.Stat("s.extraProjectiles") >= 1), r =>
+        {
+            var slot = Enumerable.Range(0, 4).First(i => r.Stats.GetValueOrDefault($"w{i}") == "JudgmentArrow");
+            var factor = 1 + r.Stat("s.extraProjectiles") + r.Stat($"w{slot}.ExtraProjectiles");
+            return (r.Stat($"w{slot}.UnusedStatDamageMult"), factor, factor);
+        }, Strength.Medium, "It doesn't matter where the projectiles come from. That the damage uses the factor was read from the game's code.");
 
         yield return Exact("Max HP from Participation Trophy counts for Resting Bitch Face", "Participation Trophy", "Resting Bitch Face",
             runs.Where(r => r.Items.ContainsKey("Resting Bitch Face") && r.Stat("s.participationTrophyHp") > 0), r =>
@@ -114,7 +116,7 @@ public static class SynergyTests
         const string claim = "Cursed Yo-Yo's rebounds count as hits taken";
         // The same jump is measured around every other pickup too. A real effect has to stand out from those.
         var jumps = (from run in runs
-                     from e in run.ItemEvents.Where(e => e.Source is not ('r' or 'm')).DistinctBy(e => e.Item)
+                     from e in run.ItemEvents.Where(e => !e.IsLoss).DistinctBy(e => e.Item)
                      let rates = HitsAround(run, e.Seconds)
                      where rates is not null
                      select (run, e.Item, e.Seconds, rates.Value.Before, rates.Value.After, Jump: (rates.Value.After + 1) / (rates.Value.Before + 1))).ToList();
@@ -124,25 +126,25 @@ public static class SynergyTests
             yield return new(claim, null, null, Outcome.Untested, Strength.None, 0, "No run has a pickup time with 3 minutes on both sides.");
             yield break;
         }
-        // Pickups within the same six minutes see the same jump, so they are not a fair comparison.
-        var others = jumps.Where(j => j.Item != yoyo && !own.Any(o => o.run == j.run && Math.Abs(o.Seconds - j.Seconds) < 360)).ToList();
+        // Pickups near a Yo-Yo see the same jump, so they are not a fair comparison.
+        var others = jumps.Where(j => !j.run.ItemEvents.Any(e => e.Item == yoyo && Math.Abs(e.Seconds - j.Seconds) < 360)).ToList();
         var smallest = own.Min(o => o.Jump);
         var higher = others.Count(o => o.Jump >= smallest);
-        var rate = $"Hits taken per minute went {string.Join("; ", own.Select(o => $"from {N(o.Before)} to {N(o.After)}"))}. {higher} of {others.Count} other pickups show a jump as big.";
+        var rate = $"Hits taken per minute went {string.Join("; ", own.Select(o => $"from {N(o.Before)} to {N(o.After)}"))}. {higher} of {others.Count} other pickups show a jump as big as the smallest of these.";
         var supported = smallest >= 3 && others.Count >= 20 && higher <= others.Count / 20;
         yield return new(claim, null, null, supported ? Outcome.Supported : smallest < 1.5 ? Outcome.Against : Outcome.Untested,
             supported ? Strength.Strong : smallest < 1.5 ? Strength.Weak : Strength.None, own.Count, rate);
 
-        foreach (var o in own.Where(o => o.run.Items.ContainsKey(trophy) && o.run.PickedUpAt(trophy) is { } at && at > o.Seconds))
+        var fed = own.Where(o => o.run.Items.ContainsKey(trophy) && o.run.PickedUpAt(trophy) is { } at && at > o.Seconds).Select(o =>
         {
-            var gained = o.run.Stat("s.participationTrophyHp") ?? 0;
             // Each trophy can pay at most once every 5 s: 0.5% of the starting HP per copy.
-            var most = o.run.ItemEvents.Where(e => e.Item == trophy).Sum(e => (o.run.Seconds - e.Seconds) / 5) * 0.5 * (o.run.Stat("s.maxHealthMult") ?? 1);
-            var withoutYoyo = most * Math.Min(1, o.Before / 12);
-            var works = supported && gained > 2 * withoutYoyo;
-            yield return new("Cursed Yo-Yo feeds Participation Trophy", yoyo, trophy, works ? Outcome.Supported : Outcome.Untested, works ? Strength.Strong : Strength.None, 1,
-                $"Yo-Yo rebounds count as hits taken. The trophies gave {N(gained)} max HP, about {gained / most:0%} of the most they can give. At the hit rate from before the Yo-Yo it would be at most {N(withoutYoyo)}. One run.");
-        }
+            var most = o.run.ItemEvents.Where(e => e.Item == trophy).Sum(e => (e.IsLoss ? -1 : 1) * (o.run.Seconds - e.Seconds) / 5) * 0.5 * (o.run.Stat("s.maxHealthMult") ?? 1);
+            return (Gained: o.run.Stat("s.participationTrophyHp") ?? 0, Most: most, Without: most * Math.Min(1, o.Before / 12));
+        }).ToList();
+        if (fed.Count == 0) yield break;
+        var works = supported && fed.All(f => f.Gained > 2 * f.Without);
+        yield return new("Cursed Yo-Yo feeds Participation Trophy", yoyo, trophy, works ? Outcome.Supported : Outcome.Untested, works ? Strength.Strong : Strength.None, fed.Count,
+            $"Yo-Yo rebounds count as hits taken. {string.Join(" ", fed.Select(f => $"The trophies gave {N(f.Gained)} max HP, about {f.Gained / f.Most:0%} of the most they can give, against at most {N(f.Without)} at the hit rate from before the Yo-Yo."))} Runs: {fed.Count}.");
     }
 
     private static (double Before, double After)? HitsAround(RunLog run, double at)

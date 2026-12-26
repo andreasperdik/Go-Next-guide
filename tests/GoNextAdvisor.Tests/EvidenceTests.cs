@@ -234,4 +234,23 @@ public class EvidenceTests
         var log = Log("Snowball:1", stats: "x=1");
         Assert.Contains("had 1 of 2", Judge(new("test", null, ["Snowball"], ["Snowball"]), null, log).Runs);
     }
+
+    [Fact]
+    public void Only_the_letter_r_is_a_loss()
+    {
+        var log = RunLog.Parse("x", """
+            character: Zeus
+            kills: 1
+            stats: v=1,it.Rage=1,ilog.names=Rage,ilog=10.0m/5.0s/7.0r
+            """);
+        Assert.Equal([false, false, true], log.ItemEvents.Select(e => e.IsLoss));
+        Assert.Equal(10, log.PickedUpAt("Rage"));
+    }
+
+    [Theory]
+    [InlineData("1.3", Outcome.Supported)]  // a monster close by
+    [InlineData("1", Outcome.Supported)]    // none close by
+    [InlineData("1.45", Outcome.Against)]
+    public void Hand_Warmer_only_counts_with_a_monster_close(string seen, Outcome expected) =>
+        Assert.Equal(expected, Find("Hand Warmer", Log(stats: $"s.fireRateMult=1,s.closeRangeFireRateBonus=0.3,s.bossMusicBonus=0,w0.PlayerAttackRateFactor={seen}")).Outcome);
 }

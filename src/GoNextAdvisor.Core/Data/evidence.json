@@ -88,14 +88,21 @@
     "b": "Resting Bitch Face",
     "status": "log-supported",
     "source": "logs",
-    "note": "Medium evidence. The log's numbers match this in 2 of 2 runs (seen 179, expected 179; seen 710, expected 710). The log shows that Trophy HP is in max HP, and that Resting Bitch Face takes a share of max HP. The Thorns damage itself wasn't isolated."
+    "note": "Medium evidence. The log's numbers match this in 9 of 9 runs (seen 192, expected 192; seen 95, expected 95; seen 179, expected 179; seen 433, expected 433; seen 239, expected 239; seen 117, expected 117; seen 940, expected 940; seen 897, expected 897; seen 710, expected 710). The log shows that Trophy HP is in max HP, and that Resting Bitch Face takes a share of max HP. The Thorns damage itself wasn't isolated."
   },
   {
     "a": "Cursed Yo-Yo",
     "b": "Participation Trophy",
     "status": "log-supported",
     "source": "logs",
-    "note": "Strong evidence. Yo-Yo rebounds count as hits taken. The trophies gave 389 max HP, about 93% of the most they can give. At the hit rate from before the Yo-Yo it would be at most 93.23. One run."
+    "note": "Strong evidence. Yo-Yo rebounds count as hits taken. The trophies gave 161 max HP, about 103% of the most they can give, against at most 21.91 at the hit rate from before the Yo-Yo. The trophies gave 389 max HP, about 93% of the most they can give, against at most 93.23 at the hit rate from before the Yo-Yo. Runs: 2."
+  },
+  {
+    "a": "Refrigerator",
+    "b": "Ice Cube Tray",
+    "status": "log-supported",
+    "source": "logs",
+    "note": "Medium evidence. Ice Cube Tray dealt 184245 damage, and Refrigerator was the only slow source held. Runs: 1. This shows that the pair works, not how much it adds."
   },
   {
     "a": "Banana Peel Halo",
