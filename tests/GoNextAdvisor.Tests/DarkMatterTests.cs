@@ -111,6 +111,43 @@ public sealed class DarkMatterTests
     }
 
     [Fact]
+    public void Ranks_the_modifiers_that_suit_a_chosen_build()
+    {
+        // The build wants attack speed and has no lifesteal, so Pulsar suits it. Without a build nobody can say.
+        var build = Known.CharacterBuilds.First(b => b.Character == "Agent Bald") with { Stats = ["attackspeed", "damage"] };
+        Dictionary<string, WrittenBuild> chosen = new() { [build.Character] = build };
+        const int alignment = 128;
+        var advice = Advise(Mine(0, AllBought, bosses: "Pyramid Necropolis", astronomy: alignment), chosen);
+        Assert.Equal("Pulsar", advice.Next!.Name);
+        Assert.Contains(build.Name, advice.Next.Why);
+        Assert.Null(Advise(Mine(0, AllBought, bosses: "Pyramid Necropolis", astronomy: alignment)).Next);
+        chosen[build.Character] = build with { Stats = ["lifesteal"] };
+        Assert.NotEqual("Pulsar", Advise(Mine(0, AllBought, bosses: "Pyramid Necropolis", astronomy: alignment), chosen).Next?.Name);
+    }
+
+    [Fact]
+    public void Never_buys_kill_altars_or_boss_skulls()
+    {
+        // Everything else is bought. More kill altars only take the place of totems.
+        var advice = Advise(Mine(5000, AllBought.Replace("bld=20,20,20,20,20,20,20,20", "bld=20,20,20,0,20,0,20,20")));
+        Assert.Null(advice.Next);
+    }
+
+    [Fact]
+    public void Says_how_sure_the_pick_is()
+    {
+        DarkBuy Buy(string name, double strength) => new(name, "", "", 100, strength, "", [(name, 100)]);
+        string Sure(double rival) => new DarkAdvice(0, Buy("A", 0.01), [], [], null) { Rival = Buy("B", rival) }.Sureness;
+        Assert.StartsWith("This is a close call", Sure(0.009));
+        Assert.Contains("more than 40% too high", Sure(0.006));
+        Assert.StartsWith("This is a clear pick", Sure(0.004));
+        // The pick and the runner-up are never the same purchase.
+        var advice = Advise(Mine(0));
+        Assert.NotEqual(advice.Next!.Name, advice.Rival!.Name);
+        Assert.True(advice.Rival.PerThousand <= advice.Next.PerThousand);
+    }
+
+    [Fact]
     public void Offers_a_free_change_of_the_boosted_item()
     {
         const string hole = "v=1;ist=3;inm=Rusty%20Spoon";

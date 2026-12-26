@@ -14,7 +14,7 @@ public sealed record DarkBuy(string Name, string Effect, string Where, int Cost,
     /// <summary>The measure that everything is compared by: percent of strength for 1,000 dark matter.</summary>
     public double PerThousand => Cost == 0 ? double.PositiveInfinity : 100 * Strength / Cost * 1000;
     public Thing? Thing { get; init; }
-    public string PercentText => $"+{100 * Strength:0.0#}%";
+    public string PercentText => Strength >= 0.01 ? $"+{100 * Strength:0}%" : $"+{100 * Strength:0.0#}%";
     /// <summary>How many times the plan buys it. Cost and strength are for all of them together.</summary>
     public int Times { get; init; } = 1;
 }
@@ -41,6 +41,15 @@ public sealed record DarkAdvice(int Balance, DarkBuy? Next, IReadOnlyList<DarkBu
     public string Numbers => Next is not { } next ? "" : $"About {next.PercentText} strength for {next.Cost:N0} dark matter, which is {next.PerThousand:0.0}% for each 1,000."
         + (Later.FirstOrDefault(l => l.Name != next.Name) is { } second ? $" After it comes {second.Name}, with {second.PerThousand:0.0}%." : "");
 
+    /// <summary>The best purchase of another kind, before anything is bought.</summary>
+    public DarkBuy? Rival { get; init; }
+
+    /// <summary>How far the estimates can be off before another purchase should come first.</summary>
+    public string Sureness => Next is not { } next || Rival is not { Strength: > 0 } rival ? "" : next.PerThousand / rival.PerThousand is var lead && lead >= 2
+        ? "This is a clear pick: it stays first even if its strength is only half of our estimate."
+        : lead >= 1.25 ? $"This is a fairly safe pick: {rival.Name} would come first only if our estimate is more than {100 * (1 - 1 / lead):0}% too high."
+        : $"This is a close call, because the strengths are estimates: {rival.Name} is nearly as good. If the pick is wrong, you lose little.";
+
     /// <summary>The order on the way, if something else has to be bought first.</summary>
     public string Order => Next is { Steps.Count: > 1 } next ? $"In this order: {string.Join(", ", next.Steps.Select(s => s.Cost == 0 ? $"{s.Name} (with materials you have)" : $"{s.Name} ({s.Cost:N0})"))}." : "";
 }
@@ -57,13 +66,15 @@ public sealed class DarkMatterAdvisor(Knowledge knowledge, UnlockAdvisor unlocks
     private const int LaterTips = 4;
     private const int AstronomyPrice = 1500, MaxStars = 20, MaxSteps = 20, MaxArms = 7000;
 
-    // Our estimates, each for a whole run. The numbers of items and copies are the middle of 387 runs of 25 to 35 minutes on the public leaderboard:
+    // Our estimates, each for a whole run. "Measured" means on the public leaderboard: 1,846 solo runs, of which 506 lasted 25 to 35 minutes.
+    // Those are better players than most, and they only tell how much is used, never what to pick. A run has 1.8 maps.
+    // An item or a card works from the moment it comes, so on average for half of the run. A Common item or stat card is worth about 5% by our damage model.
     // 38 copies of 21 different items. A player who switches items off for the build has about 52 left, so one of them turns up in 4 of 10 runs, 1.8 times.
-    private const double Maps = 3, ItemCopy = 0.03, Card = 0.02;
+    private const double Maps = 1.8, ItemCopy = 0.03, Card = 0.02;
     private const double ItemPart = 0.4 * 1.8 * ItemCopy;
     // A weapon is one of 4, comes up in most runs, and takes the place of one that fits less.
     private const double WeaponPart = 0.07;
-    // Only Planetary Alignment has a score there. It gives 2 more cards every 5 levels, and a run has about 80 levels, which arrive over time.
+    // Only Planetary Alignment has a score there. It gives 2 more cards every 5 levels, and a run has about 70 levels, but the other levels offer less choice.
     private const double AstronomyPart = 0.5;
 
     private const string Tree = "UPGRADE TREE", Hole = "UPGRADE TREE > black hole in the middle";
@@ -78,18 +89,25 @@ public sealed class DarkMatterAdvisor(Knowledge knowledge, UnlockAdvisor unlocks
     private static readonly int[] ItemBase = [40, 60, 90, 140, 220, 340, 520, 800, 1200, 1800];
     private static readonly int[] BuildingBase = [52, 52, 78, 122, 70, 70, 70, 70];
 
-    // Most minus fewest on a map, how much of one more a player makes use of, and what one is worth. Chests: seen in the game's own log.
-    // The range of shops isn't known. Boss skulls make a run harder, so more of them are no gain in themselves.
+    // Most minus fewest on a map, how much of one more a player makes use of, and what one is worth. The ranges are from the game's code and guide.
+    // Used, measured: runs whose map had one more totem used 0.25 more, and one more chest led to 0.14 more opened. Of the others it is about half
+    // of the share that players use: 0.6 of the pods and shops, 0.7 of the anvils.
+    // Worth: a totem gives the best of 3 blessings with 2 stats each, a pod an item of up to Legendary, and an anvil 3 or 4 weapon levels.
+    // An item from a shop costs gold that would have opened chests, and a second shrine asks for health or gold.
+    // Kill altars are worth nothing extra: the game takes them off the number of totems, and both give the same blessing.
+    // Boss skulls make a run harder, so more of them are no gain in themselves.
     private static readonly (string Name, double Range, double Used, double Worth)[] Buildings =
-        [("Totems", 3, 0.1, ItemCopy), ("Chests", 10, 0.1, ItemCopy), ("Shops", 1, 0.5, 0.02), ("Boss skulls", 4, 0, 0), ("Anvils", 2, 0.5, 0.04), ("Kill altars", 2, 0.5, 0.04), ("Shrines", 2, 0.5, ItemCopy), ("Treasure pods", 2, 0.5, ItemCopy)];
+        [("Totems", 3, 0.25, 0.05), ("Chests", 10, 0.14, ItemCopy), ("Shops", 6, 0.3, ItemCopy / 2), ("Boss skulls", 4, 0, 0), ("Anvils", 2, 0.4, 3.5 * Card / 2), ("Kill altars", 0, 0, 0), ("Shrines", 2, 0.3, ItemCopy / 2), ("Treasure pods", 2, 0.3, 2 * ItemCopy)];
 
     // The middle of an ordinary run, because a bonus is worth less next to what a run adds later.
+    // Measured: halfway between the middle run of 12 to 19 minutes and the middle run of 25 to 35 minutes.
     private static readonly DamageModel Ordinary = new(BuildReviewer.AsRun([]) with
     {
-        Level = 40, Health = 200, MaxHealth = 200,
+        Level = 53, Health = 200, MaxHealth = 200,
         Stats = new Dictionary<string, double>(BuildReviewer.AsRun([]).Stats)
         {
-            ["damage"] = 3, ["attackspeed"] = 2, ["critchance"] = 0.4, ["critdamage"] = 1.5, ["xp"] = 1.5, ["luck"] = 1, ["gold"] = 1.5, ["elitedamage"] = 1.5, ["chestdrop"] = 0.5, ["pickup"] = 1.5,
+            ["damage"] = 2.4, ["attackspeed"] = 1.4, ["critchance"] = 0.7, ["critdamage"] = 2, ["xp"] = 1.65, ["luck"] = 1.8, ["gold"] = 1.6, ["elitedamage"] = 1.4, ["chestdrop"] = 0.24, ["pickup"] = 1.3,
+            ["regen"] = 3.3, ["lifesteal"] = 0.35, ["armor"] = 0.28, ["evasion"] = 0.3, ["projectiles"] = 1.9, ["movespeed"] = 1.25,
         },
     });
 
@@ -105,22 +123,22 @@ public sealed class DarkMatterAdvisor(Knowledge knowledge, UnlockAdvisor unlocks
         var slots = ItemSlots(mine, chosen);
         var plan = new List<DarkBuy>();
         var free = new List<string>();
-        DarkBuy? next = null;
+        DarkBuy? next = null, rival = null;
         // The plan ends with the first purchase that has no place on the list any more.
-        while (OptionsOf(state, mine, scores, slots, goal).Where(o => o.Buy.Strength > 0).MaxBy(o => o.Buy.PerThousand) is { } best)
+        while (OptionsOf(state, mine, chosen, scores, slots, goal).Where(o => o.Buy.Strength > 0).ToList() is var options && options.MaxBy(o => o.Buy.PerThousand) is { } best)
         {
             state = best.After;
             var same = plan.FindIndex(b => b.Name == best.Buy.Name);
             if (best.Buy.Cost == 0) free.Add(best.Buy.Name);
-            else if (next is null) next = best.Buy;
+            else if (next is null) (next, rival) = (best.Buy, options.Where(o => o.Buy.Name != best.Buy.Name && o.Buy.Cost > 0).MaxBy(o => o.Buy.PerThousand)?.Buy);
             else if (same >= 0) plan[same] = plan[same] with { Times = plan[same].Times + 1, Cost = plan[same].Cost + best.Buy.Cost, Strength = plan[same].Strength + best.Buy.Strength };
             else if (plan.Count == LaterTips) break;
             else plan.Add(best.Buy);
         }
-        return new DarkAdvice(save.Bank.ElementAtOrDefault(DarkMatter), next, plan, free, Change(save.Singularity, slots, mine, chosen));
+        return new DarkAdvice(save.Bank.ElementAtOrDefault(DarkMatter), next, plan, free, Change(save.Singularity, slots, mine, chosen)) { Rival = rival };
     }
 
-    private IEnumerable<Option> OptionsOf(State state, Collection mine, Dictionary<(UnlockKind, string), UnlockTip> scores, IReadOnlyList<Slot> slots, Goal goal)
+    private IEnumerable<Option> OptionsOf(State state, Collection mine, IReadOnlyDictionary<string, WrittenBuild>? chosen, Dictionary<(UnlockKind, string), UnlockTip> scores, IReadOnlyList<Slot> slots, Goal goal)
     {
         foreach (var option in TreeOptions(state, mine, scores)) yield return option;
         if (state.Hole is { } hole)
@@ -130,8 +148,34 @@ public sealed class DarkMatterAdvisor(Knowledge knowledge, UnlockAdvisor unlocks
         for (var bit = 0; bit < knowledge.Unlocks.Astronomy.Count; bit++)
         {
             if ((state.Astronomy >> bit & 1) == 1 || !scores.TryGetValue((UnlockKind.Astronomy, knowledge.Unlocks.Astronomy[bit].Name), out var tip)) continue;
-            yield return new Option(new DarkBuy(tip.Name, tip.Text, tip.Where, AstronomyPrice, tip.Score * AstronomyPart, tip.Why.FirstOrDefault() ?? "", [(tip.Name, AstronomyPrice)]), state with { Astronomy = state.Astronomy | 1 << bit });
+            var (strength, why) = tip.Name == "Planetary Alignment" ? (tip.Score * AstronomyPart, tip.Why.FirstOrDefault() ?? "") : ModifierFor(bit, mine, chosen, goal);
+            yield return new Option(new DarkBuy(tip.Name, tip.Text, tip.Where, AstronomyPrice, strength, why, [(tip.Name, AstronomyPrice)]), state with { Astronomy = state.Astronomy | 1 << bit });
         }
+    }
+
+    /// <summary>
+    /// What a modifier with a price of its own is worth to the builds the player chose, by the same judgment as the setup before a run.
+    /// Left out, because their price can't be put in numbers: Hubble Expansion (Difficulty ×1.5), Lagrange Point (standing still) and Solar Gravity (no dash).
+    /// </summary>
+    private (double Strength, string Why) ModifierFor(int bit, Collection mine, IReadOnlyDictionary<string, WrittenBuild>? chosen, Goal goal)
+    {
+        var (share, why) = unlocks.Suits(bit, mine, chosen);
+        if (share == 0) return (0, "");
+        var strength = knowledge.Unlocks.Astronomy[bit].Name switch
+        {
+            // ×1.4 attacks by day against ×1.4 monster health by night, if both last as long.
+            "Equinox" => Ordinary.Worth(new Gain((1.4 + 1 / 1.4) / 2 - 1, 0, 0), goal),
+            // Measured: 5% of all damage in the middle one of 79 runs with it.
+            "Supernova" => Ordinary.Worth(new Gain(0.05, 0, 0), goal),
+            // Twice the attacks for 4 of 6 seconds is a third more. Half of it is taken off for the 2 seconds without any.
+            "Pulsar" => Ordinary.Worth(new Gain(1.0 / 6, 0, 0), goal),
+            // Half of the hits land that close, and so do half of the hits taken.
+            "Spaghettification" => Ordinary.Worth(new Gain(0.5, -0.5, 0), goal),
+            // A free level every 90 seconds, for 30 minutes. They come over time.
+            "Cosmic Rays" => 20 * Card / 2,
+            _ => 0,
+        };
+        return (Math.Max(0, strength) * share, why);
     }
 
     // ---- Upgrade tree
@@ -269,25 +313,25 @@ public sealed class DarkMatterAdvisor(Knowledge knowledge, UnlockAdvisor unlocks
             if (slots[tier] is { Best: { } item } && hole.Items[tier] is var have and < MaxSteps)
                 yield return ($"{TierName(tier)} item boost", $"{item.Name} turns up 1% more often than other {TierName(tier)} items, step {have + 1} of {MaxSteps}. Set it to {item.Name}.", ItemPrice(tier, have + 1), slots[tier].Score * ItemPart * 0.01,
                     $"{item.Name} is the {TierName(tier)} item your builds need most.", hole with { Items = Up(hole.Items, tier) }, item);
-        // One chest of the dozen that a run opens, and luck does more than chests.
+        // Measured: 1 of 20 items from chests in a run, and luck does more than chests.
         if (hole.Chest < MaxSteps)
             yield return ("First chest luck", $"+25% luck for the first chest of a run, step {hole.Chest + 1} of {MaxSteps}.", ChestPrice(hole.Chest + 1),
-                (Of("luck", 0.25 * (hole.Chest + 1)) - Of("luck", 0.25 * hole.Chest)) / 25, "An early item helps for the whole run.", hole with { Chest = hole.Chest + 1 }, null);
-        // An ordinary run takes thousands of gold, but the first coins buy the first chest sooner.
+                (Of("luck", 0.25 * (hole.Chest + 1)) - Of("luck", 0.25 * hole.Chest)) / 20, "An early item helps for the whole run.", hole with { Chest = hole.Chest + 1 }, null);
+        // A run spends about 4,000 gold, so 10 are 0.25% more. They count double, because the first chest costs only 30.
         if (hole.Gold < MaxSteps)
-            yield return ("Start gold", $"Start each run with 10 more gold, step {hole.Gold + 1} of {MaxSteps}.", GoldPrice(hole.Gold + 1), 0.001, "It opens your first chest a little sooner.", hole with { Gold = hole.Gold + 1 }, null);
+            yield return ("Start gold", $"Start each run with 10 more gold, step {hole.Gold + 1} of {MaxSteps}.", GoldPrice(hole.Gold + 1), Of("gold", 2 * 1.6 * 0.0025), "It opens your first chest a little sooner.", hole with { Gold = hole.Gold + 1 }, null);
 
         // Left out, because they make no run stronger in a way we can count: Portal Sweep (materials) and Wide Eyes (fog).
         (int Bit, string Name, string Effect, int Cost, double Strength, string Why)[] modules =
         [
             (0, "Anvil Tune", "Anvils upgrade a parked weapon 10% faster.", 5000, 0.005, "You wait less at each anvil."),
             (1, "Keen Eye", "+4% crit chance.", 5000, Of("critchance", 0.04), "Crits do at least double damage."),
-            // About two elites a minute.
-            (2, "Field Medic", "Killing an elite heals 2% of your max HP.", 7500, Of("regen", 2 * 0.02 * Ordinary.MaxHealth / 60), "Healing you don't have to look for."),
+            // Measured: 387 elites in half an hour, so 13 a minute.
+            (2, "Field Medic", "Killing an elite heals 2% of your max HP.", 7500, Of("regen", 13 * 0.02 * Ordinary.MaxHealth / 60), "Healing you don't have to look for."),
             // A quarter of the gold goes to merchants, and the rest to chests.
-            (3, "Bulk Deal", "Merchants are 10% cheaper.", 7500, Of("gold", 1.5 * 0.25 * (1 / 0.9 - 1)), "Cheaper items at every merchant."),
+            (3, "Bulk Deal", "Merchants are 10% cheaper.", 7500, Of("gold", 1.6 * 0.25 * (1 / 0.9 - 1)), "Cheaper items at every merchant."),
             (4, "Vital Hum", "Heals 0.3% of your max HP every second.", 10000, Of("regen", 0.003 * Ordinary.MaxHealth), "It never stops healing."),
-            (6, "Savings", "Chests are 2% cheaper.", 12500, Of("gold", 1.5 * 0.75 * (1 / 0.98 - 1)), "Cheaper chests."),
+            (6, "Savings", "Chests are 2% cheaper.", 12500, Of("gold", 1.6 * 0.75 * (1 / 0.98 - 1)), "Cheaper chests."),
             (8, "Second Wind", "One more second of safety after a revive.", 15000, 0.002, "It can save a revive."),
             // The first chest is a cheap one.
             (9, "Void Key", "The first chest on each map is free.", 15000, Maps * 0.3 * ItemCopy, "A free item on each map."),
@@ -302,7 +346,7 @@ public sealed class DarkMatterAdvisor(Knowledge knowledge, UnlockAdvisor unlocks
             ("Spare Banish", "One more banish in every run.", 2000, 0.5 * Card, "A card you never want stays away for the rest of the run."),
             ("Spare Skip", "One more skip in every run.", 1200, 0.1 * Card, "It rarely matters, because most cards help a little."),
             ("Warm-Up", "+10% speed for the first 60 seconds.", 1000, Of("movespeed", 0.1) / 30, "One minute of a long run."),
-            ("Wide Reach", "+25% pickup range on the first map.", 1800, Of("pickup", 0.25 * 1.5) / Maps, "You lose less XP on the first map."),
+            ("Wide Reach", "+25% pickup range on the first map.", 1800, Of("pickup", 0.25 * 1.3) / Maps, "You lose less XP on the first map."),
             ("Good Start", "The first chest of a run is never Common.", 2500, 0.5 * ItemCopy, "A better first item, in every run."),
             ("Fourth Card", "The first level-up of a run shows 4 cards.", 4000, 0.25 * Card, "One better choice in each run."),
         ];
