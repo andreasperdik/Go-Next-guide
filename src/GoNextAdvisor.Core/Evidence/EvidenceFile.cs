@@ -7,7 +7,15 @@ namespace GoNextAdvisor.Core.Evidence;
 /// <summary>What is known about one pair. The names are those in items.json and weapons.json.</summary>
 /// <param name="Status">code-confirmed, code-refuted, log-supported, log-against or untested.</param>
 /// <param name="Source">code or logs.</param>
-public sealed record Evidence(string A, string B, string Status, string Source, string Note);
+public sealed record Evidence(string A, string B, string Status, string Source, string Note)
+{
+    [JsonIgnore] public bool Refuted => Status == "code-refuted";
+    [JsonIgnore] public bool Against => Status == "log-against";
+    [JsonIgnore] public bool Confirmed => Status == "code-confirmed";
+    [JsonIgnore] public bool Supported => Status is "code-confirmed" or "log-supported";
+    /// <summary>For the player, or empty if the pair is untested.</summary>
+    [JsonIgnore] public string Label => Confirmed ? "Confirmed in the game's code" : Status == "log-supported" ? "Seen in your runs" : Against ? "Your runs speak against it" : "";
+}
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(List<Evidence>))]

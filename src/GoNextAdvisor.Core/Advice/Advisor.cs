@@ -22,6 +22,8 @@ public sealed partial class Advisor(Knowledge knowledge, SynergyEngine engine)
 
     public Goal Goal { get; set; } = Goal.Balanced;
     public bool Creative { get; set; } = true;
+    /// <summary>The whole build this run is heading for. Picks that belong to it count a little more, so advice doesn't change direction every level.</summary>
+    public WrittenBuild? Target { get; set; }
 
     /// <summary>
     /// The build as things with effects. High stats count as a source too: 30% crit chance from cards
@@ -31,6 +33,8 @@ public sealed partial class Advisor(Knowledge knowledge, SynergyEngine engine)
     {
         var things = run.Items.Select(i => knowledge.Items.GetValueOrDefault(i.Name)).OfType<Thing>()
             .Concat(run.Weapons.Select(w => knowledge.Weapons.GetValueOrDefault(w.Type)).OfType<Thing>()).ToList();
+        if (run.Character is { } name && knowledge.Characters.GetValueOrDefault(name) is { } character)
+            things.AddRange([knowledge.Abilities[character.PassiveKey], knowledge.Abilities[character.ActiveKey]]);
         var player = new Thing { Key = "@stats", Name = "your current stats", Kind = ThingKind.Player };
         foreach (var (stat, from, tag) in StatSources)
             if (run.Stats.TryGetValue(stat, out var value) && value >= from) knowledge.AddGives(player.Gives, tag);
@@ -47,11 +51,14 @@ public sealed partial class Advisor(Knowledge knowledge, SynergyEngine engine)
     /// <summary>What a stat card gives, so that a Thorns card can feed Personal Space.</summary>
     private static readonly Dictionary<string, string> StatTags = new()
     {
-        ["damage"] = "bighit", ["attackspeed"] = "hits", ["projectiles"] = "hits", ["critchance"] = "crit", ["critdamage"] = "critdmg",
+        ["damage"] = "bighit", ["attackspeed"] = "hits", ["projectiles"] = "projectiles", ["critchance"] = "crit", ["critdamage"] = "critdmg",
         ["projsize"] = "size", ["range"] = "range", ["knockback"] = "knockback", ["maxhp"] = "maxhp", ["regen"] = "heal", ["armor"] = "armor",
         ["evasion"] = "evasion", ["lifesteal"] = "heal", ["thorns"] = "thorns", ["movespeed"] = "speed", ["jumps"] = "airtime",
         ["xp"] = "xp", ["gold"] = "gold", ["luck"] = "luck", ["chestdrop"] = "chests", ["poweruppower"] = "powerups", ["powerupchance"] = "powerups",
     };
+
+    /// <summary>The stat to take for an effect, or null if no stat card gives it.</summary>
+    internal static string? StatFor(string tag) => StatTags.FirstOrDefault(s => s.Value == tag).Key;
 
     public PickAdvice AdviseCards(Offer offer, Snapshot run)
     {
@@ -64,10 +71,10 @@ public sealed partial class Advisor(Knowledge knowledge, SynergyEngine engine)
     public PickAdvice AdviseItems(IEnumerable<Thing> items, IReadOnlyCollection<Thing> build, Snapshot? run)
     {
         var model = new DamageModel(run);
-        return Conclude(items.Select(i => ScoreItem(i, build, model, run?.Items.FirstOrDefault(h => h.Name == i.Name)?.Count ?? 0)), 0);
+        return Conclude(items.Select(i => ScoreItem(i, build, model, run?.Items.FirstOrDefault(h => h.Name == i.Name)?.Count ?? 0, run)), 0);
     }
 
-    private RankedPick ScoreItem(Thing item, IReadOnlyCollection<Thing> build, DamageModel model, int held)
+    private RankedPick ScoreItem(Thing item, IReadOnlyCollection<Thing> build, DamageModel model, int held, Snapshot? run)
     {
         if (item.MaxUseful is { } max && held >= max)
             return new(item.Name, item.Description, item.Tier, -1, [$"You already hold {held}. More copies do nothing."], "Based on the item text");
@@ -80,7 +87,9 @@ public sealed partial class Advisor(Knowledge knowledge, SynergyEngine engine)
         foreach (var bonus in item.Conditional) gain += model.Of(bonus.Stat, bonus.Amount) * Share(bonus.Tag, item, build);
         // Gluttony counts different items, so a new item beats a second copy.
         var feedsGluttony = held == 0 && build.Any(t => t.Key == Gluttony);
-        if (feedsGluttony) gain += model.Of("damage", GluttonyPerItem);
+        if (feedsGluttony) gain += model.Of("damage", GluttonyPerItem * (run?.Items.FirstOrDefault(i => i.Name == Gluttony)?.Count ?? 1));
+        // Finished runs show 6% x copies x different items, so a second copy counts every item again.
+        if (item.Key == Gluttony) gain += model.Of("damage", GluttonyPerItem * ((run?.Items.Count ?? build.Count(t => t.Kind == ThingKind.Item)) + (held == 0 ? 1 : 0)));
         // A link whose effect is already in the gain must not count twice.
         var counted = item.Conditional.Select(c => c.Tag).ToHashSet();
         var extra = fit.Links.Where(l => !(l.To == item && counted.Contains(l.Tag.Id))).ToList();
@@ -116,8 +125,15 @@ public sealed partial class Advisor(Knowledge knowledge, SynergyEngine engine)
         foreach (var stat in amounts.Where(a => a.Value > 0 && StatTags.ContainsKey(a.Key))) knowledge.AddGives(thing.Gives, StatTags[stat.Key]);
         var fit = engine.FitFor(thing, build);
         var score = gain.Total(Goal) + (Creative ? 0.04 : 0.02) * fit.Value;
+        var reasons = Reasons(fit, gain, amounts);
+        if (Target is { } target && amounts.FirstOrDefault(a => a.Value > 0 && target.Stats.Contains(a.Key)).Key is { } wanted)
+        {
+            // The first stat on the list matters most.
+            score += 0.03 / (1 + target.Stats.ToList().IndexOf(wanted));
+            reasons.Insert(0, $"{target.Name}, the build you are closest to, wants {Stats.ByKey[wanted].Name.ToLowerInvariant()}.");
+        }
         var basis = amounts.Count < card.Amounts.Count ? "Part of this card could not be valued" : "Card numbers from the game, value estimated";
-        return new(card.Name, card.Description, card.Tier, score, Reasons(fit, gain, amounts), basis);
+        return new(card.Name, card.Description, card.Tier, score, reasons.Take(3).ToList(), basis);
     }
 
     private RankedPick ScoreWeaponCard(OfferedCard card, Snapshot run, IReadOnlyList<Thing> build)
@@ -134,9 +150,11 @@ public sealed partial class Advisor(Knowledge knowledge, SynergyEngine engine)
         var weapon = knowledge.Weapons.Values.FirstOrDefault(w => w.Name.Equals(card.Name, StringComparison.OrdinalIgnoreCase));
         var fit = weapon is null ? null : engine.FitFor(weapon, build);
         var reasons = new List<string> { run.Weapons.Count < 4 ? "A new weapon for a free slot." : "A new weapon, but your slots look full." };
+        var inTarget = weapon is not null && Target is not null && Target.Weapons.Contains(weapon.Name);
+        if (inTarget) reasons.Add($"It is part of {Target!.Name}, the build you are closest to.");
         if (fit is not null) reasons.AddRange(fit.Links.Take(2).Select(l => l.Explanation));
         return new(card.Name, card.Description, card.Tier,
-            (run.Weapons.Count < 4 ? 0.6 * Math.Log((count + 1.0) / count) : 0.02) + (Creative ? 0.04 : 0.02) * (fit?.Value ?? 0), reasons, basis);
+            (run.Weapons.Count < 4 ? 0.6 * Math.Log((count + 1.0) / count) : 0.02) + (Creative ? 0.04 : 0.02) * (fit?.Value ?? 0) + (inTarget ? 0.05 : 0), reasons.Take(3).ToList(), basis);
     }
 
     /// <summary>

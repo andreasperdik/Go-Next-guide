@@ -2,26 +2,37 @@ using System.Collections.Concurrent;
 
 namespace GoNextAdvisor.Core.Advice;
 
+using Evidence = GoNextAdvisor.Core.Evidence.Evidence;
+
 public enum LinkKind { Needs, Uses, Spreads }
 
 /// <summary>One thing gives an effect that another one needs, uses or passes on.</summary>
 /// <param name="Sure">False if the source only probably gives the effect.</param>
 /// <param name="Via">The effect that brings the tag along, if the source doesn't give it directly.</param>
-public sealed record Link(Thing From, Thing To, Tag Tag, LinkKind Kind, bool Sure, Tag? Via, string Explanation);
+public sealed record Link(Thing From, Thing To, Tag Tag, LinkKind Kind, bool Sure, Tag? Via, string Explanation, Evidence? Evidence = null, WrittenPair? Written = null);
 
 /// <summary>All links through one effect, in one sentence.</summary>
-public sealed record EffectLine(Tag Tag, IReadOnlyList<Thing> From, IReadOnlyList<Thing> To, bool Sure, string Text)
+public sealed record EffectLine(Tag Tag, IReadOnlyList<Thing> From, IReadOnlyList<Thing> To, bool Sure, string Text, string EvidenceLabel = "")
 {
-    public static IReadOnlyList<EffectLine> Group(IEnumerable<Link> links) => links.GroupBy(l => l.Tag).Select(g =>
+    public static IReadOnlyList<EffectLine> Group(IEnumerable<Link> links) => links.GroupBy(l => (l.Tag, l.Written)).Select(g =>
     {
+        if (g.Key.Written is { } pair)
+        {
+            var link = g.First();
+            return new EffectLine(link.Tag, [link.From], [link.To], link.Sure, $"{link.From.Name} and {link.To.Name}: {pair.Text}", link.Evidence?.Label ?? "");
+        }
         var from = g.DistinctBy(l => l.From).ToList();
         var to = g.Select(l => l.To).Distinct().ToList();
+        if (g.Key.Tag.Id.StartsWith(Knowledge.WeaponTag, StringComparison.Ordinal))
+            return new EffectLine(g.Key.Tag, [from[0].From], to, g.All(l => l.Sure), $"{Join(to.Select(t => t.Name))} {(to.Count == 1 ? "works" : "work")} through {from[0].From.Name}.", from[0].Evidence?.Label ?? "");
         var givers = Join(from.Select(l => l.Via is null ? l.From.Name : $"{l.From.Name} (through {l.Via.Name})"));
         // "Your current stats give", but "Goblin Glue gives".
         var many = from.Count > 1 || from[0].From.Kind == ThingKind.Player;
         var sure = g.All(l => l.Sure);
-        return new EffectLine(g.Key, from.Select(l => l.From).ToList(), to, sure,
-            $"{Capital(givers)} {(sure ? "" : "probably ")}{(many ? "give" : "gives")} {g.Key.Name}, which helps {Join(to.Select(t => t.Name))}.");
+        return new EffectLine(g.Key.Tag, from.Select(l => l.From).ToList(), to, sure,
+            $"{Capital(givers)} {(sure ? "" : "probably ")}{(many ? "give" : "gives")} {g.Key.Tag.Name}, which helps {Join(to.Select(t => t.Name))}.",
+            // One label speaks for the whole line, so every link in it must have the same one.
+            g.Select(l => l.Evidence?.Label ?? "").Distinct().ToList() is [var label] ? label : "");
     }).ToList();
 
     internal static string Capital(string text) => char.ToUpperInvariant(text[0]) + text[1..];
@@ -29,11 +40,13 @@ public sealed record EffectLine(Tag Tag, IReadOnlyList<Thing> From, IReadOnlyLis
     private static string Join(IEnumerable<string> names)
     {
         var all = names.ToList();
+        // A long list hides the point, and the build page shows every item anyway.
+        if (all.Count > 5) return $"{string.Join(", ", all.Take(4))} and {all.Count - 4} more";
         return all.Count == 1 ? all[0] : string.Join(", ", all.Take(all.Count - 1)) + " and " + all[^1];
     }
 }
 
-public sealed record Conflict(Thing A, Thing B, Tag Tag, string Explanation);
+public sealed record Conflict(Thing A, Thing B, Tag? Tag, string Explanation);
 
 /// <summary>How well one thing fits a build.</summary>
 public sealed record Fit(Thing Thing, double Value, IReadOnlyList<Link> Links, IReadOnlyList<Conflict> Conflicts, IReadOnlyList<string> MissingNeeds)
@@ -41,30 +54,26 @@ public sealed record Fit(Thing Thing, double Value, IReadOnlyList<Link> Links, I
     public bool DoesNothing => MissingNeeds.Count > 0;
 }
 
-public enum Certainty { Tested, Likely, WildIdea, Failed }
-
-/// <summary>A build the engine put together, with the chain that makes it work.</summary>
-public sealed record Idea(string Name, IReadOnlyList<Thing> Things, IReadOnlyList<Link> Links, IReadOnlyList<Thing> Loop, double Score, Certainty Certainty)
-{
-    /// <summary>Same things, same key, whatever the order.</summary>
-    public string Key => KeyOf(Things.Select(t => t.Key));
-    public static string KeyOf(IEnumerable<string> keys) => string.Join("|", keys.Order(StringComparer.Ordinal));
-}
-
-/// <summary>Finds links between things and grows them into builds. It only knows effects, not a list of combos.</summary>
+/// <summary>Finds what works together and what doesn't. It knows effects, and the pairs that somebody wrote down.</summary>
 public sealed class SynergyEngine
 {
+    public const int WeaponSlots = 4;
+
     private readonly Knowledge _knowledge;
     private readonly Dictionary<string, double> _tagWeight;
+    private readonly Dictionary<(string, string), Evidence> _evidence;
+    private readonly Dictionary<(string, string), WrittenPair> _pairs;
     private readonly ConcurrentDictionary<(Thing From, Thing To), IReadOnlyList<Link>> _links = new();
 
     public SynergyEngine(Knowledge knowledge)
     {
         _knowledge = knowledge;
+        _evidence = knowledge.Evidence.SelectMany(e => new[] { ((e.A, e.B), e), ((e.B, e.A), e) }).DistinctBy(e => e.Item1).ToDictionary();
+        _pairs = knowledge.Pairs.SelectMany(p => new[] { ((p.A, p.B), p), ((p.B, p.A), p) }).ToDictionary();
         // An effect that few things give makes a more surprising combo than one that is everywhere.
         _tagWeight = knowledge.Tags.Keys.ToDictionary(t => t, t =>
         {
-            var sources = Math.Max(1, knowledge.All.Count(x => x.Gives.ContainsKey(t) || x.MaybeGives.ContainsKey(t)));
+            var sources = Math.Max(1, knowledge.All.Count(x => x.Kind != ThingKind.Character && (x.Gives.ContainsKey(t) || x.MaybeGives.ContainsKey(t))));
             return Math.Clamp(Math.Log(60.0 / sources) / Math.Log(60), 0.15, 1);
         });
     }
@@ -74,23 +83,44 @@ public sealed class SynergyEngine
     {
         // Cards and the player's stats are made new on every read, so only items and weapons are remembered.
         if (from.Kind is ThingKind.Card or ThingKind.Player || to.Kind is ThingKind.Card or ThingKind.Player) return FindLinks(from, to).ToList();
-        return _links.GetOrAdd((from, to), pair => FindLinks(pair.From, pair.To).ToList());
+        return _links.GetOrAdd((from, to), pair => _pairs.TryGetValue((from.EvidenceName, to.EvidenceName), out var written)
+            ? WrittenLink(pair.From, pair.To, written)
+            : FindLinks(pair.From, pair.To).ToList());
+    }
+
+    /// <summary>A written reason replaces the computed ones. The pair is one link, from the item or weapon to the ability.</summary>
+    private IReadOnlyList<Link> WrittenLink(Thing from, Thing to, WrittenPair pair)
+    {
+        var checkedPair = _evidence.GetValueOrDefault((from.EvidenceName, to.EvidenceName));
+        if (!pair.Works || to.Kind != ThingKind.Character || checkedPair is { Refuted: true }) return [];
+        var computed = FindLinks(from, to).Concat(FindLinks(to, from)).FirstOrDefault();
+        return [new Link(from, to, computed?.Tag ?? _knowledge.Tags[Knowledge.PairTag], LinkKind.Uses,
+            checkedPair switch { { Supported: true } => true, { Against: true } => false, _ => pair.Sure }, null, pair.Text, checkedPair, pair)];
     }
 
     private IEnumerable<Link> FindLinks(Thing from, Thing to)
     {
         if (from == to) yield break;
-        foreach (var (gives, sure) in new[] { (from.Gives, true), (from.MaybeGives, false) })
+        var checkedLink = _evidence.GetValueOrDefault((from.EvidenceName, to.EvidenceName));
+        if (checkedLink is { Refuted: true }) yield break;
+        foreach (var (gives, said) in new[] { (from.Gives, true), (from.MaybeGives, false) })
             foreach (var (tag, source) in gives)
             {
-                if (!to.Wants(tag) || (!sure && from.Gives.ContainsKey(tag))) continue;
+                if (!to.Wants(tag) || (!said && from.Gives.ContainsKey(tag))) continue;
+                var guessedUse = to.OnlyMaybeUses(tag);
+                var sure = checkedLink switch { { Supported: true } => true, { Against: true } => false, _ => said && !guessedUse };
                 var kind = to.Needs.ContainsKey(tag) ? LinkKind.Needs : to.Spreads.Contains(tag) ? LinkKind.Spreads : LinkKind.Uses;
                 var what = _knowledge.Tags[tag];
                 var via = source == tag ? null : _knowledge.Tags[source];
-                var verb = kind switch { LinkKind.Needs => "needs", LinkKind.Spreads => "passes on", _ => "uses" };
-                var verbGives = (from.Kind == ThingKind.Player, sure) switch { (true, _) => "give", (_, true) => "gives", _ => "probably gives" };
+                var verb = kind switch { LinkKind.Needs => "needs", LinkKind.Spreads => "builds on", _ => guessedUse ? "probably uses" : "uses" };
+                var verbGives = (from.Kind == ThingKind.Player, said) switch { (true, _) => "give", (_, true) => "gives", _ => "probably gives" };
+                if (tag.StartsWith(Knowledge.WeaponTag, StringComparison.Ordinal))
+                {
+                    yield return new Link(from, to, what, kind, sure, null, $"{EffectLine.Capital(to.Name)} works through {from.Name}.", checkedLink);
+                    continue;
+                }
                 yield return new Link(from, to, what, kind, sure, via,
-                    $"{EffectLine.Capital(from.Name)} {verbGives} {what.Name}{(via is null ? "" : $" (through {via.Name})")}, which {to.Name} {verb}.");
+                    $"{EffectLine.Capital(from.Name)} {verbGives} {what.Name}{(via is null ? "" : $" (through {via.Name})")}, which {to.Name} {verb}.", checkedLink);
             }
     }
 
@@ -105,12 +135,15 @@ public sealed class SynergyEngine
 
     public Conflict? FindConflict(Thing a, Thing b)
     {
+        if (_pairs.TryGetValue((a.EvidenceName, b.EvidenceName), out var pair))
+            // Someone looked at exactly these two, so that decides.
+            return pair.Works ? null : new Conflict(a, b, null, pair.Text);
         foreach (var (x, y) in new[] { (a, b), (b, a) })
             foreach (var tag in x.WorksAgainst)
                 if (y.Wants(tag) || y.Gives.ContainsKey(tag) || y.MaybeGives.ContainsKey(tag))
                 {
                     var name = _knowledge.Tags[tag].Name;
-                    return new Conflict(x, y, _knowledge.Tags[tag], $"{x.Name} does not go with {name}, which {y.Name} {(y.Wants(tag) ? "relies on" : "brings")}.");
+                    return new Conflict(x, y, _knowledge.Tags[tag], $"{x.Name} does not go with {name}, which {y.Name} {(y.Wants(tag) ? "relies on" : y.Gives.ContainsKey(tag) ? "brings" : "probably brings")}.");
                 }
         return null;
     }
@@ -165,83 +198,15 @@ public sealed class SynergyEngine
         return new Fit(thing, missing.Count > 0 ? Math.Min(0, value) : value, links, conflicts, missing);
     }
 
-    /// <summary>Items that aren't held yet, best fit first.</summary>
-    public IReadOnlyList<Fit> OneAway(IReadOnlyCollection<Thing> build, int count) =>
-        build.Count == 0 ? [] : _knowledge.Items.Values.Where(i => !build.Contains(i)).Select(i => FitFor(i, build))
+    /// <summary>Items, or weapons, that aren't held yet, best fit first.</summary>
+    public IReadOnlyList<Fit> OneAway(IReadOnlyCollection<Thing> build, int count, bool weapons = false) =>
+        build.Count == 0 ? [] : (weapons ? _knowledge.Weapons : _knowledge.Items).Values.Where(i => !build.Contains(i)).Select(i => FitFor(i, build))
             .Where(f => !f.DoesNothing && f.Value > 0.5).OrderByDescending(f => f.Value).Take(count).ToList();
 
-    private double Strength(Link link) => _tagWeight[link.Tag.Id]
+    /// <summary>How much a link is worth. Rare effects and hand-written pairs count most.</summary>
+    internal double Strength(Link link) => (link.Written is null ? _tagWeight[link.Tag.Id] : Math.Max(1, _tagWeight.GetValueOrDefault(link.Tag.Id)))
         * link.Kind switch { LinkKind.Needs => 1.5, LinkKind.Spreads => 1.2, _ => 1 }
         * (link.Sure ? 1 : 0.6);
-
-    /// <summary>
-    /// Invents builds. With held things, every idea contains at least one of them (two if it can).
-    /// Creative mode allows links that are only probable and prefers rarer effects.
-    /// </summary>
-    public IReadOnlyList<Idea> Invent(IReadOnlyCollection<Thing> held, int count, bool creative, Random random, Func<string, Certainty?>? verdict = null)
-    {
-        // The player's stats can meet a need, but they are not a part of an idea.
-        var stats = held.Where(h => h.Kind == ThingKind.Player).ToList();
-        var heldItems = held.Except(stats).ToList();
-        var pool = _knowledge.Items.Values.Concat(heldItems).Distinct().ToList();
-        var found = new Dictionary<string, Idea>();
-        for (var attempt = 0; attempt < 40 * count; attempt++)
-        {
-            var seeds = heldItems.Count > 0 ? heldItems : pool;
-            var things = new List<Thing> { seeds[random.Next(seeds.Count)] };
-            var size = random.Next(3, 7);
-            while (things.Count < size && Next(things, pool, held, creative, random) is { } next) things.Add(next);
-            if (Finish(things, stats, creative, verdict) is { } idea) found.TryAdd(idea.Key, idea);
-        }
-
-        // Take the best one, then the best that isn't mostly the same, and so on.
-        var chosen = new List<Idea>();
-        foreach (var idea in found.Values.OrderByDescending(i => i.Score + 0.25 * i.Things.Count(held.Contains)))
-        {
-            if (chosen.Count == count) break;
-            if (chosen.All(c => c.Name != idea.Name && c.Things.Intersect(idea.Things).Count() * 2 <= Math.Min(c.Things.Count, idea.Things.Count))) chosen.Add(idea);
-        }
-        return chosen;
-    }
-
-    private Thing? Next(List<Thing> things, List<Thing> pool, IReadOnlyCollection<Thing> held, bool creative, Random random)
-    {
-        Thing? best = null;
-        var bestScore = 0.0;
-        var tagsUsed = LinksWithin(things).Select(l => l.Tag.Id).ToHashSet();
-        foreach (var candidate in pool)
-        {
-            if (things.Contains(candidate) || things.Any(t => FindConflict(t, candidate) is not null)) continue;
-            var links = things.SelectMany(t => Links(t, candidate).Concat(Links(candidate, t))).Where(l => creative || l.Sure).ToList();
-            if (links.Count == 0) continue;
-            // New effects make a chain. More of the same effect only makes a pile.
-            var score = links.DistinctBy(l => (l.Tag.Id, l.From == candidate)).Sum(l => Strength(l) * (tagsUsed.Contains(l.Tag.Id) ? 0.4 : 1));
-            if (links.Any(l => l.From == candidate) && links.Any(l => l.To == candidate)) score += 0.4;
-            if (held.Contains(candidate)) score += 0.5;
-            score -= candidate.Tier * 0.04;
-            score *= 0.5 + random.NextDouble();
-            if (score > bestScore) (best, bestScore) = (candidate, score);
-        }
-        return best;
-    }
-
-    private Idea? Finish(List<Thing> things, List<Thing> stats, bool creative, Func<string, Certainty?>? verdict)
-    {
-        if (things.Count < 3 || things.Any(t => MissingNeeds(t, things.Concat(stats)).Count > 0)) return null;
-        var links = LinksWithin(things).Where(l => creative || l.Sure).ToList();
-        if (things.Any(t => links.All(l => l.From != t && l.To != t))) return null;
-        var tags = links.Select(l => l.Tag).Distinct().OrderByDescending(t => _tagWeight[t.Id]).ThenBy(t => t.Id, StringComparer.Ordinal).ToList();
-        if (tags.Count < 2) return null;
-
-        links.AddRange(stats.SelectMany(s => things.SelectMany(t => Links(s, t)))
-            .Where(l => l.Kind == LinkKind.Needs && !links.Any(o => o.To == l.To && o.Tag == l.Tag)).ToList());
-        var loop = FindLoop(things, links);
-        // Each effect counts once, plus a little for every further thing it helps. Otherwise six crit items would win.
-        var score = links.GroupBy(l => l.Tag.Id).Sum(g => g.Max(Strength) * (1 + 0.2 * (g.Select(l => l.To).Distinct().Count() - 1))) / Math.Sqrt(things.Count)
-            + (loop.Count > 2 ? 0.5 : loop.Count > 0 ? 0.2 : 0);
-        var certainty = verdict?.Invoke(Idea.KeyOf(things.Select(t => t.Key))) ?? (links.All(l => l.Sure) ? Certainty.Likely : Certainty.WildIdea);
-        return new Idea($"{tags[0].FirstWord} {tags[1].LastWord}", things, links, loop, score, certainty);
-    }
 
     /// <summary>The shortest circle in which each thing feeds the next, such as kills, XP, level-up, kills.</summary>
     internal static IReadOnlyList<Thing> FindLoop(IReadOnlyList<Thing> things, IReadOnlyList<Link> links)

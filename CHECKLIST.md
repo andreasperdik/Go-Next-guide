@@ -17,7 +17,8 @@ Use a solo run with "Upload score to Leaderboards" turned off. Nothing here has 
 | 11 | Close the game while the app is open, then start it again | The app stays open and reconnects | Not run |
 | 12 | Hold Goblin Glue, then compare Brittle with a plain damage item | The reason names Goblin Glue | Automatic test passes |
 | 13 | The same without any slow | Brittle ranks low | Automatic test passes |
-| 14 | Open Ideas with 3 or more items held | At least one combo that uses them, with a chain that matches the item texts | Automatic test passes, texts not reviewed by a player |
+| 14 | Open Builds with 3 or more items held | Entire builds that keep your character and weapons, with steps that match the item texts | Automatic test passes, texts not reviewed by a player |
 | 15 | Hold Group Chat and Double It with nothing that causes poison or burn | No poison or burn chain is claimed | Automatic test passes |
-| 16 | Change the known hashes in `GameFiles.cs` | "Unknown game version", and no live data | Not run |
-| 17 | Play a 30-minute run with the app open | No stutter, no crash, no growing memory use | Not run |
+| 16 | Start a run and open Characters | Your character is selected, with the right passive, active and start weapon | Not run |
+| 17 | Change the known hashes in `GameFiles.cs` | "Unknown game version", and no live data | Not run |
+| 18 | Play a 30-minute run with the app open | No stutter, no crash, no growing memory use | Not run |

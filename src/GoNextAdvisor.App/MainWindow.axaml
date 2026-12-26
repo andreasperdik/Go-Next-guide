@@ -5,6 +5,7 @@
         Title="Go Next! build advisor" Width="1080" Height="780" MinWidth="560" MinHeight="420"
         Topmost="{Binding KeepOnTop}">
   <Window.Resources>
+    <ItemsPanelTemplate x:Key="Wrap"><WrapPanel/></ItemsPanelTemplate>
     <DataTemplate x:Key="IdeaCard" x:DataType="v:IdeaRow">
       <Border Classes="card" Margin="0,0,0,10">
         <StackPanel Spacing="6">
@@ -22,6 +23,46 @@
           <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
             <Button Content="Worked" Click="OnWorked"/>
             <Button Content="Didn't work" Click="OnFailed"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+    <DataTemplate x:Key="Part" x:DataType="v:PartRow">
+      <Border Classes="part" Classes.held="{Binding Held}" ToolTip.Tip="{Binding Description}">
+        <TextBlock Text="{Binding Name}" Foreground="{Binding Colour}"/>
+      </Border>
+    </DataTemplate>
+    <DataTemplate x:Key="Build" x:DataType="v:BuildRow">
+      <Border Classes="card" Margin="0,0,0,14">
+        <StackPanel Spacing="8">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Right" Text="{Binding Label}" Classes="quiet" ToolTip.Tip="{Binding LabelHelp}"/>
+            <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="SemiBold"/>
+          </DockPanel>
+          <TextBlock Text="{Binding Idea}" IsVisible="{Binding HasIdea}"/>
+          <TextBlock Text="{Binding Progress}" IsVisible="{Binding HasProgress}" Foreground="{StaticResource Accent}"/>
+          <Grid ColumnDefinitions="90,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6">
+            <TextBlock Text="Weapons" Classes="quiet" Margin="0,4,0,0"/>
+            <ItemsControl Grid.Column="1" ItemsSource="{Binding Weapons}" ItemTemplate="{StaticResource Part}" ItemsPanel="{StaticResource Wrap}"/>
+            <TextBlock Grid.Row="1" Text="Items" Classes="quiet" Margin="0,4,0,0"/>
+            <ItemsControl Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Items}" ItemTemplate="{StaticResource Part}" ItemsPanel="{StaticResource Wrap}"/>
+            <TextBlock Grid.Row="2" Text="If you're lucky" Classes="quiet" Margin="0,4,0,0" IsVisible="{Binding HasRare}"/>
+            <ItemsControl Grid.Row="2" Grid.Column="1" ItemsSource="{Binding Rare}" ItemTemplate="{StaticResource Part}" ItemsPanel="{StaticResource Wrap}" IsVisible="{Binding HasRare}"/>
+            <TextBlock Grid.Row="3" Text="Stat cards" Classes="quiet"/>
+            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Stats}"/>
+          </Grid>
+          <ItemsControl ItemsSource="{Binding Steps}">
+            <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" Margin="0,2"/></DataTemplate></ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Text="{Binding Loop}" IsVisible="{Binding HasLoop}"/>
+          <TextBlock IsVisible="{Binding HasPlay}"><Run Text="How to play it: "/><Run Text="{Binding Play, Mode=OneWay}"/></TextBlock>
+          <TextBlock Classes="quiet"><Run Text="Weak point: "/><Run Text="{Binding Weak, Mode=OneWay}"/></TextBlock>
+          <TextBlock Classes="quiet" IsVisible="{Binding HasAvoid}"><Run Text="Leave out: "/><Run Text="{Binding Avoid, Mode=OneWay}"/></TextBlock>
+          <TextBlock Classes="quiet" IsVisible="{Binding HasCheck}"><Run Text="To test: "/><Run Text="{Binding Check, Mode=OneWay}"/></TextBlock>
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+            <Button Content="Plan this build" Click="OnPlanBuild"/>
+            <Button Content="Worked" Click="OnBuildWorked"/>
+            <Button Content="Didn't work" Click="OnBuildFailed"/>
           </StackPanel>
         </StackPanel>
       </Border>
@@ -169,19 +210,30 @@
               <TextBlock Classes="h2" Text="One item away"/>
               <ItemsControl ItemsSource="{Binding OneAway}" ItemTemplate="{StaticResource Note}"/>
             </StackPanel>
+            <StackPanel IsVisible="{Binding HasWeaponAway}">
+              <TextBlock Classes="h2" Text="One weapon away"/>
+              <ItemsControl ItemsSource="{Binding WeaponAway}" ItemTemplate="{StaticResource Note}"/>
+            </StackPanel>
           </StackPanel>
         </ScrollViewer>
       </TabItem>
 
-      <TabItem Header="Ideas">
+      <TabItem Header="Builds">
         <ScrollViewer>
           <StackPanel Margin="0,0,14,14">
+            <StackPanel IsVisible="{Binding HasClosest}">
+              <TextBlock Classes="h2" Text="Written builds closest to yours"/>
+              <ItemsControl ItemsSource="{Binding Closest}" ItemTemplate="{StaticResource Build}"/>
+            </StackPanel>
             <DockPanel Margin="0,0,0,12">
               <Button DockPanel.Dock="Right" Content="Surprise me" Click="OnSurprise" Classes="accent"/>
-              <TextBlock Text="{Binding IdeasSource}" Classes="quiet" VerticalAlignment="Center"/>
+              <StackPanel>
+                <TextBlock Classes="h2" Text="Invented builds" Margin="0"/>
+                <TextBlock Text="{Binding IdeasSource}" Classes="quiet"/>
+              </StackPanel>
             </DockPanel>
-            <ItemsControl ItemsSource="{Binding Ideas}" ItemTemplate="{StaticResource IdeaCard}"/>
-            <TextBlock Classes="h2" Text="Builds to try" Margin="0,14,0,8"/>
+            <ItemsControl ItemsSource="{Binding Ideas}" ItemTemplate="{StaticResource Build}"/>
+            <TextBlock Classes="h2" Text="Item combos to add to a build" Margin="0,14,0,8"/>
             <ItemsControl ItemsSource="{Binding Featured}" ItemTemplate="{StaticResource IdeaCard}"/>
           </StackPanel>
         </ScrollViewer>
@@ -214,6 +266,51 @@
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>
+        </DockPanel>
+      </TabItem>
+
+      <TabItem Header="Characters">
+        <DockPanel>
+          <ListBox DockPanel.Dock="Left" Width="170" Background="Transparent" ItemsSource="{Binding CharacterNames}" SelectedIndex="{Binding CharacterIndex}"/>
+          <ScrollViewer>
+            <StackPanel Margin="18,0,14,14" Spacing="16" DataContext="{Binding Shown}">
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Plan this start" Click="OnPlanCharacter" Classes="accent" VerticalAlignment="Top"/>
+                <StackPanel>
+                  <TextBlock Text="{Binding Name}" FontSize="22" FontWeight="Bold"/>
+                  <TextBlock Text="{Binding Idea}" FontSize="15" Foreground="{StaticResource Accent}"/>
+                  <TextBlock Classes="quiet"><Run Text="Starts with "/><Run Text="{Binding Weapon, Mode=OneWay}"/><Run Text=". "/><Run Text="{Binding Perks, Mode=OneWay}"/></TextBlock>
+                </StackPanel>
+              </DockPanel>
+              <StackPanel>
+                <TextBlock FontWeight="SemiBold"><Run Text="Passive: "/><Run Text="{Binding PassiveName, Mode=OneWay}"/></TextBlock>
+                <TextBlock Text="{Binding PassiveText}"/>
+              </StackPanel>
+              <StackPanel>
+                <TextBlock FontWeight="SemiBold"><Run Text="Active: "/><Run Text="{Binding ActiveName, Mode=OneWay}"/></TextBlock>
+                <TextBlock Text="{Binding ActiveText}"/>
+              </StackPanel>
+              <StackPanel IsVisible="{Binding HasOwn}">
+                <TextBlock Classes="h2" Text="Already works together"/>
+                <ItemsControl ItemsSource="{Binding Own}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="v:SynergyRow">
+                      <Border Classes="row">
+                        <Grid ColumnDefinitions="*,Auto">
+                          <TextBlock Text="{Binding Text}"/>
+                          <TextBlock Grid.Column="1" Text="{Binding Label}" Classes="quiet small" Margin="14,2,0,0"/>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+              <StackPanel>
+                <TextBlock Classes="h2" Text="Entire builds"/>
+                <ItemsControl ItemsSource="{Binding Builds}" ItemTemplate="{StaticResource Build}"/>
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
         </DockPanel>
       </TabItem>
     </TabControl>

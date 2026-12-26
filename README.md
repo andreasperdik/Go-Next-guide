@@ -10,8 +10,9 @@ It only reads. The app opens the game with the rights to read and to query (`PRO
 
 - **Pick panel:** appears while level-up cards are shown, and puts them in order with reasons.
 - **Build:** character, stats, weapons with levels, items with amounts. What changed last is highlighted.
-- **Synergies:** what works together, what works against you, and what is one item away.
-- **Ideas:** builds the app invents from what items do, each with its chain and a label: Tested, Likely or Wild idea.
+- **Synergies:** what works together, what works against you, and what is one item or weapon away.
+- **Builds:** the written build closest to your run with what is missing, and entire builds the app invents: character, 4 weapons, items, stat cards in order, how the parts feed each other, and the weak point. Each has a label, such as Likely or Wild idea.
+- **Characters:** passive, active, start weapon and entire builds for all 26 characters.
 - **Library:** all items and weapons, with search. With no run loaded, tick items to plan a build.
 
 ## Build
@@ -34,7 +35,11 @@ Set `GONEXT_FOLDER` to the game's folder to also test against the installed game
 | Layout | `Core/Game/LayoutExtractor.cs` | Finds classes, fields and offsets **by name** in the game's files on disk. Refuses the version if anything is missing or has another type. |
 | Reader | `Core/Game/GameReader.cs` | Follows pointers from `GameAssembly.dll` to the build. A failed check shows nothing instead of a guess. |
 | Effects map | `Core/Data/effects.txt` | What each item and weapon gives, needs, uses and works against. **Edit this file to correct the advice.** Its marks are explained at the top. |
-| Combo finder | `Core/Advice/SynergyEngine.cs` | Links effects into synergies and grows them into builds. It holds no list of combos. |
+| Characters | `Core/Data/characters.txt`, `characters.json` | The same marks for each passive and active, and the game's texts and numbers. |
+| Written advice | `Core/Data/character-synergies.json`, `character-builds.json` | Pairs and entire builds with reasons, written from the game's texts. A written pair replaces a computed link. |
+| Evidence | `Core/Data/evidence.json` | What the game's code or finished runs say about a pair. See [SYNERGY-TESTS.md](SYNERGY-TESTS.md). |
+| Combo finder | `Core/Advice/SynergyEngine.cs` | Links effects into synergies and finds conflicts and unmet needs. |
+| Build planner | `Core/Advice/BuildPlanner.cs` | Invents entire builds, also around what you hold. |
 | Advisor | `Core/Advice/Advisor.cs` | Puts picks in order. The value of stats is an estimate, because the game's damage formula is unknown. |
 
 ## When the game updates

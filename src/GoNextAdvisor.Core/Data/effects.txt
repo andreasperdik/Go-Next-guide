@@ -7,6 +7,8 @@
 #   ?x      probably gives x (our reading of the text, so ideas that use it are "wild")
 #   <x      does nothing without x. <x:2 needs two different sources of x.
 #   ~x      gets better with x
+#   ~?x     probably gets better with x (our reading, so ideas that use it are "wild")
+#   A weapon gives the tag w.<type> by itself, for example w.Katana, for things that name that weapon.
 #   *x      passes x on or multiplies it, but can't start it. Also does nothing without x.
 #   !x      works against x: against things that give, need or use it
 #   stat=n  plain bonus, for example damage=0.2 is +20% damage
@@ -24,6 +26,7 @@ debuff | debuffs | Contagious | Broadcast
 dot | damage over time | Festering | Decay
 crit | crit chance | Precise | Critstorm
 critdmg | crit damage | Brutal | Execution
+projectiles | extra projectiles | Multiplied | Volley
 hits | more hits | Rapid | Barrage
 bighit | bigger weapon hits | Heavy | Hammer
 kills | extra kills | Lethal | Massacre
@@ -68,6 +71,7 @@ slow -> debuff
 curse -> debuff
 mark -> debuff
 knockback -> launched
+projectiles -> hits
 xp -> levelup
 elites -> chests
 cursedchest -> chests
@@ -92,17 +96,18 @@ Participation Trophy: ~gethit +maxhp
 Pre-Workout (Expired): maxhp=30 +maxhp
 Resting Bitch Face: +thorns ~maxhp
 Rusty Spoon: damage=0.1 +bighit
-Stinky Sock: ?unhurt ~hits
+# Nausea counts as a debuff: Group Chat copies it (game code).
+Stinky Sock: +debuff ?unhurt ~hits
 Totem Fast Pass: +totems
 Banana Peel Halo: +slow
-Bouncer's Badge: ?shield
+Bouncer's Badge: +shield ?unhurt !gethit
 Brittle: <slow damage@slow=0.25
-Caffeinated Cat: ?chests
+Caffeinated Cat: ?gold ?xp
 Curse: +curse +bleed
 Day-One DLC: The Dash: +dash ?unhurt max=2
 Demolisher: +totems
 Eat the Rich: elitedamage=0.25 ~elites
-Extra Hand: projectiles=1 +hits
+Extra Hand: projectiles=1 +projectiles
 Fresh Meat Detector: damage@crowd=0.1 ~crowd
 Ghost Pepper: +speed ~crowd ~group
 Ghosting Energy: evasion=0.13 +evasion ?unhurt
@@ -121,15 +126,17 @@ BOGO Soul: +xp ~kills
 Bait: +group ?unhurt
 Banana Phone: ?kills ~hits
 Bootleg Excalibur: +critdmg ~kills ~crit
-Bowling Ball: <knockback ~group ~bighit
+# Dealt 55M damage in a run without any source of knockback, so it doesn't need one.
+Bowling Ball: ~knockback ~group ~bighit
 Brand New White Sneakers: damage@unhurt=0.35 ~unhurt !gethit
 Clanker Detector: range=0.2 +range
 Corsair: ~chests +bighit
 Credit Card Debt: +gold +chests
 Cross Necklace: +unhurt ~gethit
-Cursed Yo-Yo: damage=0.25 ?gethit +bighit
+# In a finished run, hits taken rose from about 2.5 to 85 a minute after this pickup.
+Cursed Yo-Yo: damage=0.25 +gethit +bighit
 Discovery: xp=0.25 +xp
-Evade Window: ?unhurt ~evasion
+Evade Window: evasion=0.17 +evasion +unhurt ~dash
 Forbidden Candy: <shield +bighit
 Gambling: damage=0.15 ~hits
 Goblin Glue: +slow +group
@@ -141,7 +148,8 @@ Last-Minute Essay: +bighit
 Main Character Syndrome: damage@unhurt=0.35 ~unhurt ~kills !gethit
 Manifesting Damage: ~hits +bighit
 Mimic Trap: +chests
-Mom's Spaghetti: <evasion +kills ~group
+# The patch notes of 28 November count forward and back dashes as dodges.
+Mom's Spaghetti: ~evasion ~dash +kills ~group
 Porcupine Panic: ~gethit ~thorns ~bighit ~group
 Reaper's Punch Card: +crit ~hits ~critdmg
 Rented Wings: jumps=1 +airtime
@@ -167,7 +175,7 @@ Edge of the Mirror: ~dash ~wallrun ~bighit +knockback
 Existential Mirror: +hits ~bighit
 Exo Mech: ~maxhp +maxhp
 Full Metal Jacket: +hits ~group
-Glitched Cartridge: +weaponlevel ~levelup
+Glitched Cartridge: ?weaponlevel ~levelup
 Gluttony: +bighit
 Hot Skull: ~kills ~bighit ~group
 Lazy Bullets: damage=0.6 projspeed=-0.1 +bighit
@@ -179,7 +187,7 @@ Personal Space: <thorns ~gethit
 Refrigerator: +slow ~hits damage@slow=0.3
 Scepter of Annihilation: <summon:2
 Sentient Calculator: critdamage=0.3 +critdmg ~crit
-Ten Thousand Bees: ?kills
+Ten Thousand Bees: +kills ~group ~bighit
 Wanderer's Boots: ~speed +bighit
 Block Party: +crowd damage@crowd=0.2
 Boss Music: damage@bosses=0.5 ~bosses
@@ -195,7 +203,8 @@ Sick Combo: damage@airtime=0.9 ~airtime ~wallrun ~dash
 Slot Machine: ~luck
 Wombo Combo: +hits ~kills
 Answered Prayers: +weaponlevel
-Hot Take: <crit +burn ~burn ~critdmg
+# A crit starts the fire, and a burning enemy takes a crit from every hit, so either one is enough.
+Hot Take: *crit *burn +burn ~critdmg
 Lava Lamp: +slow ?kills
 Necromancer's Punchcard: +kills ~kills ~bighit
 Overclocked GPU: attackspeed=0.75 +hits +burn
@@ -217,50 +226,55 @@ Hyperdrive: ~dash ~speed ~airtime ~armor +kills
 Supreme Phoenix: +death +bighit
 
 [weapons]
-Implosion: +kills
-Aura: ~size ~group
+# "hits" as a gift means many separate hits, which on-hit items like. The game's texts don't say whether damage
+# that ticks counts as a hit, so ticking weapons have ?hits. Zones that stay in place have ~?slow, because slowed
+# monsters stay inside longer, and ~?group.
+Implosion: +kills ~group
+# Aura, Radioactive Dust, Combo Counter and Judgment Arrow turn extra projectiles into damage (game code).
+Aura: ~size ~projectiles ~group ~?slow ?hits ?gethit
 GuidedMissile: ~size ~hits
 SpiritSpear: +kills ~group
-GravityOrb: +group ~size
-Meteor: ~size ~group
-RadioactiveDust: +poison ~speed
+# Black Hole and Snowball also slow (game code).
+GravityOrb: +group +slow ~size ?hits
+Meteor: ~size ~group ~?slow ?bighit
+RadioactiveDust: +poison ~projectiles ~speed ~?group
 Coronabirus: +poison ~kills ~group
 PlayingCard: ~hits
-WheelOfFortune: ~hits ~luck
-HeadsOrTails: ~hits
+WheelOfFortune: ~hits ~luck ?slow ?burn ?poison
+HeadsOrTails: ~hits ?bighit
 DiceRoll: ~hits ~luck
-VoidRain: ~hits
-Firecracker: ~size ~group
+VoidRain: ~hits ~?slow ?hits
+Firecracker: ~size ~group ~?slow ?bighit
 DragonEgg: +summon ~hits
-ComboCounter: ~hits
-BurningForge: +burn ~group ~size
-Snowball: ~kills ~hits
-ZeusLightning: ~hits ~group
+ComboCounter: ~hits ~projectiles
+BurningForge: +burn ~group ~size ~?slow
+Snowball: +slow ~kills ~hits ?hits
+ZeusLightning: ~hits ~group ?hits
 Fireball: +burn ~hits
-Shotgun: ~hits ~bighit
+Shotgun: ~hits ~bighit +hits
 Claw: ~hits ~group
 WaterDrop: ~size ~group
-ArrowRain: +bleed ~hits
-SolarSystem: +poison +burn ~hits
+ArrowRain: +bleed ~hits ~?slow ~group +hits
+SolarSystem: +poison +burn ~hits ?hits ~?group
 Plague: ~group
-JudgmentArrow: ~group
-Pyromaniac: +burn ~group ~size
-GravityCannon: +launched +slow
-GoblinCatapult: +summon ~hits
-OlympusFist: +slow ~size ~group
+JudgmentArrow: ~projectiles ~group ?bighit
+Pyromaniac: +burn ~group ~size ~?slow
+GravityCannon: +launched +slow ?bighit
+GoblinCatapult: +summon ~hits ?hits
+OlympusFist: +slow ~size ~group +bighit
 Donation: ~gold
-MysteriousTrap: +kills +group
-TransmissionTower: ~hits
+MysteriousTrap: +kills +group ~?crowd
+TransmissionTower: ~hits ~?slow ~?group ?hits
 NineMM: ~hits
 Mjolnir: ~group ~size
 WebShot: +slow ~size
-Whip: +knockback ~range
-Shuriken: +bleed ~hits
-Drill: ~hits ~unhurt
-Chainsaw: ~group ~size
-Mushroom: +poison ~size
-Tornado: +launched +knockback ~size
+Whip: +knockback ~range ~group ?gethit
+Shuriken: +bleed ~hits ~?slow ?hits
+Drill: ~hits +hits ?gethit
+Chainsaw: ~group ~size ~?slow ?hits
+Mushroom: +poison ~size ~?crowd ~?group
+Tornado: +launched +knockback ~size ?hits
 Vinyl: ~group
 Katana: ~group ~size
 BloodCrescent: ~group ~size
-PhantomBlades: +summon ~hits
+PhantomBlades: +summon ~hits ~projectiles ?hits
