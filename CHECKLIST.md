@@ -25,3 +25,7 @@ Use a solo run with "Upload score to Leaderboards" turned off. Nothing here has 
 | 19 | Open Unlocks and compare the counts with the game's Unlocks screen | The same weapons, items, variants, characters and Astronomy modifiers | Not run |
 | 20 | Unlock something in the game while the app is open | It leaves the list after the game saves | Not run |
 | 21 | Play a 30-minute run with the app open | No stutter, no crash, no growing memory use | Not run |
+| 22 | Claim an altar or totem blessing | The same three cards by number, both bonuses of each, and one named pick | Not run |
+| 23 | Open a merchant | The same items and prices, and a pick you can pay, or what to save up for | Not run |
+| 24 | Open a vault, then reroll it with E | Three free items, new ones after the reroll, and one named pick | Not run |
+| 25 | Close each of these windows, with and without taking something | The pick panel closes within a second | Not run |

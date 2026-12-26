@@ -47,8 +47,7 @@ public static class LayoutExtractor
         ("VaultShopUI", "", "@Instance:VaultShopUI activeVendor:VendorNPC"),
         ("VendorNPC", "", "inventory:ItemDef[] sold:bool[] hasPurchased:bool IsWitch:bool IsExchange:bool"),
         // Several classes are called Slot. Only the merchant's has these fields.
-        ("Slot", "", "priceText:Text stampText:Text popRatio:float"),
-        ("Text", "UnityEngine.UI", "m_Text:string"),
+        ("Slot", "", "priceValue:int popRatio:float"),
         ("AltarRewardUI", "", "@Instance:AltarRewardUI options:PowerUp[] open:bool"),
         ("StatueShrineUI", "", "@Instance:StatueShrineUI pacts:StatuePact[] open:bool"),
         ("StatuePact", "", "boostLabel:string costLabel:string boostIconKey:string costIconKey:string costIndex:int"),
@@ -63,7 +62,7 @@ public static class LayoutExtractor
     ];
 
     // Classes whose static data is never read need no slot; their field offsets are enough.
-    private static readonly HashSet<string> NoSlotNeeded = ["Object", "ItemDef", "WeaponBase", "WeaponDef", "PowerUp", "VendorNPC", "Slot", "Text", "StatuePact", "Variant", "Tally"];
+    private static readonly HashSet<string> NoSlotNeeded = ["Object", "ItemDef", "WeaponBase", "WeaponDef", "PowerUp", "VendorNPC", "Slot", "StatuePact", "Variant", "Tally"];
 
     public static GameLayout Extract(string gameFolder) => Extract(
         ReadShared(GameFiles.Assembly(gameFolder)), ReadShared(GameFiles.Metadata(gameFolder)));

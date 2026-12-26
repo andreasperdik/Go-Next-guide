@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using GoNextAdvisor.Core.Advice;
 using GoNextAdvisor.Core.Game;
 
 // Step 1 of the plan: prove that the build can be read without running anything inside the game.
@@ -10,6 +11,8 @@ Console.OutputEncoding = Encoding.UTF8;
 
 var log = Path.Combine(AppContext.BaseDirectory, "reading-test.txt");
 string? last = null;
+var knowledge = Knowledge.Load();
+var advisor = new Advisor(knowledge, new SynergyEngine(knowledge));
 
 if (args is ["--files", var folder])
 {
@@ -38,7 +41,7 @@ while (true)
     while (game.IsAlive)
     {
         var result = reader.Read();
-        Show(result.Snapshot is { } run ? Text(run) : result.Message);
+        Show(result.Snapshot is { } run ? Text(run) + (reader.ChoiceProblem is { } problem ? $"\n  A choice could not be read. {problem}" : "") : result.Message);
         Thread.Sleep(1000);
     }
     Show("The game has closed");
@@ -51,6 +54,7 @@ GameLayout Describe(string gameFolder)
     Show(build is null ? $"Game files: UNKNOWN build {id.Short}" : $"Game files: known build {build}");
     var layout = LayoutExtractor.Extract(gameFolder);
     Show($"Found all {layout.Classes.Count} classes and {layout.Classes.Values.Sum(c => c.Fields.Count)} fields by name");
+    if (layout.Missing.Count > 0) Show("Not found, so some choices can't be read: " + string.Join("; ", layout.Missing));
     return layout;
 }
 
@@ -64,10 +68,15 @@ string Text(Snapshot run)
     text.AppendLine("  Items:   " + string.Join(", ", run.Items.Select(i => i.Count == 1 ? i.Name : $"{i.Name} x{i.Count}")));
     if (run.Offer is { } offer)
     {
-        text.AppendLine($"  Level-up cards ({offer.Rerolls} rerolls, {offer.Skips} skips):");
+        text.AppendLine($"  CHOICE: {offer.Kind} ({offer.Rerolls} rerolls, {offer.Skips} skips, {offer.Banishes?.ToString() ?? "unknown"} banishes)");
         foreach (var card in offer.Cards)
-            text.AppendLine($"    {card.Name} [{Tiers.Items[card.Tier]} {card.Kind}] {card.Description.ReplaceLineEndings(" / ")} " +
-                            string.Join(" ", card.Amounts.Select(a => $"{a.Key}={a.Value}")));
+            text.AppendLine($"    {card.Position}: {card.Name} [{Tiers.Items[card.Tier]} {card.Kind}] {card.Description.ReplaceLineEndings(" / ")} " +
+                            string.Join(" ", card.Amounts.Select(a => $"{a.Key}={a.Value}")) +
+                            (card.Price is { } price ? $" price={price}" : "") + (card.AtLimit ? " (at the game's limit)" : ""));
+        // The app also leans towards the build you are closest to, so its pick can differ.
+        var advice = advisor.Advise(offer, run);
+        text.AppendLine($"    Advice without a build to aim for: {advice.Headline}. {advice.Confidence}");
+        foreach (var pick in advice.Picks) text.AppendLine($"      {pick.Position}: {pick.Score:0.000} {string.Join(" ", pick.Reasons)}");
     }
     return text.ToString().TrimEnd();
 }

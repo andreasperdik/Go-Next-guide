@@ -221,7 +221,7 @@ public class GameReaderTests
     public void Shows_what_a_merchant_and_a_vault_still_have()
     {
         _game.StartRun();
-        var vendor = _game.OpenShop("VendorShopUI", [("Brittle", "250", false), ("Lucky Penny", "90", true), ("Gluttony", "1200", false)]);
+        var vendor = _game.OpenShop("VendorShopUI", [("Brittle", 250, false), ("Lucky Penny", 90, true), ("Gluttony", 1200, false)]);
         var offer = Run().Offer!;
         Assert.Equal(ChoiceKind.Merchant, offer.Kind);
         Assert.Equal([(1, "Brittle", 250), (3, "Gluttony", 1200)], offer.Cards.Select(c => (c.Position, c.Name, c.Price ?? -1)));
@@ -229,7 +229,7 @@ public class GameReaderTests
         _game.Set(vendor, "VendorNPC", "hasPurchased", true);
         Assert.Null(Run().Offer);
 
-        _game.OpenShop("VaultShopUI", [("Brittle", "", false), ("Gluttony", "", false), ("Lucky Penny", "", false)]);
+        _game.OpenShop("VaultShopUI", [("Brittle", 0, false), ("Gluttony", 0, false), ("Lucky Penny", 0, false)]);
         offer = Run().Offer!;
         Assert.Equal(ChoiceKind.Vault, offer.Kind);
         Assert.Equal([0, 0, 0], offer.Cards.Select(c => c.Price ?? -1));
@@ -240,10 +240,11 @@ public class GameReaderTests
     {
         _game.StartRun();
         var ui = _game.Show("AltarRewardUI");
-        _game.Set(ui, "AltarRewardUI", "options", _game.Array(_game.Card("Might", "+12% Damage\n+5% Luck", 1), _game.Card("Vigor", "+20 Max HP", 0)));
+        _game.Set(ui, "AltarRewardUI", "options", _game.Array(_game.Card("+12% Damage\n+5% Luck", "", 1), _game.Card("+20 Max HP\n+7% Range", "", 0)));
         Assert.Null(Run().Offer);
         _game.Set(ui, "AltarRewardUI", "open", true);
-        Assert.Equal(["Might", "Vigor"], Run().Offer!.Cards.Select(c => c.Name));
+        Assert.Equal(["+12% Damage, +5% Luck", "+20 Max HP, +7% Range"], Run().Offer!.Cards.Select(c => c.Name));
+        Assert.Equal("+12% Damage\n+5% Luck", Run().Offer!.Cards[0].Description);
         Assert.Equal(ChoiceKind.Altar, Run().Offer!.Kind);
     }
 

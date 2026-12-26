@@ -36,6 +36,7 @@ public sealed partial class Advisor(Knowledge knowledge, SynergyEngine engine)
     private const double Close = 0.02;
     private const double Clear = 0.08;
     private const double Weak = 0.025;
+    private const string NothingYet = "Nothing in your build works with it yet.";
     private const string Gluttony = "Gluttony";
     private const double GluttonyPerItem = 0.06;
 
@@ -145,7 +146,7 @@ public sealed partial class Advisor(Knowledge knowledge, SynergyEngine engine)
             var plain = string.Join(", ", stats.Select(s => $"{(s.Value >= 0 ? "+" : "")}{Stats.ByKey[s.Key].Format(s.Value)} {Stats.ByKey[s.Key].Name.ToLowerInvariant()}"));
             reasons.Add($"{plain}: mostly {main}.");
         }
-        if (reasons.Count == 0) reasons.Add("Nothing in your build works with it yet.");
+        if (reasons.Count == 0) reasons.Add(NothingYet);
         return reasons.Take(3).ToList();
     }
 
