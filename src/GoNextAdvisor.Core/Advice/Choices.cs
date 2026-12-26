@@ -344,7 +344,7 @@ public sealed partial class Advisor
         if (ranked.Count == 0) return new("Nothing to compare", ranked, false) { TakeOne = false };
         var best = ranked[0];
         if (offer.TakeAll && ranked.Count > 1)
-            return new($"Take all {ranked.Count} cards", ranked, false) { TakeAll = true, Confidence = $"Planetary Alignment gives you every card on this level. Start with {best.Position}: {best.Name}." };
+            return new(ranked.Count == 2 ? "Take both cards" : $"Take all {ranked.Count} cards", ranked, false) { TakeAll = true, Confidence = $"Planetary Alignment gives you every card on this level. Start with {best.Position}: {best.Name}." };
         // The game numbers its choices, so the number says which one to press.
         var name = best.Position > 0 ? $"{best.Position}: {best.Name}" : best.Name;
         PickAdvice Take(string text) => new(text, ranked, false);

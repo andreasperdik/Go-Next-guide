@@ -122,7 +122,7 @@ public class PickTests
     {
         var offer = new Offer([Card(1, "Power", "+10% Damage", 0, CardKind.Stat, new() { ["damage"] = 10 }), Card(2, "Push", "+5% Knockback", 0, CardKind.Stat, new() { ["knockback"] = 5 })], 3, 0) { TakeAll = true };
         var advice = Advisor.Advise(offer, Run(Weapon(1, "Shuriken")));
-        Assert.Equal("Take all 2 cards", advice.Headline);
+        Assert.Equal("Take both cards", advice.Headline);
         Assert.EndsWith("Start with 1: Power.", advice.Confidence);
         // The last one left is a normal pick.
         Assert.Equal("Take 1: Power", Advisor.Advise(offer with { Cards = [offer.Cards[0]] }, Run(Weapon(1, "Shuriken"))).Headline);
