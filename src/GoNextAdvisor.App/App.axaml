@@ -1,30 +1,283 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="GoNextAdvisor.App.App"
+             Name="Go Next! build advisor"
              RequestedThemeVariant="Dark">
+  <!-- The look of Andreas's Go Next! Trainer: its colors, fonts and blocks. Keep the two alike. -->
   <Application.Resources>
-    <SolidColorBrush x:Key="Ground" Color="#15171C"/>
-    <SolidColorBrush x:Key="Panel" Color="#1D2027"/>
-    <SolidColorBrush x:Key="Line" Color="#2E323C"/>
-    <SolidColorBrush x:Key="Text" Color="#E8EAEE"/>
-    <SolidColorBrush x:Key="Quiet" Color="#A2A8B4"/>
-    <SolidColorBrush x:Key="Accent" Color="#F2B84B"/>
-    <SolidColorBrush x:Key="Bad" Color="#FF8A7A"/>
-    <SolidColorBrush x:Key="Changed" Color="#3A3320"/>
+    <FontFamily x:Key="Pixel">avares://GoNextAdvisor/Theme/Fonts#Jersey 15</FontFamily>
+    <FontFamily x:Key="Plain">avares://GoNextAdvisor/Theme/Fonts#Barlow</FontFamily>
+
+    <Color x:Key="SystemAccentColor">#F2B632</Color>
+    <SolidColorBrush x:Key="Back">#2A2320</SolidColorBrush>
+    <SolidColorBrush x:Key="Ink">#17110F</SolidColorBrush>
+    <SolidColorBrush x:Key="Panel">#3B312C</SolidColorBrush>
+    <SolidColorBrush x:Key="Raised">#5A4A40</SolidColorBrush>
+    <SolidColorBrush x:Key="Slot">#1C1614</SolidColorBrush>
+    <SolidColorBrush x:Key="Text">#F3E7CF</SolidColorBrush>
+    <SolidColorBrush x:Key="Muted">#CDBB9D</SolidColorBrush>
+    <SolidColorBrush x:Key="Gold">#F2B632</SolidColorBrush>
+    <SolidColorBrush x:Key="On">#A6D14B</SolidColorBrush>
+    <SolidColorBrush x:Key="Alarm">#8F2A22</SolidColorBrush>
+
+    <!-- Light on two sides and dark on the other two makes a block look raised; the reverse makes it sunken. -->
+    <BoxShadows x:Key="PanelEdge">inset 2 2 0 0 #56483F, inset -2 -2 0 0 #1F1916</BoxShadows>
+    <BoxShadows x:Key="RaisedEdge">inset 2 2 0 0 #7A6658, inset -2 -2 0 0 #362B25</BoxShadows>
+    <BoxShadows x:Key="PressedEdge">inset 2 2 0 0 #362B25, inset -2 -2 0 0 #7A6658</BoxShadows>
+    <BoxShadows x:Key="GoldEdge">inset 2 2 0 0 #FFDC7D, inset -2 -2 0 0 #B57D13</BoxShadows>
+    <BoxShadows x:Key="OnEdge">inset 2 2 0 0 #7D9343, inset -2 -2 0 0 #2C3518</BoxShadows>
+    <BoxShadows x:Key="SunkenEdge">inset 2 2 0 0 #0C0807, inset -2 -2 0 0 #56483F</BoxShadows>
+
+    <!-- Colors of the built-in text boxes, dropdowns and check boxes -->
+    <CornerRadius x:Key="ControlCornerRadius">0</CornerRadius>
+    <CornerRadius x:Key="OverlayCornerRadius">0</CornerRadius>
+    <SolidColorBrush x:Key="TextControlBackground">#17110F</SolidColorBrush>
+    <SolidColorBrush x:Key="TextControlBackgroundPointerOver">#17110F</SolidColorBrush>
+    <SolidColorBrush x:Key="TextControlBackgroundFocused">#17110F</SolidColorBrush>
+    <SolidColorBrush x:Key="TextControlBorderBrush">#6B594D</SolidColorBrush>
+    <SolidColorBrush x:Key="TextControlBorderBrushPointerOver">#A38B7A</SolidColorBrush>
+    <SolidColorBrush x:Key="TextControlBorderBrushFocused">#F2B632</SolidColorBrush>
+    <SolidColorBrush x:Key="TextControlPlaceholderForeground">#B9A68A</SolidColorBrush>
+    <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver">#B9A68A</SolidColorBrush>
+    <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused">#B9A68A</SolidColorBrush>
+    <Thickness x:Key="TextControlBorderThemeThicknessFocused">2</Thickness>
+    <SolidColorBrush x:Key="ComboBoxBackground">#5A4A40</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver">#6B594D</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxBackgroundPressed">#4A3C34</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxBorderBrush">#7A6658</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver">#A38B7A</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxDropDownBackground">#17110F</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush">#7A6658</SolidColorBrush>
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked">#17110F</SolidColorBrush>
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver">#17110F</SolidColorBrush>
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUnchecked">#17110F</SolidColorBrush>
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUncheckedPointerOver">#17110F</SolidColorBrush>
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUnchecked">#A38B7A</SolidColorBrush>
+    <SolidColorBrush x:Key="ToolTipBackground">#17110F</SolidColorBrush>
+    <SolidColorBrush x:Key="ToolTipBorderBrush">#F2B632</SolidColorBrush>
+    <SolidColorBrush x:Key="ToolTipForeground">#F3E7CF</SolidColorBrush>
+  
+    <!-- Names from before the advisor had the trainer's look. -->
+    <SolidColorBrush x:Key="Ground">#2A2320</SolidColorBrush>
+    <SolidColorBrush x:Key="Line">#6B594D</SolidColorBrush>
+    <SolidColorBrush x:Key="Quiet">#CDBB9D</SolidColorBrush>
+    <SolidColorBrush x:Key="Accent">#F2B632</SolidColorBrush>
+    <SolidColorBrush x:Key="Bad">#FF9B8F</SolidColorBrush>
+    <SolidColorBrush x:Key="Changed">#6A5426</SolidColorBrush>
   </Application.Resources>
   <Application.Styles>
-    <FluentTheme/>
-    <Style Selector="Window"><Setter Property="Background" Value="{StaticResource Ground}"/><Setter Property="Foreground" Value="{StaticResource Text}"/><Setter Property="FontSize" Value="14"/></Style>
-    <Style Selector="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style>
-    <Style Selector="TextBlock.quiet"><Setter Property="Foreground" Value="{StaticResource Quiet}"/></Style>
-    <Style Selector="TextBlock.small"><Setter Property="FontSize" Value="12"/></Style>
-    <Style Selector="TextBlock.h2"><Setter Property="FontSize" Value="16"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Margin" Value="0,0,0,8"/></Style>
-    <Style Selector="TextBlock.num"><Setter Property="FontFeatures" Value="tnum"/></Style>
-    <Style Selector="Border.card"><Setter Property="Background" Value="{StaticResource Panel}"/><Setter Property="CornerRadius" Value="6"/><Setter Property="Padding" Value="14,12"/></Style>
-    <Style Selector="Border.row"><Setter Property="Background" Value="Transparent"/><Setter Property="Padding" Value="8,4"/><Setter Property="CornerRadius" Value="4"/></Style>
-    <Style Selector="Border.part"><Setter Property="BorderBrush" Value="{StaticResource Line}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="4"/><Setter Property="Padding" Value="8,3"/><Setter Property="Margin" Value="0,0,6,6"/></Style>
-    <Style Selector="Border.held"><Setter Property="BorderBrush" Value="{StaticResource Accent}"/><Setter Property="Background" Value="{StaticResource Changed}"/></Style>
-    <Style Selector="Border.changed"><Setter Property="Background" Value="{StaticResource Changed}"/></Style>
-    <Style Selector="TabItem"><Setter Property="FontSize" Value="16"/><Setter Property="MinHeight" Value="40"/></Style>
+    <FluentTheme />
+
+    <Style Selector="Window">
+      <Setter Property="Background" Value="{StaticResource Back}" />
+      <Setter Property="Foreground" Value="{StaticResource Text}" />
+      <Setter Property="FontFamily" Value="{StaticResource Plain}" />
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+    <Style Selector="TextBlock"><Setter Property="TextWrapping" Value="Wrap" /></Style>
+
+
+    <Style Selector="TextBlock.h1">
+      <Setter Property="FontFamily" Value="{StaticResource Pixel}" />
+      <Setter Property="FontSize" Value="24" />
+      <Setter Property="LineHeight" Value="24" />
+    </Style>
+    <Style Selector="TextBlock.big">
+      <Setter Property="FontFamily" Value="{StaticResource Pixel}" />
+      <Setter Property="FontSize" Value="28" />
+      <Setter Property="LineHeight" Value="28" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.name">
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.muted">
+      <Setter Property="Foreground" Value="{StaticResource Muted}" />
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.caution">
+      <Setter Property="Foreground" Value="{StaticResource Gold}" />
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style Selector="Border.panel">
+      <Setter Property="Background" Value="{StaticResource Panel}" />
+      <Setter Property="BoxShadow" Value="{StaticResource PanelEdge}" />
+      <Setter Property="Padding" Value="14" />
+    </Style>
+    <Style Selector="Border.rule">
+      <Setter Property="BorderBrush" Value="{StaticResource Back}" />
+      <Setter Property="BorderThickness" Value="0,0,0,2" />
+    </Style>
+    <Style Selector="ItemsControl.rows ContentPresenter:nth-last-child(1) Border.rule, ItemsControl.pairs ContentPresenter:nth-last-child(-n+2) Border.rule">
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Border.strip">
+      <Setter Property="Background" Value="{StaticResource Alarm}" />
+      <Setter Property="Padding" Value="14,5" />
+    </Style>
+    <Style Selector="Border.strip > TextBlock">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="Border.key">
+      <Setter Property="Background" Value="#E9DCC2" />
+      <Setter Property="BorderBrush" Value="#A9977A" />
+      <Setter Property="BorderThickness" Value="0,0,0,3" />
+      <Setter Property="Padding" Value="7,2,7,1" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style Selector="Border.key > TextBlock">
+      <Setter Property="FontFamily" Value="{StaticResource Pixel}" />
+      <Setter Property="FontSize" Value="18" />
+      <Setter Property="LineHeight" Value="18" />
+      <Setter Property="Foreground" Value="{StaticResource Ink}" />
+    </Style>
+
+    <!-- Tabs: the strip in the window's top bar shows them, so the pages hide their own -->
+    <Style Selector="TabStrip.tabs TabStripItem">
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="Box" Background="Transparent" Padding="13,8,13,6">
+            <ContentPresenter Name="Label" Content="{TemplateBinding Content}" FontFamily="{StaticResource Pixel}" FontSize="22" Foreground="#B9A68A" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="TabStrip.tabs TabStripItem:pointerover /template/ ContentPresenter#Label, TabStrip.tabs TabStripItem:focus-visible /template/ ContentPresenter#Label">
+      <Setter Property="Foreground" Value="{StaticResource Text}" />
+    </Style>
+    <Style Selector="TabStrip.tabs TabStripItem:selected /template/ Border#Box">
+      <Setter Property="Background" Value="{StaticResource Gold}" />
+    </Style>
+    <Style Selector="TabStrip.tabs TabStripItem:selected /template/ ContentPresenter#Label">
+      <Setter Property="Foreground" Value="{StaticResource Ink}" />
+    </Style>
+    <Style Selector="TabControl.pages">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Panel>
+            <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" IsVisible="False" />
+            <ContentPresenter Name="PART_SelectedContentHost" Content="{TemplateBinding SelectedContent}" ContentTemplate="{TemplateBinding SelectedContentTemplate}" />
+          </Panel>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+
+    <!-- Buttons -->
+    <Style Selector="Button.block">
+      <Setter Property="Background" Value="{StaticResource Raised}" />
+      <Setter Property="Foreground" Value="{StaticResource Text}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Padding" Value="13,6" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="Box" Background="{TemplateBinding Background}" BoxShadow="{StaticResource RaisedEdge}" Padding="{TemplateBinding Padding}">
+            <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"
+                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.block:pointerover">
+      <Setter Property="Background" Value="#6B594D" />
+    </Style>
+    <Style Selector="Button.block:pressed /template/ Border#Box">
+      <Setter Property="BoxShadow" Value="{StaticResource PressedEdge}" />
+    </Style>
+    <Style Selector="Button.block:focus-visible">
+      <Setter Property="Background" Value="#7A6658" />
+    </Style>
+    <Style Selector="Button.gold">
+      <Setter Property="Background" Value="{StaticResource Gold}" />
+      <Setter Property="Foreground" Value="{StaticResource Ink}" />
+    </Style>
+    <Style Selector="Button.gold:pointerover, Button.gold:focus-visible">
+      <Setter Property="Background" Value="#FFCB55" />
+    </Style>
+    <Style Selector="Button.gold /template/ Border#Box">
+      <Setter Property="BoxShadow" Value="{StaticResource GoldEdge}" />
+    </Style>
+    <Style Selector="Button.block:disabled">
+      <Setter Property="Opacity" Value="0.4" />
+    </Style>
+
+    <Style Selector="ComboBox">
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="CheckBox">
+      <Setter Property="MinHeight" Value="28" />
+    </Style>
+    <Style Selector="ToolTip">
+      <Setter Property="MaxWidth" Value="320" />
+      <Setter Property="Padding" Value="12,9" />
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
+
+    <!-- Lists of names, such as the characters -->
+    <Style Selector="ListBox.names ListBoxItem">
+      <Setter Property="Padding" Value="12,8" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="Row" Background="Transparent" Padding="{TemplateBinding Padding}">
+            <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="ListBox.names ListBoxItem:pointerover /template/ Border#Row">
+      <Setter Property="Background" Value="{StaticResource Raised}" />
+    </Style>
+    <Style Selector="ListBox.names ListBoxItem:selected /template/ Border#Row">
+      <Setter Property="Background" Value="{StaticResource Gold}" />
+    </Style>
+    <Style Selector="ListBox.names ListBoxItem:selected TextBlock">
+      <Setter Property="Foreground" Value="{StaticResource Ink}" />
+    </Style>
+
+    <!-- Names from before the advisor had the trainer's look -->
+    <Style Selector="TextBlock.quiet"><Setter Property="Foreground" Value="{StaticResource Muted}" /></Style>
+    <Style Selector="TextBlock.small"><Setter Property="FontSize" Value="13" /></Style>
+    <Style Selector="TextBlock.num"><Setter Property="FontFeatures" Value="tnum" /></Style>
+    <Style Selector="TextBlock.h2">
+      <Setter Property="FontFamily" Value="{StaticResource Pixel}" />
+      <Setter Property="FontSize" Value="24" />
+      <Setter Property="LineHeight" Value="24" />
+      <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{StaticResource Panel}" />
+      <Setter Property="BoxShadow" Value="{StaticResource PanelEdge}" />
+      <Setter Property="Padding" Value="14" />
+    </Style>
+    <Style Selector="Border.row">
+      <Setter Property="BorderBrush" Value="{StaticResource Back}" />
+      <Setter Property="BorderThickness" Value="0,0,0,2" />
+      <Setter Property="Padding" Value="8,5" />
+    </Style>
+    <Style Selector="Border.part">
+      <Setter Property="Background" Value="{StaticResource Slot}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Slot}" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="Padding" Value="0,0,8,0" />
+      <Setter Property="Margin" Value="0,0,6,6" />
+    </Style>
+    <Style Selector="Border.held">
+      <Setter Property="BorderBrush" Value="{StaticResource Gold}" />
+      <Setter Property="Background" Value="{StaticResource Changed}" />
+    </Style>
+    <Style Selector="Border.changed"><Setter Property="Background" Value="{StaticResource Changed}" /></Style>
   </Application.Styles>
 </Application>
