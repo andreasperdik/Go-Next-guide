@@ -120,7 +120,20 @@ public sealed class UnlockTests
         Assert.StartsWith("It is part of", chosen[0].Why[0]);
         Assert.DoesNotContain(tips.Concat(chosen).SelectMany(t => t.Why), w => w.Contains("strong run"));
         Assert.Contains("Circular Saw", tips.Single(t => t.Name == "Chainsaw").Why[0]);
-        Assert.Contains("Reach that map first", tips.Single(t => t.Name == "Smite").How);
+        var smite = tips.Single(t => t.Name == "Smite");
+        Assert.Equal("UPGRADE TREE > Tesseract branch", smite.Where);
+        Assert.Contains("Reach that map first", smite.How);
+        Assert.Contains("Buy Chainsaw before it. Together they cost", smite.How);
+        // Snowball comes right after something the player has, on a map that was visited.
+        var snowball = tips.Single(t => t is { Name: "Snowball", Kind: UnlockKind.Item });
+        Assert.Equal("UPGRADE TREE > Medieval Fortress branch", snowball.Where);
+        Assert.StartsWith("You can buy it next on that branch. It costs 11,000 dark matter", snowball.How);
+        // An entry that no branch lists gets no invented place.
+        Assert.Contains("doesn't say which branch", tips.First(t => t.Kind == UnlockKind.Item && t.Name is not ("Smite" or "Snowball")).Where);
+        Assert.StartsWith("UNLOCKS > WEAPONS > ", tips.First(t => t.Kind == UnlockKind.Variant).Where);
+        Assert.Equal("Coliseum Ruins, the superboss", tips.Single(t => t.Name == "Cluckson").Where);
+        Assert.Equal("UNLOCKS > ASTRONOMY", tips.First(t => t.Kind == UnlockKind.Astronomy).Where);
+        Assert.All(tips, t => Assert.NotEmpty(t.Where));
         Assert.Contains("250 of 500", tips.Single(t => t.Name == "Professor Mole").How);
     }
 

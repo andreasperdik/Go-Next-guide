@@ -44,6 +44,7 @@
   },
   {
    "name": "Zorp",
+   "where": "Pyramid Necropolis, in a pharaoh's tomb",
    "how": "Find the Alien Technology in a pharaoh's tomb (Pyramid Necropolis, 1 chance in 20 per tomb).",
    "key": "unlocks.alientech"
   },
@@ -71,6 +72,7 @@
   },
   {
    "name": "Nekage",
+   "where": "RANKED in the main menu",
    "how": "Finish your ranked placement runs.",
    "stat": "rankedplaced",
    "goal": 1
@@ -95,6 +97,7 @@
   },
   {
    "name": "Dr. Singularity",
+   "where": "UPGRADE TREE, all branches",
    "how": "Buy every node of the upgrade tree.",
    "stat": "upgradetree",
    "goal": 1
@@ -125,12 +128,14 @@
   },
   {
    "name": "Pink Zeppelin",
+   "where": "RANKED in the main menu",
    "how": "Reach Platinum in solo or co-op ranked.",
    "stat": "rankedplat",
    "goal": 1
   },
   {
    "name": "Auresaurus Jr.",
+   "where": "Tesseract, on a beam",
    "how": "Find the fossil egg hidden on a beam of the Tesseract.",
    "stat": "fossilegg",
    "goal": 1
@@ -142,6 +147,7 @@
   },
   {
    "name": "Vivitch",
+   "where": "Extraterrestrial Base, on one of its planets",
    "how": "Find Vivitch's broom on one of the planets of Extraterrestrial Base and take it.",
    "stat": "witchbroom",
    "goal": 1

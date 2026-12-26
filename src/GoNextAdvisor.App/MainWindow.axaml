@@ -362,7 +362,7 @@
                           <ItemsControl ItemsSource="{Binding Lines}">
                             <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" TextWrapping="Wrap"/></DataTemplate></ItemsControl.ItemTemplate>
                           </ItemsControl>
-                          <TextBlock Text="{Binding Where}" Classes="quiet" TextWrapping="Wrap"/>
+                          <TextBlock Text="{Binding Where}" FontWeight="SemiBold" TextWrapping="Wrap"/>
                           <ItemsControl ItemsSource="{Binding Free}">
                             <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" Foreground="{StaticResource Accent}" TextWrapping="Wrap"/></DataTemplate></ItemsControl.ItemTemplate>
                           </ItemsControl>
@@ -399,7 +399,8 @@
                               <ItemsControl ItemsSource="{Binding Why}">
                                 <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" Foreground="{StaticResource Accent}"/></DataTemplate></ItemsControl.ItemTemplate>
                               </ItemsControl>
-                              <TextBlock Text="{Binding How}" Classes="quiet"/>
+                              <TextBlock Text="{Binding Where}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                              <TextBlock Text="{Binding How}" Classes="quiet" TextWrapping="Wrap" IsVisible="{Binding HasHow}"/>
                             </StackPanel>
                             </DockPanel>
                           </Border>

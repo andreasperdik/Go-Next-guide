@@ -3,7 +3,11 @@ using GoNextAdvisor.Core.Game;
 namespace GoNextAdvisor.Core.Advice;
 
 /// <summary>One of <paramref name="Superboss"/>, <paramref name="Stat"/> with <paramref name="Goal"/>, or <paramref name="Key"/> opens the character.</summary>
-public sealed record CharacterGate(string Name, string How, string? Superboss = null, string? Stat = null, double Goal = 0, string? Key = null);
+public sealed record CharacterGate(string Name, string How, string? Superboss = null, string? Stat = null, double Goal = 0, string? Key = null)
+{
+    /// <summary>The map or menu, where it is a certain one.</summary>
+    public string? Where { get; init; }
+}
 public sealed record AstronomyText(string Name, string Text);
 
 /// <summary>The game's own rules, read from its code. Characters without a gate are free from the start.</summary>
@@ -62,7 +66,33 @@ public sealed class Collection(Knowledge knowledge, SaveData save)
     /// <summary>A character the player has who starts with this weapon, so it needs no unlock for them.</summary>
     public string? StartsWith(Thing weapon) => knowledge.Characters.Values.FirstOrDefault(c => c.StartWeaponType == weapon.Key && CanPlay(c.Name))?.Name;
 
-    /// <summary>How to get something that is still locked, in one or two sentences.</summary>
+    private static string Entry(Thing thing) => (thing.Kind == ThingKind.Weapon ? "w|" : "i|") + thing.Name;
+
+    /// <summary>Where in the game to find something that is still locked. Names in capitals are the ones on the game's screen.</summary>
+    public string Where(Thing thing)
+    {
+        if (thing.Kind == ThingKind.Weapon && thing.VariantOf is { } key) return $"UNLOCKS > WEAPONS > {knowledge.Weapons[key].Name} > VARIANTS";
+        if (knowledge.Unlocks.WeaponsWithCharacter.GetValueOrDefault(thing.Name) is { } owner) return $"With the character {owner}";
+        return save.Tree.GetValueOrDefault(Entry(thing)) is { } map ? $"UPGRADE TREE > {map} branch" : "UPGRADE TREE. Your save doesn't say which branch, so type the name in SEARCH there";
+    }
+
+    public string Where(CharacterGate gate) => gate.Superboss is { } map ? $"{map}, the superboss" : gate.Where ?? "Any map, during a run";
+
+    /// <summary>What to buy before it on its branch, and the price. Empty if the tree doesn't list it.</summary>
+    private string PathTo(Thing thing)
+    {
+        if (save.Branches.FirstOrDefault(b => b.Entries.Contains(Entry(thing))) is not { } branch) return "";
+        var path = DarkMatterAdvisor.PathTo(branch, branch.Entries.ToList().IndexOf(Entry(thing)), e => DarkMatterAdvisor.Owns(this, e));
+        var price = path.Sum(at => DarkMatterAdvisor.TreePrice(at, branch.Entries.Count));
+        var before = path.SkipLast(1).Select(at => branch.Entries[at][2..]).ToList();
+        return $"{(save.Maps.Contains(branch.Map) ? "" : "Reach that map first, because that opens the branch. ")}{(before.Count > 0 ? (before.Count == 1 ? $"Buy {before[0]} before it. Together they" : $"Buy these before it, in this order: {string.Join(", ", before)}. Together they") : "You can buy it next on that branch. It")} "
+            + $"cost{(before.Count > 0 ? "" : "s")} {price:N0} dark matter, or materials from that map.";
+    }
+
+    /// <summary>What to do once the player is at <see cref="Where(Thing)"/>.</summary>
+    public string Steps(Thing thing) => thing.VariantOf is null && !knowledge.Unlocks.WeaponsWithCharacter.ContainsKey(thing.Name) ? PathTo(thing) : HowTo(thing);
+
+    /// <summary>How to get something that is still locked, with the place in the text.</summary>
     /// <param name="character">Who it is for. They need no unlock for the weapon they start with.</param>
     public string HowTo(Thing thing, Character? character = null)
     {
@@ -74,8 +104,8 @@ public sealed class Collection(Knowledge knowledge, SaveData save)
                 : starts is null ? $" You need {original.Name} first: {HowTo(original)}" : $" {starts} starts with {original.Name}. For other characters you also need {original.Name} itself: {HowTo(original)}");
         }
         if (knowledge.Unlocks.WeaponsWithCharacter.GetValueOrDefault(thing.Name) is { } owner) return $"It comes with {owner}. {GateOf(owner)?.How}";
-        if (save.Tree.GetValueOrDefault((thing.Kind == ThingKind.Weapon ? "w|" : "i|") + thing.Name) is not { } map) return "Buy it in the upgrade tree.";
-        return save.Maps.Contains(map) ? $"Buy it in the upgrade tree, branch {map}." : $"It is in the {map} branch of the upgrade tree. Reach that map first.";
+        if (save.Tree.GetValueOrDefault(Entry(thing)) is not { } map) return "Buy it in the upgrade tree.";
+        return $"Buy it in the upgrade tree, {map} branch. {PathTo(thing)}";
     }
 
     public string HowTo(CharacterGate gate) => gate.Goal > 1 ? $"{gate.How} You are at {save.Stat(gate.Stat!):N0} of {gate.Goal:N0}." : gate.How;
@@ -84,7 +114,11 @@ public sealed class Collection(Knowledge knowledge, SaveData save)
 public enum UnlockKind { Weapon, Variant, Item, Character, Astronomy }
 
 /// <param name="Score">From 0 to about 1, comparable between kinds. It is our estimate.</param>
-public sealed record UnlockTip(UnlockKind Kind, string Name, string Text, double Score, IReadOnlyList<string> Why, string How, Thing? Thing = null);
+public sealed record UnlockTip(UnlockKind Kind, string Name, string Text, double Score, IReadOnlyList<string> Why, string How, Thing? Thing = null)
+{
+    /// <summary>The place in the game.</summary>
+    public required string Where { get; init; }
+}
 
 /// <summary>Ranks what is still locked by how much it would do for the builds of the characters the player has. What other players hold doesn't count.</summary>
 public sealed class UnlockAdvisor(Knowledge knowledge)
@@ -104,12 +138,12 @@ public sealed class UnlockAdvisor(Knowledge knowledge)
             // The original is also the way to its variant, unless a character brings it.
             if (weapon.VariantOf is null && mine.StartsWith(weapon) is null && knowledge.Weapons.Values.FirstOrDefault(v => v.VariantOf == weapon.Key) is { } variant && ValueOf(variant, weights, chosen) is var (better, reasons) && better * 0.9 > score)
                 (score, why) = (better * 0.9, [$"You need it for its variant {variant.Name}.", .. reasons]);
-            tips.Add(new UnlockTip(weapon.VariantOf is null ? UnlockKind.Weapon : UnlockKind.Variant, weapon.Name, weapon.Description, score, why, mine.HowTo(weapon), weapon));
+            tips.Add(new UnlockTip(weapon.VariantOf is null ? UnlockKind.Weapon : UnlockKind.Variant, weapon.Name, weapon.Description, score, why, mine.Steps(weapon), weapon) { Where = mine.Where(weapon) });
         }
         foreach (var item in knowledge.Items.Values.Where(i => !mine.Has(i)))
         {
             var (score, why) = ValueOf(item, weights, chosen);
-            tips.Add(new UnlockTip(UnlockKind.Item, item.Name, item.Description, score, why, mine.HowTo(item), item));
+            tips.Add(new UnlockTip(UnlockKind.Item, item.Name, item.Description, score, why, mine.Steps(item), item) { Where = mine.Where(item) });
         }
         foreach (var gate in knowledge.Unlocks.Characters.Where(g => !mine.CanPlay(g.Name)))
         {
@@ -117,7 +151,7 @@ public sealed class UnlockAdvisor(Knowledge knowledge)
             var why = new List<string>();
             if (knowledge.Plans.GetValueOrDefault(gate.Name)?.Idea is { Length: > 0 } idea) why.Add(idea);
             if (progress > 0) why.Add($"You are {progress * 100:0}% of the way there.");
-            tips.Add(new UnlockTip(UnlockKind.Character, gate.Name, knowledge.Characters[gate.Name].Passive.Text, 0.05 + 0.3 * progress, why, mine.HowTo(gate)));
+            tips.Add(new UnlockTip(UnlockKind.Character, gate.Name, knowledge.Characters[gate.Name].Passive.Text, 0.05 + 0.3 * progress, why, mine.HowTo(gate)) { Where = mine.Where(gate) });
         }
         for (var bit = 0; bit < knowledge.Unlocks.Astronomy.Count; bit++)
         {
@@ -125,7 +159,7 @@ public sealed class UnlockAdvisor(Knowledge knowledge)
             var (name, text) = knowledge.Unlocks.Astronomy[bit];
             // It helps every build in the same way: more cards.
             var cards = name == "Planetary Alignment";
-            tips.Add(new UnlockTip(UnlockKind.Astronomy, name, text, cards ? 0.3 : 0, cards ? ["Five levels give 7 cards instead of 5, whatever the build."] : [], "Buy it once in the Astronomy tab, which opens once you clear chapter 1. The game's text says all 3 chapters, but its code checks only the first."));
+            tips.Add(new UnlockTip(UnlockKind.Astronomy, name, text, cards ? 0.3 : 0, cards ? ["Five levels give 7 cards instead of 5, whatever the build."] : [], "Costs 1,500 dark matter, once. The page opens when you clear chapter 1. The game's text says all 3 chapters, but its code checks only the first.") { Where = "UNLOCKS > ASTRONOMY" });
         }
         return tips.OrderByDescending(t => t.Score).ThenBy(t => t.Name, StringComparer.Ordinal).ToList();
     }

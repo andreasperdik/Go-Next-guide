@@ -40,3 +40,4 @@ Use a solo run with "Upload score to Leaderboards" turned off. Results marked "l
 | 34 | Pick up Rage, and compare Damage and Attack speed with the game's Stats panel while it lasts | They match, and the advice stays the same as before Rage | Not run |
 | 35 | Open Unlocks, and compare the balance and the price of the best buy with the game | Both match. The Singularity shows the same price and step, and the upgrade tree the same dark matter price | Not run |
 | 36 | Buy what the card says | After the game saves, the card names the next purchase and the new balance | Not run |
+| 37 | Follow the "Where" line of one weapon, one variant, one Astronomy modifier and one Singularity step | Each leads to the right place in the game, and the branch and what comes before it match the tree | Not run |
