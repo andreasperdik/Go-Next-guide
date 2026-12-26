@@ -225,18 +225,22 @@ public sealed class GameReader(IMemorySource source, ulong gameAssembly, GameLay
     private int? Banishes() => TryClass("BanishCharges", out _)
         ? Math.Max(0, _memory.Read<int>(Static("BanishCharges", "s_left")) + (Items().FirstOrDefault(i => i.Name == "Ctrl+Z")?.Count ?? 0)) : null;
 
+    /// <summary>Why the last read left out a shop, altar or other window, or null. For the reading test.</summary>
+    public string? ChoiceProblem { get; private set; }
+
     /// <summary>
     /// The choices other than a level-up. A window that can't be read is left out, because the rest of
     /// the build is still right.
     /// </summary>
     private Offer? OtherChoice()
     {
+        ChoiceProblem = null;
         foreach (var read in new Func<Offer?>[] { Chest, Merchant, Vault, Altar, Statue, Anvil })
             try
             {
                 if (read() is { Cards.Count: > 0 } offer) return offer;
             }
-            catch (Exception e) when (e is UnreadableException or NotReadyException) { }
+            catch (Exception e) when (e is UnreadableException or NotReadyException) { ChoiceProblem = $"{read.Method.Name}: {e.Message}"; }
         return null;
     }
 
@@ -245,9 +249,15 @@ public sealed class GameReader(IMemorySource source, ulong gameAssembly, GameLay
     private bool Flag(ulong instance, string cls, string name) => _memory.Bool(instance + Field(cls, name));
     private ulong Link(ulong instance, string cls, string name) => _memory.Pointer(instance + Field(cls, name));
 
-    private OfferedCard ItemCard(ulong item, int position, int? price = null) => new(RequiredText(item, "ItemDef", "Name"),
-        GameText.Plain(Text(item, "ItemDef", "Description")), Math.Clamp(Int(item, "ItemDef", "Tier"), 0, Tiers.Items.Length - 1), CardKind.Item, new Dictionary<string, double>())
-        { Position = position, Price = price };
+    private OfferedCard ItemCard(ulong item, int position, int? price = null)
+    {
+        var name = RequiredText(item, "ItemDef", "Name");
+        return new OfferedCard(name, GameText.Plain(Text(item, "ItemDef", "Description")), Math.Clamp(Int(item, "ItemDef", "Tier"), 0, Tiers.Items.Length - 1), CardKind.Item, new Dictionary<string, double>())
+        {
+            Position = position, Price = price,
+            AtLimit = Int(item, "ItemDef", "MaxDropCopies") is > 0 and var most && (Items().FirstOrDefault(i => i.Name == name)?.Count ?? 0) >= most,
+        };
+    }
 
     // The item is read only once the chest shows it with its buttons, so nothing is spoiled.
     private Offer? Chest()
@@ -264,15 +274,11 @@ public sealed class GameReader(IMemorySource source, ulong gameAssembly, GameLay
     {
         var ui = Window("VendorShopUI");
         if (ui == 0) return null;
-        // The price is the text on the screen, because the game raises prices with time and rounds them.
+        // Each slot of the window keeps the price it shows, which is also what the game takes.
         var slots = Link(ui, "VendorShopUI", "slots") is not 0 and var s ? _memory.ObjectArray(s, 16) : [];
         return Stock(ui, "VendorShopUI", ChoiceKind.Merchant, (vendor, i) =>
-        {
-            if (Flag(vendor, "VendorNPC", "IsWitch") || Flag(vendor, "VendorNPC", "IsExchange")) return 0;
-            if (i >= slots.Length || slots[i] == 0 || Link(slots[i], "Slot", "priceText") is not (not 0 and var label)) return null;
-            var digits = new string((Text(label, "Text", "m_Text") ?? "").Where(char.IsAsciiDigit).ToArray());
-            return int.TryParse(digits, out var price) ? price : null;
-        });
+            Flag(vendor, "VendorNPC", "IsWitch") || Flag(vendor, "VendorNPC", "IsExchange") ? 0
+            : i < slots.Length && slots[i] != 0 && Int(slots[i], "Slot", "priceValue") is > 0 and var price ? price : null);
     }
 
     private Offer? Vault() => Window("VaultShopUI") is not 0 and var ui
@@ -296,9 +302,13 @@ public sealed class GameReader(IMemorySource source, ulong gameAssembly, GameLay
     {
         var ui = Window("AltarRewardUI");
         if (ui == 0 || !Flag(ui, "AltarRewardUI", "open") || Link(ui, "AltarRewardUI", "options") is not (not 0 and var options)) return null;
-        var cards = _memory.ObjectArray(options, 16).Select((c, i) => (c, i)).Where(x => x.c != 0).Select(x => Card(x.c, null) with { Position = x.i + 1 }).ToList();
+        var cards = _memory.ObjectArray(options, 16).Select((c, i) => (c, i)).Where(x => x.c != 0).Select(x => Blessing(Card(x.c, null)) with { Position = x.i + 1 }).ToList();
         return Flag(ui, "AltarRewardUI", "open") ? new Offer(cards, 0, 0) { Kind = ChoiceKind.Altar } : null;
     }
+
+    // A blessing has no name. The game writes its bonuses, one per line, where other cards have theirs.
+    private static OfferedCard Blessing(OfferedCard card) => card.Description != "" ? card
+        : card with { Name = card.Name.ReplaceLineEndings(", "), Description = card.Name };
 
     private Offer? Statue()
     {

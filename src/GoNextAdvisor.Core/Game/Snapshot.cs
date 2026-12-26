@@ -20,6 +20,8 @@ public sealed record OfferedCard(string Name, string Description, int Tier, Card
     public bool Doubled { get; init; }
     /// <summary>In gold. Null if there is no price or it can't be read.</summary>
     public int? Price { get; init; }
+    /// <summary>You hold as many as the game allows, so it refuses to give another.</summary>
+    public bool AtLimit { get; init; }
     /// <summary>For a statue's pact: the stat keys that go up and down.</summary>
     public (string? Up, string? Down) Pact { get; init; }
 }

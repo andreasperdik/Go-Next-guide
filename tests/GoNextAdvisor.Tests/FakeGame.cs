@@ -171,8 +171,8 @@ internal sealed class FakeGame : IMemorySource
         return v;
     }
 
-    /// <summary>A merchant or vault with these items. A price is the text on its label.</summary>
-    public ulong OpenShop(string window, (string Item, string Price, bool Sold)[] stock)
+    /// <summary>A merchant or vault with these items.</summary>
+    public ulong OpenShop(string window, (string Item, int Price, bool Sold)[] stock)
     {
         var (ui, vendor) = (Show(window), New("VendorNPC"));
         Set(vendor, "VendorNPC", "inventory", Array(stock.Select(s => Item(s.Item)).ToArray()));
@@ -181,9 +181,8 @@ internal sealed class FakeGame : IMemorySource
         if (window != "VendorShopUI") return vendor;
         Set(ui, window, "slots", Array(stock.Select(s =>
         {
-            var (slot, label) = (New("Slot"), New("Text"));
-            Set(label, "Text", "m_Text", Text(s.Price));
-            Set(slot, "Slot", "priceText", label);
+            var slot = New("Slot");
+            Set(slot, "Slot", "priceValue", s.Price);
             return slot;
         }).ToArray()));
         return vendor;
