@@ -215,6 +215,30 @@ public sealed class WindowTests : IDisposable
         }
     }
 
+    private static Snapshot AtSkulls(double clock, double perSecond) => Run() with
+    {
+        MapNumber = 1, Health = 190, MapSeconds = clock, TotalDamage = clock * perSecond, Difficulty = 0.1, BonusBosses = 0, BossSkulls = (0, 4), StreetLamps = (1, 8),
+    };
+
+    [Fact]
+    public void Boss_skulls_and_difficulty_get_an_answer_that_makes_way_for_a_choice()
+    {
+        var model = Model();
+        Choose(model, "Verdicta");
+        for (var t = 370; t <= 400; t += 5) model.Show(new MonitorState("Live", AtSkulls(t, 20_000)));
+        Assert.True(model.ShowsRisks);
+        Assert.Equal(2, model.Risks.Count);
+        Assert.All(model.Risks, r => Assert.Contains("yes", r.Headline));
+        model.Show(new MonitorState("Live", AtSkulls(401, 20_000) with { Offer = Cards() }));
+        Assert.True(model.HasPick);
+        Assert.False(model.ShowsRisks);
+        // Low health changes the answer at once.
+        model.Show(new MonitorState("Live", AtSkulls(402, 20_000) with { Health = 20 }));
+        Assert.All(model.Risks, r => Assert.Contains("not now", r.Headline));
+        model.Show(new MonitorState("No run loaded"));
+        Assert.False(model.ShowsRisks);
+    }
+
     [Fact]
     public void Settings_and_verdicts_survive_a_restart()
     {
@@ -307,6 +331,12 @@ public sealed class WindowTests : IDisposable
         Draw(window, "2-setup");
         model.Show(new MonitorState("Live", Run()));
         Draw(window, "1-build-whole");
+        for (var t = 370; t <= 400; t += 5) model.Show(new MonitorState("Live", AtSkulls(t, 600)));
+        (window.Width, window.Height) = (1080, 780);
+        Draw(window, "1-build-risks");
+        (window.Width, window.Height) = (560, 780);
+        Draw(window, "1-build-risks-narrow");
+        model.Show(new MonitorState("Live", Run()));
         (window.Width, window.Height) = (700, 1900);
         Draw(window, "1-build-two-columns");
         (window.Width, window.Height) = (1080, 780);

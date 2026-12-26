@@ -152,6 +152,22 @@
       </Grid>
     </Border>
 
+    <!-- Boss skulls and lamps open no screen in the game, so the answer is always here. A choice goes first. -->
+    <ItemsControl Name="Risks" DockPanel.Dock="Top" Margin="14,14,2,0" ItemsSource="{Binding Risks}" IsVisible="{Binding ShowsRisks}">
+      <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="v:RiskRow">
+          <Border Classes="card" Padding="12,8" Margin="0,0,12,0">
+            <StackPanel Spacing="3">
+              <TextBlock Text="{Binding Headline}" Classes="name" Foreground="{Binding Colour}" FontSize="17"/>
+              <TextBlock Text="{Binding Reason}"/>
+              <TextBlock Text="{Binding Risk}" Classes="quiet small"/>
+            </StackPanel>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
     <v:PickPanel DockPanel.Dock="Top" Margin="14,14,14,0" IsVisible="{Binding HasPick}"/>
 
     <TabControl Classes="pages" SelectedIndex="{Binding Tab}" Margin="14,14,14,0">

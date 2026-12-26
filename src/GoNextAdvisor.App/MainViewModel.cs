@@ -69,6 +69,7 @@ public sealed record UnlockRow(string Name, IBrush Colour, string Kind, string T
     public bool IsWeapon => Kind is nameof(UnlockKind.Weapon) or nameof(UnlockKind.Variant);
     public bool HasIcon => IsWeapon || Kind is nameof(UnlockKind.Item) or nameof(UnlockKind.Astronomy);
 }
+public sealed record RiskRow(string Headline, string Reason, string Risk, IBrush Colour);
 public sealed record UnlockGroup(string Title, IReadOnlyList<UnlockRow> Rows);
 
 /// <summary>A whole build, written by hand or invented.</summary>
@@ -153,6 +154,10 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private readonly Dictionary<string, (string Value, DateTime Since)> _seen = [];
     private Collection? _collection;
     private MonitorState _state = new("Starting");
+    private static readonly TimeSpan RiskTime = TimeSpan.FromSeconds(4);
+    private readonly RiskAdvisor _risk;
+    private IReadOnlyList<string> _riskAnswers = [];
+    private DateTime _riskShown;
     private int? _seenRun;
     // The ranked run whose warning the player hid, and its level then. A restarted game can use the same number again, but at a lower level.
     private (int Run, int Level)? _warningHidden;
@@ -177,6 +182,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _unlocks = new UnlockAdvisor(knowledge);
         _setups = new RunSetupAdvisor(knowledge, _engine);
         _advisor = new Advisor(knowledge, _engine) { Goal = userData.Settings.Goal, Creative = userData.Settings.Creative };
+        _risk = new RiskAdvisor(_advisor);
         _reviewer = new BuildReviewer(knowledge, _engine, _planner, _advisor);
         Featured = knowledge.Builds.Select(FeaturedRow).ToList();
         _characters = [.. knowledge.Characters.Values];
@@ -204,6 +210,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
     /// <summary>A run is on, and the advisor doesn't know what to aim for.</summary>
     public bool NeedsChoice => HasRun && _advisor.Target is null;
     public bool NoPlan => !HasBuild;
+    /// <summary>One answer on boss skulls and one on more difficulty.</summary>
+    public IReadOnlyList<RiskRow> Risks { get; private set; } = [];
+    public bool ShowsRisks => Risks.Count > 0 && !HasPick;
     /// <summary>The chosen build is about a part that is still locked.</summary>
     public string KeyMissing { get; private set; } = "";
     public string KeyMissingTitle { get; private set; } = "";
@@ -294,17 +303,30 @@ public sealed class MainViewModel : INotifyPropertyChanged
         if (key != _buildKey) RebuildAdvice();
         else ShowOverview();
         ShowPick(state.Run);
-        foreach (var name in new[] { nameof(Status), nameof(Warning), nameof(HasWarning), nameof(CanTryUnknownBuild), nameof(HasRun), nameof(NoRun), nameof(ShowsRankedWarning), nameof(RunTitle),
+        ShowRisk(state.Run);
+        foreach (var name in new[] { nameof(ShowsRisks), nameof(Status), nameof(Warning), nameof(HasWarning), nameof(CanTryUnknownBuild), nameof(HasRun), nameof(NoRun), nameof(ShowsRankedWarning), nameof(RunTitle),
                      nameof(RunFacts), nameof(StatRows), nameof(WeaponRows), nameof(ItemRows), nameof(ItemsTitle), nameof(HasPlan), nameof(HasBuild), nameof(NoPlan), nameof(BuildLine), nameof(NeedsChoice), nameof(SynergySource) }) Changed(name);
     }
 
-    /// <summary>Takes in what the player has unlocked, each time the game saved it.</summary>
     public void HideRankedWarning()
     {
         if (_state.Run is { } run) _warningHidden = (run.RunId, run.Level);
         Changed(nameof(ShowsRankedWarning));
     }
 
+    /// <summary>Whether to use a boss skull or add difficulty. A new number shows every few seconds, a new answer at once.</summary>
+    private void ShowRisk(Snapshot? run)
+    {
+        var advice = run is null ? null : _risk.Look(run);
+        var answers = new[] { advice?.Skull, advice?.Difficulty }.OfType<RiskAnswer>().ToList();
+        var now = _now();
+        if (answers.Select(a => a.Headline).SequenceEqual(_riskAnswers) && now - _riskShown < RiskTime) return;
+        (_riskAnswers, _riskShown) = ([.. answers.Select(a => a.Headline)], now);
+        Risks = answers.Select(a => new RiskRow(a.Guess ? $"{a.Headline} (a guess)" : a.Headline, a.Reason, a.Risk, a.Yes ? YesBrush : Brushes.White)).ToList();
+        Changed(nameof(Risks));
+    }
+
+    /// <summary>Takes in what the player has unlocked, each time the game saved it.</summary>
     public void Show(SaveData save)
     {
         _collection = new Collection(_knowledge, save);
@@ -722,6 +744,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     private static string Capital(string text) => char.ToUpperInvariant(text[0]) + text[1..];
     private static readonly IBrush[] TierBrushes = Tiers.Colours.Select(RarityColour.Readable).ToArray();
+    private static readonly IBrush YesBrush = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.Parse("#F2B632"));
     private static readonly IBrush BadBrush = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.Parse("#FF9B8F"));
     private static IBrush Colour(int tier) => TierBrushes[Math.Clamp(tier, 0, TierBrushes.Length - 1)];
     private void Changed([CallerMemberName] string name = "") => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
