@@ -234,7 +234,7 @@ public sealed partial class Advisor
         if (pick.Score <= -0.5 || knowledge.Held is not { } held) return pick;
         var reasons = pick.Reasons.ToList();
         var numberless = item.Stats.Count == 0 && item.Conditional.Count == 0 && item.Key != Gluttony;
-        var worth = numberless ? Growth.Of(item.Name, run, model) : null;
+        var worth = numberless ? Growth.Of(item.Name, run, model, RunMinutes) : null;
         if (worth is not null)
         {
             // Protection that only builds up later doesn't help a player who is low on health now.

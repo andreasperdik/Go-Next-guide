@@ -12,7 +12,7 @@ Console.OutputEncoding = Encoding.UTF8;
 var log = Path.Combine(AppContext.BaseDirectory, "reading-test.txt");
 string? last = null;
 var knowledge = Knowledge.Load();
-var advisor = new Advisor(knowledge, new SynergyEngine(knowledge));
+var advisor = new Advisor(knowledge, new SynergyEngine(knowledge)) { RunMinutes = new RunLogs().ReadIfChanged() ?? [] };
 
 if (args is ["--files", var folder])
 {

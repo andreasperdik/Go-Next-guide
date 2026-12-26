@@ -59,7 +59,10 @@ public sealed record SaveData(IReadOnlySet<string> Weapons, IReadOnlySet<string>
 /// <summary>Reads the progress file again when the game has saved it. It opens the file for reading only and never blocks the game from writing.</summary>
 public sealed class SaveFile(string? path = null)
 {
-    private readonly string _path = path ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "AppData", "LocalLow", "Go Next", "Go Next", "progress.json");
+    /// <summary>Where the game keeps the player's own files.</summary>
+    internal static string GameFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "AppData", "LocalLow", "Go Next", "Go Next");
+
+    private readonly string _path = path ?? Path.Combine(GameFolder, "progress.json");
     private DateTime _read;
 
     /// <summary>The new content, or null if nothing changed or the file can't be read now.</summary>

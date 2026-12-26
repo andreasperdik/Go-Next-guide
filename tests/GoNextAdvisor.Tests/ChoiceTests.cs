@@ -238,4 +238,40 @@ public class ChoiceTests
                 Assert.True(double.IsFinite(Growth.Of(item.Name, later, new DamageModel(later))!.Average.Total(Goal.Balanced)), item.Name);
             }
     }
+
+    [Fact]
+    public void The_length_of_your_own_runs_decides_how_much_is_still_to_come()
+    {
+        var start = Verdicta(1, 0, 0);
+        Assert.Equal(30, new RunPace(start).End);
+        Assert.Equal(30, new RunPace(start, [12, 45, 44, 41]).End);
+        // Runs of a few seconds were started again on purpose.
+        Assert.Equal(41, new RunPace(start, [0.1, 0.1, 1, 12, 25, 41, 44, 45]).End);
+        // At 20 minutes, a run that ended after 12 says nothing any more.
+        Assert.Equal(44, new RunPace(Verdicta(50, 5200, 0, 1, 20), [5, 6, 12, 25, 41, 44, 45, 50]).End);
+        var corsair = Shop(ChoiceKind.Vault, Item("Corsair", 1, 0));
+        double Score(params double[] minutes) { _advisor.RunMinutes = minutes; return _advisor.Advise(corsair, start).Picks[0].Score; }
+        Assert.True(Score(45, 45, 45, 45, 45) > Score(12, 12, 12, 12, 12));
+    }
+
+    [Fact]
+    public void Run_lengths_come_from_the_games_logs_without_changing_them()
+    {
+        var folder = Directory.CreateTempSubdirectory("runlogs").FullName;
+        try
+        {
+            var first = Path.Combine(folder, "run_2026-01-01_10-00-00Z_100kills.txt");
+            File.WriteAllText(first, "# Go Next run log\nkills: 100\ntimeSec: 745.5\nlevel: 4\n");
+            File.WriteAllText(Path.Combine(folder, "run_broken.txt"), "timeSec: soon\n");
+            var before = File.GetLastWriteTimeUtc(first);
+            var logs = new RunLogs(folder);
+            Assert.Equal([745.5 / 60], logs.ReadIfChanged()!);
+            Assert.Null(logs.ReadIfChanged());
+            File.WriteAllText(Path.Combine(folder, "run_2026-01-01_11-00-00Z_9kills.txt"), "timeSec: 60\n");
+            Assert.Equal(2, logs.ReadIfChanged()!.Count);
+            Assert.Equal(before, File.GetLastWriteTimeUtc(first));
+            Assert.Null(new RunLogs(folder + ".missing").ReadIfChanged());
+        }
+        finally { Directory.Delete(folder, true); }
+    }
 }

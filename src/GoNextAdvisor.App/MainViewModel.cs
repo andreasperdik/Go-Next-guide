@@ -218,6 +218,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public string PickPlace { get; private set; } = "";
     public string PickHeadline { get; private set; } = "";
     /// <summary>How sure the pick is, in one line.</summary>
+    /// <summary>How long the player's finished runs took.</summary>
+    public IReadOnlyList<double> RunMinutes { set => _advisor.RunMinutes = value; }
     public string PickConfidence { get; private set; } = "";
     public bool PickIsGuess { get; private set; }
     public string PickExtras { get; private set; } = "";

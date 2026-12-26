@@ -23,7 +23,12 @@ public sealed class App : Application
             desktop.MainWindow = new MainWindow { DataContext = model };
             // What the player has unlocked. The game saves it now and then, also while no run is loaded.
             var progress = new SaveFile();
-            void ReadProgress() { if (progress.ReadIfChanged() is { } save) model.Show(save); }
+            var logs = new RunLogs();
+            void ReadProgress()
+            {
+                if (progress.ReadIfChanged() is { } save) model.Show(save);
+                if (logs.ReadIfChanged() is { } minutes) model.RunMinutes = minutes;
+            }
             var timer = new DispatcherTimer(TimeSpan.FromSeconds(5), DispatcherPriority.Background, (_, _) => ReadProgress());
             ReadProgress();
             timer.Start();

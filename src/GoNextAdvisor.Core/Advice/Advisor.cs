@@ -46,6 +46,8 @@ public sealed partial class Advisor(Knowledge knowledge, SynergyEngine engine)
 
     public Goal Goal { get; set; } = Goal.Balanced;
     public bool Creative { get; set; } = true;
+    /// <summary>How long the player's own finished runs took, in minutes. Empty if there are no logs.</summary>
+    public IReadOnlyList<double> RunMinutes { get; set; } = [];
     /// <summary>The whole build this run is heading for. Picks that belong to it count a little more, so advice doesn't change direction every level.</summary>
     public WrittenBuild? Target { get; set; }
 

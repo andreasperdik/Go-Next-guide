@@ -4,11 +4,14 @@ namespace GoNextAdvisor.Core.Advice;
 
 /// <summary>
 /// How far a run is and what is likely still to come. The curve is the average of two long runs in the game's own logs,
-/// and half of all runs on the public board end within 30 minutes.
+/// and the end comes from the player's own runs. Without enough of those it is 30 minutes, the middle of the public board.
 /// </summary>
 public sealed class RunPace
 {
     private const double UsualEnd = 30, AtLeastLeft = 10, MapMinutes = 15;
+    // A run this short was most likely started again on purpose.
+    private const double TooShort = 3;
+    private const int EnoughRuns = 5;
     private static readonly double[] Minutes = [0, 1, 4, 7, 10, 13, 16, 19, 22, 25, 28, 31, 34, 37, 40, 60];
     private static readonly double[] KillsBy = [0, 40, 380, 1150, 2300, 3800, 4300, 5200, 6900, 9100, 11900, 12900, 14400, 16900, 19600, 39000];
 
@@ -16,11 +19,13 @@ public sealed class RunPace
 
     private readonly double _mapMinutes;
 
-    public RunPace(Snapshot run)
+    public RunPace(Snapshot run, IReadOnlyList<double>? runMinutes = null)
     {
         // The clock starts again on each map, so later maps go by the kills.
         Now = run is { MapNumber: 1, MapSeconds: { } first } ? first / 60 : Between(KillsBy, Minutes, run.Kills);
-        End = Math.Max(UsualEnd, Now + AtLeastLeft);
+        // Only runs that got further than this one say how much is still to come.
+        var longer = (runMinutes ?? []).Where(m => m >= TooShort && m > Now).Order().ToList();
+        End = longer.Count >= EnoughRuns ? longer[longer.Count / 2] : Math.Max(UsualEnd, Now + AtLeastLeft);
         _mapMinutes = run.MapSeconds / 60 ?? Now % MapMinutes;
     }
 
@@ -80,9 +85,9 @@ public static class Growth
     private static readonly string[] MoodStats = Stats.All.Where(s => s.Unit == StatUnit.Percent).Select(s => s.Key).ToArray();
 
     /// <summary>Null for an item without a number that can be compared.</summary>
-    public static ItemWorth? Of(string item, Snapshot run, DamageModel model)
+    public static ItemWorth? Of(string item, Snapshot run, DamageModel model, IReadOnlyList<double>? runMinutes = null)
     {
-        var pace = new RunPace(run);
+        var pace = new RunPace(run, runMinutes);
         ItemWorth Grows(string rule, Func<double, double> bonusAt, bool rough, params (string Stat, double PerPoint)[] stats)
         {
             Gain At(double size) => stats.Aggregate(new Gain(), (g, s) => g + model.Of(s.Stat, size * s.PerPoint * (s.Stat == "maxhp" ? Math.Min(1, model.MaxHealth / LaterHealth) : 1)));
