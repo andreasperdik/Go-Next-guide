@@ -29,3 +29,6 @@ Use a solo run with "Upload score to Leaderboards" turned off. Results marked "l
 | 23 | Open a merchant | The same items and prices, and a pick you can pay, or what to save up for | Read correctly in a live run on 2026-12-26. The picks changed after it: check them again |
 | 24 | Open a vault, then reroll it with E | Three free items, new ones after the reroll, and one named pick | Three items read correctly in a live run on 2026-12-26, reroll not run. The picks changed after it |
 | 25 | Close each of these windows, with and without taking something | The pick panel closes within a second | Not run |
+| 26 | Choose a build, close the app and open it again | The build is still chosen, and the Build page shows the setup for it | Not run |
+| 27 | Do what the setup says in the game's Unlocks | Each line leaves the list after the game saves, and the game refuses none of the switches | Not run |
+| 28 | Start a run with that character | The build's name stands beside the character, and picks name it in their reasons | Not run |
