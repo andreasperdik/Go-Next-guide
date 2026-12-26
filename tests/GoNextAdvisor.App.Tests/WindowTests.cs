@@ -38,9 +38,10 @@ public sealed class WindowTests : IDisposable
 
     private static Offer Cards()
     {
-        static OfferedCard Card(string name, string text, int tier, string stat, double amount) => new(name, text, tier, CardKind.Stat, new Dictionary<string, double> { [stat] = amount });
-        return new Offer([Card("Thorns", "+12 Thorns", 1, "thorns", 12), Card("Crit Damage", "+25% Crit Damage", 2, "critdamage", 0.25),
-            new OfferedCard("Shotgun", "Damage and attack speed", 1, CardKind.Weapon, new Dictionary<string, double>())], 2, 1);
+        static OfferedCard Card(int position, string name, string text, int tier, string stat, double amount) =>
+            new(name, text, tier, CardKind.Stat, new Dictionary<string, double> { [stat] = amount }) { Position = position };
+        return new Offer([Card(1, "Thorns", "+12 Thorns", 1, "thorns", 12), Card(2, "Crit Damage", "+25% Crit Damage", 2, "critdamage", 0.25),
+            new OfferedCard("Judgment Arrow", "Proj. Count: 1.0 → 2.3\nProj. Size: 100% → 120%", 2, CardKind.Weapon, new Dictionary<string, double>()) { Position = 3 }], 2, 1) { Banishes = 1 };
     }
 
     [Fact]
@@ -51,7 +52,9 @@ public sealed class WindowTests : IDisposable
         Assert.Equal("Verdicta", model.RunTitle);
         Assert.Contains(model.ItemRows, i => i is { Name: "Energy Drink", Count: "x3" });
         Assert.True(model.HasPick);
-        Assert.Equal(3, model.Picks.Count);
+        Assert.Equal(["1", "2", "3"], model.Picks.Select(p => p.Place));
+        Assert.Equal("Take 3: Judgment Arrow", model.PickHeadline);
+        Assert.Equal("Take this", model.Picks.Single(p => p.Best).Badge);
         Assert.Contains(model.Problems, p => p.Title.Contains("Brand New White Sneakers"));
         Assert.Contains(model.Problems, p => p.Title.StartsWith("Double It"));
 
@@ -173,6 +176,11 @@ public sealed class WindowTests : IDisposable
         model.Tab = 0;
         model.Show(new MonitorState("Live", Run(Cards(), "Brittle")));
         Draw(window, "5-pick");
+        static OfferedCard Item(int position, string name, int price) => new(name, Known.Items[name].Description, Known.Items[name].Tier, CardKind.Item, new Dictionary<string, double>()) { Position = position, Price = price };
+        model.Show(new MonitorState("Live", Run(new Offer([Item(1, "Rusty Spoon", 300), Item(2, "Brittle", 450), Item(3, "Gluttony", 900)], 0, 0) { Kind = ChoiceKind.Merchant }, "Brittle")));
+        Assert.StartsWith("Buy ", model.PickHeadline);
+        Draw(window, "5-shop");
+        model.Show(new MonitorState("Live", Run(Cards(), "Brittle")));
         (window.Width, window.Height) = (560, 780);
         Draw(window, "6-narrow");
         model.Show(new MonitorState("Unknown game version, so no live data. The library may be out of date.", null, null, true));

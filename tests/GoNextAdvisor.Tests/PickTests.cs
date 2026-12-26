@@ -1,0 +1,119 @@
+using GoNextAdvisor.Core.Advice;
+using GoNextAdvisor.Core.Game;
+
+namespace GoNextAdvisor.Tests;
+
+/// <summary>Level-up picks. The texts have the form that the game used in the live run of 2026-12-26.</summary>
+public class PickTests
+{
+    private static readonly Knowledge Known = Knowledge.Load();
+    private static readonly Advisor Advisor = new(Known, new SynergyEngine(Known));
+
+    private static HeldWeapon Weapon(int slot, string type, double damage = 0) => new(slot, type, Known.Weapons[type].Name, 5, 50, 10, 0.1, 0, 1, 0) { Damage = damage };
+    private static OfferedCard Card(int position, string name, string text, int tier = 0, CardKind kind = CardKind.Weapon, Dictionary<string, double>? amounts = null) =>
+        new(name, text, tier, kind, amounts ?? []) { Position = position };
+    private static Snapshot Run(params HeldWeapon[] weapons) => AdviceTests.Run([], null, weapons) with { Character = "Verdicta" };
+
+    [Fact]
+    public void The_numbers_on_an_upgrade_decide_not_its_rarity()
+    {
+        // The case from the live run: this Rare card came last.
+        var strong = Card(3, "Shuriken", "Proj. Count: 1.0 → 2.3\nProj. Size: 100% → 120%", 2);
+        var weak = Card(1, "Shuriken", "Proj. Speed: 100% → 140%", 4);
+        var advice = Advisor.Advise(new Offer([weak, Card(2, "Shuriken", "Damage: +0 → +2", 0), strong], 3, 2), Run(Weapon(1, "Shuriken")));
+        Assert.Equal("Take 3: Shuriken", advice.Headline);
+        Assert.Equal([3, 2, 1], advice.Picks.Select(p => p.Position));
+        Assert.Contains("projectile count 1 to 2.3", advice.Picks[0].Reasons[0], StringComparison.OrdinalIgnoreCase);
+        Assert.False(advice.IsGuess);
+    }
+
+    [Theory]
+    [InlineData("Damage: +2 → +5", "Damage", 2, 5, false, true)]
+    [InlineData("Crit Dmg: 0% → 25%", "Crit Damage", 0, 25, true, false)]
+    [InlineData("Proj. Count: 1.0 → 2.3", "Projectile Count", 1, 2.3, false, false)]
+    [InlineData("High Card: 10% → 20%", "High Card", 10, 20, true, false)]
+    [InlineData("Effect Duration: 1.0s → 2.0s", "Effect Duration", 1, 2, false, false)]
+    public void Reads_upgrade_lines(string text, string label, double old, double @new, bool percent, bool added) =>
+        Assert.Equal(new UpgradeLine(label, old, @new, percent, added), WeaponCard.Read("Lv 2:\n" + text + "\nLast").Single());
+
+    [Fact]
+    public void Every_known_upgrade_label_raises_damage()
+    {
+        var model = new DamageModel(Run(Weapon(1, "Shuriken")));
+        foreach (var label in new[] { "Damage", "Crit Chance", "Crit Dmg", "Proj. Size", "Proj. Speed", "Proj. Count", "Bounce Dmg", "High Card", "Attack Speed", "Roll Luck" })
+            Assert.True(WeaponCard.Factor(WeaponCard.Read($"{label}: 10% → 20%"), model, Weapon(1, "Shuriken")) > 1, label);
+        Assert.True(WeaponCard.Factor(WeaponCard.Read("Crit Chance: 10% → 20%\nCrit Dmg: 0% → 50%"), model) > WeaponCard.Factor(WeaponCard.Read("Crit Chance: 10% → 20%"), model));
+    }
+
+    [Fact]
+    public void The_weapon_that_does_the_damage_gets_the_upgrade()
+    {
+        var run = Run(Weapon(1, "Shuriken", 9000), Weapon(2, "Shotgun", 1000));
+        var advice = Advisor.Advise(new Offer([Card(1, "Shotgun", "Damage: +0 → +3"), Card(2, "Shuriken", "Damage: +0 → +3")], 0, 0), run);
+        Assert.Equal("Take 2: Shuriken", advice.Headline);
+        Assert.Contains(advice.Picks[0].Reasons, r => r.Contains("90% of your weapon damage"));
+    }
+
+    [Fact]
+    public void Two_equal_cards_still_give_one_pick_marked_as_a_guess()
+    {
+        var card = Card(1, "Power", "+10% Damage", 0, CardKind.Stat, new() { ["damage"] = 10 });
+        var advice = Advisor.Advise(new Offer([card, card with { Name = "Might", Position = 2 }], 0, 0), Run(Weapon(1, "Shuriken")));
+        Assert.Equal("Take 1: Power", advice.Headline);
+        Assert.True(advice.IsGuess);
+        Assert.StartsWith("A guess", advice.Confidence);
+    }
+
+    [Fact]
+    public void A_free_slot_alone_is_no_reason_to_take_a_weapon()
+    {
+        var run = Run(Weapon(1, "SwordOfDamocles"), Weapon(2, "Whip"), Weapon(3, "CircularSaw"));
+        var advice = Advisor.Advise(new Offer([Card(1, "Combo Counter", "New"), Card(2, "Whip", "Damage: +0 → +4")], 0, 0), run);
+        Assert.Equal("Take 2: Whip", advice.Headline);
+        Assert.DoesNotContain(advice.Picks.SelectMany(p => p.Reasons), r => r.Contains("free slot"));
+    }
+
+    [Fact]
+    public void Donation_depends_on_the_gold_you_hold()
+    {
+        RankedPick Pick(long gold) => Advisor.Advise(new Offer([Card(1, "Donation", "New")], 0, 0), Run(Weapon(1, "Shuriken")) with { Gold = (int)gold }).Picks[0];
+        Assert.True(Pick(9000).Score > Pick(100).Score);
+        Assert.Contains(Pick(9000).Reasons, r => r.Contains("+300% now"));
+    }
+
+    [Fact]
+    public void Armor_cards_count_difficulty_and_random_stats()
+    {
+        var ring = Card(1, "Bent Copper Ring", "+7% Pickup Range\n+6% Difficulty", 0, CardKind.Armor, new() { ["pickup"] = 7 });
+        var breeches = Card(2, "Torn Breeches", "Random stat ×2", 0, CardKind.Armor);
+        var advice = Advisor.Advise(new Offer([ring, breeches], 0, 0), Run(Weapon(1, "Shuriken")));
+        Assert.Equal("Take 2: Torn Breeches", advice.Headline);
+        Assert.True(advice.IsGuess);
+        Assert.Contains(advice.Picks[1].Reasons, r => r.Contains("6% harder"));
+        Assert.Contains("2 random stats", advice.Picks[0].Reasons[0]);
+    }
+
+    [Fact]
+    public void Crit_damage_counts_with_the_crit_chance_of_its_own_weapon()
+    {
+        var model = new DamageModel(Run(Weapon(1, "Shuriken")));
+        var line = WeaponCard.Read("Lv 3:\nCrit Dmg: 22% → 42%");
+        // Double damage plus 22% or 42%, at the weapon's own chance of 50%.
+        Assert.Equal((1 + 0.5 * 1.42) / (1 + 0.5 * 1.22), WeaponCard.Factor(line, model, Weapon(1, "Shuriken") with { CritChance = 0.5 }), 6);
+        Assert.Equal(1, WeaponCard.Factor(line, model, Weapon(1, "Shuriken") with { CritChance = 0 }), 6);
+    }
+
+    [Fact]
+    public void Crit_chance_is_worth_something_from_the_start() =>
+        // 10% chance to do double damage, on top of a weapon's 10%: from 1.10 to 1.20.
+        Assert.Equal(Math.Log(1.2 / 1.1), new DamageModel(Run(Weapon(1, "Shuriken"))).Of("critchance", 0.1).Attack, 6);
+
+    [Theory]
+    [InlineData("+7% Pickup Range / +6% Difficulty", "pickup=0.07 difficulty=0.06")]
+    [InlineData("+12% Damage +5% Luck", "damage=0.12 luck=0.05")]
+    [InlineData("+20 Max HP, -10% Damage vs Elites", "maxhp=20 elitedamage=-0.1")]
+    [InlineData("+1 Projectile Count", "projectiles=1")]
+    [InlineData("Fires 3 cards", "")]
+    public void Reads_bonuses_from_a_text(string text, string expected) =>
+        Assert.Equal(expected, string.Join(" ", Advisor.BonusesIn(text).Select(b => FormattableString.Invariant($"{b.Key}={b.Value:0.##}"))));
+}

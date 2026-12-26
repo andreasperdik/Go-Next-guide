@@ -13,6 +13,8 @@ public sealed partial class Advisor
     private const string HalvesHealth = "Terms and Conditions";
     // Below every real score: the game refuses to hand it over.
     private const double Refused = -2;
+    // About the average worth of one stat on the Common armor cards of a live run.
+    private const double RandomStat = 0.012;
 
     /// <summary>Puts the choices in order and names one.</summary>
     public PickAdvice Advise(Offer offer, Snapshot run)
@@ -43,17 +45,17 @@ public sealed partial class Advisor
             return new(card.Name, card.Description, card.Tier, 0.001 * card.Tier, [$"The advisor can't value {string.Join(" or ", unknown)}."], "No known value") { Guess = true };
         if (amounts.Count == 0)
             return random > 0
-                ? new(card.Name, card.Description, card.Tier, 0.02 * random * (1 + 0.3 * card.Tier), [$"Gives {random} random {(random == 1 ? "stat" : "stats")}, so it may not fit your build."], "An average, because the stats are random") { Guess = true }
+                ? new(card.Name, card.Description, card.Tier, RandomStat * random * (1 + 0.5 * card.Tier), [$"Gives {random} random {(random == 1 ? "stat" : "stats")}, so it may not fit your build."], "An average, because the stats are random") { Guess = true }
                 : new(card.Name, card.Description, card.Tier, 0.03 + 0.02 * card.Tier, ["Its text has no number that the advisor can value."], "Ranked by rarity only") { Guess = true };
 
         var harder = amounts.Remove(Difficulty, out var d) ? d : 0;
         // A passive's bonus often has a condition that the advisor can't check, so it counts for half.
         var share = card.Kind == CardKind.Passive ? 0.5 : 1;
-        var gain = amounts.Aggregate(new Gain(), (g, a) => g + model.Of(a.Key, a.Value)) * share + new Gain(0, -0.5 * harder, 0);
+        var gain = amounts.Aggregate(new Gain(), (g, a) => g + model.Of(a.Key, a.Value)) * share;
         var thing = new Thing { Key = "@card", Name = "This card", Kind = ThingKind.Card, Tier = card.Tier };
         foreach (var stat in amounts.Where(a => a.Value > 0 && StatTags.ContainsKey(a.Key))) knowledge.AddGives(thing.Gives, StatTags[stat.Key]);
         var fit = engine.FitFor(thing, build);
-        var score = gain.Total(Goal) + LiveLink * Math.Min(2, fit.Value) + 0.015 * random;
+        var score = (gain + new Gain(0, -0.5 * harder, 0)).Total(Goal) + LiveLink * Math.Min(2, fit.Value) + RandomStat * random;
 
         var reasons = new List<string>();
         if (WorthOf(amounts, gain) is { } worth) reasons.Add(worth);
@@ -92,6 +94,8 @@ public sealed partial class Advisor
         ("Projectile Count", "projectiles"), ("Proj. Count", "projectiles"), ("Proj. Size", "projsize"), ("Proj. Speed", "projspeed"), ("Crit Dmg", "critdamage"), ("Max HP", "maxhp"),
         ("HP Regen", "regen"), ("Elite Damage", "elitedamage"), ("Powerup Multiplier", "poweruppower"), ("Jump", "jumps"), ("Difficulty", Difficulty),
     ]).OrderByDescending(n => n.Item1.Length).ToArray();
+
+    internal static Dictionary<string, double> BonusesIn(string text) => BonusesIn(text, out _);
 
     /// <summary>Bonuses written as "+7% Pickup Range", by stat.</summary>
     internal static Dictionary<string, double> BonusesIn(string text, out List<string> unknown)
@@ -143,7 +147,7 @@ public sealed partial class Advisor
     {
         var (measured, share) = ShareOf(held, run);
         var lines = WeaponCard.Read(card.Description);
-        var better = lines.Count > 0 ? WeaponCard.Factor(lines, model) : 1 + 0.12 * (1 + 0.6 * card.Tier);
+        var better = lines.Count > 0 ? WeaponCard.Factor(lines, model, held) : 1 + 0.12 * (1 + 0.6 * card.Tier);
         var score = Math.Log(Math.Max(0.1, 1 + share * (better - 1)));
         var reasons = new List<string>();
         if (lines.Count > 0) reasons.Add($"{Capital(string.Join(", ", lines.Take(3).Select(WeaponCard.Describe)))}: about {(better - 1) * 100:0}% more damage from {held.Name}.");

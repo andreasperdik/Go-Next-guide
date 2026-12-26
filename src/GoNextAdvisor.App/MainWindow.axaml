@@ -103,29 +103,7 @@
     </Border>
     <TextBlock Grid.Row="1" Margin="0,10,0,0" IsVisible="{Binding HasWarning}" Text="{Binding Warning}" Foreground="{StaticResource Bad}"/>
 
-    <!-- The pick: readable in two seconds -->
-    <Border Grid.Row="2" Classes="card" Margin="0,12,0,0" IsVisible="{Binding HasPick}" BorderBrush="{StaticResource Accent}" BorderThickness="2">
-      <StackPanel Spacing="10">
-        <DockPanel>
-          <TextBlock DockPanel.Dock="Right" Text="{Binding PickExtras}" Classes="quiet num" VerticalAlignment="Center"/>
-          <TextBlock Text="{Binding PickHeadline}" FontSize="26" FontWeight="Bold" Foreground="{StaticResource Accent}"/>
-        </DockPanel>
-        <ItemsControl ItemsSource="{Binding Picks}">
-          <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" ColumnSpacing="16"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-          <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="v:PickRow">
-              <StackPanel Spacing="4">
-                <TextBlock FontSize="17" FontWeight="SemiBold" Foreground="{Binding Colour}"><Run Text="{Binding Place, Mode=OneTime}"/><Run Text=". "/><Run Text="{Binding Name, Mode=OneTime}"/></TextBlock>
-                <ItemsControl ItemsSource="{Binding Reasons}">
-                  <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" Margin="0,1"/></DataTemplate></ItemsControl.ItemTemplate>
-                </ItemsControl>
-                <TextBlock Text="{Binding Basis}" Classes="quiet small"/>
-              </StackPanel>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-      </StackPanel>
-    </Border>
+    <v:PickPanel Grid.Row="2" Margin="0,12,0,0" IsVisible="{Binding HasPick}"/>
 
     <TabControl Grid.Row="3" SelectedIndex="{Binding Tab}" Margin="0,8,0,0" Padding="0,10,0,0">
       <TabItem Header="Build">
