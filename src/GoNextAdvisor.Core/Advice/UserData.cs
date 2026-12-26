@@ -4,7 +4,7 @@ using GoNextAdvisor.Core.Game;
 
 namespace GoNextAdvisor.Core.Advice;
 
-public sealed record Settings(Goal Goal = Goal.Balanced, bool Creative = true, bool KeepOnTop = false);
+public sealed record Settings(Goal Goal = Goal.Balanced, bool Creative = true, bool KeepOnTop = false, bool OnlyUnlocked = true);
 
 [JsonSourceGenerationOptions(WriteIndented = true, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, UseStringEnumConverter = true)]
 [JsonSerializable(typeof(Settings))]

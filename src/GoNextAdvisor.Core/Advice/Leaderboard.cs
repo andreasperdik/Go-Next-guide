@@ -4,11 +4,13 @@ namespace GoNextAdvisor.Core.Advice;
 public sealed record TopCount(string Name, int Runs, int Of);
 public sealed record TopItem(string Name, double ShareOfCopies, int Runs);
 public sealed record TopDamage(string Name, double Share);
+/// <summary>An item that strong runs hold far more often than other long runs. Both are shares from 0 to 1.</summary>
+public sealed record TopMark(string Name, double Strong, double Others);
 public sealed record TopRun(int Kills, int Minutes, IReadOnlyDictionary<string, int> Weapons);
 
 /// <summary>What strong runs held at their end. It shows what good players choose, not what makes a run strong. The lists are null when Runs is 0.</summary>
 public sealed record TopHoldings(int Runs, IReadOnlyList<TopCount> Weapons, IReadOnlyDictionary<string, int> WeaponsHeld, IReadOnlyList<TopItem> MostCopied,
-    IReadOnlyList<TopDamage> DamageShare, IReadOnlyList<TopRun>? BestRuns = null, bool EnoughRuns = false);
+    IReadOnlyList<TopDamage> DamageShare, IReadOnlyList<TopRun>? BestRuns = null, bool EnoughRuns = false, IReadOnlyList<TopCount>? Astronomy = null, IReadOnlyList<TopMark>? ItemsThatSetThemApart = null);
 
 /// <summary>Read from the public leaderboard by tools/leaderboard_builds.py. It holds no player names.</summary>
 public sealed record Leaderboard(string Read, string Board, string StrongRun, TopHoldings Overall, IReadOnlyDictionary<string, TopHoldings> Characters)

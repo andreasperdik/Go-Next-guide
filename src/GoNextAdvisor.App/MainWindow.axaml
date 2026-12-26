@@ -42,6 +42,9 @@
           <TextBlock Text="{Binding Source}" IsVisible="{Binding HasSource}" Classes="quiet"/>
           <TextBlock Text="{Binding Idea}" IsVisible="{Binding HasIdea}"/>
           <TextBlock Text="{Binding Progress}" IsVisible="{Binding HasProgress}" Foreground="{StaticResource Accent}"/>
+          <ItemsControl ItemsSource="{Binding Swaps}" IsVisible="{Binding HasSwaps}">
+            <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" Foreground="{StaticResource Accent}" Margin="0,1"/></DataTemplate></ItemsControl.ItemTemplate>
+          </ItemsControl>
           <Grid ColumnDefinitions="90,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6">
             <TextBlock Text="Weapons" Classes="quiet" Margin="0,4,0,0"/>
             <ItemsControl Grid.Column="1" ItemsSource="{Binding Weapons}" ItemTemplate="{StaticResource Part}" ItemsPanel="{StaticResource Wrap}"/>
@@ -228,6 +231,7 @@
             </StackPanel>
             <DockPanel Margin="0,0,0,12">
               <Button DockPanel.Dock="Right" Content="Surprise me" Click="OnSurprise" Classes="accent"/>
+              <CheckBox DockPanel.Dock="Right" Content="Only what I've unlocked" Margin="0,0,14,0" IsVisible="{Binding HasCollection}" IsChecked="{Binding OnlyUnlocked}"/>
               <StackPanel>
                 <TextBlock Classes="h2" Text="Invented builds" Margin="0"/>
                 <TextBlock Text="{Binding IdeasSource}" Classes="quiet"/>
@@ -280,6 +284,7 @@
                 <StackPanel>
                   <TextBlock Text="{Binding Name}" FontSize="22" FontWeight="Bold"/>
                   <TextBlock Text="{Binding Idea}" FontSize="15" Foreground="{StaticResource Accent}"/>
+                  <TextBlock Text="{Binding Locked}" IsVisible="{Binding IsLocked}" FontWeight="SemiBold"/>
                   <TextBlock Classes="quiet"><Run Text="Starts with "/><Run Text="{Binding Weapon, Mode=OneWay}"/><Run Text=". "/><Run Text="{Binding Perks, Mode=OneWay}"/></TextBlock>
                 </StackPanel>
               </DockPanel>
@@ -333,6 +338,42 @@
             </StackPanel>
           </ScrollViewer>
         </DockPanel>
+      </TabItem>
+
+      <TabItem Header="Unlocks">
+        <ScrollViewer>
+          <StackPanel Margin="0,0,14,14" Spacing="18">
+            <TextBlock Text="{Binding UnlocksSource}" Classes="quiet"/>
+            <ItemsControl ItemsSource="{Binding UnlockGroups}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="v:UnlockGroup">
+                  <StackPanel Margin="0,0,0,18">
+                    <TextBlock Classes="h2" Text="{Binding Title}"/>
+                    <ItemsControl ItemsSource="{Binding Rows}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="v:UnlockRow">
+                          <Border Classes="card" Margin="0,0,0,8">
+                            <StackPanel Spacing="3">
+                              <DockPanel>
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding Kind}" Classes="quiet small"/>
+                                <TextBlock Text="{Binding Name}" Foreground="{Binding Colour}" FontSize="16" FontWeight="SemiBold"/>
+                              </DockPanel>
+                              <TextBlock Text="{Binding Text}" IsVisible="{Binding HasText}"/>
+                              <ItemsControl ItemsSource="{Binding Why}">
+                                <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" Foreground="{StaticResource Accent}"/></DataTemplate></ItemsControl.ItemTemplate>
+                              </ItemsControl>
+                              <TextBlock Text="{Binding How}" Classes="quiet"/>
+                            </StackPanel>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
       </TabItem>
     </TabControl>
   </Grid>

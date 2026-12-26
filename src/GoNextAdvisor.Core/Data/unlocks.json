@@ -1,0 +1,200 @@
+{
+ "starterWeapons": [
+  "9mm",
+  "Whip",
+  "Zeus Lightning",
+  "Playing Card",
+  "Shotgun",
+  "Mushroom",
+  "Firecracker"
+ ],
+ "starterItems": [
+  "Totem Fast Pass",
+  "Energy Drink",
+  "Diploma of brainrot",
+  "Rusty Spoon",
+  "Knockoff Sword",
+  "Evade Window",
+  "Goblin Glue",
+  "Caffeinated Cat",
+  "Loaf of Bread",
+  "Granny's Glasses",
+  "Sticky Note",
+  "Ghost Pepper",
+  "Vampire Floss",
+  "Mood Ring",
+  "Banana Phone",
+  "Glitched Cartridge",
+  "Refrigerator"
+ ],
+ "weaponsWithCharacter": {
+  "Dragon Egg": "Cluckson",
+  "Heads or Tails": "Al Pachinko"
+ },
+ "characters": [
+  {
+   "name": "Cluckson",
+   "how": "Defeat Olympus, the Coliseum Ruins superboss.",
+   "superboss": "Coliseum Ruins"
+  },
+  {
+   "name": "Al Pachinko",
+   "how": "Open 30 chests on a single map, dropped chests included.",
+   "key": "unlocks.allchests"
+  },
+  {
+   "name": "Zorp",
+   "how": "Find the Alien Technology in a pharaoh's tomb (Pyramid Necropolis, 1 chance in 20 per tomb).",
+   "key": "unlocks.alientech"
+  },
+  {
+   "name": "Kaiju-Kun",
+   "how": "Defeat the Nuclear Test Site superboss.",
+   "superboss": "Nuclear Test Site"
+  },
+  {
+   "name": "Cynja",
+   "how": "Defeat the Synthcity superboss.",
+   "superboss": "Synthcity"
+  },
+  {
+   "name": "Verdicta",
+   "how": "Collect 10,000 XP crystals.",
+   "stat": "souls",
+   "goal": 10000
+  },
+  {
+   "name": "Zeus",
+   "how": "Get 5 bosses to spawn in a single wave (every boss skull adds one), then defeat all 5.",
+   "stat": "bosswave5",
+   "goal": 1
+  },
+  {
+   "name": "Nekage",
+   "how": "Finish your ranked placement runs.",
+   "stat": "rankedplaced",
+   "goal": 1
+  },
+  {
+   "name": "Tenzai",
+   "how": "Complete 3 anvil forges on a single map.",
+   "stat": "anvils3",
+   "goal": 1
+  },
+  {
+   "name": "Lillia",
+   "how": "Kill 5,000 monsters with poison or other damage over time.",
+   "stat": "poisonkills",
+   "goal": 5000
+  },
+  {
+   "name": "Plaguey",
+   "how": "Survive 5 minutes into an eclipse.",
+   "stat": "eclipse5",
+   "goal": 1
+  },
+  {
+   "name": "Dr. Singularity",
+   "how": "Buy every node of the upgrade tree.",
+   "stat": "upgradetree",
+   "goal": 1
+  },
+  {
+   "name": "Boingo",
+   "how": "Complete 10 juggling totems at 100%.",
+   "stat": "juggle20",
+   "goal": 10
+  },
+  {
+   "name": "Mister Jackpot",
+   "how": "Reach x2048 with Heads or Tails.",
+   "stat": "jackpot2048",
+   "goal": 1
+  },
+  {
+   "name": "Gumi",
+   "how": "Get an Extreme item and a Divine item from chests in the same run.",
+   "stat": "extremedivine",
+   "goal": 1
+  },
+  {
+   "name": "Professor Mole",
+   "how": "Destroy 500 destructible props.",
+   "stat": "props",
+   "goal": 500
+  },
+  {
+   "name": "Pink Zeppelin",
+   "how": "Reach Platinum in solo or co-op ranked.",
+   "stat": "rankedplat",
+   "goal": 1
+  },
+  {
+   "name": "Auresaurus Jr.",
+   "how": "Find the fossil egg hidden on a beam of the Tesseract.",
+   "stat": "fossilegg",
+   "goal": 1
+  },
+  {
+   "name": "TV Head",
+   "how": "Defeat Mixidev, the Tesseract's boss.",
+   "superboss": "Tesseract"
+  },
+  {
+   "name": "Vivitch",
+   "how": "Find Vivitch's broom on one of the planets of Extraterrestrial Base and take it.",
+   "stat": "witchbroom",
+   "goal": 1
+  },
+  {
+   "name": "Os",
+   "how": "Kill monsters with Water Drop.",
+   "stat": "waterdropkills",
+   "goal": 10000
+  },
+  {
+   "name": "Giggles",
+   "how": "Forge weapon levels at anvils in a single run.",
+   "stat": "forgelevelsrun",
+   "goal": 40
+  }
+ ],
+ "astronomy": [
+  {
+   "name": "Hubble Expansion",
+   "text": "XP, gold from kills and Luck count ×1.5, but the map clock runs ×1.3 faster and Difficulty counts ×1.5."
+  },
+  {
+   "name": "Equinox",
+   "text": "Attack speed ×1.4 by day. By night enemies have 40% more HP and move 10% faster."
+  },
+  {
+   "name": "Supernova",
+   "text": "Every enemy explodes on death for 11% of the last hit it took, and explosions chain. Blasts close to you hurt you too."
+  },
+  {
+   "name": "Pulsar",
+   "text": "Weapons fire twice as fast for 4 s, then stay silent for 2 s."
+  },
+  {
+   "name": "Spaghettification",
+   "text": "×2 damage to enemies within 5 m, and ×2 damage taken from them."
+  },
+  {
+   "name": "Lagrange Point",
+   "text": "×2 damage while you stand still, ×0.7 while you move."
+  },
+  {
+   "name": "Solar Gravity",
+   "text": "Jumps play ×1.5 faster and monsters push you half as far, but you can't dash."
+  },
+  {
+   "name": "Planetary Alignment",
+   "text": "Every 5th level you take all 3 cards, one rarity higher. Other levels show only 2 cards."
+  },
+  {
+   "name": "Cosmic Rays",
+   "text": "Every 90 s a random weapon gains a level. Every 4 min your lowest weapon turns into another one."
+  }
+ ]
+}

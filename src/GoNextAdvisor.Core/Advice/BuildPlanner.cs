@@ -28,6 +28,10 @@ public sealed record Progress(IReadOnlyList<Thing> Have, IReadOnlyList<Thing> Ne
 }
 
 /// <summary>Invents whole builds, and compares builds with what the player holds.</summary>
+/// <param name="Instead">What takes its place, or null if nothing the player has fits.</param>
+public sealed record Swap(Thing Locked, Thing? Instead, string Why);
+public sealed record AdaptedBuild(IReadOnlyList<Thing> Parts, IReadOnlyList<Swap> Swaps);
+
 public sealed class BuildPlanner(Knowledge knowledge, SynergyEngine engine)
 {
     // On the leaderboard, runs with 2 or 3 weapons are strong more often than runs with 4, so a build does not fill every slot.
@@ -36,6 +40,38 @@ public sealed class BuildPlanner(Knowledge knowledge, SynergyEngine engine)
     private const int LastCommonTier = 3; // Legendary
     private static readonly string[] Survival = ["heal", "shield", "unhurt", "evasion", "armor", "maxhp", "death"];
     private static readonly string[] Growth = ["xp", "levelup", "luck", "chests", "gold", "weaponlevel"];
+
+    /// <summary>What the player has unlocked, or null to build from everything in the game.</summary>
+    public Collection? Collection { get; set; }
+
+    /// <summary>
+    /// The same build from what the player has: each locked part makes way for the unlocked one that does the most for the rest.
+    /// </summary>
+    public AdaptedBuild Adapt(Character character, IReadOnlyList<Thing> parts)
+    {
+        if (Collection is not { } mine) return new AdaptedBuild(parts, []);
+        var result = parts.ToList();
+        var swaps = new List<Swap>();
+        foreach (var locked in parts.Where(p => !mine.Has(p, character)))
+        {
+            var rest = result.Where(p => p != locked).Concat(knowledge.StartOf(character).Where(t => t.Kind == ThingKind.Character)).ToList();
+            var original = locked.VariantOf is { } key && mine.Has(knowledge.Weapons[key], character) && !rest.Any(locked.SameSlotAs) ? knowledge.Weapons[key] : null;
+            var instead = original ?? Closest(locked, rest, character, mine);
+            var at = result.IndexOf(locked);
+            if (instead is null) result.RemoveAt(at);
+            else result[at] = instead;
+            swaps.Add(new Swap(locked, instead, instead is null ? "" : Links(instead, rest, true).OrderByDescending(engine.Strength).FirstOrDefault()?.Explanation ?? ""));
+        }
+        return new AdaptedBuild(result, swaps);
+    }
+
+    private Thing? Closest(Thing locked, IReadOnlyList<Thing> rest, Character character, Collection mine) =>
+        (locked.Kind == ThingKind.Weapon ? knowledge.Weapons.Values : knowledge.Items.Values.Where(i => i.Tier <= Math.Max(locked.Tier, LastCommonTier)))
+            .Where(c => mine.CanAppear(c, character) && !rest.Any(c.SameSlotAs) && Allowed(c, rest) && engine.MissingNeeds(c, rest).Count == 0)
+            .Select(c => (Thing: c, Links: Links(c, rest, true).ToList())).Where(c => c.Links.Count > 0)
+            .Select(c => (c.Thing, Value: (c.Links.DistinctBy(l => (l.Tag.Id, l.From == c.Thing)).Sum(engine.Strength) + 0.5 * c.Thing.Gives.Keys.Intersect(locked.Gives.Keys).Count())
+                * (c.Thing.Kind == ThingKind.Weapon && knowledge.Top is { } top ? 0.7 + 2.5 * top.WeaponShare(character.Name, c.Thing.Name) : 1)))
+            .OrderByDescending(c => c.Value).ThenBy(c => c.Thing.Name, StringComparer.Ordinal).FirstOrDefault().Thing;
 
     public Progress ProgressOf(IEnumerable<Thing> parts, IReadOnlyCollection<Thing> held)
     {
@@ -53,7 +89,7 @@ public sealed class BuildPlanner(Knowledge knowledge, SynergyEngine engine)
         var found = new Dictionary<string, InventedBuild>();
         var fixedCharacter = held.FirstOrDefault(h => h.Character is not null)?.Character;
         // Different characters first, so that a page without a run doesn't show one character five times.
-        var characters = knowledge.Characters.Values.OrderBy(_ => random.Next()).ToList();
+        var characters = knowledge.Characters.Values.Where(c => Collection?.CanPlay(c.Name) != false).OrderBy(_ => random.Next()).ToList();
         for (var attempt = 0; attempt < 6 * count; attempt++)
         {
             var character = fixedCharacter is null ? characters[attempt % Math.Min(characters.Count, 3 * count)] : knowledge.Characters[fixedCharacter];
@@ -87,12 +123,13 @@ public sealed class BuildPlanner(Knowledge knowledge, SynergyEngine engine)
         var core = heldItems.Where(h => parts.All(p => engine.FindConflict(p, h) is null)).ToList();
         parts.AddRange(core);
 
-        var common = knowledge.Items.Values.Where(i => i.Tier <= LastCommonTier).ToList();
+        bool Usable(Thing thing) => Collection?.CanAppear(thing, character) != false;
+        var common = knowledge.Items.Values.Where(i => i.Tier <= LastCommonTier && Usable(i)).ToList();
         // One item picked at random among those that fit gives each build its own direction.
         var themes = common.Where(i => !parts.Contains(i) && Allowed(i, parts) && Links(i, parts, creative).Any()).ToList();
         if (core.Count < CoreItems - 1 && themes.Count > 0) Add(core, themes[random.Next(themes.Count)]);
         while (core.Count < 3 && Best(common, parts, stats, creative, random) is { } item) Add(core, item);
-        while (weapons.Count < WeaponGoal && Best(knowledge.Weapons.Values, parts, stats, creative, random) is { } weapon) Add(weapons, weapon);
+        while (weapons.Count < WeaponGoal && Best(knowledge.Weapons.Values.Where(Usable), parts, stats, creative, random) is { } weapon) Add(weapons, weapon);
         while (core.Count < CoreItems && Best(common, parts, stats, creative, random) is { } item) Add(core, item);
 
         var support = new List<Thing>();
@@ -111,7 +148,7 @@ public sealed class BuildPlanner(Knowledge knowledge, SynergyEngine engine)
         if (weapons.Count < WeaponGoal || core.Count < 4) return null;
 
         var rare = new List<Thing>();
-        while (rare.Count < 3 && Best(knowledge.Items.Values.Where(i => i.Tier > LastCommonTier && !rare.Contains(i)), [.. parts, .. rare], stats, creative, random) is { } item) rare.Add(item);
+        while (rare.Count < 3 && Best(knowledge.Items.Values.Where(i => i.Tier > LastCommonTier && !rare.Contains(i) && Usable(i)), [.. parts, .. rare], stats, creative, random) is { } item) rare.Add(item);
 
         var links = engine.LinksWithin(parts).Where(l => creative || l.Sure).ToList();
         var strongest = links.OrderByDescending(engine.Strength).ToList();
