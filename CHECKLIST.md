@@ -43,3 +43,4 @@ Use a solo run with "Upload score to Leaderboards" turned off. Results marked "l
 | 37 | Walk up to the mixer (Loot Smoothie) with two of the same item, then blend | One pair is named to mix, or the advice is not to mix. Uses left and the price match the game. The advice changes after each blend | Not run |
 | 38 | Open the phone booth on a map you are on, and go through its tabs | The advice names what to forge. Costs, resources, bonuses and passives match the game's sheet for each item, and a world you haven't visited gives no advice | Not run |
 | 39 | Forge what the advice says, then open the booth again | The item counts as owned, its parts are gone, and the price of a second copy is 1.5 times as high | Not run |
+| 40 | Follow the "Where" line of one weapon, one variant, one Astronomy modifier and one Singularity step | Each leads to the right place in the game, and the branch and what comes before it match the tree | Not run |

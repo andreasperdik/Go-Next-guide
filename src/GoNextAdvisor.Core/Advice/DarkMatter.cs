@@ -66,7 +66,7 @@ public sealed class DarkMatterAdvisor(Knowledge knowledge, UnlockAdvisor unlocks
     // Only Planetary Alignment has a score there. It gives 2 more cards every 5 levels, and a run has about 80 levels, which arrive over time.
     private const double AstronomyPart = 0.5;
 
-    private const string Tree = "Upgrade tree", Hole = "Singularity, the black hole in the middle of the upgrade tree";
+    private const string Tree = "UPGRADE TREE", Hole = "UPGRADE TREE > black hole in the middle";
     private static readonly string[] MapNames = ["Medieval Fortress", "Pyramid Necropolis", "Coliseum Ruins", "Pirate Archipelago", "Mystic Hollow", "Nuclear Test Site", "Synthcity", "Hanging Gardens", "Extraterrestrial Base", "Tesseract"];
     // Astronomy opens with the last map of the first chapter. By the route: fortress, coliseum, pyramid.
     private const string OpensAstronomy = "Pyramid Necropolis";
@@ -125,12 +125,12 @@ public sealed class DarkMatterAdvisor(Knowledge knowledge, UnlockAdvisor unlocks
         foreach (var option in TreeOptions(state, mine, scores)) yield return option;
         if (state.Hole is { } hole)
             foreach (var (name, effect, cost, strength, why, after, thing) in HoleOptions(hole, slots, goal))
-                yield return new Option(new DarkBuy(name, effect, Hole, cost, strength, why, [(name, cost)]) { Thing = thing }, state with { Hole = after });
+                yield return new Option(new DarkBuy(name, effect, $"{Hole} > {PartOf(hole, after)}", cost, strength, why, [(name, cost)]) { Thing = thing }, state with { Hole = after });
         if (mine.Save.Astronomy == 0 && !mine.Save.Superbosses.Contains(OpensAstronomy)) yield break;
         for (var bit = 0; bit < knowledge.Unlocks.Astronomy.Count; bit++)
         {
             if ((state.Astronomy >> bit & 1) == 1 || !scores.TryGetValue((UnlockKind.Astronomy, knowledge.Unlocks.Astronomy[bit].Name), out var tip)) continue;
-            yield return new Option(new DarkBuy(tip.Name, tip.Text, "Astronomy tab", AstronomyPrice, tip.Score * AstronomyPart, tip.Why.FirstOrDefault() ?? "", [(tip.Name, AstronomyPrice)]), state with { Astronomy = state.Astronomy | 1 << bit });
+            yield return new Option(new DarkBuy(tip.Name, tip.Text, tip.Where, AstronomyPrice, tip.Score * AstronomyPart, tip.Why.FirstOrDefault() ?? "", [(tip.Name, AstronomyPrice)]), state with { Astronomy = state.Astronomy | 1 << bit });
         }
     }
 
@@ -168,10 +168,18 @@ public sealed class DarkMatterAdvisor(Knowledge knowledge, UnlockAdvisor unlocks
         static int Rounded(double amount) => Math.Max(1, (int)Math.Round(amount));
     }
 
-    private static bool Owns(Collection mine, string entry) => entry[2..] is var name && entry[0] switch
+    internal static bool Owns(Collection mine, string entry) => entry[2..] is var name && entry[0] switch
     {
         'i' => mine.Save.Items.Contains(name), 'w' => mine.Save.Weapons.Contains(name), _ => mine.Save.Passives.Contains(name),
     };
+
+    /// <summary>The places on the branch that must be bought to get this one, which comes last.</summary>
+    internal static List<int> PathTo(TreeBranch branch, int index, Func<string, bool> owned)
+    {
+        var path = new List<int>();
+        for (var at = index; at >= 0 && !owned(branch.Entries[at]); at = ParentOf(at)) path.Insert(0, at);
+        return path;
+    }
 
     private IEnumerable<Option> TreeOptions(State state, Collection mine, Dictionary<(UnlockKind, string), UnlockTip> scores)
     {
@@ -179,13 +187,12 @@ public sealed class DarkMatterAdvisor(Knowledge knowledge, UnlockAdvisor unlocks
             for (var i = 0; i < branch.Entries.Count; i++)
             {
                 if (state.Owned.Contains(branch.Entries[i]) || TipOf(branch.Entries[i]) is not { Score: > 0 } goal) continue;
-                var path = new List<int>();
-                for (var at = i; at >= 0 && !state.Owned.Contains(branch.Entries[at]); at = ParentOf(at)) path.Insert(0, at);
+                var path = PathTo(branch, i, state.Owned.Contains);
                 var bank = state.Bank.ToList();
                 var steps = path.Select(at => (branch.Entries[at][2..], Pay(bank, Materials(branch, at)) ? 0 : TreePrice(at, branch.Entries.Count))).ToList();
                 // What lies on the way helps as well.
                 var strength = path.Sum(at => TipOf(branch.Entries[at]) is { } tip ? Strength(tip) : 0);
-                yield return new Option(new DarkBuy(goal.Name, goal.Text, $"{Tree}, branch {branch.Map}", steps.Sum(s => s.Item2), strength, goal.Why.FirstOrDefault() ?? "", steps) { Thing = goal.Thing },
+                yield return new Option(new DarkBuy(goal.Name, goal.Text, $"{Tree} > {branch.Map} branch", steps.Sum(s => s.Item2), strength, goal.Why.FirstOrDefault() ?? "", steps) { Thing = goal.Thing },
                     state with { Owned = state.Owned.Concat(path.Select(at => branch.Entries[at])).ToHashSet(StringComparer.OrdinalIgnoreCase), Bank = bank });
             }
 
@@ -201,6 +208,11 @@ public sealed class DarkMatterAdvisor(Knowledge knowledge, UnlockAdvisor unlocks
     }
 
     // ---- Singularity
+
+    /// <summary>The part of the Singularity where a purchase is made, by the names in the game's wiki.</summary>
+    private static string PartOf(SingularityLevels before, SingularityLevels after) =>
+        !ReferenceEquals(before.Modules, after.Modules) ? "General" : !ReferenceEquals(before.Stars, after.Stars) || !ReferenceEquals(before.Arms, after.Arms) ? "Stats"
+        : !ReferenceEquals(before.Buildings, after.Buildings) ? "The Comet > MAP BUILDINGS" : "The Comet";
 
     private static int Round(double price) => (int)Math.Floor(price + 0.5);
     internal static int StarPrice(int level) => Round(104 * Math.Pow(1.12, level - 1));
@@ -227,7 +239,7 @@ public sealed class DarkMatterAdvisor(Knowledge knowledge, UnlockAdvisor unlocks
             var tier = Enumerable.Range(0, slots.Count).OrderByDescending(t => hole.Items[t]).ElementAt(place);
             if (hole.Items[tier] == 0) return null;
             if (slots[tier].Best is not { } best || knowledge.Items.GetValueOrDefault(hole.ItemNames[tier]) is not { } now) continue;
-            if (slots[tier].Score > 1.2 * unlocks.Worth(now, mine, chosen).Score) return $"Free: in the Singularity, change the boosted {TierName(tier)} item from {now.Name} to {best.Name}. Your builds need it more, and the steps you paid for stay.";
+            if (slots[tier].Score > 1.2 * unlocks.Worth(now, mine, chosen).Score) return $"Free: in the Singularity, under The Comet, change the boosted {TierName(tier)} item from {now.Name} to {best.Name}. Your builds need it more, and the steps you paid for stay.";
         }
         return null;
     }

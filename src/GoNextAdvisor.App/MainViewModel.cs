@@ -65,8 +65,9 @@ public sealed record PartRow(string Name, IBrush Colour, string Description, boo
     public string Icon { get; init; } = Name;
     public bool IsWeapon { get; init; }
 }
-public sealed record UnlockRow(string Name, IBrush Colour, string Kind, string Text, IReadOnlyList<string> Why, string How)
+public sealed record UnlockRow(string Name, IBrush Colour, string Kind, string Text, IReadOnlyList<string> Why, string Where, string How)
 {
+    public bool HasHow => How != "";
     public bool HasText => Text != "";
     public bool IsWeapon => Kind is nameof(UnlockKind.Weapon) or nameof(UnlockKind.Variant);
     public bool HasIcon => IsWeapon || Kind is nameof(UnlockKind.Item) or nameof(UnlockKind.Astronomy);
@@ -362,7 +363,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         UnlocksSource = $"You have {Part(UnlockKind.Weapon, _knowledge.Weapons.Count - variants, "weapons")}, {Part(UnlockKind.Variant, variants, "variants")}, {Part(UnlockKind.Item, _knowledge.Items.Count, "items")}, "
             + $"{Part(UnlockKind.Character, _knowledge.Characters.Count, "characters")} and {Part(UnlockKind.Astronomy, _knowledge.Unlocks.Astronomy.Count, "Astronomy modifiers")}. "
             + "What the builds you chose still miss comes first, then what other builds for your characters use. It is our estimate.";
-        UnlockRow Row(UnlockTip t) => new(t.Name, t.Thing is { Kind: ThingKind.Item } item ? Colour(item.Tier) : Brushes.White, t.Kind.ToString(), t.Text, t.Why.Where(w => w != "").Take(3).ToList(), t.How);
+        UnlockRow Row(UnlockTip t) => new(t.Name, t.Thing is { Kind: ThingKind.Item } item ? Colour(item.Tier) : Brushes.White, t.Kind.ToString(), t.Text, t.Why.Where(w => w != "").Take(3).ToList(), $"Where: {t.Where}", t.How);
         IReadOnlyList<UnlockRow> Best(UnlockKind kind, int count) => tips.Where(t => t.Kind == kind && t.Why.Count > 0).Take(count).Select(Row).ToList();
         // At most two of a kind, so that one kind doesn't fill the top.
         var next = tips.Where(t => t.Why.Count > 0).GroupBy(t => t.Kind).SelectMany(g => g.Take(2)).OrderByDescending(t => t.Score).Take(5).Select(Row).ToList();
@@ -379,9 +380,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private static DarkCard CardOf(DarkAdvice advice)
     {
         var next = advice.Next;
-        string Row(DarkBuy b) => $"{b.Name}{(b.Times > 1 ? $" ×{b.Times}" : "")}: {b.Cost:N0} dark matter for about {b.PercentText}, or {b.PerThousand:0.0}% for each 1,000";
+        string Row(DarkBuy b) => $"{b.Name}{(b.Times > 1 ? $" ×{b.Times}" : "")}: {b.Cost:N0} dark matter for about {b.PercentText}, or {b.PerThousand:0.0}% for each 1,000. {(b.Where == next!.Where ? "In the same place." : $"Where: {b.Where}")}";
         return new DarkCard(advice.Headline, advice.BuyNow ? YesBrush : Brushes.White, next?.Thing?.Name ?? "", next?.Thing is not null, next?.Thing?.Kind == ThingKind.Weapon,
-            new[] { next?.Effect ?? "", next?.Why ?? "", advice.Order, advice.Numbers }.Where(l => l != "").ToList(), next is null ? "" : $"Where: {next.Where}.", advice.Later.Select(Row).ToList(),
+            new[] { next?.Effect ?? "", next?.Why ?? "", advice.Order, advice.Numbers }.Where(l => l != "").ToList(), next is null ? "" : $"Where: {next.Where}", advice.Later.Select(Row).ToList(),
             [.. advice.Free.Take(5).Select(f => $"{f} costs no dark matter: you have the materials for it in the upgrade tree."), .. advice.FreeChange is { } change ? new[] { change } : []]);
     }
 
@@ -715,7 +716,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private void ShowPick(Snapshot? run)
     {
         // Gold and weapon damage change all the time in a fight, but the game stands still during a choice.
-        var key = run?.Offer is { } o ? $"{_buildKey}|{o.Kind}|{o.TakeAll}|{o.Rerolls}|{run.Gold}|{run.Health}/{run.MaxHealth}|{string.Join("|", o.Cards.Select(c => $"{c.Position}{c.Name}{c.Tier}{c.Price}{c.Description}"))}" : "";
+        var key = run?.Offer is { } o ? $"{_buildKey}|{o.Kind}|{o.TakeAll}|{o.Rerolls}|{o.Uses}|{string.Join(",", o.Booth?.Resources.Values ?? [])}|{run.Gold}|{run.Health}/{run.MaxHealth}|{string.Join("|", o.Cards.Select(c => $"{c.Position}{c.Name}{c.Tier}{c.Price}{c.Description}"))}" : "";
         if (key == _offerKey && HasPick == (key != "")) return;
         _offerKey = key;
         HasPick = key != "";
