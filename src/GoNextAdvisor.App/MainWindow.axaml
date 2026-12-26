@@ -102,8 +102,11 @@
     </Border>
 
     <!-- Problems -->
-    <Border DockPanel.Dock="Top" Classes="strip" IsVisible="{Binding IsRanked}">
-      <TextBlock Name="RankedWarning" Text="Ranked run. Live advice can count as an unfair advantage, and your run could lose its place. We found no rule about tools like this one in the game or on its leaderboard page, so ask the developers if your rank matters to you."/>
+    <Border DockPanel.Dock="Top" Classes="strip" Padding="14,8" IsVisible="{Binding ShowsRankedWarning}">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+        <TextBlock FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center" Text="Ranked run. Live advice can count as an unfair advantage, and your run could lose its place. We found no rule about tools like this one in the game or on its leaderboard page, so ask the developers if your rank matters to you."/>
+        <Button Grid.Column="1" Classes="block" Content="Hide for this run" Click="OnHideRankedWarning" VerticalAlignment="Center"/>
+      </Grid>
     </Border>
     <Border DockPanel.Dock="Top" Classes="strip" IsVisible="{Binding HasWarning}"><TextBlock Text="{Binding Warning}"/></Border>
     <Border DockPanel.Dock="Top" Classes="strip" Padding="14,8" IsVisible="{Binding CanTryUnknownBuild}">

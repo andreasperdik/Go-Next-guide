@@ -34,3 +34,4 @@ Use a solo run with "Upload score to Leaderboards" turned off. Results marked "l
 | 28 | Start a run with that character | The build's name stands beside the character, and picks name it in their reasons | Not run |
 | 29 | Choose a build whose main part is still locked | The Build page says what to unlock first and which build to play until then | Not run |
 | 30 | Start a ranked solo run | The picks show, with a warning above them that the run is ranked | Not run |
+| 31 | Press "Hide for this run" on the ranked warning, then start another ranked run | The warning stays away until the next ranked run | Not run |

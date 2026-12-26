@@ -182,9 +182,21 @@ public sealed class WindowTests : IDisposable
         Choose(model, "Verdicta");
         model.Show(new MonitorState("Live", Run(Cards()) with { Ranked = true }));
         Assert.True(model.HasPick);
-        Assert.True(model.IsRanked);
+        Assert.True(model.ShowsRankedWarning);
+        model.HideRankedWarning();
+        Assert.False(model.ShowsRankedWarning);
+        // It stays hidden for the rest of the run, also after a moment without data.
+        model.Show(new MonitorState("No run loaded"));
+        model.Show(new MonitorState("Live", Run() with { Ranked = true, Level = 32 }));
+        Assert.False(model.ShowsRankedWarning);
+        model.Show(new MonitorState("Live", Run() with { Ranked = true, RunId = 8, Level = 1 }));
+        Assert.True(model.ShowsRankedWarning);
+        model.HideRankedWarning();
+        // The game was started again and counts its runs from the beginning.
+        model.Show(new MonitorState("Live", Run() with { Ranked = true, RunId = 8, Level = 0 }));
+        Assert.True(model.ShowsRankedWarning);
         model.Show(new MonitorState("Live", Run(Cards())));
-        Assert.False(model.IsRanked);
+        Assert.False(model.ShowsRankedWarning);
     }
 
     [Fact]

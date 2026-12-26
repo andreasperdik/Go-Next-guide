@@ -154,6 +154,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private Collection? _collection;
     private MonitorState _state = new("Starting");
     private int? _seenRun;
+    // The ranked run whose warning the player hid, and its level then. A restarted game can use the same number again, but at a lower level.
+    private (int Run, int Level)? _warningHidden;
     private string _buildKey = "", _offerKey = "", _overviewKey = "";
     private string? _firstStat;
     private IReadOnlyList<Thing> _build = [];
@@ -194,8 +196,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public bool CanTryUnknownBuild => _state.CanTryUnknownBuild;
     public bool HasRun => _state.Run is not null;
     public bool NoRun => !HasRun;
-    /// <summary>The picks still show, and the player is told what that can mean.</summary>
-    public bool IsRanked => _state.Run is { Ranked: true };
+    /// <summary>In a ranked run the picks still show, and the player is told what that can mean, until they hide it for that run.</summary>
+    public bool ShowsRankedWarning => _state.Run is { Ranked: true } && _warningHidden is null;
     public string RunTitle => _state.Run is { } r ? r.Character ?? "Unknown character" : "No run loaded";
     /// <summary>The build that every pick follows.</summary>
     public string BuildLine => _advisor.Target is { } target ? HasRun ? target.Name : $"Next run: {target.Character}, {target.Name}" : HasRun ? "No build chosen" : "";
@@ -284,6 +286,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         // The game writes names in capitals, and everything here looks them up by the app's own.
         if (state.Run is { } raw) state = state with { Run = raw with { Character = _knowledge.CharacterName(raw.Character) } };
         _state = state;
+        if (state.Run is { } now && _warningHidden is { } hidden && (now.RunId != hidden.Run || now.Level < hidden.Level)) _warningHidden = null;
         if (state.Run is { } run) ShowBuild(run);
         else if (hadRun) (StatRows, WeaponRows, ItemRows) = ([], [], []);
 
@@ -291,11 +294,17 @@ public sealed class MainViewModel : INotifyPropertyChanged
         if (key != _buildKey) RebuildAdvice();
         else ShowOverview();
         ShowPick(state.Run);
-        foreach (var name in new[] { nameof(Status), nameof(Warning), nameof(HasWarning), nameof(CanTryUnknownBuild), nameof(HasRun), nameof(NoRun), nameof(IsRanked), nameof(RunTitle),
+        foreach (var name in new[] { nameof(Status), nameof(Warning), nameof(HasWarning), nameof(CanTryUnknownBuild), nameof(HasRun), nameof(NoRun), nameof(ShowsRankedWarning), nameof(RunTitle),
                      nameof(RunFacts), nameof(StatRows), nameof(WeaponRows), nameof(ItemRows), nameof(ItemsTitle), nameof(HasPlan), nameof(HasBuild), nameof(NoPlan), nameof(BuildLine), nameof(NeedsChoice), nameof(SynergySource) }) Changed(name);
     }
 
     /// <summary>Takes in what the player has unlocked, each time the game saved it.</summary>
+    public void HideRankedWarning()
+    {
+        if (_state.Run is { } run) _warningHidden = (run.RunId, run.Level);
+        Changed(nameof(ShowsRankedWarning));
+    }
+
     public void Show(SaveData save)
     {
         _collection = new Collection(_knowledge, save);
