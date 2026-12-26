@@ -34,6 +34,8 @@ public sealed partial class Advisor
             if (card.Doubled) pick = pick with { Score = pick.Score * (pick.Score > 0 ? 1.8 : 1), Reasons = [.. pick.Reasons.Take(2), "Glitched Cartridge makes it count twice."] };
             return pick with { Position = card.Position, Price = card.Price, Kind = card.Kind, TooExpensive = card.Price > run.Gold };
         }), offer, run.Gold);
+        return model.Urgency < 1.5 || advice.TakeAll || !advice.TakeOne ? advice
+            : advice with { Confidence = $"{advice.Confidence} Your health is low, so survival counts more.".Trim() };
     }
 
     private RankedPick ScoreCard(OfferedCard card, IReadOnlyList<Thing> build, DamageModel model)

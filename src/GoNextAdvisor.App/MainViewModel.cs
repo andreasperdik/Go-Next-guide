@@ -417,7 +417,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         else
         {
             var all = live.Weapons.Sum(w => w.Damage);
-            var key = $"{live.MaxHealth / 10}|{live.Level}|{string.Join(",", live.Stats.Values.Select(v => Math.Round(v, 1)))}|{string.Join(",", live.Weapons.Select(w => $"{w.Level}:{(all > 0 ? Math.Round(10 * w.Damage / all) : 0)}"))}";
+            var key = $"{live.MaxHealth / 10}|{Math.Round(4.0 * live.Health / Math.Max(1, live.MaxHealth))}|{live.Level}|{string.Join(",", live.Stats.Values.Select(v => Math.Round(v, 1)))}|{string.Join(",", live.Weapons.Select(w => $"{w.Level}:{(all > 0 ? Math.Round(10 * w.Damage / all) : 0)}"))}";
             if (key != _overviewKey)
             {
                 _overviewKey = key;
