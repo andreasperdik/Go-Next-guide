@@ -38,6 +38,8 @@ public sealed record NoteRow(string Title, string Text, IBrush Colour)
 {
     public IReadOnlyList<IconRow> Icons { get; init; } = [];
 }
+/// <summary>An icon on a choice, framed in the rarity of the card.</summary>
+public sealed record PickIcon(string Name, bool IsWeapon, IBrush Frame);
 /// <param name="Place">The number of the choice on the game's screen.</param>
 public sealed record PickRow(string Place, string Name, string Rarity, IBrush Colour, IReadOnlyList<string> Reasons, string Basis, bool Best)
 {
@@ -47,6 +49,7 @@ public sealed record PickRow(string Place, string Name, string Rarity, IBrush Co
     /// <summary>What the best one is to the player, such as "Take this". Empty for the others.</summary>
     public string Badge { get; init; } = "";
     public bool IsWeapon { get; init; }
+    public IReadOnlyList<PickIcon> Icons => (IsWeapon ? [Name] : GameIcons.NamesOn(Name)).Select(n => new PickIcon(n, IsWeapon, Colour)).ToList();
 }
 public sealed record LibraryRow(string Name, string Rarity, IBrush Colour, string Description, string Fit, bool Planned, bool CanPlan, Thing Thing)
 {
