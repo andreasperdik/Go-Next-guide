@@ -6,7 +6,7 @@ namespace GoNextAdvisor.Core.Advice;
 public sealed record PassiveWorth(string Text, string Stat, Gain Gain);
 
 /// <summary>
-/// The passives that completed items of the phone booth carry. The effects are the game's own texts, build 27672196. How
+/// The passives that come up in level-ups, and that completed items of the phone booth carry. The effects are the game's own texts, build 27672196. How
 /// often a condition holds is our assumption, so the worth is an estimate.
 /// </summary>
 public static class Passives
