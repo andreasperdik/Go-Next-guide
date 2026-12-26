@@ -55,14 +55,23 @@ public sealed class WindowTests : IDisposable
         Assert.Equal(["1", "2", "3"], model.Picks.Select(p => p.Place));
         Assert.Equal("Take 3: Judgment Arrow", model.PickHeadline);
         Assert.Equal("Take this", model.Picks.Single(p => p.Best).Badge);
-        Assert.Contains(model.Problems, p => p.Title.Contains("Brand New White Sneakers"));
-        Assert.Contains(model.Problems, p => p.Title.StartsWith("Double It"));
+        Assert.Contains(model.Overview.Problems, p => p.Title.Contains("Brand New White Sneakers"));
+        Assert.Contains(model.Overview.Problems, p => p.Title.StartsWith("Double It"));
 
         model.Show(new MonitorState("No run loaded"));
         Assert.Empty(model.ItemRows);
         Assert.Empty(model.StatRows);
         Assert.False(model.HasPick);
         Assert.Empty(model.Active);
+    }
+
+    [Fact]
+    public void The_closest_build_names_the_version_of_a_weapon_that_is_held()
+    {
+        var model = Model();
+        model.Show(new MonitorState("Live", Run()));
+        Assert.Contains(model.Overview.Parts, p => p is { Name: "Judgment Arrow", Missing: false } && p.Tip.Contains("Sword of Damocles"));
+        Assert.DoesNotContain(model.Overview.Parts, p => p.Name == "Sword of Damocles");
     }
 
     [Fact]
@@ -96,7 +105,12 @@ public sealed class WindowTests : IDisposable
         model.PlanBuild(model.Ideas[0]);
         Assert.NotEmpty(model.Active);
         Assert.Contains("You have", model.Ideas[0].Progress);
+        Assert.True(model.HasBuild);
+        Assert.Equal(5, model.Overview.Raise.Count);
+        Assert.All(model.Overview.Raise, r => Assert.Equal("", r.Now));
         model.ClearPlan();
+        Assert.False(model.HasBuild);
+        Assert.Empty(model.Overview.Next);
         model.TogglePlanned(Known.Items["Goblin Glue"]);
         Assert.Contains(model.OneAway, o => o.Title == "Brittle");
         model.Rarity = "Weapons";
@@ -169,19 +183,24 @@ public sealed class WindowTests : IDisposable
         window.Show();
         Draw(window, "0-no-run");
         model.Show(new MonitorState("Live", Run()));
-        foreach (var (tab, name) in new[] { "1-build", "2-synergies", "3-builds", "4-library", "8-characters" }.Select((n, i) => (i, n)))
+        foreach (var (tab, name) in new[] { "1-build", "3-builds", "4-library", "8-characters" }.Select((n, i) => (i, n)))
         {
             model.Tab = tab;
             Draw(window, name);
         }
         // PROGRESS can name a real progress file, to look at the pages with it. The pictures then belong to that player.
         model.Show(SaveData.Parse(Environment.GetEnvironmentVariable("PROGRESS") is { } file ? File.ReadAllText(file) : Save)!);
-        foreach (var (tab, name) in new[] { (2, "9-builds-unlocked"), (4, "9-character-unlocked"), (5, "9-unlocks") })
+        foreach (var (tab, name) in new[] { (1, "9-builds-unlocked"), (3, "9-character-unlocked"), (4, "9-unlocks") })
         {
             model.Tab = tab;
             Draw(window, name);
         }
         model.Tab = 0;
+        (window.Width, window.Height) = (1080, 1900);
+        Draw(window, "1-build-whole");
+        (window.Width, window.Height) = (700, 1900);
+        Draw(window, "1-build-two-columns");
+        (window.Width, window.Height) = (1080, 780);
         model.Show(new MonitorState("Live", Run(Cards(), "Brittle")));
         Draw(window, "5-pick");
         static OfferedCard Item(int position, string name, int price) => new(name, Known.Items[name].Description, Known.Items[name].Tier, CardKind.Item, new Dictionary<string, double>()) { Position = position, Price = price };

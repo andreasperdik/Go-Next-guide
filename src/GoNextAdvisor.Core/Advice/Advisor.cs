@@ -68,7 +68,7 @@ public sealed partial class Advisor(Knowledge knowledge, SynergyEngine engine)
     ];
 
     /// <summary>What a stat card gives, so that a Thorns card can feed Personal Space.</summary>
-    private static readonly Dictionary<string, string> StatTags = new()
+    internal static readonly Dictionary<string, string> StatTags = new()
     {
         ["damage"] = "bighit", ["attackspeed"] = "hits", ["projectiles"] = "projectiles", ["critchance"] = "crit", ["critdamage"] = "critdmg",
         ["projsize"] = "size", ["range"] = "range", ["knockback"] = "knockback", ["maxhp"] = "maxhp", ["regen"] = "heal", ["armor"] = "armor",
