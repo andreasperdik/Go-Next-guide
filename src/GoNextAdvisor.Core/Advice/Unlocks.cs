@@ -63,13 +63,14 @@ public sealed class Collection(Knowledge knowledge, SaveData save)
     public string? StartsWith(Thing weapon) => knowledge.Characters.Values.FirstOrDefault(c => c.StartWeaponType == weapon.Key && CanPlay(c.Name))?.Name;
 
     /// <summary>How to get something that is still locked, in one or two sentences.</summary>
-    public string HowTo(Thing thing)
+    /// <param name="character">Who it is for. They need no unlock for the weapon they start with.</param>
+    public string HowTo(Thing thing, Character? character = null)
     {
         if (thing.Kind == ThingKind.Weapon && thing.VariantOf is { } key)
         {
             var original = knowledge.Weapons[key];
             var starts = StartsWith(original);
-            return $"Buy it as a variant of {original.Name}, then equip it. It replaces {original.Name} in your runs." + (Has(original) ? ""
+            return $"Buy it as a variant of {original.Name}, then equip it. It replaces {original.Name} in your runs." + (Has(original) || character?.StartWeaponType == key ? ""
                 : starts is null ? $" You need {original.Name} first: {HowTo(original)}" : $" {starts} starts with {original.Name}. For other characters you also need {original.Name} itself: {HowTo(original)}");
         }
         if (knowledge.Unlocks.WeaponsWithCharacter.GetValueOrDefault(thing.Name) is { } owner) return $"It comes with {owner}. {GateOf(owner)?.How}";

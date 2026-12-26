@@ -128,6 +128,32 @@ public sealed class RunSetupTests
         Assert.Equal(build.Idea, open.ForPlayer(build).Idea);
     }
 
+    [Theory, MemberData(nameof(Builds))]
+    public void Every_locked_part_leaves_a_build_that_makes_sense(string character, string name)
+    {
+        var build = Known.CharacterBuilds.Single(b => b.Character == character && b.Name == name);
+        Assert.All((build.Key ?? []).Concat(build.Words?.Keys ?? []), p => Assert.Contains(p, build.Weapons.Concat(build.Items).Concat(build.Rare)));
+        var start = Known.Characters[character].StartWeaponType;
+        foreach (var part in build.Weapons.Concat(build.Items).Concat(build.Rare).Except(build.Key ?? []).Except(Known.Unlocks.StarterItems).Except(Known.Unlocks.StarterWeapons))
+        {
+            var weapon = Known.Weapons.Values.FirstOrDefault(w => w.Name == part);
+            if (weapon?.Key == start) continue;
+            var mine = weapon is null ? Mine(("unlocks.items", string.Join("|", Known.Items.Keys.Where(n => n != part))))
+                : weapon.VariantOf is null ? Mine(("unlocks.weapons", string.Join("|", Known.Weapons.Values.Where(w => w.VariantOf is null && w != weapon).Select(w => w.Name))))
+                : Mine(("weapon.variants.owned", string.Join("|", Known.Weapons.Values.Where(w => w.VariantOf is not null && w != weapon).Select(w => w.Key.ToLowerInvariant()))));
+            var own = new BuildPlanner(Known, Engine) { Collection = mine }.ForPlayer(build);
+            Assert.True(own.Idea != "" && own.Steps.Count >= 2 && own.Play != "" && own.Weak != "", $"Without {part}");
+        }
+    }
+
+    [Fact]
+    public void A_locked_Curse_leaves_cursed_alone()
+    {
+        var build = Known.CharacterBuilds.First(b => b.Items.Contains("Curse")) with { Idea = "Open cursed chests. Curse them all." };
+        var mine = Mine(("unlocks.items", string.Join("|", Known.Items.Keys.Where(n => n != "Curse"))));
+        Assert.Equal("Open cursed chests.", new BuildPlanner(Known, Engine) { Collection = mine }.ForPlayer(build).Idea);
+    }
+
     [Fact]
     public void A_locked_part_is_gone_from_every_text()
     {

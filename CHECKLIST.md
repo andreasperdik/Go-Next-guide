@@ -32,3 +32,4 @@ Use a solo run with "Upload score to Leaderboards" turned off. Results marked "l
 | 26 | Choose a build, close the app and open it again | The build is still chosen, and the Build page shows the setup for it | Not run |
 | 27 | Do what the setup says in the game's Unlocks | Each line leaves the list after the game saves, and the game refuses none of the switches | Not run |
 | 28 | Start a run with that character | The build's name stands beside the character, and picks name it in their reasons | Not run |
+| 29 | Choose a build whose main part is still locked | The Build page says what to unlock first and which build to play until then | Not run |

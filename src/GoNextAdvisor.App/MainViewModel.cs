@@ -578,7 +578,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     /// <summary>A build without the part that it is about is another build, so the player hears what to unlock and what to play until then.</summary>
     private string NeedsOf(WrittenBuild build) => _planner.LockedKeys(build) is { Count: > 0 } keys && _collection is { } mine
-        ? $"The build is about {string.Join(" and ", keys.Select(k => k.Name))}, and you still have to unlock {(keys.Count == 1 ? "it" : "them")}. {string.Join(" ", keys.Select(mine.HowTo).Distinct())}"
+        ? $"The build is about {string.Join(" and ", keys.Select(k => k.Name))}, and you still have to unlock {(keys.Count == 1 ? "it" : "them")}. {string.Join(" ", keys.Select(k => mine.HowTo(k, _knowledge.Characters[build.Character])).Distinct())}"
             + (_planner.Meanwhile(build) is { } other ? $" Until then, play {other.Name}." : "")
         : "";
 

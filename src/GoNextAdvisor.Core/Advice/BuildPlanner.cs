@@ -80,15 +80,19 @@ public sealed class BuildPlanner(Knowledge knowledge, SynergyEngine engine)
         var (parts, swaps) = Adapt(character, [.. build.Weapons.Select(n => knowledge.Weapons.Values.First(w => w.Name == n)), .. build.Items.Select(n => knowledge.Items[n])]);
         var rare = build.Rare.Where(n => Collection?.Has(knowledge.Items[n]) != false).ToList();
         var gone = swaps.Select(s => s.Locked.Name).Concat(build.Rare.Except(rare)).ToList();
-        var words = gone.SelectMany(g => build.Words?.GetValueOrDefault(g) ?? []).Select(w => $@"\b{Regex.Escape(w)}").ToList();
-        bool Talks(string text) => gone.Any(g => text.Contains(g, StringComparison.OrdinalIgnoreCase)) || words.Any(w => Regex.IsMatch(text, w, RegexOptions.IgnoreCase));
+        // Whole names only, so that a locked Curse doesn't take "cursed" with it.
+        var words = gone.Select(g => $@"(?<!\w){Regex.Escape(g)}s?(?!\w)").Concat(gone.SelectMany(g => build.Words?.GetValueOrDefault(g) ?? []).Select(w => $@"\b{Regex.Escape(w)}")).ToList();
+        bool Talks(string text) => words.Any(w => Regex.IsMatch(text, w, RegexOptions.IgnoreCase));
         string Without(string text) => string.Join(" ", Regex.Split(Advisor.ForPick(text), @"(?<=[.!?])\s+(?=[A-Z+\d])").Where(s => !Talks(s)));
         return build with
         {
             Weapons = [.. parts.Where(p => p.Kind == ThingKind.Weapon).Select(p => p.Name)], Items = [.. parts.Where(p => p.Kind == ThingKind.Item).Select(p => p.Name)], Rare = rare,
             Avoid = [.. build.Avoid.Where(a => parts.All(p => p.Name != a))],
             Idea = Without(build.Idea), Steps = [.. build.Steps.Select(Without).Where(s => s != "")], Play = Without(build.Play), Weak = Without(build.Weak), Check = Without(build.Check),
-            Why = build.Why?.Where(w => !gone.Contains(w.Key)).ToDictionary(w => w.Key, w => Without(w.Value)),
+            Why = build.Why?.Where(w => !gone.Contains(w.Key)).Select(w => KeyValuePair.Create(w.Key, Without(w.Value)))
+                // A part that was put in has no written reason, so it brings the one it was picked for.
+                .Concat(swaps.Where(s => s.Instead is not null && s.Why != "").Select(s => KeyValuePair.Create(s.Instead!.Name, s.Why)))
+                .Where(w => w.Value != "").DistinctBy(w => w.Key).ToDictionary(),
         };
     }
 

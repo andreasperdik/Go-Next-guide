@@ -211,8 +211,16 @@ public sealed class WindowTests : IDisposable
         Assert.Contains(model.Shown!.Builds[0].Weapons, w => w.Name == "Sword of Damocles");
         model.Show(SaveData.Parse(Save)!);
         Assert.Equal("Unlock these next", model.UnlockGroups[0].Title);
-        Assert.DoesNotContain(model.Shown!.Builds[0].Weapons, w => w.Name == "Sword of Damocles");
-        Assert.Contains(model.Shown.Builds[0].Swaps, s => s.Contains("Judgment Arrow instead of Sword of Damocles"));
+        // It is about a weapon that is still locked, so it comes after the ones that can be played.
+        var court = model.Shown!.Written.Single(b => b.Name == "Supreme Court");
+        Assert.StartsWith("The build is about Sword of Damocles", court.Needs);
+        Assert.False(model.Shown.Written[0].HasNeeds);
+        Assert.DoesNotContain(court.Weapons, w => w.Name == "Sword of Damocles");
+        Assert.Contains(court.Swaps, s => s.Contains("Judgment Arrow instead of Sword of Damocles"));
+        model.Choose(court);
+        Assert.True(model.HasKeyMissing);
+        model.Choose(model.Shown.Written[0]);
+        Assert.False(model.HasKeyMissing);
         Assert.False(model.Shown.IsLocked);
         model.CharacterIndex = model.CharacterNames.ToList().IndexOf("Os");
         Assert.True(model.Shown.IsLocked);
