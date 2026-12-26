@@ -1109,7 +1109,7 @@
    "Participation Trophy",
    "Pre-Workout (Expired)",
    "Refrigerator",
-   "Forbidden Candy",
+   "Hot Skull",
    "Energy Drink",
    "Gluttony"
   ],
@@ -1122,11 +1122,11 @@
    "Pyromaniac sets the ground on fire, and Refrigerator slows monsters so they stay in it.",
    "Circular Saw bounces between them and stacks bleed.",
    "A monster that reaches him breaks a plate, which takes 20% of max HP from everything near.",
-   "If plates count as shields, each break is also +10% damage from Forbidden Candy.",
+   "The kills throw Hot Skull's skulls into the next monsters.",
    "Pre-Workout and Participation Trophy make him hard to kill between plates."
   ],
   "play": "Go into the crowd with full plates, leave when they are gone, and return when they refit.",
-  "weak": "Forbidden Candy depends on an open question. If plates don't count, take Hot Skull instead.",
+  "weak": "Without plates he is slow and easy to surround. If you find Forbidden Candy, test whether a breaking plate feeds it.",
   "avoid": [
    "Cursed Yo-Yo"
   ],
@@ -1147,7 +1147,7 @@
     "Participation Trophy": 3,
     "Pre-Workout (Expired)": 3,
     "Refrigerator": 2,
-    "Forbidden Candy": 2,
+    "Hot Skull": 2,
     "Energy Drink": 3,
     "Gluttony": 3,
     "Wombo Combo": 1,
@@ -1162,7 +1162,7 @@
    "Participation Trophy": "Pre-Workout and Participation Trophy make him hard to kill between plates.",
    "Pre-Workout (Expired)": "Pre-Workout and Participation Trophy make him hard to kill between plates.",
    "Refrigerator": "Pyromaniac sets the ground on fire, and Refrigerator slows monsters so they stay in it.",
-   "Forbidden Candy": "If plates count as shields, each break is also +10% damage from Forbidden Candy.",
+   "Hot Skull": "The kills throw Hot Skull's skulls into the next monsters.",
    "Energy Drink": "+10% attack speed from a common item, so it is easy to stack.",
    "Gluttony": "+6% damage for each different item, per copy. Top players collect more copies of it than of almost anything else.",
    "Wombo Combo": "5% of kills fire every other weapon once for free. It is among the biggest damage sources in strong runs.",
