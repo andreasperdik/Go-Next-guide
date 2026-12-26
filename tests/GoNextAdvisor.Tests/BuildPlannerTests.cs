@@ -119,7 +119,9 @@ public class BuildPlannerTests
         // The game keeps the original's type for a variant, so the name decides.
         var build = Advisor.BuildOf(AdviceTests.Run([], null, new HeldWeapon(1, "Chainsaw", "Circular Saw", 5, 50, 10, 0.1, 0, 1, 0)));
         Assert.Contains(Known.Weapons["CircularSaw"], build);
-        Assert.Single(Planner.ProgressOf([Known.Weapons["Chainsaw"]], build).Have);
+        Assert.Single(Planner.ProgressOf([Known.Weapons["CircularSaw"]], build).Have);
+        // A variant doesn't count as its original.
+        Assert.Empty(Planner.ProgressOf([Known.Weapons["Chainsaw"]], build).Have);
     }
 
     [Fact]

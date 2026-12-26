@@ -73,9 +73,10 @@ public sealed class BuildPlanner(Knowledge knowledge, SynergyEngine engine)
                 * (c.Thing.Kind == ThingKind.Weapon && knowledge.Top is { } top ? 0.7 + 2.5 * top.WeaponShare(character.Name, c.Thing.Name) : 1)))
             .OrderByDescending(c => c.Value).ThenBy(c => c.Thing.Name, StringComparer.Ordinal).FirstOrDefault().Thing;
 
+    /// <summary>What a build has and still needs. A weapon and its variant are two different weapons here.</summary>
     public Progress ProgressOf(IEnumerable<Thing> parts, IReadOnlyCollection<Thing> held)
     {
-        var split = parts.Distinct().ToLookup(p => held.Any(p.SameSlotAs));
+        var split = parts.Distinct().ToLookup(held.Contains);
         return new Progress(split[true].ToList(), split[false].ToList());
     }
 

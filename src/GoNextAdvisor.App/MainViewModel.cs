@@ -484,13 +484,17 @@ public sealed class MainViewModel : INotifyPropertyChanged
             Avoid = string.Join(", ", plan.Avoid.Select(c => c.A.Kind == ThingKind.Item ? c.A.Name : c.B.Name).Distinct()),
         };
 
+    /// <summary>A variant is chosen before a run, so one that is missing now can't come up while its original is held, or the other way round.</summary>
+    private string InPlace(IEnumerable<Thing> needed) => string.Concat(needed.Select(n => (Needed: n, Held: _build.FirstOrDefault(n.SameSlotAs))).Where(p => p.Held is not null)
+        .Select(p => $". This run has {p.Held!.Name} in place of {p.Needed.Name}. You choose between them before a run"));
+
     private BuildRow RowOf(string key, string title, Certainty certainty, Character character, IReadOnlyList<Thing> parts, IEnumerable<Thing> rare, IReadOnlyList<string> stats,
         IReadOnlyDictionary<string, string>? why = null)
     {
         var (label, help) = LabelOf(certainty);
         var progress = _planner.ProgressOf(parts, _build);
-        PartRow Part(Thing t) => new(t.Name, t.Kind == ThingKind.Weapon ? Brushes.White : Colour(t.Tier), why?.GetValueOrDefault(t.Name) is { } reason ? $"{reason}\n\n{t.Description}" : t.Description, _build.Any(t.SameSlotAs)) { IsWeapon = t.Kind == ThingKind.Weapon };
-        return new BuildRow(key, title, label, help, "", progress.Have.Count == 0 ? "" : $"You have {progress.Have.Count} of {parts.Count}. Missing: {(progress.Need.Count == 0 ? "nothing" : string.Join(", ", progress.Need.Select(t => t.Name)))}",
+        PartRow Part(Thing t) => new(t.Name, t.Kind == ThingKind.Weapon ? Brushes.White : Colour(t.Tier), why?.GetValueOrDefault(t.Name) is { } reason ? $"{reason}\n\n{t.Description}" : t.Description, _build.Contains(t)) { IsWeapon = t.Kind == ThingKind.Weapon };
+        return new BuildRow(key, title, label, help, "", progress.Have.Count == 0 ? "" : $"You have {progress.Have.Count} of {parts.Count}. Missing: {(progress.Need.Count == 0 ? "nothing" : string.Join(", ", progress.Need.Select(t => t.Name)))}{InPlace(progress.Need)}",
             parts.Where(p => p.Kind == ThingKind.Weapon).Select(Part).ToList(), parts.Where(p => p.Kind == ThingKind.Item).Select(Part).ToList(), rare.Select(Part).ToList(),
             string.Join(", then ", stats.Select(s => Stats.ByKey[s].Name.ToLowerInvariant())), [], "", "", "", "", "", [.. _knowledge.StartOf(character).Where(t => t.Kind == ThingKind.Character), .. parts]);
     }
