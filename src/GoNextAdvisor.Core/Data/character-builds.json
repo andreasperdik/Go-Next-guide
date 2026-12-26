@@ -878,7 +878,7 @@
    "Titanium Plate lets him stand in the middle, where Aura, Ghost Pepper and contact damage all work."
   ],
   "play": "Go into the crowd with full plates, leave when they are gone, and return when they refit.",
-  "weak": "Two of its links are open questions. If both fail, use Knockoff Sword and Energy Drink instead.",
+  "weak": "Two of its links are open questions. Standing in the crowd with Aura also means more hits than the plates can block, and one unblocked hit removes the Sneakers' bonus. If both links fail, use Knockoff Sword and Energy Drink instead.",
   "avoid": [
    "Cursed Yo-Yo"
   ],
