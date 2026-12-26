@@ -9,8 +9,7 @@ It only reads. The app opens the game with the rights to read and to query (`PRO
 ## Pages
 
 - **Pick panel:** appears while level-up cards are shown, and puts them in order with reasons.
-- **Build:** character, stats, weapons with levels, items with amounts. What changed last is highlighted.
-- **Synergies:** what works together, what works against you, and what is one item or weapon away.
+- **Build:** everything about your build on one page. One stat to raise, one item to look for, one weapon to level and one thing to fix, then the details: the written build closest to yours and what is missing from it, which held items do nothing, what works together, weapons with their share of the damage, items and all stats. It also reviews a planned build.
 - **Builds:** the written build closest to your run with what is missing, and entire builds the app invents: character, 3 or 4 weapons, items, stat cards in order, how the parts feed each other, and the weak point. Each has a label, such as Likely or Wild idea.
 - **Characters:** passive, active, start weapon, what top players of the week hold, and entire builds for all 26 characters.
 - **Unlocks:** what to unlock next and why, and what you own but don't use. Builds use only what you have unlocked, unless you switch that off on the Builds page.
@@ -43,6 +42,7 @@ Set `GONEXT_FOLDER` to the game's folder to also test against the installed game
 | Evidence | `Core/Data/evidence.json` | What the game's code or finished runs say about a pair. See [SYNERGY-TESTS.md](SYNERGY-TESTS.md). |
 | Combo finder | `Core/Advice/SynergyEngine.cs` | Links effects into synergies and finds conflicts and unmet needs. |
 | Build planner | `Core/Advice/BuildPlanner.cs` | Invents entire builds, also around what you hold. |
+| Build review | `Core/Advice/BuildReview.cs` | What is missing, what does nothing and which stats to raise. It ranks with the advisor below, so the page and the live picks agree. |
 | Advisor | `Core/Advice/Advisor.cs` | Puts picks in order. The value of stats is an estimate, because the game's damage formula is unknown. |
 
 ## When the game updates

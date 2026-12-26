@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 
 namespace GoNextAdvisor.App;
 
@@ -18,6 +19,7 @@ public sealed partial class OverviewPage : UserControl
     {
         if (_columns == columns) return;
         _columns = columns;
+        if (Tiles.ItemsPanelRoot is UniformGrid tiles) tiles.Columns = columns == 3 ? 4 : 2;
         Columns.ColumnDefinitions = new ColumnDefinitions(columns switch { 3 => "6*,5*,210", 2 => "*,*", _ => "*" });
         Place(Improve, 0, 0);
         Place(Held, columns > 1 ? 1 : 0, columns > 1 ? 0 : 1);

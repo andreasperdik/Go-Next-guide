@@ -26,9 +26,9 @@ public class BuildReviewTests
     {
         _advisor.Goal = Goal.Damage;
         int Place(BuildReview review, string stat) => review.Raise.Select(r => r.Stat.Key).ToList().IndexOf(stat);
-        var low = Review(AdviceTests.Run([], new() { ["critchance"] = 0 }, Weapon(1, "Katana")));
+        var low = Review(AdviceTests.Run([], new() { ["damage"] = 5, ["attackspeed"] = 5, ["projectiles"] = 9, ["critchance"] = 0 }, Weapon(1, "Katana")));
         Assert.Equal(-1, Place(low, "critdamage"));
-        var high = Review(AdviceTests.Run([], new() { ["critchance"] = 0.95 }, Weapon(1, "Katana")));
+        var high = Review(AdviceTests.Run([], new() { ["damage"] = 5, ["attackspeed"] = 5, ["projectiles"] = 9, ["critchance"] = 1 }, Weapon(1, "Katana")));
         Assert.InRange(Place(high, "critdamage"), 0, 4);
     }
 
@@ -44,7 +44,9 @@ public class BuildReviewTests
     [Fact]
     public void The_first_stat_stays_first_while_it_is_nearly_as_good()
     {
-        var run = AdviceTests.Run([]);
+        // More damage and more attack speed are worth about the same here.
+        _advisor.Goal = Goal.Damage;
+        var run = AdviceTests.Run([], new() { ["damage"] = 1.3, ["projectiles"] = 9 });
         var order = Review(run).Raise.Select(r => r.Stat.Key).ToList();
         Assert.Equal(order[1], Review(run, order[1]).Raise[0].Stat.Key);
         Assert.Equal(order[0], Review(run, "pickup").Raise[0].Stat.Key);

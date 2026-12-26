@@ -19,8 +19,9 @@ public sealed record WeaponRow(int Slot, string Name, string Level, bool Changed
 }
 public sealed record ItemRow(string Name, string Count, string Rarity, IBrush Colour, string Description, bool Changed)
 {
-    /// <summary>The whole name too, because a narrow column cuts it off.</summary>
+    /// <summary>The whole name too, because the page shows only the icon.</summary>
     public string Tip => $"{Name}\n\n{Description}";
+    public bool Several => Count != "x1";
 }
 public sealed record SynergyRow(string Effect, string Text, string Label);
 public sealed record NoteRow(string Title, string Text, IBrush Colour);

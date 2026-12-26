@@ -96,7 +96,12 @@ public sealed class WindowTests : IDisposable
         model.PlanBuild(model.Ideas[0]);
         Assert.NotEmpty(model.Active);
         Assert.Contains("You have", model.Ideas[0].Progress);
+        Assert.True(model.HasBuild);
+        Assert.Equal(5, model.Overview.Raise.Count);
+        Assert.All(model.Overview.Raise, r => Assert.Equal("", r.Now));
         model.ClearPlan();
+        Assert.False(model.HasBuild);
+        Assert.Empty(model.Overview.Next);
         model.TogglePlanned(Known.Items["Goblin Glue"]);
         Assert.Contains(model.OneAway, o => o.Title == "Brittle");
         model.Rarity = "Weapons";
@@ -174,6 +179,11 @@ public sealed class WindowTests : IDisposable
             Draw(window, name);
         }
         model.Tab = 0;
+        (window.Width, window.Height) = (1080, 1900);
+        Draw(window, "1-build-whole");
+        (window.Width, window.Height) = (700, 1900);
+        Draw(window, "1-build-two-columns");
+        (window.Width, window.Height) = (1080, 780);
         model.Show(new MonitorState("Live", Run(Cards(), "Brittle")));
         Draw(window, "5-pick");
         static OfferedCard Item(int position, string name, int price) => new(name, Known.Items[name].Description, Known.Items[name].Tier, CardKind.Item, new Dictionary<string, double>()) { Position = position, Price = price };

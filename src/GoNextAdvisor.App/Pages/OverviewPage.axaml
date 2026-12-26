@@ -2,144 +2,166 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="using:GoNextAdvisor.App"
              x:Class="GoNextAdvisor.App.OverviewPage" x:DataType="v:MainViewModel">
-  <UserControl.Resources>
-    <DataTemplate x:Key="Chip" x:DataType="v:PartRow">
-      <Border Classes="part" Classes.held="{Binding Held}" ToolTip.Tip="{Binding Description}">
-        <TextBlock Text="{Binding Name}" Foreground="{Binding Colour}"/>
-      </Border>
-    </DataTemplate>
-    <DataTemplate x:Key="Note" x:DataType="v:NoteRow">
-      <Border Classes="row">
-        <StackPanel>
-          <TextBlock Text="{Binding Title}" Foreground="{Binding Colour}" FontWeight="SemiBold"/>
-          <TextBlock Text="{Binding Text}"/>
-        </StackPanel>
-      </Border>
-    </DataTemplate>
-  </UserControl.Resources>
-
   <Panel>
     <TextBlock IsVisible="{Binding !HasBuild}" Classes="quiet" MaxWidth="460" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
                Text="Your whole build and what to do next appear here once a solo run is loaded. Until then, you can plan a build in the library."/>
     <ScrollViewer IsVisible="{Binding HasBuild}">
-      <StackPanel Margin="0,0,14,14" Spacing="14">
+      <StackPanel Margin="0,0,14,14" Spacing="12">
         <TextBlock Text="{Binding SynergySource}" Classes="quiet" IsVisible="{Binding NoRun}"/>
 
         <!-- What to do next: one answer each -->
-        <ItemsControl ItemsSource="{Binding Overview.Next}" Margin="0,0,-10,0">
-          <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl Name="Tiles" ItemsSource="{Binding Overview.Next}" Margin="0,0,-12,-12">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="4"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="v:NextRow">
-              <Border Classes="card" Margin="0,0,10,0">
-                <StackPanel Spacing="2">
-                  <TextBlock Text="{Binding Label}" Classes="quiet small"/>
-                  <TextBlock Text="{Binding Name}" Foreground="{Binding Colour}" FontSize="18" FontWeight="SemiBold"/>
-                  <TextBlock Text="{Binding Why}" Classes="small"/>
+              <Border Classes="card" Margin="0,0,12,12">
+                <StackPanel Spacing="6">
+                  <TextBlock Text="{Binding Label}" Classes="caution name"/>
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <v:IconSlot Of="{Binding Name}" IsWeapon="{Binding IsWeapon}" Size="40"/>
+                    <TextBlock Grid.Column="1" Text="{Binding Name}" Foreground="{Binding Colour}" Classes="h1" VerticalAlignment="Center"/>
+                  </Grid>
+                  <TextBlock Text="{Binding Why}"/>
                 </StackPanel>
               </Border>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
 
-        <Grid Name="Columns" ColumnDefinitions="6*,5*,210" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="22" RowSpacing="18">
-          <StackPanel Name="Improve" Spacing="18">
-            <StackPanel>
+        <Grid Name="Columns" ColumnDefinitions="6*,5*,210" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+          <StackPanel Name="Improve" Spacing="12">
+            <Border Classes="card" IsVisible="{Binding Overview.HasTarget}">
+              <StackPanel>
+              <TextBlock Classes="h2" Text="{Binding Overview.TargetTitle}"/>
+              <TextBlock Text="{Binding Overview.TargetProgress}" Margin="0,0,0,8"/>
+              <ItemsControl ItemsSource="{Binding Overview.Parts}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="v:TargetPart">
+                    <v:IconSlot Of="{Binding Name}" IsWeapon="{Binding IsWeapon}" Dim="{Binding Missing}" Size="40" Margin="0,0,6,6" ToolTip.Tip="{Binding Tip}"/>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Text="{Binding Overview.TargetSource}" Classes="quiet small"/>
+              </StackPanel>
+            </Border>
+            <Border Classes="card">
+              <StackPanel>
               <TextBlock Classes="h2" Text="Stats to raise"/>
               <ItemsControl ItemsSource="{Binding Overview.Raise}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="v:RaiseRow">
                     <Border Classes="row">
-                      <Grid ColumnDefinitions="22,*,Auto" RowDefinitions="Auto,Auto,Auto">
-                        <TextBlock Text="{Binding Place}" Classes="quiet num"/>
-                        <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold"/>
-                        <TextBlock Grid.Column="2" Text="{Binding Now}" Classes="quiet num"/>
-                        <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Worth}"/>
-                        <TextBlock Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Why}" Classes="quiet" IsVisible="{Binding HasWhy}"/>
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                        <v:IconSlot Of="{Binding Name}" Size="40" VerticalAlignment="Top"/>
+                        <StackPanel Grid.Column="1">
+                          <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Margin="10,0,0,0" Text="{Binding Now}" Classes="quiet num"/>
+                            <TextBlock Text="{Binding Name}" Classes="name" />
+                          </DockPanel>
+                          <TextBlock Text="{Binding Worth}"/>
+                          <TextBlock Text="{Binding Why}" Classes="quiet" IsVisible="{Binding HasWhy}"/>
+                        </StackPanel>
                       </Grid>
                     </Border>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
-              <TextBlock Text="{Binding Overview.Leave}" Classes="quiet" Margin="8,4,0,0" IsVisible="{Binding Overview.HasLeave}"/>
-              <TextBlock Classes="quiet small" Margin="8,4,0,0" Text="Our estimate, for one ordinary bonus of each stat. The game's damage formula isn't fully known."/>
-            </StackPanel>
-
-            <StackPanel IsVisible="{Binding Overview.HasTarget}">
-              <TextBlock Classes="h2"><Run Text="Closest build: "/><Run Text="{Binding Overview.TargetName, Mode=OneWay}"/></TextBlock>
-              <TextBlock Text="{Binding Overview.TargetProgress}" Margin="8,0,0,6"/>
-              <StackPanel Margin="8,0,0,0" IsVisible="{Binding Overview.HasMissing}">
-                <TextBlock Text="Missing" Classes="quiet" Margin="0,0,0,4"/>
-                <ItemsControl ItemsSource="{Binding Overview.Missing}" ItemTemplate="{StaticResource Chip}">
-                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                </ItemsControl>
+              <TextBlock Text="{Binding Overview.Leave}" Margin="0,8,0,0" IsVisible="{Binding Overview.HasLeave}"/>
+              <TextBlock Classes="quiet small" Margin="0,4,0,0" Text="Compared by what one Common blessing gives. The amounts are the game's, their worth is our estimate."/>
               </StackPanel>
-              <StackPanel Margin="8,4,0,0" IsVisible="{Binding Overview.HasHave}">
-                <TextBlock Text="You have" Classes="quiet" Margin="0,0,0,4"/>
-                <ItemsControl ItemsSource="{Binding Overview.Have}" ItemTemplate="{StaticResource Chip}">
-                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                </ItemsControl>
-              </StackPanel>
-              <TextBlock Text="{Binding Overview.TargetSource}" Classes="quiet small" Margin="8,0,0,0"/>
-            </StackPanel>
-
-            <StackPanel IsVisible="{Binding Overview.HasLookFor}">
+            </Border>
+            <Border Classes="card" IsVisible="{Binding Overview.HasLookFor}">
+              <StackPanel>
               <TextBlock Classes="h2" Text="Items to look for"/>
               <ItemsControl ItemsSource="{Binding Overview.LookFor}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="v:LookForRow">
                     <Border Classes="row" ToolTip.Tip="{Binding Description}">
-                      <Grid ColumnDefinitions="22,*,Auto" RowDefinitions="Auto,Auto">
-                        <TextBlock Text="{Binding Place}" Classes="quiet num"/>
-                        <TextBlock Grid.Column="1" Text="{Binding Name}" Foreground="{Binding Colour}" FontWeight="SemiBold"/>
-                        <TextBlock Grid.Column="2" Text="{Binding Held}" Classes="quiet num" IsVisible="{Binding HasHeld}"/>
-                        <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Why}"/>
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                        <v:IconSlot Of="{Binding Name}" Size="40" VerticalAlignment="Top"/>
+                        <StackPanel Grid.Column="1">
+                          <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Margin="10,0,0,0" Text="{Binding Held}" Classes="quiet num" IsVisible="{Binding HasHeld}"/>
+                            <TextBlock Text="{Binding Name}" Classes="name" Foreground="{Binding Colour}"/>
+                          </DockPanel>
+                          <TextBlock Text="{Binding Why}"/>
+                        </StackPanel>
                       </Grid>
                     </Border>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
-            </StackPanel>
+              </StackPanel>
+            </Border>
           </StackPanel>
 
-          <StackPanel Name="Held" Grid.Column="1" Spacing="18">
-            <StackPanel IsVisible="{Binding Overview.HasProblems}">
+          <StackPanel Name="Held" Grid.Column="1" Spacing="12">
+            <Border Classes="card" IsVisible="{Binding Overview.HasProblems}">
+              <StackPanel>
               <TextBlock Classes="h2" Text="Missing or not working"/>
-              <ItemsControl ItemsSource="{Binding Overview.Problems}" ItemTemplate="{StaticResource Note}"/>
-            </StackPanel>
-            <StackPanel IsVisible="{Binding HasRun}">
+              <ItemsControl ItemsSource="{Binding Overview.Problems}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="v:ProblemRow">
+                    <Border Classes="row">
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                        <v:IconSlot Of="{Binding Icon}" IsWeapon="{Binding IsWeapon}" IsVisible="{Binding HasIcon}" Size="40" VerticalAlignment="Top"/>
+                        <StackPanel Grid.Column="1">
+                          <TextBlock Text="{Binding Title}" Classes="name" Foreground="{StaticResource Bad}"/>
+                          <TextBlock Text="{Binding Text}"/>
+                        </StackPanel>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              </StackPanel>
+            </Border>
+            <Border Classes="card" IsVisible="{Binding HasRun}">
+              <StackPanel>
               <TextBlock Classes="h2" Text="Weapons"/>
               <ItemsControl ItemsSource="{Binding WeaponRows}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="v:WeaponRow">
                     <Border Classes="row" Classes.changed="{Binding Changed}">
-                      <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
-                        <TextBlock Grid.Column="1" Text="{Binding Level}" Classes="num"/>
-                        <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Share}" Classes="quiet" IsVisible="{Binding HasShare}"/>
-                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                        <v:IconSlot Of="{Binding Name}" IsWeapon="True" Size="40" VerticalAlignment="Top"/>
+                        <StackPanel Grid.Column="1">
+                          <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Margin="10,0,0,0" Text="{Binding Level}" Classes="quiet num"/>
+                            <TextBlock Text="{Binding Name}" Classes="name" />
+                          </DockPanel>
+                          <TextBlock Text="{Binding Share}" Classes="quiet" IsVisible="{Binding HasShare}"/>
+                        </StackPanel>
                       </Grid>
                     </Border>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
-            </StackPanel>
-            <StackPanel IsVisible="{Binding HasRun}">
+              </StackPanel>
+            </Border>
+            <Border Classes="card" IsVisible="{Binding HasRun}">
+              <StackPanel>
               <TextBlock Classes="h2" Text="{Binding ItemsTitle}"/>
               <ItemsControl ItemsSource="{Binding ItemRows}">
-                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" ColumnSpacing="6"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="v:ItemRow">
-                    <Border Classes="row" Classes.changed="{Binding Changed}" ToolTip.Tip="{Binding Tip}">
-                      <DockPanel>
-                        <TextBlock DockPanel.Dock="Right" Text="{Binding Count}" Classes="num" Margin="6,0,0,0"/>
-                        <TextBlock Text="{Binding Name}" Foreground="{Binding Colour}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
-                      </DockPanel>
+                    <Border Classes.changed="{Binding Changed}" Padding="3" Margin="0,0,3,3" ToolTip.Tip="{Binding Tip}">
+                      <Panel>
+                        <v:IconSlot Of="{Binding Name}" Size="40"/>
+                        <Border Background="{StaticResource Ink}" Padding="3,0" HorizontalAlignment="Right" VerticalAlignment="Bottom" IsVisible="{Binding Several}">
+                          <TextBlock Text="{Binding Count}" Classes="name small num"/>
+                        </Border>
+                      </Panel>
                     </Border>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
-            </StackPanel>
-            <StackPanel IsVisible="{Binding HasActive}">
+              </StackPanel>
+            </Border>
+            <Border Classes="card" IsVisible="{Binding HasActive}">
+              <StackPanel>
               <TextBlock Classes="h2" Text="Working together"/>
               <ItemsControl ItemsSource="{Binding Active}">
                 <ItemsControl.ItemTemplate>
@@ -148,7 +170,7 @@
                       <StackPanel>
                         <DockPanel>
                           <TextBlock DockPanel.Dock="Right" Text="{Binding Label}" Classes="quiet small" Margin="10,2,0,0"/>
-                          <TextBlock Text="{Binding Effect}" FontWeight="SemiBold"/>
+                          <TextBlock Text="{Binding Effect}" Classes="name"/>
                         </DockPanel>
                         <TextBlock Text="{Binding Text}"/>
                       </StackPanel>
@@ -156,15 +178,47 @@
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
-            </StackPanel>
-            <StackPanel IsVisible="{Binding HasOneAway}">
+              </StackPanel>
+            </Border>
+            <Border Classes="card" IsVisible="{Binding HasOneAway}">
+              <StackPanel>
               <TextBlock Classes="h2" Text="One part away from a combo"/>
-              <ItemsControl ItemsSource="{Binding OneAway}" ItemTemplate="{StaticResource Note}"/>
-              <ItemsControl ItemsSource="{Binding WeaponAway}" ItemTemplate="{StaticResource Note}"/>
-            </StackPanel>
+              <ItemsControl ItemsSource="{Binding OneAway}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="v:NoteRow">
+                    <Border Classes="row">
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                        <v:IconSlot Of="{Binding Title}" Size="40" VerticalAlignment="Top"/>
+                        <StackPanel Grid.Column="1">
+                          <TextBlock Text="{Binding Title}" Foreground="{Binding Colour}" Classes="name"/>
+                          <TextBlock Text="{Binding Text}"/>
+                        </StackPanel>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <ItemsControl ItemsSource="{Binding WeaponAway}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="v:NoteRow">
+                    <Border Classes="row">
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                        <v:IconSlot Of="{Binding Title}" IsWeapon="True" Size="40" VerticalAlignment="Top"/>
+                        <StackPanel Grid.Column="1">
+                          <TextBlock Text="{Binding Title}" Foreground="{Binding Colour}" Classes="name"/>
+                          <TextBlock Text="{Binding Text}"/>
+                        </StackPanel>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              </StackPanel>
+            </Border>
           </StackPanel>
 
-          <StackPanel Name="StatList" Grid.Column="2" IsVisible="{Binding HasRun}">
+          <Border Name="StatList" Grid.Column="2" Classes="card" Padding="8,14" VerticalAlignment="Top" IsVisible="{Binding HasRun}">
+          <StackPanel>
             <TextBlock Classes="h2" Text="All stats"/>
             <ItemsControl ItemsSource="{Binding StatRows}">
               <ItemsControl.ItemTemplate>
@@ -182,6 +236,7 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </StackPanel>
+          </Border>
         </Grid>
       </StackPanel>
     </ScrollViewer>

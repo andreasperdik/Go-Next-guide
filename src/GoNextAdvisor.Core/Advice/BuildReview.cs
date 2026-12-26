@@ -2,7 +2,7 @@ using GoNextAdvisor.Core.Game;
 
 namespace GoNextAdvisor.Core.Advice;
 
-/// <param name="Worth">What one ordinary bonus does, for example "+10% crit chance: about 9% more damage."</param>
+/// <param name="Worth">What one Common blessing of it does, for example "+10% crit chance: about 9% more damage."</param>
 /// <param name="Why">Who in the build wants this stat, or empty.</param>
 public sealed record StatTip(Stat Stat, string Worth, string Why);
 
@@ -28,19 +28,23 @@ public sealed record BuildReview(IReadOnlyList<StatTip> Raise, IReadOnlyList<str
 public sealed class BuildReviewer(Knowledge knowledge, SynergyEngine engine, BuildPlanner planner, Advisor advisor)
 {
     public const int StatTips = 5, ItemTips = 5;
+    // Long runs with 2 or 3 weapons were strong more often than those with 4, so one more is no way to fix a small thing.
+    private const int EnoughWeapons = 3;
     private const int LastCommonTier = 3; // Legendary
     // The first stat changes only when another one is clearly better, or a short boost would turn the advice around.
     private const double Steady = 0.85;
 
     /// <summary>
-    /// One ordinary bonus of each stat, about the size of a common card, to compare them by. These are estimates: their
-    /// proportions follow what cards and blessings added up to in three finished runs, and cards seen in a live run.
+    /// What a Common totem blessing gives of each stat, rounded, to compare the stats by. The amounts are from the game's
+    /// code, build 27672196: a base amount for each stat, times 0.91.
     /// </summary>
     internal static readonly IReadOnlyDictionary<string, double> OrdinaryBonus = new Dictionary<string, double>
     {
-        ["damage"] = 0.1, ["attackspeed"] = 0.1, ["critchance"] = 0.07, ["critdamage"] = 0.1, ["projectiles"] = 0.3, ["projsize"] = 0.07, ["projspeed"] = 0.07, ["range"] = 0.07,
-        ["knockback"] = 0.1, ["elitedamage"] = 0.1, ["maxhp"] = 15, ["regen"] = 0.4, ["armor"] = 0.07, ["evasion"] = 0.07, ["lifesteal"] = 0.07, ["thorns"] = 5, ["movespeed"] = 0.05,
-        ["dashdistance"] = 0.07, ["jumps"] = 0.3, ["pickup"] = 0.07, ["xp"] = 0.05, ["gold"] = 0.07, ["luck"] = 0.12, ["chestdrop"] = 0.07, ["powerupchance"] = 0.07, ["poweruppower"] = 0.07,
+        ["damage"] = 0.11, ["attackspeed"] = 0.08, ["critchance"] = 0.09, ["critdamage"] = 0.09, ["lifesteal"] = 0.07, ["elitedamage"] = 0.11,
+        ["projectiles"] = 0.9, ["projsize"] = 0.07, ["projspeed"] = 0.07, ["knockback"] = 0.11, ["range"] = 0.08, ["maxhp"] = 23,
+        ["armor"] = 0.08, ["evasion"] = 0.1, ["regen"] = 0.8, ["thorns"] = 14, ["movespeed"] = 0.07, ["dashdistance"] = 0.09,
+        ["jumps"] = 0.9, ["pickup"] = 0.09, ["xp"] = 0.07, ["gold"] = 0.09, ["chestdrop"] = 0.11, ["luck"] = 0.11,
+        ["powerupchance"] = 0.11, ["poweruppower"] = 0.09,
     };
 
     /// <summary>The game stops these at a fixed value, by its own guide.</summary>
@@ -66,7 +70,7 @@ public sealed class BuildReviewer(Knowledge knowledge, SynergyEngine engine, Bui
         var parts = advisor.Target is { } target ? planner.Adapt(knowledge.Characters[target.Character], PartsOf(target)).Parts : [];
 
         var idle = build.Select(t => (Thing: t, Needs: engine.MissingNeeds(t, build))).Where(t => t.Needs.Count > 0).Select(t => new IdlePart(t.Thing, t.Needs,
-            items.Concat(knowledge.Weapons.Values.Where(w => run.Weapons.Count < SynergyEngine.WeaponSlots && Usable(w))).Where(c => !build.Any(c.SameSlotAs))
+            items.Concat(knowledge.Weapons.Values.Where(w => run.Weapons.Count < EnoughWeapons && Usable(w))).Where(c => !build.Any(c.SameSlotAs))
                 .Where(c => engine.MissingNeeds(t.Thing, build.Append(c)).Count == 0).Select(c => engine.FitFor(c, build)).Where(f => !f.DoesNothing && f.Conflicts.Count == 0)
                 // An item is easier to find than a weapon is to level.
                 .OrderBy(f => f.Thing.Kind == ThingKind.Weapon).ThenByDescending(f => f.Value).FirstOrDefault()?.Thing)).ToList();
@@ -105,10 +109,12 @@ public sealed class BuildReviewer(Knowledge knowledge, SynergyEngine engine, Bui
     {
         var why = new List<string>();
         if (Advisor.StatTags.GetValueOrDefault(ranked.Stat.Key) is { } tag && build.Where(t => t.Wants(tag)).Select(t => t.Name).ToList() is { Count: > 0 } users)
-            why.Add($"{(users.Count > 3 ? $"{users[0]}, {users[1]} and {users.Count - 2} more" : string.Join(" and ", users))} {(users.Count == 1 ? "uses" : "use")} it.");
+            why.Add($"{(users.Count > 3 ? $"{users[0]}, {users[1]} and {users.Count - 2} more" : Names(users))} {(users.Count == 1 ? "uses" : "use")} it.");
         if (advisor.Target is { } target && target.Stats.Contains(ranked.Stat.Key)) why.Add($"{target.Name} wants it.");
         return new StatTip(ranked.Stat, ranked.Worth, string.Join(" ", why.Select(w => char.ToUpperInvariant(w[0]) + w[1..])));
     }
+
+    private static string Names(List<string> names) => names.Count == 1 ? names[0] : $"{string.Join(", ", names.Take(names.Count - 1))} and {names[^1]}";
 
     private WeaponTip? WeaponFor(Snapshot run, IReadOnlyList<Thing> build, Func<Thing, bool> usable)
     {
