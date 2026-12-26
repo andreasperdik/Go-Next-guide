@@ -260,15 +260,25 @@ public class ChoiceTests
         var folder = Directory.CreateTempSubdirectory("runlogs").FullName;
         try
         {
-            var first = Path.Combine(folder, "run_2026-01-01_10-00-00Z_100kills.txt");
-            File.WriteAllText(first, "# Go Next run log\nkills: 100\ntimeSec: 745.5\nlevel: 4\n");
+            string Log(string written, string seconds)
+            {
+                var file = Path.Combine(folder, $"run_{written.Replace(':', '-').Replace(' ', '_')}Z_9kills.txt");
+                File.WriteAllText(file, $"# Go Next run log\nwritten: {written} UTC\nkills: 9\ntimeSec: {seconds}\nlevel: 4\n");
+                return file;
+            }
+            var first = Log("2026-12-26 19:00:00", "745.5");
+            // These started before the runs that count, the second one 1 second before.
+            Log("2026-12-24 19:03:51", "2504.23926");
+            Log("2026-12-26 18:46:43", "600");
             File.WriteAllText(Path.Combine(folder, "run_broken.txt"), "timeSec: soon\n");
+            File.WriteAllText(Path.Combine(folder, "run_undated.txt"), "timeSec: 600\n");
             var before = File.GetLastWriteTimeUtc(first);
             var logs = new RunLogs(folder);
             Assert.Equal([745.5 / 60], logs.ReadIfChanged()!);
             Assert.Null(logs.ReadIfChanged());
-            File.WriteAllText(Path.Combine(folder, "run_2026-01-01_11-00-00Z_9kills.txt"), "timeSec: 60\n");
-            Assert.Equal(2, logs.ReadIfChanged()!.Count);
+            // This one started in the very second.
+            Log("2026-12-26 18:46:44", "600");
+            Assert.Equal([10, 745.5 / 60], logs.ReadIfChanged()!.Order());
             Assert.Equal(before, File.GetLastWriteTimeUtc(first));
             Assert.Null(new RunLogs(folder + ".missing").ReadIfChanged());
         }

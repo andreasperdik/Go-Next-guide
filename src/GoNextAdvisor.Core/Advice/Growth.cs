@@ -3,8 +3,8 @@ using GoNextAdvisor.Core.Game;
 namespace GoNextAdvisor.Core.Advice;
 
 /// <summary>
-/// How far a run is and what is likely still to come. The curve is the average of two long runs in the game's own logs,
-/// and the end comes from the player's own runs. Without enough of those it is 30 minutes, the middle of the public board.
+/// How far a run is and what is likely still to come. The curves come from 397 runs on the public
+/// leaderboard (tools/run_pace.py, step by step), and the end comes from the player's own runs. Without enough of those it is 30 minutes, the middle of that board.
 /// </summary>
 public sealed class RunPace
 {
@@ -12,10 +12,9 @@ public sealed class RunPace
     // A run this short was most likely started again on purpose.
     private const double TooShort = 3;
     private const int EnoughRuns = 5;
-    private static readonly double[] Minutes = [0, 1, 4, 7, 10, 13, 16, 19, 22, 25, 28, 31, 34, 37, 40, 60];
-    private static readonly double[] KillsBy = [0, 40, 380, 1150, 2300, 3800, 4300, 5200, 6900, 9100, 11900, 12900, 14400, 16900, 19600, 39000];
-
-    private static readonly double[] LevelBy = [1, 3, 12, 22, 33, 40, 43, 47, 61, 71, 87, 93, 102, 116, 123, 170];
+    private static readonly double[] Minutes = [0, 1, 4, 7, 10, 13, 16, 19, 22, 25, 28, 31, 34, 37, 40, 50, 60];
+    private static readonly double[] KillsBy = [0, 60, 450, 1150, 2250, 3450, 4150, 5050, 6350, 7950, 9300, 10800, 12600, 14800, 17400, 31000, 45000];
+    private static readonly double[] LevelBy = [1, 5, 14, 23, 33, 43, 49, 55, 63, 73, 80, 88, 98, 110, 125, 199, 265];
 
     private readonly double _mapMinutes;
 
@@ -78,14 +77,16 @@ public sealed record ItemWorth(Gain Now, Gain Average, string Reason, bool Rough
 /// </summary>
 public static class Growth
 {
-    // Long runs gave a hit taken outside its 5 second pause, an opened chest and a jacket proc about this often per minute.
-    private const double HitsTaken = 2.5, Chests = 1, JacketProcs = 4;
+    // Per minute. Runs on the public leaderboard take 4 hits and open half a chest. That some hits fall into the trophy's
+    // 5 second pause, and how often the jacket works, are our assumptions.
+    private const double HitsTaken = 3, Chests = 0.5, JacketProcs = 4;
     // Walking and dashing. The boots stand still when the player does.
     private const double MetresPerMinute = 300;
     // Our estimate of what one level-up card is worth, averaged over a run.
     private const double Card = 0.02;
-    // Max HP in the middle of a long run. Health that builds up later adds to that, and not to what the player starts with.
-    private const double LaterHealth = 250;
+    // Max HP in the middle of a normal run on the public leaderboard. Health that builds up later adds to that, and not to what the player starts with.
+    private const double LaterHealth = 200;
+    private const string LittleDamage = "One copy does less than 1% of all damage in runs on the public leaderboard.";
     private static readonly string[] MoodStats = Stats.All.Where(s => s.Unit == StatUnit.Percent).Select(s => s.Key).ToArray();
 
     /// <summary>Null for an item without a number that can be compared.</summary>
@@ -170,13 +171,13 @@ public static class Growth
                 return Fixed("0.4% of hits do 100 times the damage. Most of that is wasted, except on bosses.", model.Of("damage", 0.25 * 0.004 * 99), rough: true);
             case "Smite":
                 return ShareOfDamage("5% of hits send two bolts for 250% of the hit, about a quarter more damage.", 0.05 * 2 * 2.5);
-            // Shares of all damage per copy, from the damage lists of long runs.
-            case "Wombo Combo": return ShareOfDamage("It did about 3% of all damage per copy in a real long run.", 0.03);
-            case "Hot Skull": return ShareOfDamage("It did about 1% of all damage per copy in real long runs.", 0.01);
-            case "Ice Cube Tray": return ShareOfDamage("It did about 2% of all damage in a real long run.", 0.017);
-            case "Bowling Ball": return ShareOfDamage("It did less than 1% of all damage in a real long run.", 0.002);
-            case "Porcupine Panic": return ShareOfDamage("It did less than 1% of all damage in a real long run.", 0.001);
-            case "Banana Phone": return ShareOfDamage("It did less than 1% of all damage in a real long run.", 0.001);
+            // Shares of all damage per copy: the middle of the damage lists on the public leaderboard (tools/run_pace.py).
+            case "Wombo Combo": return ShareOfDamage("One copy does about 1% of all damage in runs on the public leaderboard.", 0.008);
+            case "Hot Skull": return ShareOfDamage(LittleDamage, 0.002);
+            case "Ice Cube Tray": return ShareOfDamage(LittleDamage, 0.005);
+            case "Bowling Ball": return ShareOfDamage(LittleDamage, 0.0006);
+            case "Porcupine Panic": return ShareOfDamage(LittleDamage, 0.0013);
+            case "Banana Phone": return ShareOfDamage(LittleDamage, 0.0005);
             // The chance times the size of the effect, on a group of three.
             case "Ignition": return ShareOfDamage("3% of hits burn for a small part of the hit, about 1% more damage.", 0.013);
             case "Shockwave": return ShareOfDamage("3% of hits send a wave for 15% of the hit, about 1% more damage.", 0.0135);

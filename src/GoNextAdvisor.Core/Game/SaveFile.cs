@@ -5,9 +5,8 @@ namespace GoNextAdvisor.Core.Game;
 
 /// <summary>What the game's progress file says about the player. Only unlocks and run settings are kept, nothing about the account.</summary>
 /// <param name="Tree">Map by entry of the upgrade tree. Entries start with "i|", "w|" or "p|".</param>
-/// <param name="RunsWith">Finished runs by character.</param>
 public sealed record SaveData(IReadOnlySet<string> Weapons, IReadOnlySet<string> Items, IReadOnlySet<string> Variants, IReadOnlySet<string> Maps, IReadOnlySet<string> Superbosses,
-    IReadOnlySet<string> WeaponsOff, IReadOnlySet<string> ItemsOff, int Astronomy, int WeaponSlots, IReadOnlyDictionary<string, string> Tree, IReadOnlyDictionary<string, int> RunsWith,
+    IReadOnlySet<string> WeaponsOff, IReadOnlySet<string> ItemsOff, int Astronomy, int WeaponSlots, IReadOnlyDictionary<string, string> Tree,
     IReadOnlyDictionary<string, string> Flags)
 {
     /// <summary>Keys of the weapon variants that are equipped, so they replace their originals.</summary>
@@ -34,7 +33,7 @@ public sealed record SaveData(IReadOnlySet<string> Weapons, IReadOnlySet<string>
             IReadOnlySet<string> Names(string key) => (entries.GetValueOrDefault(key) ?? "").Split('|', StringSplitOptions.RemoveEmptyEntries).ToHashSet(StringComparer.OrdinalIgnoreCase);
             return new SaveData(Names("unlocks.weapons"), Names("unlocks.items"), Names("weapon.variants.owned"), Names("maps.visited"), Names("unlocks.superbosses"),
                 Names("filter.weaponsOff"), Names("filter.itemsOff"), (int)Number(entries.GetValueOrDefault("astronomy.owned")), (int)Number(entries.GetValueOrDefault("run.weaponSlots") ?? "4"),
-                TreeOf(entries.GetValueOrDefault("tree.layout.v1") ?? ""), RunsOf(entries.GetValueOrDefault("history.totals.v1")),
+                TreeOf(entries.GetValueOrDefault("tree.layout.v1") ?? ""),
                 entries.Where(e => e.Key.StartsWith("unlocks.", StringComparison.Ordinal)).ToDictionary(e => e.Key, e => e.Value))
             {
                 VariantsOn = Names("weapon.variants.active"), AstronomyOn = (int)Number(entries.GetValueOrDefault("astronomy.active")),
@@ -51,16 +50,6 @@ public sealed record SaveData(IReadOnlySet<string> Weapons, IReadOnlySet<string>
         foreach (var line in text.Split('\n').Select(l => l.Trim('\r').Split('\t')).Where(l => l.Length > 1))
             foreach (var entry in line.Skip(1)) tree[entry] = line[0];
         return tree;
-    }
-
-    private static Dictionary<string, int> RunsOf(string? json)
-    {
-        var runs = new Dictionary<string, int>();
-        if (string.IsNullOrEmpty(json)) return runs;
-        using var totals = JsonDocument.Parse(json);
-        if (!totals.RootElement.TryGetProperty("chrN", out var names) || !totals.RootElement.TryGetProperty("chrC", out var counts)) return runs;
-        foreach (var (name, count) in names.EnumerateArray().Zip(counts.EnumerateArray())) runs[name.GetString()!] = count.GetInt32();
-        return runs;
     }
 }
 

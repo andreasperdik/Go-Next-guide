@@ -15,7 +15,7 @@ public sealed class UnlockTests
         {
             ["unlocks.weapons"] = "Black Hole|Aura|Drill", ["unlocks.items"] = "Lucky Penny|Brittle|Rage", ["weapon.variants.owned"] = "pulseaura|circularsaw", ["maps.visited"] = "Medieval Fortress",
             ["unlocks.superbosses"] = "Synthcity", ["unlocks.stat.props"] = "250", ["unlocks.stat.souls"] = "12000", ["filter.weaponsOff"] = "Whip", ["filter.itemsOff"] = "Rage",
-            ["astronomy.owned"] = "4", ["run.weaponSlots"] = "4", ["history.totals.v1"] = """{"chrN":["Verdicta"],"chrC":[9]}""",
+            ["astronomy.owned"] = "4", ["run.weaponSlots"] = "4",
             ["tree.layout.v1"] = "#2\nMedieval Fortress\ti|Lucky Penny\ti|Snowball\nTesseract\tw|Chainsaw\ti|Smite",
         };
         foreach (var (key, value) in changes) entries[key] = value;

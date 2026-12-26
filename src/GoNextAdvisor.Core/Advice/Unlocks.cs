@@ -130,13 +130,11 @@ public sealed class UnlockAdvisor(Knowledge knowledge)
         return tips.OrderByDescending(t => t.Score).ThenBy(t => t.Name, StringComparer.Ordinal).ToList();
     }
 
+    /// <summary>Every character that can be played counts the same. The builds the player chose count more, in <see cref="ValueOf"/>.</summary>
     private Dictionary<string, double> Weights(Collection mine)
     {
         var playable = knowledge.Characters.Keys.Where(mine.CanPlay).ToList();
-        var total = Math.Max(1, playable.Sum(c => mine.Save.RunsWith.GetValueOrDefault(c)));
-        var weights = playable.ToDictionary(c => c, c => 1.0 / playable.Count + (double)mine.Save.RunsWith.GetValueOrDefault(c) / total);
-        var sum = weights.Values.Sum();
-        return weights.ToDictionary(w => w.Key, w => w.Value / sum);
+        return playable.ToDictionary(c => c, _ => 1.0 / playable.Count);
     }
 
     private (double Score, List<string> Why) ValueOf(Thing part, Dictionary<string, double> weights, IReadOnlyDictionary<string, WrittenBuild>? chosen)

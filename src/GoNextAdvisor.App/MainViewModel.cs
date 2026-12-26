@@ -347,7 +347,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         var variants = _knowledge.Weapons.Values.Count(w => w.VariantOf is not null);
         UnlocksSource = $"You have {Part(UnlockKind.Weapon, _knowledge.Weapons.Count - variants, "weapons")}, {Part(UnlockKind.Variant, variants, "variants")}, {Part(UnlockKind.Item, _knowledge.Items.Count, "items")}, "
             + $"{Part(UnlockKind.Character, _knowledge.Characters.Count, "characters")} and {Part(UnlockKind.Astronomy, _knowledge.Unlocks.Astronomy.Count, "Astronomy modifiers")}. "
-            + "What the builds you chose still miss comes first, then what other builds for your characters use. The characters you play most count most. It is our estimate.";
+            + "What the builds you chose still miss comes first, then what other builds for your characters use. It is our estimate.";
         UnlockRow Row(UnlockTip t) => new(t.Name, t.Thing is { Kind: ThingKind.Item } item ? Colour(item.Tier) : Brushes.White, t.Kind.ToString(), t.Text, t.Why.Where(w => w != "").Take(3).ToList(), t.How);
         IReadOnlyList<UnlockRow> Best(UnlockKind kind, int count) => tips.Where(t => t.Kind == kind && t.Why.Count > 0).Take(count).Select(Row).ToList();
         // At most two of a kind, so that one kind doesn't fill the top.

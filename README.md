@@ -2,7 +2,7 @@
 
 A Windows companion for solo runs of [Go Next!](https://store.steampowered.com/app/5064170/Go_Next!/). In a ranked solo run it shows a warning, and in co-op, versus and arcade modes it gives no live advice. Keep it open beside the game: it shows your build, how its parts work together, and which level-up card to take and why.
 
-It only reads. The app opens the game with the rights to read and to query (`PROCESS_VM_READ`, `PROCESS_QUERY_INFORMATION`), so Windows refuses any write. It opens the game's progress file and run logs for reading only, and takes only the length of each run from the logs. It works offline and sends nothing.
+It only reads. The app opens the game with the rights to read and to query (`PROCESS_VM_READ`, `PROCESS_QUERY_INFORMATION`), so Windows refuses any write. It opens the game's progress file and run logs for reading only, and takes only the date and length of each run from the logs. Runs from before 26 December 2026, 18:36:44 UTC were tests of the advisor and don't count. It works offline and sends nothing.
 
 **Status:** the live part has not been confirmed against the running game yet. Run the reading test first and go through [CHECKLIST.md](CHECKLIST.md).
 

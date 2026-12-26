@@ -34,13 +34,13 @@ internal static class BossWaves
     }
 
     /// <summary>
-    /// How much more damage a player does with each minute. A little under the middle of 27 recorded runs.
-    /// With it, 93% of the times that a skull got a yes there, the damage in the minute of the wave was enough.
+    /// How much more damage a player does with each minute: between the lower quarter and the middle
+    /// of 397 runs on the public leaderboard (tools/run_pace.py), so that the answer leans to the careful side.
     /// </summary>
-    public static double DamageGrowth(int map, double clock) => map > 1 ? 1.2 : clock < First ? 2.7 : clock < 360 ? 1.7 : 1.4;
+    public static double DamageGrowth(int map, double clock) => map > 1 ? 1.3 : clock < First ? 2.8 : clock < 360 ? 1.7 : 1.5;
 }
 
-/// <summary>Works out the damage per second from one read to the next. It starts again on each map, because in recorded runs the damage falls for a while after a change.</summary>
+/// <summary>Works out the damage per second from one read to the next. It starts again on each map, because the monsters and the clock start again there.</summary>
 internal sealed class DamageRate
 {
     // Long enough to even out the calm moments, short enough to notice a new weapon.
