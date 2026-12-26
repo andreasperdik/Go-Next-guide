@@ -1023,14 +1023,6 @@
    "why": "Exotic Matter hurts each monster he touches once, so running through more of them in 6 s pays more."
   },
   {
-   "a": "Dr. Singularity active",
-   "b": "Black Hole",
-   "works": false,
-   "label": "Wild idea",
-   "why": "The active pushes monsters away from him, which can push them out of his own Black Holes.",
-   "check": "Is the push stronger than the pull?"
-  },
-  {
    "a": "Kaiju-Kun passive",
    "b": "Forbidden Candy",
    "works": true,
