@@ -18,6 +18,8 @@ public sealed class IconSlot : Border
     public static readonly StyledProperty<bool> IsWeaponProperty = AvaloniaProperty.Register<IconSlot, bool>(nameof(IsWeapon));
     public static readonly StyledProperty<bool> DimProperty = AvaloniaProperty.Register<IconSlot, bool>(nameof(Dim));
 
+    public static readonly StyledProperty<IBrush?> FrameProperty = AvaloniaProperty.Register<IconSlot, IBrush?>(nameof(Frame));
+
     private const double RoomForWholeName = 56;
     private static readonly IBrush Slot = Brush("#1C1614"), Neutral = Brush("#7A6658"), Text = Brush("#F3E7CF");
     private static readonly Lazy<Dictionary<string, List<Thing>>> Things = new(() =>
@@ -41,6 +43,9 @@ public sealed class IconSlot : Border
     /// <summary>Fades what the player doesn't have.</summary>
     public bool Dim { get => GetValue(DimProperty); set => SetValue(DimProperty, value); }
 
+    /// <summary>The color of the frame, if it isn't the item's rarity, such as for a level-up card.</summary>
+    public IBrush? Frame { get => GetValue(FrameProperty); set => SetValue(FrameProperty, value); }
+
     public IconSlot()
     {
         (Background, BorderThickness, VerticalAlignment) = (Slot, new Thickness(2), Avalonia.Layout.VerticalAlignment.Center);
@@ -63,7 +68,7 @@ public sealed class IconSlot : Border
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == OfProperty || change.Property == SizeProperty || change.Property == IsWeaponProperty || change.Property == DimProperty) Fill();
+        if (change.Property == OfProperty || change.Property == SizeProperty || change.Property == IsWeaponProperty || change.Property == DimProperty || change.Property == FrameProperty) Fill();
     }
 
     private void Fill()
@@ -71,7 +76,7 @@ public sealed class IconSlot : Border
         (Width, Height) = (Size, Size);
         var name = Of ?? "";
         var thing = Things.Value.GetValueOrDefault(GameIcons.Normalize(name)) is { } same ? same.Find(t => t.Kind == ThingKind.Weapon == IsWeapon) ?? same[0] : null;
-        BorderBrush = thing is { Kind: ThingKind.Item } item ? Brush(Tiers.Colours[item.Tier]) : Neutral;
+        BorderBrush = Frame is { } frame ? frame : thing is { Kind: ThingKind.Item } item ? Brush(Tiers.Colours[item.Tier]) : Neutral;
         var icon = thing switch
         {
             null => GameIcons.Find(IconKind.Stat, name),

@@ -9,8 +9,21 @@ namespace GoNextAdvisor.App;
 public sealed record StatRow(string Name, string Value, bool Changed);
 public sealed record WeaponRow(int Slot, string Name, string Level, bool Changed);
 public sealed record ItemRow(string Name, string Count, string Rarity, IBrush Colour, string Description, bool Changed);
-public sealed record SynergyRow(string Effect, string Text, string Label);
-public sealed record NoteRow(string Title, string Text, IBrush Colour);
+/// <summary>An item or weapon to show as an icon next to a text that names it.</summary>
+public sealed record IconRow(string Name, bool IsWeapon)
+{
+    /// <summary>Skips characters and the player, who have no icon.</summary>
+    public static IReadOnlyList<IconRow> Of(IEnumerable<Thing> things) =>
+        things.Where(t => t.Kind is ThingKind.Item or ThingKind.Weapon).Distinct().Select(t => new IconRow(t.Name, t.Kind == ThingKind.Weapon)).ToList();
+}
+public sealed record SynergyRow(string Effect, string Text, string Label)
+{
+    public IReadOnlyList<IconRow> Icons { get; init; } = [];
+}
+public sealed record NoteRow(string Title, string Text, IBrush Colour)
+{
+    public IReadOnlyList<IconRow> Icons { get; init; } = [];
+}
 /// <param name="Place">The number of the choice on the game's screen.</param>
 public sealed record PickRow(string Place, string Name, string Rarity, IBrush Colour, IReadOnlyList<string> Reasons, string Basis, bool Best)
 {
@@ -19,13 +32,25 @@ public sealed record PickRow(string Place, string Name, string Rarity, IBrush Co
     public bool HasPrice => Price != "";
     /// <summary>What the best one is to the player, such as "Take this". Empty for the others.</summary>
     public string Badge { get; init; } = "";
+    public bool IsWeapon { get; init; }
 }
-public sealed record LibraryRow(string Name, string Rarity, IBrush Colour, string Description, string Fit, bool Planned, bool CanPlan, Thing Thing);
+public sealed record LibraryRow(string Name, string Rarity, IBrush Colour, string Description, string Fit, bool Planned, bool CanPlan, Thing Thing)
+{
+    public bool IsWeapon => Thing.Kind == ThingKind.Weapon;
+    public bool HasFit => Fit != "";
+}
 
-public sealed record PartRow(string Name, IBrush Colour, string Description, bool Held);
+public sealed record PartRow(string Name, IBrush Colour, string Description, bool Held)
+{
+    /// <summary>What the icon shows, where the name has more in it, such as "Drill 5/7".</summary>
+    public string Icon { get; init; } = Name;
+    public bool IsWeapon { get; init; }
+}
 public sealed record UnlockRow(string Name, IBrush Colour, string Kind, string Text, IReadOnlyList<string> Why, string How)
 {
     public bool HasText => Text != "";
+    public bool IsWeapon => Kind is nameof(UnlockKind.Weapon) or nameof(UnlockKind.Variant);
+    public bool HasIcon => IsWeapon || Kind is nameof(UnlockKind.Item) or nameof(UnlockKind.Astronomy);
 }
 public sealed record UnlockGroup(string Title, IReadOnlyList<UnlockRow> Rows);
 
@@ -67,6 +92,7 @@ public sealed record CharacterCard(string Name, string Idea, string Perks, strin
 
 public sealed record IdeaRow(string Key, string Name, string Label, string LabelHelp, string Parts, string Missing, IReadOnlyList<string> Chain, string Loop, string Check, bool Judged)
 {
+    public IReadOnlyList<string> Icons { get; init; } = [];
     public bool HasMissing => Missing != "";
     public bool HasLoop => Loop != "";
     public bool HasCheck => Check != "";
@@ -98,6 +124,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private IReadOnlyList<Thing> _build = [];
     private IReadOnlyList<InventedBuild> _ideas = [], _characterIdeas = [];
     private string _search = "", _rarity = AllRarities;
+    private LibraryRow? _libraryChoice;
+    private bool _choseInLibrary;
     private int _tab;
     private int _character;
 
@@ -178,6 +206,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
     // Library
     public IReadOnlyList<string> Rarities { get; } = [AllRarities, .. Tiers.Items, "Weapons"];
     public IReadOnlyList<LibraryRow> Library { get; private set; } = [];
+    /// <summary>The list clears its choice whenever its rows are new, so null keeps the old one.</summary>
+    public LibraryRow? LibraryChoice { get => _libraryChoice; set { if (value is not null && _libraryChoice != value) { (_libraryChoice, _choseInLibrary) = (value, true); Changed(); } } }
+    public bool HasNoMatches => Library.Count == 0;
     public bool HasPlan => _planned.Count > 0 && !HasRun;
     public string PlanText => $"Planned: {string.Join(", ", _planned.Select(t => t.Name))}";
 
@@ -338,13 +369,13 @@ public sealed class MainViewModel : INotifyPropertyChanged
             : null;
 
         Active = EffectLine.Group(_engine.LinksWithin(_build)).OrderBy(l => l.From.Any(f => f.Kind == ThingKind.Player)).ThenByDescending(l => l.To.Count)
-            .Select(l => new SynergyRow(Capital(l.Tag.Name), l.Text, l.EvidenceLabel != "" ? l.EvidenceLabel : l.Sure ? "Likely" : "Wild idea")).ToList();
+            .Select(l => new SynergyRow(Capital(l.Tag.Name), l.Text, l.EvidenceLabel != "" ? l.EvidenceLabel : l.Sure ? "Likely" : "Wild idea") { Icons = IconRow.Of(l.From.Concat(l.To)) }).ToList();
         OneAway = _engine.OneAway(_build, 8).Select(FitRow).ToList();
         WeaponAway = _build.Count(t => t.Kind == ThingKind.Weapon) < SynergyEngine.WeaponSlots ? _engine.OneAway(_build, 5, weapons: true).Select(FitRow).ToList() : [];
         var bad = BadBrush;
-        Problems = _engine.ConflictsWithin(_build).Select(c => new NoteRow($"{c.A.Name} and {c.B.Name}", c.Explanation, bad))
+        Problems = _engine.ConflictsWithin(_build).Select(c => new NoteRow($"{c.A.Name} and {c.B.Name}", c.Explanation, bad) { Icons = IconRow.Of([c.A, c.B]) })
             .Concat(_build.Select(t => (Thing: t, Missing: _engine.MissingNeeds(t, _build))).Where(t => t.Missing.Count > 0)
-                .Select(t => new NoteRow(t.Thing.Name, $"Does nothing yet. It needs {string.Join(" and ", t.Missing)}.", bad))).ToList();
+                .Select(t => new NoteRow(t.Thing.Name, $"Does nothing yet. It needs {string.Join(" and ", t.Missing)}.", bad) { Icons = IconRow.Of([t.Thing]) })).ToList();
         foreach (var name in new[] { nameof(SynergySource), nameof(Active), nameof(OneAway), nameof(Problems), nameof(HasProblems), nameof(HasActive), nameof(HasOneAway), nameof(WeaponAway), nameof(HasWeaponAway),
                      nameof(HasPlan), nameof(PlanText) }) Changed(name);
         SurpriseMe();
@@ -354,7 +385,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     private static NoteRow FitRow(Fit fit) => new(fit.Thing.Name,
         string.Join(" ", fit.Links.DistinctBy(l => (l.Tag, l.From == fit.Thing)).Take(2).Select(l => l.Explanation)),
-        fit.Thing.Kind == ThingKind.Weapon ? Brushes.White : Colour(fit.Thing.Tier));
+        fit.Thing.Kind == ThingKind.Weapon ? Brushes.White : Colour(fit.Thing.Tier)) { Icons = IconRow.Of([fit.Thing]) };
 
     private void ShowCharacter()
     {
@@ -370,7 +401,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }).OfType<string>().ToList();
         Shown = new CharacterCard(character.Name, _knowledge.Plans.GetValueOrDefault(character.Name)?.Idea ?? "", perks.Count > 0 ? Capital(string.Join(", ", perks)) : "No stat bonuses",
             _knowledge.StartWeapon(character.Name).Name, Knowledge.TitleCase(character.Passive.Name), character.Passive.Text, Knowledge.TitleCase(character.Active.Name), character.Active.Text,
-            EffectLine.Group(_engine.LinksWithin(_knowledge.StartOf(character))).Select(l => new SynergyRow(Capital(l.Tag.Name), l.Text, l.EvidenceLabel != "" ? l.EvidenceLabel : l.Sure ? "Likely" : "Wild idea")).ToList(),
+            EffectLine.Group(_engine.LinksWithin(_knowledge.StartOf(character))).Select(l => new SynergyRow(Capital(l.Tag.Name), l.Text, l.EvidenceLabel != "" ? l.EvidenceLabel : l.Sure ? "Likely" : "Wild idea") { Icons = IconRow.Of(l.From.Concat(l.To)) }).ToList(),
             TopOf(character),
             [.. _knowledge.CharacterBuilds.Where(b => b.Character == character.Name).Select(WrittenRow), .. _characterIdeas.Select(InventedRow)])
         {
@@ -384,15 +415,15 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private TopRow? TopOf(Character character)
     {
         if (_knowledge.Top is not { } board || board.Characters.GetValueOrDefault(character.Name) is not { Runs: > 0 } top) return null;
-        PartRow Part(string name, string text, string help) => _knowledge.Items.GetValueOrDefault(name) is { } item
-            ? new(text, Colour(item.Tier), $"{help}\n\n{item.Description}", _build.Contains(item))
-            : new(text, Brushes.White, _knowledge.HeldWeapon(name, name)?.Description ?? "", _build.Any(b => b.Name == name));
+        PartRow Part(string name, string text, string help, bool weapon = false) => (!weapon ? _knowledge.Items.GetValueOrDefault(name) : null) is { } item
+            ? new(text, Colour(item.Tier), $"{help}\n\n{item.Description}", _build.Contains(item)) { Icon = name }
+            : new(text, Brushes.White, _knowledge.HeldWeapon(name, name)?.Description ?? "", _build.Any(b => b.Name == name)) { Icon = name, IsWeapon = true };
         var best = top.BestRuns?.FirstOrDefault();
         var written = _knowledge.CharacterBuilds.FirstOrDefault(b => b.Character == character.Name);
         var unused = written is null || !top.EnoughRuns ? [] : written.Weapons.Skip(1).Where(w => !top.Weapons.Any(t => t.Name == w)).ToList();
         return new TopRow(
             $"{top.Runs} strong {(top.Runs == 1 ? "run" : "runs")} ({board.StrongRun}), {board.Board}, read {board.Read}." + (top.EnoughRuns ? "" : " Too few to say much, so take these as examples."),
-            top.Weapons.Select(w => Part(w.Name, $"{w.Name} {w.Runs}/{w.Of}", "")).ToList(),
+            top.Weapons.Select(w => Part(w.Name, $"{w.Name} {w.Runs}/{w.Of}", "", weapon: true)).ToList(),
             top.MostCopied.Select(i => Part(i.Name, i.Name, $"Held in {i.Runs} of {top.Runs} runs.")).ToList(),
             string.Join(", ", top.DamageShare.Select(d => $"{d.Name} {d.Share * 100:0}%")),
             best is null ? "" : $"{best.Kills:N0} kills in {best.Minutes} minutes with {string.Join(", ", best.Weapons.Select(w => $"{w.Key} (level {w.Value})"))}",
@@ -458,7 +489,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     {
         var (label, help) = LabelOf(certainty);
         var progress = _planner.ProgressOf(parts, _build);
-        PartRow Part(Thing t) => new(t.Name, t.Kind == ThingKind.Weapon ? Brushes.White : Colour(t.Tier), why?.GetValueOrDefault(t.Name) is { } reason ? $"{reason}\n\n{t.Description}" : t.Description, _build.Any(t.SameSlotAs));
+        PartRow Part(Thing t) => new(t.Name, t.Kind == ThingKind.Weapon ? Brushes.White : Colour(t.Tier), why?.GetValueOrDefault(t.Name) is { } reason ? $"{reason}\n\n{t.Description}" : t.Description, _build.Any(t.SameSlotAs)) { IsWeapon = t.Kind == ThingKind.Weapon };
         return new BuildRow(key, title, label, help, "", progress.Have.Count == 0 ? "" : $"You have {progress.Have.Count} of {parts.Count}. Missing: {(progress.Need.Count == 0 ? "nothing" : string.Join(", ", progress.Need.Select(t => t.Name)))}",
             parts.Where(p => p.Kind == ThingKind.Weapon).Select(Part).ToList(), parts.Where(p => p.Kind == ThingKind.Item).Select(Part).ToList(), rare.Select(Part).ToList(),
             string.Join(", then ", stats.Select(s => Stats.ByKey[s].Name.ToLowerInvariant())), [], "", "", "", "", "", [.. _knowledge.StartOf(character).Where(t => t.Kind == ThingKind.Character), .. parts]);
@@ -475,7 +506,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         var missing = _build.Count == 0 ? [] : things.Where(t => !_build.Contains(t)).Select(t => t.Name).ToList();
         var (label, help) = LabelOf(certainty);
         return new IdeaRow(key, name, label, help, string.Join(" + ", things.Select(t => t.Name)),
-            missing.Count > 0 ? $"You still need: {string.Join(", ", missing)}" : "", chain, loop, check, certainty is Certainty.Tested or Certainty.Failed);
+            missing.Count > 0 ? $"You still need: {string.Join(", ", missing)}" : "", chain, loop, check, certainty is Certainty.Tested or Certainty.Failed) { Icons = things.Select(t => t.Name).ToList() };
     }
 
     private static (string Label, string Help) LabelOf(Certainty certainty) => certainty switch
@@ -508,6 +539,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             Picks = advice.Picks.OrderBy(p => p.Position).Select(p => new PickRow($"{p.Position}", p.Name, p.Kind is CardKind.HeldWeapon or CardKind.Pact ? "" : Tiers.Items[p.Tier],
                 p.Kind is CardKind.HeldWeapon or CardKind.Pact ? Brushes.White : Colour(p.Tier), p.Reasons, p.Basis, p == best)
             {
+                IsWeapon = p.Kind is CardKind.Weapon or CardKind.HeldWeapon,
                 Price = p.Price switch { null => "", 0 => "Free", { } gold => $"{gold:N0} gold{(p.TooExpensive ? ", too expensive now" : "")}" },
                 Badge = p == best ? advice.IsGuess ? "Take this (a guess)" : "Take this" : "",
             }).ToList();
@@ -527,7 +559,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
             r.Thing.Kind == ThingKind.Weapon ? Brushes.LightGray : Colour(r.Thing.Tier),
             r.Thing.Description != "" ? r.Thing.Description : "The game writes this text while it runs, so it isn't stored here.",
             FitText(r.Fit), _planned.Contains(r.Thing), !HasRun, r.Thing)).ToList();
-        Changed(nameof(Library));
+        _libraryChoice = (_choseInLibrary ? Library.FirstOrDefault(r => r.Thing == _libraryChoice?.Thing) : null) ?? Library.FirstOrDefault();
+        foreach (var name in new[] { nameof(Library), nameof(HasNoMatches), nameof(LibraryChoice) }) Changed(name);
     }
 
     private static string FitText(Fit? fit) => fit switch
@@ -540,8 +573,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     };
 
     private static string Capital(string text) => char.ToUpperInvariant(text[0]) + text[1..];
-    private static readonly IBrush[] TierBrushes = Tiers.Colours.Select(c => (IBrush)new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.Parse(c))).ToArray();
-    private static readonly IBrush BadBrush = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.Parse("#FF8A7A"));
+    private static readonly IBrush[] TierBrushes = Tiers.Colours.Select(RarityColour.Readable).ToArray();
+    private static readonly IBrush BadBrush = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.Parse("#FF9B8F"));
     private static IBrush Colour(int tier) => TierBrushes[Math.Clamp(tier, 0, TierBrushes.Length - 1)];
     private void Changed([CallerMemberName] string name = "") => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 }

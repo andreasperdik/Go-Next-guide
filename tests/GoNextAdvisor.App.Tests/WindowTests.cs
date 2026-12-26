@@ -154,7 +154,15 @@ public sealed class WindowTests : IDisposable
 
     /// <summary>Draws every page. Set SCREENSHOTS to a folder to keep the pictures.</summary>
     [Fact]
-    public async Task Every_page_draws() => await Session.Dispatch(() =>
+    public async Task Every_page_draws()
+    {
+        // With GONEXT_FOLDER set, the pictures show the game's icons.
+        if (Environment.GetEnvironmentVariable("GONEXT_FOLDER") is { Length: > 0 } game)
+            await Session.Dispatch(async () => { await GameIcons.Load(game); return true; }, CancellationToken.None);
+        await Session.Dispatch(DrawEveryPage, CancellationToken.None);
+    }
+
+    private bool DrawEveryPage()
     {
         var model = Model();
         var window = new MainWindow { DataContext = model, Width = 1080, Height = 780 };
@@ -187,7 +195,7 @@ public sealed class WindowTests : IDisposable
         Draw(window, "7-unknown");
         window.Close();
         return true;
-    }, CancellationToken.None);
+    }
 
     private static void Draw(MainWindow window, string name)
     {

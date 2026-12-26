@@ -6,5 +6,6 @@ publish/
 # Never commit files taken from the game
 GameAssembly.dll
 global-metadata.dat
+*.bundle
 # Run logs are personal
 run_*.txt

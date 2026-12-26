@@ -2,18 +2,25 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:v="using:GoNextAdvisor.App"
         x:Class="GoNextAdvisor.App.MainWindow" x:DataType="v:MainViewModel"
-        Title="Go Next! build advisor" Width="1080" Height="780" MinWidth="560" MinHeight="420"
+        Title="Go Next! build advisor" Icon="/Theme/icon.ico" Width="1080" Height="780" MinWidth="560" MinHeight="420"
         Topmost="{Binding KeepOnTop}">
   <Window.Resources>
     <ItemsPanelTemplate x:Key="Wrap"><WrapPanel/></ItemsPanelTemplate>
+    <DataTemplate x:Key="SmallIcon" x:DataType="v:IconRow"><v:IconSlot Of="{Binding Name}" IsWeapon="{Binding IsWeapon}" Size="36" Margin="0,0,4,4" ToolTip.Tip="{Binding Name}"/></DataTemplate>
     <DataTemplate x:Key="IdeaCard" x:DataType="v:IdeaRow">
       <Border Classes="card" Margin="0,0,0,10">
         <StackPanel Spacing="6">
           <DockPanel>
             <TextBlock DockPanel.Dock="Right" Text="{Binding Label}" Classes="quiet" ToolTip.Tip="{Binding LabelHelp}"/>
-            <TextBlock Text="{Binding Name}" FontSize="17" FontWeight="SemiBold"/>
+            <TextBlock Text="{Binding Name}" Classes="big"/>
           </DockPanel>
-          <TextBlock Text="{Binding Parts}" Foreground="{StaticResource Accent}"/>
+          <DockPanel>
+            <ItemsControl DockPanel.Dock="Left" ItemsSource="{Binding Icons}" Margin="0,0,8,0">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="5"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><v:IconSlot Of="{Binding}" Size="40"/></DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{Binding Parts}" Foreground="{StaticResource Accent}" VerticalAlignment="Center"/>
+          </DockPanel>
           <ItemsControl ItemsSource="{Binding Chain}">
             <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" Margin="0,1"/></DataTemplate></ItemsControl.ItemTemplate>
           </ItemsControl>
@@ -21,15 +28,18 @@
           <TextBlock Text="{Binding Missing}" IsVisible="{Binding HasMissing}" Classes="quiet"/>
           <TextBlock Text="{Binding Check}" IsVisible="{Binding HasCheck}" Classes="quiet"/>
           <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
-            <Button Content="Worked" Click="OnWorked"/>
-            <Button Content="Didn't work" Click="OnFailed"/>
+            <Button Classes="block" Content="Worked" Click="OnWorked"/>
+            <Button Classes="block" Content="Didn't work" Click="OnFailed"/>
           </StackPanel>
         </StackPanel>
       </Border>
     </DataTemplate>
     <DataTemplate x:Key="Part" x:DataType="v:PartRow">
       <Border Classes="part" Classes.held="{Binding Held}" ToolTip.Tip="{Binding Description}">
-        <TextBlock Text="{Binding Name}" Foreground="{Binding Colour}"/>
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <v:IconSlot Of="{Binding Icon}" IsWeapon="{Binding IsWeapon}" Size="40"/>
+          <TextBlock Text="{Binding Name}" Foreground="{Binding Colour}" VerticalAlignment="Center"/>
+        </StackPanel>
       </Border>
     </DataTemplate>
     <DataTemplate x:Key="Build" x:DataType="v:BuildRow">
@@ -37,7 +47,7 @@
         <StackPanel Spacing="8">
           <DockPanel>
             <TextBlock DockPanel.Dock="Right" Text="{Binding Label}" Classes="quiet" ToolTip.Tip="{Binding LabelHelp}"/>
-            <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="SemiBold"/>
+            <TextBlock Text="{Binding Title}" Classes="big"/>
           </DockPanel>
           <TextBlock Text="{Binding Source}" IsVisible="{Binding HasSource}" Classes="quiet"/>
           <TextBlock Text="{Binding Idea}" IsVisible="{Binding HasIdea}"/>
@@ -45,12 +55,12 @@
           <ItemsControl ItemsSource="{Binding Swaps}" IsVisible="{Binding HasSwaps}">
             <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" Foreground="{StaticResource Accent}" Margin="0,1"/></DataTemplate></ItemsControl.ItemTemplate>
           </ItemsControl>
-          <Grid ColumnDefinitions="90,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6">
-            <TextBlock Text="Weapons" Classes="quiet" Margin="0,4,0,0"/>
+          <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6">
+            <TextBlock Text="Weapons" Classes="quiet" Margin="0,12,0,0"/>
             <ItemsControl Grid.Column="1" ItemsSource="{Binding Weapons}" ItemTemplate="{StaticResource Part}" ItemsPanel="{StaticResource Wrap}"/>
-            <TextBlock Grid.Row="1" Text="Items" Classes="quiet" Margin="0,4,0,0"/>
+            <TextBlock Grid.Row="1" Text="Items" Classes="quiet" Margin="0,12,0,0"/>
             <ItemsControl Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Items}" ItemTemplate="{StaticResource Part}" ItemsPanel="{StaticResource Wrap}"/>
-            <TextBlock Grid.Row="2" Text="If you're lucky" Classes="quiet" Margin="0,4,0,0" IsVisible="{Binding HasRare}"/>
+            <TextBlock Grid.Row="2" Text="If you're lucky" Classes="quiet" Margin="0,12,0,0" IsVisible="{Binding HasRare}"/>
             <ItemsControl Grid.Row="2" Grid.Column="1" ItemsSource="{Binding Rare}" ItemTemplate="{StaticResource Part}" ItemsPanel="{StaticResource Wrap}" IsVisible="{Binding HasRare}"/>
             <TextBlock Grid.Row="3" Text="Stat cards" Classes="quiet"/>
             <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Stats}"/>
@@ -64,48 +74,80 @@
           <TextBlock Classes="quiet" IsVisible="{Binding HasAvoid}"><Run Text="Leave out: "/><Run Text="{Binding Avoid, Mode=OneWay}"/></TextBlock>
           <TextBlock Classes="quiet" IsVisible="{Binding HasCheck}"><Run Text="To test: "/><Run Text="{Binding Check, Mode=OneWay}"/></TextBlock>
           <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
-            <Button Content="Plan this build" Click="OnPlanBuild"/>
-            <Button Content="Worked" Click="OnBuildWorked"/>
-            <Button Content="Didn't work" Click="OnBuildFailed"/>
+            <Button Classes="block" Content="Plan this build" Click="OnPlanBuild"/>
+            <Button Classes="block" Content="Worked" Click="OnBuildWorked"/>
+            <Button Classes="block" Content="Didn't work" Click="OnBuildFailed"/>
           </StackPanel>
         </StackPanel>
       </Border>
     </DataTemplate>
     <DataTemplate x:Key="Note" x:DataType="v:NoteRow">
       <Border Classes="row">
-        <StackPanel>
-          <TextBlock Text="{Binding Title}" Foreground="{Binding Colour}" FontWeight="SemiBold"/>
-          <TextBlock Text="{Binding Text}"/>
-        </StackPanel>
+        <DockPanel>
+          <ItemsControl DockPanel.Dock="Left" ItemsSource="{Binding Icons}" ItemTemplate="{StaticResource SmallIcon}" ItemsPanel="{StaticResource Wrap}" MinWidth="84" Margin="0,0,8,0" VerticalAlignment="Center"/>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="{Binding Title}" Foreground="{Binding Colour}" FontWeight="SemiBold"/>
+            <TextBlock Text="{Binding Text}"/>
+          </StackPanel>
+        </DockPanel>
       </Border>
     </DataTemplate>
   </Window.Resources>
 
-  <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="18,14,18,0">
-    <!-- Who, and how the connection is doing -->
-    <Grid ColumnDefinitions="*,Auto">
-      <StackPanel>
-        <TextBlock Text="{Binding RunTitle}" FontSize="24" FontWeight="SemiBold"/>
-        <TextBlock Text="{Binding RunFacts}" Classes="quiet num"/>
-      </StackPanel>
-      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="14" VerticalAlignment="Top">
-        <ComboBox ItemsSource="{Binding Goals}" SelectedIndex="{Binding GoalIndex}" ToolTip.Tip="What the best pick means to you" AutomationProperties.Name="Goal"/>
-        <ToggleSwitch IsChecked="{Binding Creative}" OnContent="Creative" OffContent="Safe" ToolTip.Tip="Creative also uses links that the texts only hint at"/>
-        <CheckBox IsChecked="{Binding KeepOnTop}" Content="Keep on top"/>
-      </StackPanel>
-    </Grid>
-
-    <Border Grid.Row="1" Classes="card" Margin="0,10,0,0" IsVisible="{Binding CanTryUnknownBuild}">
-      <DockPanel>
-        <Button DockPanel.Dock="Right" Content="Check this version" Click="OnTryUnknownBuild"/>
-        <TextBlock VerticalAlignment="Center" Margin="0,0,14,0" Text="The advisor can look for the same data in the new version. It still only reads, and it stops if anything is missing."/>
-      </DockPanel>
+  <DockPanel>
+    <!-- Tabs, in the order of the pages below -->
+    <Border DockPanel.Dock="Top" Background="{StaticResource Ink}" BorderBrush="{StaticResource Gold}" BorderThickness="0,0,0,3" Padding="14,8,14,0">
+      <Grid ColumnDefinitions="Auto,*">
+        <Image Source="/Theme/icon.ico" Width="32" Height="32" Margin="0,0,14,6" VerticalAlignment="Center" AutomationProperties.Name="Go Next! build advisor"/>
+        <TabStrip Name="Tabs" Grid.Column="1" Classes="tabs" SelectedIndex="{Binding Tab}" VerticalAlignment="Bottom">
+          <TabStrip.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></TabStrip.ItemsPanel>
+          <TabStripItem Content="Build"/>
+          <TabStripItem Content="Synergies"/>
+          <TabStripItem Content="Builds"/>
+          <TabStripItem Content="Library"/>
+          <TabStripItem Content="Characters"/>
+          <TabStripItem Content="Unlocks"/>
+        </TabStrip>
+      </Grid>
     </Border>
-    <TextBlock Grid.Row="1" Margin="0,10,0,0" IsVisible="{Binding HasWarning}" Text="{Binding Warning}" Foreground="{StaticResource Bad}"/>
 
-    <v:PickPanel Grid.Row="2" Margin="0,12,0,0" IsVisible="{Binding HasPick}"/>
+    <!-- Problems -->
+    <Border DockPanel.Dock="Top" Classes="strip" IsVisible="{Binding HasWarning}"><TextBlock Text="{Binding Warning}"/></Border>
+    <Border DockPanel.Dock="Top" Classes="strip" Padding="14,8" IsVisible="{Binding CanTryUnknownBuild}">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+        <TextBlock VerticalAlignment="Center" Text="The advisor can look for the same data in the new version. It still only reads, and it stops if anything is missing."/>
+        <Button Grid.Column="1" Classes="block gold" Content="Check this version" Click="OnTryUnknownBuild"/>
+      </Grid>
+    </Border>
 
-    <TabControl Grid.Row="3" SelectedIndex="{Binding Tab}" Margin="0,8,0,0" Padding="0,10,0,0">
+    <!-- Who, and how to advise -->
+    <Border DockPanel.Dock="Top" Background="{StaticResource Raised}" Padding="14,7">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="{Binding RunTitle}" Classes="h1"/>
+          <TextBlock Text="{Binding RunFacts}" Classes="num" FontSize="14"/>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+          <ComboBox ItemsSource="{Binding Goals}" SelectedIndex="{Binding GoalIndex}" ToolTip.Tip="What the best pick means to you" AutomationProperties.Name="Goal"/>
+          <CheckBox IsChecked="{Binding Creative}" Content="Wild ideas" ToolTip.Tip="Also use links that the texts only hint at"/>
+          <CheckBox IsChecked="{Binding KeepOnTop}" Content="Keep on top"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Border DockPanel.Dock="Bottom" Background="{StaticResource Ink}" Padding="14,5">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Name="Note" Foreground="#B9A68A" FontSize="13" VerticalAlignment="Center"/>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center" Margin="14,0,0,0" IsVisible="{Binding HasRun}">
+          <Border Width="10" Height="10" Background="{StaticResource On}" VerticalAlignment="Center"/>
+          <TextBlock Classes="name" Text="Live" FontSize="13"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <v:PickPanel DockPanel.Dock="Top" Margin="14,14,14,0" IsVisible="{Binding HasPick}"/>
+
+    <TabControl Classes="pages" SelectedIndex="{Binding Tab}" Margin="14,14,14,0">
       <TabItem Header="Build">
         <Panel>
           <TextBlock IsVisible="{Binding NoRun}" Classes="quiet" MaxWidth="460" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
@@ -180,7 +222,10 @@
                     <Border Classes="row">
                       <Grid ColumnDefinitions="190,*,Auto">
                         <TextBlock Text="{Binding Effect}" FontWeight="SemiBold" Margin="0,0,12,0"/>
-                        <TextBlock Grid.Column="1" Text="{Binding Text}"/>
+                        <StackPanel Grid.Column="1" Spacing="4">
+                          <TextBlock Text="{Binding Text}"/>
+                          <ItemsControl ItemsSource="{Binding Icons}" ItemTemplate="{StaticResource SmallIcon}" ItemsPanel="{StaticResource Wrap}"/>
+                        </StackPanel>
                         <TextBlock Grid.Column="2" Text="{Binding Label}" Classes="quiet small" Margin="14,2,0,0"/>
                       </Grid>
                     </Border>
@@ -208,7 +253,7 @@
               <ItemsControl ItemsSource="{Binding Closest}" ItemTemplate="{StaticResource Build}"/>
             </StackPanel>
             <DockPanel Margin="0,0,0,12">
-              <Button DockPanel.Dock="Right" Content="Surprise me" Click="OnSurprise" Classes="accent"/>
+              <Button DockPanel.Dock="Right" Content="Surprise me" Click="OnSurprise" Classes="block gold"/>
               <CheckBox DockPanel.Dock="Right" Content="Only what I've unlocked" Margin="0,0,14,0" IsVisible="{Binding HasCollection}" IsChecked="{Binding OnlyUnlocked}"/>
               <StackPanel>
                 <TextBlock Classes="h2" Text="Invented builds" Margin="0"/>
@@ -223,45 +268,70 @@
       </TabItem>
 
       <TabItem Header="Library">
-        <DockPanel>
-          <DockPanel DockPanel.Dock="Top" Margin="0,0,14,10">
-            <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Rarities}" SelectedItem="{Binding Rarity}" Margin="10,0,0,0" MinWidth="150" AutomationProperties.Name="Rarity"/>
-            <TextBox Text="{Binding Search}" PlaceholderText="Search names and texts"/>
+        <Grid ColumnDefinitions="*,250" ColumnSpacing="14" Margin="0,0,0,14">
+          <DockPanel>
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,0,0,8">
+              <TextBox Text="{Binding Search}" PlaceholderText="Search by name or effect"/>
+              <ComboBox Grid.Column="1" ItemsSource="{Binding Rarities}" SelectedItem="{Binding Rarity}" MinWidth="136" AutomationProperties.Name="Rarity"/>
+            </Grid>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8" IsVisible="{Binding HasPlan}">
+              <Button DockPanel.Dock="Right" Classes="block" Content="Clear plan" Click="OnClearPlan" Margin="10,0,0,0" VerticalAlignment="Center"/>
+              <TextBlock Text="{Binding PlanText}" VerticalAlignment="Center"/>
+            </DockPanel>
+            <TextBlock DockPanel.Dock="Top" Text="Nothing matches this search." IsVisible="{Binding HasNoMatches}"/>
+            <ListBox Name="LibraryGrid" Classes="slots" ItemsSource="{Binding Library}" SelectedItem="{Binding LibraryChoice}">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="v:LibraryRow">
+                  <Panel>
+                    <v:IconSlot Of="{Binding Name}" IsWeapon="{Binding IsWeapon}" Size="68">
+                      <ToolTip.Tip>
+                        <StackPanel Spacing="3">
+                          <TextBlock Classes="name" Text="{Binding Name}"/>
+                          <TextBlock Text="{Binding Rarity}" Foreground="{Binding Colour}" FontSize="14"/>
+                          <TextBlock Text="{Binding Fit}" Classes="caution" IsVisible="{Binding HasFit}"/>
+                        </StackPanel>
+                      </ToolTip.Tip>
+                    </v:IconSlot>
+                    <Border Classes="tag" VerticalAlignment="Bottom" Margin="2" IsVisible="{Binding Planned}"><TextBlock Text="Planned" FontSize="12" FontWeight="SemiBold" TextAlignment="Center"/></Border>
+                    <Border Classes="mark" BorderBrush="{StaticResource Gold}" IsHitTestVisible="False"/>
+                  </Panel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
           </DockPanel>
-          <DockPanel DockPanel.Dock="Top" Margin="0,0,14,10" IsVisible="{Binding HasPlan}">
-            <Button DockPanel.Dock="Right" Content="Clear plan" Click="OnClearPlan"/>
-            <TextBlock Text="{Binding PlanText}" VerticalAlignment="Center"/>
-          </DockPanel>
-          <ListBox ItemsSource="{Binding Library}" Background="Transparent" SelectionMode="Single">
-            <ListBox.ItemTemplate>
-              <DataTemplate x:DataType="v:LibraryRow">
-                <Grid ColumnDefinitions="230,*,Auto" Margin="0,4">
-                  <StackPanel Margin="0,0,14,0">
-                    <TextBlock Text="{Binding Name}" Foreground="{Binding Colour}" FontWeight="SemiBold"/>
-                    <TextBlock Text="{Binding Rarity}" Classes="quiet small"/>
+          <Border Grid.Column="1" Classes="panel" DataContext="{Binding LibraryChoice}" x:DataType="v:LibraryRow">
+            <DockPanel IsVisible="{Binding Converter={x:Static ObjectConverters.IsNotNull}}">
+              <CheckBox DockPanel.Dock="Bottom" Content="In my plan" IsVisible="{Binding CanPlan}" IsChecked="{Binding Planned, Mode=OneWay}" Click="OnPlan"/>
+              <ScrollViewer>
+                <StackPanel Spacing="8">
+                  <v:IconSlot Of="{Binding Name}" IsWeapon="{Binding IsWeapon}" Size="134" HorizontalAlignment="Left"/>
+                  <StackPanel>
+                    <TextBlock Classes="big" Text="{Binding Name}"/>
+                    <TextBlock Classes="name" Text="{Binding Rarity}" Foreground="{Binding Colour}"/>
                   </StackPanel>
-                  <StackPanel Grid.Column="1">
-                    <TextBlock Text="{Binding Description}"/>
-                    <TextBlock Text="{Binding Fit}" Foreground="{StaticResource Accent}"/>
-                  </StackPanel>
-                  <CheckBox Grid.Column="2" Content="Plan" Margin="14,0,0,0" IsVisible="{Binding CanPlan}" IsChecked="{Binding Planned, Mode=OneWay}" Click="OnPlan"/>
-                </Grid>
-              </DataTemplate>
-            </ListBox.ItemTemplate>
-          </ListBox>
-        </DockPanel>
+                  <TextBlock Text="{Binding Description}"/>
+                  <TextBlock Text="{Binding Fit}" Classes="caution" IsVisible="{Binding HasFit}"/>
+                </StackPanel>
+              </ScrollViewer>
+            </DockPanel>
+          </Border>
+        </Grid>
       </TabItem>
 
       <TabItem Header="Characters">
         <DockPanel>
-          <ListBox DockPanel.Dock="Left" Width="170" Background="Transparent" ItemsSource="{Binding CharacterNames}" SelectedIndex="{Binding CharacterIndex}"/>
+          <Border DockPanel.Dock="Left" Classes="panel" Padding="2" Width="180" Margin="0,0,0,14">
+            <ListBox Classes="names" Background="Transparent" Padding="0" ItemsSource="{Binding CharacterNames}" SelectedIndex="{Binding CharacterIndex}">
+              <ListBox.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Classes="name" Text="{Binding}"/></DataTemplate></ListBox.ItemTemplate>
+            </ListBox>
+          </Border>
           <ScrollViewer>
-            <StackPanel Margin="18,0,14,14" Spacing="16" DataContext="{Binding Shown}">
+            <StackPanel Margin="14,0,14,14" Spacing="16" DataContext="{Binding Shown}">
               <DockPanel>
-                <Button DockPanel.Dock="Right" Content="Plan this start" Click="OnPlanCharacter" Classes="accent" VerticalAlignment="Top"/>
+                <Button DockPanel.Dock="Right" Content="Plan this start" Click="OnPlanCharacter" Classes="block gold" VerticalAlignment="Top"/>
                 <StackPanel>
-                  <TextBlock Text="{Binding Name}" FontSize="22" FontWeight="Bold"/>
-                  <TextBlock Text="{Binding Idea}" FontSize="15" Foreground="{StaticResource Accent}"/>
+                  <TextBlock Text="{Binding Name}" Classes="big"/>
+                  <TextBlock Text="{Binding Idea}" Foreground="{StaticResource Accent}"/>
                   <TextBlock Text="{Binding Locked}" IsVisible="{Binding IsLocked}" FontWeight="SemiBold"/>
                   <TextBlock Classes="quiet"><Run Text="Starts with "/><Run Text="{Binding Weapon, Mode=OneWay}"/><Run Text=". "/><Run Text="{Binding Perks, Mode=OneWay}"/></TextBlock>
                 </StackPanel>
@@ -281,7 +351,10 @@
                     <DataTemplate x:DataType="v:SynergyRow">
                       <Border Classes="row">
                         <Grid ColumnDefinitions="*,Auto">
-                          <TextBlock Text="{Binding Text}"/>
+                          <StackPanel Spacing="4">
+                            <TextBlock Text="{Binding Text}"/>
+                            <ItemsControl ItemsSource="{Binding Icons}" ItemTemplate="{StaticResource SmallIcon}" ItemsPanel="{StaticResource Wrap}"/>
+                          </StackPanel>
                           <TextBlock Grid.Column="1" Text="{Binding Label}" Classes="quiet small" Margin="14,2,0,0"/>
                         </Grid>
                       </Border>
@@ -294,10 +367,10 @@
                 <Border Classes="card" DataContext="{Binding Top}">
                   <StackPanel Spacing="8">
                     <TextBlock Text="{Binding Source}" Classes="quiet"/>
-                    <Grid ColumnDefinitions="90,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6">
-                      <TextBlock Text="Weapons" Classes="quiet" Margin="0,4,0,0"/>
+                    <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6">
+                      <TextBlock Text="Weapons" Classes="quiet" Margin="0,12,0,0"/>
                       <ItemsControl Grid.Column="1" ItemsSource="{Binding Weapons}" ItemTemplate="{StaticResource Part}" ItemsPanel="{StaticResource Wrap}"/>
-                      <TextBlock Grid.Row="1" Text="Most copies" Classes="quiet" Margin="0,4,0,0"/>
+                      <TextBlock Grid.Row="1" Text="Most copies" Classes="quiet" Margin="0,12,0,0"/>
                       <ItemsControl Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Items}" ItemTemplate="{StaticResource Part}" ItemsPanel="{StaticResource Wrap}"/>
                       <TextBlock Grid.Row="2" Text="Damage" Classes="quiet"/>
                       <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Damage}"/>
@@ -331,10 +404,12 @@
                       <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="v:UnlockRow">
                           <Border Classes="card" Margin="0,0,0,8">
+                            <DockPanel>
+                            <v:IconSlot DockPanel.Dock="Left" Of="{Binding Name}" IsWeapon="{Binding IsWeapon}" Size="68" Margin="0,0,14,0" VerticalAlignment="Top" IsVisible="{Binding HasIcon}"/>
                             <StackPanel Spacing="3">
                               <DockPanel>
                                 <TextBlock DockPanel.Dock="Right" Text="{Binding Kind}" Classes="quiet small"/>
-                                <TextBlock Text="{Binding Name}" Foreground="{Binding Colour}" FontSize="16" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding Name}" Foreground="{Binding Colour}" Classes="h1"/>
                               </DockPanel>
                               <TextBlock Text="{Binding Text}" IsVisible="{Binding HasText}"/>
                               <ItemsControl ItemsSource="{Binding Why}">
@@ -342,6 +417,7 @@
                               </ItemsControl>
                               <TextBlock Text="{Binding How}" Classes="quiet"/>
                             </StackPanel>
+                            </DockPanel>
                           </Border>
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>
@@ -354,5 +430,5 @@
         </ScrollViewer>
       </TabItem>
     </TabControl>
-  </Grid>
+  </DockPanel>
 </Window>
