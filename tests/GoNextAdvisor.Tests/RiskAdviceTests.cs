@@ -194,6 +194,26 @@ public class RiskAdviceTests
     }
 
     [Fact]
+    public void A_minute_that_the_hourglass_skips_was_not_played()
+    {
+        // The skip comes 30 seconds in, and the damage per second stays 1,000.
+        double Clock(int t) => 680 + t + (t >= 30 ? 60 : 0);
+        var rate = new DamageRate();
+        double? seen = null;
+        for (var t = 0; t <= 50; t++) seen = rate.Add(Run(Clock(t), 1000 * t));
+        Assert.Equal(1000, seen!.Value, 20.0);
+
+        double Fight()
+        {
+            var fights = new BossFights();
+            for (var t = 0; t < 50; t++) fights.Add(Run(Clock(t), 1000 * t) with { Bosses = [new("King", 50_000 - 1000 * t, 50_000, false)] });
+            fights.Add(Run(Clock(50), 50_000) with { Bosses = [] });
+            return fights.Expected(1, Clock(50), out _)!.Value;
+        }
+        Assert.Equal(1000, Fight(), 25.0);
+    }
+
+    [Fact]
     public void A_boss_fight_with_Rage_counts_as_a_longer_one()
     {
         double With(int rage)

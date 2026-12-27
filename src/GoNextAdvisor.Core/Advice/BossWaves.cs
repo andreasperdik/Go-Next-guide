@@ -15,6 +15,12 @@ internal static class BossWaves
     // On later maps the health clock starts at this many seconds.
     private static readonly double[] ClockFloor = [0, 326, 430, 517];
 
+    /// <summary>
+    /// The hourglass shrine puts the clock 60 seconds ahead at once, from the game's code. Reads come several times a second,
+    /// so a step this long was not played, whether the hourglass or a break in reading made it.
+    /// </summary>
+    public static bool Skipped(double from, double to) => to - from >= 30;
+
     /// <summary>When the next wave comes, in seconds on the map's clock.</summary>
     public static double Next(double clock) => clock < First ? First : clock < Second ? Second : clock < SuperBoss ? SuperBoss
         : SuperBoss + Every * (Math.Floor((clock - SuperBoss) / Every) + 1);
@@ -71,7 +77,8 @@ internal sealed class BossFights
     private double? _total;
     private (int Run, int Map, double Clock)? _read;
     private double _growth = 1;
-    // How much stronger a powerup made the player at the last read, and the seconds that the fight would have taken longer without it.
+    // How much stronger a powerup made the player at the last read, and the seconds that the fight would have taken
+    // longer without it, less the time that the hourglass skipped.
     private double _boost = 1, _extra;
     private (int Run, int Map, double PerSecond)? _last;
 
@@ -82,8 +89,9 @@ internal sealed class BossFights
         // A powerup such as Rage lasts seconds and may not be there for the next bosses.
         var boost = Boosts.DamageTimes(run);
         if (_start is { } f && f.Run == run.RunId && f.Map == run.MapNumber && _read is { } b4 && clock > b4.Clock)
-            _extra += (clock - b4.Clock) * (Math.Max(boost, _boost) - 1);
+            _extra += (clock - b4.Clock) * (BossWaves.Skipped(b4.Clock, clock) ? -1 : Math.Max(boost, _boost) - 1);
         _boost = boost;
+        // A skipped minute still counts here, because the hourglass pays out its XP and gold.
         // The player keeps getting stronger on the next map, but the time between two maps doesn't count.
         if (_read is { } r && r.Run == run.RunId && r.Map == run.MapNumber && clock > r.Clock)
             _growth *= Math.Pow(BossWaves.DamageGrowth(run.MapNumber, clock), (clock - r.Clock) / 60);
@@ -122,8 +130,8 @@ internal sealed class BossFights
             var done = _seen.Sum(b => b.Key.MaxHealth * b.Value) - _before - _left - _escaped.Values.Sum();
             // Leaving the map also takes the bars away. A few seconds that leave the bosses most of their health are only a burst.
             var time = _until - start.Clock;
-            var enough = time >= LongEnough || done >= _seen.Sum(b => b.Key.MaxHealth * b.Value) / 2;
-            if (done > 0 && time > 0 && enough) (_last, _growth) = ((run.RunId, run.MapNumber, done / (time + _extra)), Math.Pow(BossWaves.DamageGrowth(run.MapNumber, clock), (clock - _until) / 60));
+            var enough = Math.Min(time, time + _extra) >= LongEnough || done >= _seen.Sum(b => b.Key.MaxHealth * b.Value) / 2;
+            if (done > 0 && time + _extra > 0 && enough) (_last, _growth) = ((run.RunId, run.MapNumber, done / (time + _extra)), Math.Pow(BossWaves.DamageGrowth(run.MapNumber, clock), (clock - _until) / 60));
             Forget();
         }
     }
@@ -167,7 +175,7 @@ internal sealed class DamageRate
         var boosted = Boosts.DamageTimes(run) > 1;
         if (_last is not { } last || last.Run != run.RunId || last.Map != run.MapNumber || total < last.Damage || clock < last.Clock) _reads.Clear();
         // A powerup such as Rage lasts seconds, so what the player does in them isn't lasting strength.
-        else if (boosted || _boosted) _skipped += total - last.Damage;
+        else if (boosted || _boosted || BossWaves.Skipped(last.Clock, clock)) _skipped += total - last.Damage;
         else _time += clock - last.Clock;
         _boosted = boosted;
         _last = (run.RunId, run.MapNumber, clock, total);
