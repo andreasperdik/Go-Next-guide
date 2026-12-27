@@ -113,7 +113,7 @@ public sealed partial class Advisor
     private static string Listed(IEnumerable<string> names) => names.ToList() is { Count: > 1 } l ? $"{string.Join(", ", l.SkipLast(1))} and {l[^1]}" : string.Concat(names);
 
     /// <summary>What the player can still spend at the phone booth, and what is made so far.</summary>
-    private sealed class Purse(Booth booth, int gold)
+    internal sealed class Purse(Booth booth, int gold)
     {
         private readonly Dictionary<string, BoothItem> _items = booth.Items.ToDictionary(i => i.Id);
         public Dictionary<string, int> Owned { get; private init; } = booth.Items.ToDictionary(i => i.Id, i => i.Owned);
@@ -136,10 +136,10 @@ public sealed partial class Advisor
                 else used.AddRange(Make(part));
                 Owned[part.Id]--;
             }
-            // Every copy that you own makes the next one 1.5 times as expensive.
+            // Every copy that you own makes the next one 1.5 times as expensive, rounded up. Matches the prices of a live run.
             var times = Math.Pow(1.5, Owned[item.Id]);
-            Gold -= (int)Math.Round(item.Gold * times);
-            foreach (var (resource, units) in item.Costs) Resources[resource] = Resources.GetValueOrDefault(resource) - (int)Math.Round(units * times);
+            Gold -= (int)Math.Ceiling(item.Gold * times);
+            foreach (var (resource, units) in item.Costs) Resources[resource] = Resources.GetValueOrDefault(resource) - (int)Math.Ceiling(units * times);
             Owned[item.Id]++;
             return used;
         }

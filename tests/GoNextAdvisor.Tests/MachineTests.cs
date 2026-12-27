@@ -215,4 +215,28 @@ public class MachineTests(ITestOutputHelper output)
         Assert.Equal(72, Price(4));
         Assert.Equal(108, Price(4, 4));
     }
+
+    [Fact]
+    public void Prices_of_further_copies_match_a_live_run()
+    {
+        // Read on 2026-12-27: three of each, bought one after the other.
+        Assert.Equal([45, 68, 102], Copies(45));
+        Assert.Equal([130, 195, 293], Copies(130));
+        Assert.Equal([2, 3, 5], Copies(2));
+
+        static List<int> Copies(int price)
+        {
+            var item = new BoothItem("a", "A", 0, price, new Dictionary<string, int> { ["Iron"] = price }, [], new Dictionary<string, double>());
+            var purse = new Advisor.Purse(new Booth([item], new Dictionary<string, int> { ["Iron"] = 1000 }, false), 1000);
+            var paid = new List<int>();
+            for (var i = 0; i < 3; i++)
+            {
+                var before = purse.Gold;
+                purse.Make(item);
+                paid.Add(before - purse.Gold);
+                Assert.Equal(1000 - purse.Gold, 1000 - purse.Resources["Iron"]);
+            }
+            return paid;
+        }
+    }
 }
