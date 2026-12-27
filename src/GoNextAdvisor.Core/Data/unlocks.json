@@ -162,6 +162,7 @@
    "name": "Giggles",
    "how": "Forge weapon levels at anvils in a single run.",
    "stat": "forgelevelsrun",
+   "oneRun": true,
    "goal": 40
   }
  ],

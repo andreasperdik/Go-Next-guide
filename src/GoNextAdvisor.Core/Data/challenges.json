@@ -103,6 +103,11 @@
      "name": "Phoenix",
      "why": "A second life if the fight goes wrong"
     }
+   ],
+   "goesWith": [
+    "Vivitch",
+    "Auresaurus Jr.",
+    "TV Head"
    ]
   },
   {
@@ -468,6 +473,11 @@
      "name": "Phoenix",
      "why": "A second life if you fall"
     }
+   ],
+   "goesWith": [
+    "Kaiju-Kun",
+    "Vivitch",
+    "TV Head"
    ]
   },
   {
@@ -494,6 +504,11 @@
      "name": "Phoenix",
      "why": "A second life if the fight goes wrong"
     }
+   ],
+   "goesWith": [
+    "Kaiju-Kun",
+    "Vivitch",
+    "Auresaurus Jr."
    ]
   },
   {
@@ -516,6 +531,11 @@
      "name": "Discovery",
      "why": "Shows the whole map"
     }
+   ],
+   "goesWith": [
+    "Kaiju-Kun",
+    "Auresaurus Jr.",
+    "TV Head"
    ]
   },
   {
@@ -1129,7 +1149,8 @@
      "why": "Packs monsters together"
     }
    ],
-   "alongside": true
+   "alongside": true,
+   "count": "kills:100000"
   },
   {
    "id": "ACH_WINDOW_SHOPPING",
@@ -1413,11 +1434,14 @@
    "name": "Boss Rush",
    "text": "Defeat a boss on each of the first nine maps in a single run.",
    "run": "Any run",
-   "minutes": 6000,
+   "minutes": 150,
    "steps": [
-    "We don't know a way to do this now. Each chapter is a run of its own with three or four maps, and SCORE ATTACK has only three before the Void.",
-    "Leave it for last, and look in the game for a mode that goes through all nine maps."
-   ]
+    "The nine maps are those of chapters 1, 2 and 3 before Tesseract. Kill at least one boss on each, so stay on every map until 3:00.",
+    "Steam says in a single run, but each chapter is a run of its own. The game's progress file keeps one list of these maps, so our guess is that they add up over your runs.",
+    "Start with the chapter whose maps you haven't done."
+   ],
+   "alongside": true,
+   "count": "bossmaps"
   },
   {
    "id": "ACH_SPEEDKILL",
@@ -1670,7 +1694,8 @@
      "why": "Packs monsters together"
     }
    ],
-   "alongside": true
+   "alongside": true,
+   "count": "kills:1000000"
   },
   {
    "id": "ACH_MAXED_OUT",
@@ -1966,7 +1991,8 @@
    "needs": [
     "Hungry Mimic"
    ],
-   "alongside": true
+   "alongside": true,
+   "count": "meals:1000"
   },
   {
    "id": "ACH_RODEO",

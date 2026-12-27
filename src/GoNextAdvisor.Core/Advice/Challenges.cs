@@ -1,3 +1,4 @@
+using System.Globalization;
 using GoNextAdvisor.Core.Game;
 
 namespace GoNextAdvisor.Core.Advice;
@@ -17,10 +18,11 @@ public sealed record ChallengePart(string Name, string Why);
 /// <param name="Id">Steam's name for the achievement, which stays when the title changes.</param>
 /// <param name="Text">The goal, for an achievement whose text Steam hides.</param>
 /// <param name="Against">Achievements that can't be worked on in the same run.</param>
-/// <param name="Count">What the progress file says about it: "maps", "characters" or "weapons".</param>
+/// <param name="GoesWith">Characters whose challenge lies on the way of the same run.</param>
+/// <param name="Count">What the progress file says about it: "maps", "characters", "weapons" or "bossmaps", or "kills:" or "meals:" with the goal.</param>
 public sealed record ChallengeGuide(string Name, string Run, double Minutes, IReadOnlyList<string> Steps, IReadOnlyList<ChallengePlay>? Play = null, IReadOnlyList<ChallengePart>? Parts = null,
     IReadOnlyList<string>? Needs = null, bool Alongside = false, bool Luck = false, string? Follows = null,
-    string? Id = null, string? Text = null, IReadOnlyList<string>? Against = null, string? Count = null);
+    string? Id = null, string? Text = null, IReadOnlyList<string>? Against = null, string? Count = null, IReadOnlyList<string>? GoesWith = null);
 
 public sealed record ChallengeGuides(IReadOnlyList<ChallengeGuide> Characters, IReadOnlyList<ChallengeGuide> Achievements);
 
@@ -42,6 +44,10 @@ public sealed record ChallengeTip(ChallengeKind Kind, string Name, string Goal, 
     public string Opens { get; init; } = "";
     /// <summary>Steam's names of the achievements that don't go with it.</summary>
     public IReadOnlyList<string> Against { get; init; } = [];
+    /// <summary>Characters whose challenge lies on the way of the same run.</summary>
+    public IReadOnlyList<string> GoesWith { get; init; } = [];
+    /// <summary>It names a character of its own, so <see cref="With"/> isn't just someone who can do anything.</summary>
+    public bool OwnPlay { get; init; }
 }
 
 /// <param name="Next">The one to do now, or null if nothing is left.</param>
@@ -60,6 +66,8 @@ public sealed class ChallengeAdvisor(Knowledge knowledge)
     // Every challenge needs a run to be started, so tiny ones don't win by minutes alone.
     private const double Start = 15;
     private const double LuckFactor = 0.4, LockedFactor = 0.25, UnknownMinutes = 90;
+    // Below this, a goal still needs dozens of hours, and one run doesn't bring it closer in a way that matters.
+    private const double WorthMentioning = 0.0015;
     private const int WeaponTips = 6, TogetherTips = 4;
     private const double MinutesForThousand = 12;
 
@@ -83,9 +91,9 @@ public sealed class ChallengeAdvisor(Knowledge knowledge)
         foreach (var gate in knowledge.Unlocks.Characters.Where(g => !mine.CanPlay(g.Name)))
         {
             var guide = guides.Characters.FirstOrDefault(g => g.Name == gate.Name);
-            var count = gate.Goal > 1 ? $"{mine.Save.Stat(gate.Stat!):N0} of {gate.Goal:N0}" : "";
+            var count = gate.Goal > 1 ? $"{(gate.OneRun ? "best run " : "")}{mine.Save.Stat(gate.Stat!):N0} of {gate.Goal:N0}" : "";
             var opens = knowledge.Unlocks.WeaponsWithCharacter.FirstOrDefault(w => w.Value == gate.Name).Key is { } weapon ? $"{gate.Name} and the weapon {weapon}" : gate.Name;
-            open.Add(Tip(ChallengeKind.Character, gate.Name, gate.How, mine.Where(gate), guide, mine.Progress(gate.Name), count, CharacterWorth, mine, chosen) with { Opens = opens });
+            open.Add(Tip(ChallengeKind.Character, gate.Name, gate.How, mine.Where(gate), guide, gate.OneRun ? 0 : mine.Progress(gate.Name), count, CharacterWorth, mine, chosen) with { Opens = opens });
         }
         open.AddRange(weapons.Where(t => t.Kind == UnlockKind.Weapon && !knowledge.Unlocks.WeaponsWithCharacter.ContainsKey(t.Name)).Take(WeaponTips).Select(t => WeaponTip(t, mine)));
         foreach (var a in achievements?.Where(a => !a.Done) ?? [])
@@ -103,8 +111,15 @@ public sealed class ChallengeAdvisor(Knowledge knowledge)
         // What happens by itself in any run comes along with it, and is only named when nothing else is left.
         var ready = open.Where(t => t.Known && t.Before == "" && t.Kind != ChallengeKind.Weapon).ToList();
         var next = ready.FirstOrDefault(t => !t.Alongside) ?? ready.FirstOrDefault();
-        var together = next is null ? [] : ready.Where(t => t != next && t.Alongside && !t.Luck && Fits(t.Run, next.Run) && !Blocked(t)).Take(TogetherTips).ToList();
+        var together = next is null ? [] : ready.Where(t => t != next && (t.Alongside || (t.Kind == ChallengeKind.Character && next.GoesWith.Contains(t.Name))) && !t.Luck && Fits(t.Run, next.Run) && t.Score >= WorthMentioning && !Blocked(t)).Take(TogetherTips).ToList();
         bool Blocked(ChallengeTip tip) => next!.Against.Any(id => guides.Achievements.Any(g => g.Id == id && g.Name == tip.Name));
+        // Where anyone can do the challenge, the player takes whoever helps the most with what goes along with it.
+        if (next is { With: not "" } && chosen.Count == 0 && !next.OwnPlay && together.FirstOrDefault(t => t.OwnPlay) is { } side)
+        {
+            var one = next with { With = $"{side.With} That is for {side.Name}, and {next.Name} can be done with anyone." };
+            open[open.IndexOf(next)] = one;
+            next = one;
+        }
         return new ChallengePlan(next, next is null ? "" : ReasonFor(next), together, open,
             knowledge.Characters.Keys.Count(mine.CanPlay), knowledge.Characters.Count, achievements?.Count(a => a.Done) ?? 0, achievements?.Count ?? 0);
     }
@@ -115,11 +130,15 @@ public sealed class ChallengeAdvisor(Knowledge knowledge)
         var maps = Chapters.Values.SelectMany(m => m).ToList();
         var missing = maps.Where(m => !mine.Save.Maps.Contains(m)).ToList();
         var weapons = knowledge.Weapons.Values.Where(w => w.VariantOf is null).ToList();
+        double Goal() => double.Parse(what![(what.IndexOf(':') + 1)..], CultureInfo.InvariantCulture);
         return what switch
         {
             "maps" => (maps.Count - missing.Count, maps.Count, missing.Count is > 0 and < 5 ? $". Still missing: {string.Join(", ", missing)}" : ""),
             "characters" => (knowledge.Characters.Keys.Count(mine.CanPlay), knowledge.Characters.Count, ""),
             "weapons" => (weapons.Count(mine.Has), weapons.Count, ""),
+            "bossmaps" => (mine.Save.Counters.BossMaps, 9, ""),
+            { } kills when kills.StartsWith("kills:", StringComparison.Ordinal) => (mine.Save.Counters.Kills, Goal(), ""),
+            { } meals when meals.StartsWith("meals:", StringComparison.Ordinal) => (mine.Save.Counters.Meals, Goal(), ""),
             _ => (0, 0, ""),
         };
     }
@@ -142,7 +161,7 @@ public sealed class ChallengeAdvisor(Knowledge knowledge)
         if (guide is null) return new(kind, name, goal, where, "Any run", "", [], "", [], progress, count, Score(worth, UnknownMinutes, progress), false, false, false);
         var before = BeforeIt(guide, mine);
         var score = Score(worth, guide.Minutes, progress) * (guide.Luck ? LuckFactor : 1) * (before == "" ? 1 : LockedFactor);
-        return new(kind, name, goal, where, guide.Run, before, guide.Steps, PlayedWith(guide, mine, chosen), Parts(guide, mine), progress, count, score, guide.Luck, guide.Alongside);
+        return new(kind, name, goal, where, guide.Run, before, guide.Steps, PlayedWith(guide, mine, chosen), Parts(guide, mine), progress, count, score, guide.Luck, guide.Alongside) { GoesWith = guide.GoesWith ?? [], OwnPlay = (guide.Play ?? []).Any(p => mine.CanPlay(p.Character)) };
     }
 
     private static double Score(double worth, double minutes, double progress) => worth / (Start + minutes * (1 - progress));
@@ -217,6 +236,8 @@ public sealed class ChallengeAdvisor(Knowledge knowledge)
             var build = Written(best) is { } written && Complete(best.Character, written) ? written.Name : knowledge.CharacterBuilds.FirstOrDefault(b => b.Character == best.Character && b.Starter)?.Name ?? best.Build;
             return $"Play {best.Character} with {build}. {best.Why}";
         }
+        if ((guide.Needs ?? []).FirstOrDefault(n => knowledge.Characters.ContainsKey(n)) is { } only && guide.Play?.FirstOrDefault(p => p.Character == only) is { } fixedPlay)
+            return $"Play {only} with {fixedPlay.Build}. {fixedPlay.Why}";
         if (chosen.Values.Where(b => mine.CanPlay(b.Character)).OrderByDescending(b => Complete(b.Character, b)).ThenBy(b => b.Character, StringComparer.Ordinal).FirstOrDefault() is { } own)
             return $"Play {own.Character} with {own.Name}, the build you chose. Nothing here needs another one.";
         return $"Play {Always.Character} with {Always.Build}. {Always.Why}";

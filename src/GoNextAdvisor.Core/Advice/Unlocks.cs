@@ -7,6 +7,8 @@ public sealed record CharacterGate(string Name, string How, string? Superboss = 
 {
     /// <summary>The map or menu, where it is a certain one.</summary>
     public string? Where { get; init; }
+    /// <summary>The goal must be reached within one run, so the game's number is the best run so far and the next run starts at 0.</summary>
+    public bool OneRun { get; init; }
 }
 public sealed record AstronomyText(string Name, string Text);
 

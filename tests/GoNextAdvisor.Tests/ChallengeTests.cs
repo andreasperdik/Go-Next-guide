@@ -140,6 +140,46 @@ public sealed class ChallengeTests
     }
 
     [Fact]
+    public void Counts_kills_and_meals_from_the_profile_that_played_last()
+    {
+        var plan = Plan(Mine(("GameAchievements.LastProfile.v1", "5064170.2"), ("GameAchievements.v1.5064170.1", """{"lifetimeKills":5}"""),
+            ("GameAchievements.v1.5064170.2", """{"earnedMask":5000000000000000001,"lifetimeKills":400000,"mimicMeals":250,"bossMaps":7}""")), AllOpen("ACH_APOCALYPSE", "ACH_FEEDING_TIME", "ACH_BOSS_RUSH"));
+        string Count(string name) => plan.Open.Single(t => t.Name == name).Count;
+        Assert.Equal(["400,000 of 1,000,000", "250 of 1,000", "3 of 9"], new[] { "Apocalypse", "Feeding Time", "Boss Rush" }.Select(Count));
+        // A form we don't know leaves the unlocks readable.
+        Assert.Equal(0, Mine(("GameAchievements.LastProfile.v1", "x"), ("GameAchievements.v1.x", "broken")).Save.Counters.Kills);
+    }
+
+    [Fact]
+    public void A_goal_for_one_run_is_not_half_done()
+    {
+        var tip = Plan(Mine(("unlocks.stat.forgelevelsrun", "21"))).Open.Single(t => t.Name == "Giggles");
+        Assert.Equal((0, "best run 21 of 40"), (tip.Progress, tip.Count));
+    }
+
+    [Fact]
+    public void Takes_the_character_that_helps_with_the_rest_of_the_run()
+    {
+        // Vivitch's broom can be found with anyone. Lillia needs poison, and Frogita is free from the start.
+        var others = Known.Unlocks.Characters.Where(c => c.Stat is not null and not "witchbroom" and not "fossilegg" and not "poisonkills").Select(c => ("unlocks.stat." + c.Stat, "99999"));
+        var plan = Plan(Mine([.. others, Everyone, ("unlocks.allchests", "1"), ("unlocks.alientech", "1"), ("unlocks.stat.poisonkills", "3000")]), AllOpen("ACH_VETERAN"));
+        Assert.Equal("Vivitch", plan.Next!.Name);
+        Assert.Contains(plan.Together, t => t.Name == "Lillia");
+        // The egg lies on the last map of the same run.
+        Assert.Contains(plan.Together, t => t.Name == "Auresaurus Jr.");
+        Assert.StartsWith("Play Frogita", plan.Next.With);
+        Assert.DoesNotContain(plan.Together, t => t.Name == "Veteran");
+    }
+
+    [Fact]
+    public void Names_the_one_character_an_achievement_is_about()
+    {
+        var tip = Plan(Mine(Everyone), AllOpen("ACH_ULTIMATE_GAMBA")).Open.Single(t => t.Name == "Ultimate Gamba");
+        Assert.StartsWith("Play Mister Jackpot", tip.With);
+        Assert.Contains("You need Mister Jackpot first", tip.Before);
+    }
+
+    [Fact]
     public void A_run_without_chests_never_asks_for_chests()
     {
         // Every character is there, so only these are left.

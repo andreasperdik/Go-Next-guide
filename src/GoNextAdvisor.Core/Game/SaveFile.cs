@@ -27,6 +27,11 @@ public sealed record SingularityLevels(IReadOnlyList<int> Stars, IReadOnlyList<i
     }
 }
 
+/// <param name="Kills">Monsters over all runs.</param>
+/// <param name="Meals">Monsters that a Hungry Mimic has swallowed.</param>
+/// <param name="BossMaps">Of the first nine maps, those with a boss killed.</param>
+public sealed record AchievementCounters(long Kills, long Meals, int BossMaps);
+
 /// <summary>What the game's progress file says about the player. Only unlocks and run settings are kept, nothing about the account.</summary>
 /// <param name="Tree">Map by entry of the upgrade tree. Entries start with "i|", "w|" or "p|".</param>
 public sealed record SaveData(IReadOnlySet<string> Weapons, IReadOnlySet<string> Items, IReadOnlySet<string> Variants, IReadOnlySet<string> Maps, IReadOnlySet<string> Superbosses,
@@ -46,6 +51,9 @@ public sealed record SaveData(IReadOnlySet<string> Weapons, IReadOnlySet<string>
     public IReadOnlyList<int> Bank { get; init; } = [];
     /// <summary>Null if the game keeps it in a form we don't know.</summary>
     public SingularityLevels? Singularity { get; init; }
+
+    /// <summary>What the game counts for its achievements. Steam's file has no counter for most of them.</summary>
+    public AchievementCounters Counters { get; init; } = new(0, 0, 0);
 
     /// <summary>A counter such as "props", from "unlocks.stat.props".</summary>
     public double Stat(string name) => Number(Flags.GetValueOrDefault("unlocks.stat." + name));
@@ -73,9 +81,24 @@ public sealed record SaveData(IReadOnlySet<string> Weapons, IReadOnlySet<string>
                 Branches = BranchesOf(entries.GetValueOrDefault("tree.layout.v1") ?? ""), Passives = Names("passives.unlocked"),
                 Bank = (entries.GetValueOrDefault("bank.resources") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(n => (int)Number(n)).ToList(),
                 Singularity = SingularityLevels.Parse(entries.GetValueOrDefault("singularity.v1") ?? ""),
+                Counters = CountersOf(entries),
             };
         }
         catch (Exception e) when (e is JsonException or KeyNotFoundException or InvalidOperationException or FormatException or ArgumentException) { return null; }
+    }
+
+    // The key ends with the account that played last. That number only serves to find the entry here and is not kept.
+    private static AchievementCounters CountersOf(Dictionary<string, string> entries)
+    {
+        if (!entries.TryGetValue("GameAchievements.LastProfile.v1", out var profile) || !entries.TryGetValue("GameAchievements.v1." + profile, out var text)) return new(0, 0, 0);
+        try
+        {
+            using var document = JsonDocument.Parse(text);
+            long Of(string name) => document.RootElement.TryGetProperty(name, out var value) && value.TryGetInt64(out var number) ? number : 0;
+            return new(Of("lifetimeKills"), Of("mimicMeals"), System.Numerics.BitOperations.PopCount((ulong)Of("bossMaps")));
+        }
+        // The unlocks are still worth reading.
+        catch (Exception e) when (e is JsonException or InvalidOperationException) { return new(0, 0, 0); }
     }
 
     private static double Number(string? text) => double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? number : 0;
