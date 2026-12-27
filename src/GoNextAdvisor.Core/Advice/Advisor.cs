@@ -65,6 +65,8 @@ public sealed partial class Advisor(Knowledge knowledge, SynergyEngine engine)
     public WrittenBuild? Target { get; set; }
     /// <summary>How many weapons this player's runs can hold.</summary>
     public int WeaponSlots { get; set; } = SynergyEngine.WeaponSlots;
+    /// <summary>How many weapons this run can hold. The player sets it with "Weapons per run".</summary>
+    public int SlotsOf(Snapshot run) => run.WeaponSlots ?? WeaponSlots;
 
     /// <summary>
     /// The build as things with effects. High stats count as a source too: 30% crit chance from cards

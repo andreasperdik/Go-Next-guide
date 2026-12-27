@@ -92,7 +92,7 @@ public sealed class DarkMatterAdvisor(Knowledge knowledge, UnlockAdvisor unlocks
     // Most minus fewest on a map, how much of one more a player makes use of, and what one is worth. The ranges are from the game's code and guide.
     // Used, measured: runs whose map had one more totem used 0.25 more, and one more chest led to 0.14 more opened. Of the others it is about half
     // of the share that players use: 0.6 of the pods and shops, 0.7 of the anvils.
-    // Worth: a totem gives the best of 3 blessings with 2 stats each, a pod an item of up to Legendary, and an anvil 3 or 4 weapon levels.
+    // Worth: a totem gives the best of 3 blessings with 2 stats each, a pod an item of up to Legendary (now and then a special pod gives a rarer one, after 2 to 10 minutes), and an anvil 3 or 4 weapon levels.
     // An item from a shop costs gold that would have opened chests, and a second shrine asks for health or gold.
     // Kill altars are worth nothing extra: the game takes them off the number of totems, and both give the same blessing.
     // Boss skulls make a run harder, so more of them are no gain in themselves.

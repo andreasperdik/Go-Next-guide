@@ -77,6 +77,20 @@ public sealed class WindowTests : IDisposable
     }
 
     [Fact]
+    public void A_weapon_with_no_slot_left_is_not_missing()
+    {
+        var model = Model();
+        Choose(model, "Verdicta");
+        var held = Run().Weapons.Count;
+        model.Show(SaveData.Parse($$"""{"version":1,"entries":[{"k":"unlocks.weapons","v":"Whip|Aura"},{"k":"unlocks.items","v":"Snowball"},{"k":"run.weaponSlots","v":"{{held}}"}]}""")!);
+        model.Show(new MonitorState("Live", Run()));
+        Assert.Contains($"Your {held} weapon slots are full, so Whip", model.Overview.TargetProgress);
+        Assert.DoesNotContain("Missing: Whip", model.Overview.TargetProgress);
+        Assert.DoesNotContain(model.Overview.Parts, p => p.Name == "Whip");
+        Assert.False(model.HasWeaponAway);
+    }
+
+    [Fact]
     public void Only_changes_are_highlighted_and_only_for_a_while()
     {
         var model = Model();

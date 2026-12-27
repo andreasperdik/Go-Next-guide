@@ -237,7 +237,7 @@ public sealed partial class Advisor
             {
                 // Weapons can't be given back, so one from outside the build may take the place of a part.
                 var needed = target.Weapons.Where(n => !run.Weapons.Any(w => knowledge.HeldWeapon(w.Name, w.Type) is { } held && held.SameSlotAs(knowledge.Weapons.Values.First(t => t.Name == n)))).ToList();
-                if (needed.Count > 0 && needed.Count >= (run.WeaponSlots ?? WeaponSlots) - run.Weapons.Count)
+                if (needed.Count > 0 && needed.Count >= SlotsOf(run) - run.Weapons.Count)
                 {
                     score = Math.Min(score, 0.01);
                     reasons.Insert(0, $"It would take the slot you need for {needed[0]}.");

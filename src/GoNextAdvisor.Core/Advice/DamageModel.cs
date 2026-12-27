@@ -99,7 +99,7 @@ public sealed class DamageModel
             "evasion" => new(0, Grow(0, 1), 0),
             "lifesteal" => new(0, 0.5 * Grow(0, 0.3), 0),
             "regen" => new(0, Ln((_health + 20 * (Stat(stat, 0) + amount)) / (_health + 20 * Stat(stat, 0))), 0),
-            "thorns" => new(0.002 * amount, 0, 0),
+            "thorns" => new(0.002 * amount, Ln((1 - ThornsBlock(Stat(stat, 0))) / (1 - ThornsBlock(Stat(stat, 0) + amount))), 0),
             "movespeed" => new(0, 0.5 * Grow(1), 0),
             "dashdistance" => new(0, 0.15 * Grow(1), 0),
             "jumps" => new(0, 0.05 * amount, 0),
@@ -112,6 +112,9 @@ public sealed class DamageModel
             _ => default,
         };
     }
+
+    /// <summary>The part of each monster hit that Thorns block, from the game's code: 1% per 100 Thorns, up to 20%.</summary>
+    internal static double ThornsBlock(double thorns) => Math.Clamp(thorns / 10_000, 0, 0.2);
 
     private double Stat(string key, double fallback) => _stats.TryGetValue(key, out var v) && v > 0 ? v : fallback;
     private static double Ln(double ratio) => ratio > 0 ? Math.Log(ratio) : -1;

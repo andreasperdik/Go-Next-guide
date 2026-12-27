@@ -48,6 +48,9 @@ public sealed record OverviewModel(IReadOnlyList<NextRow> Next, IReadOnlyList<Ra
         string? InPlaceOf(Thing part) => part.Kind != ThingKind.Weapon || run.Weapons.Any(w => w.Name == part.Name) ? null
             : run.Weapons.FirstOrDefault(w => w.Type == (part.VariantOf ?? part.Key) || w.Type == part.Key)?.Name;
 
+        // With every weapon slot taken, a weapon that is still missing has no place in this run.
+        bool NoRoom(Thing part) => part.Kind == ThingKind.Weapon && review.SlotsFull && InPlaceOf(part) is null;
+
         var problems = review.Idle.Select(i => new ProblemRow(i.Thing.Name,
                 $"Does nothing yet. It needs {string.Join(" and ", i.Needs)}." + (i.Fix is null ? "" : $" {i.Fix.Name} would switch it on."), IconRow.Of([i.Thing])))
             .Concat(review.Conflicts.Select(c => new ProblemRow($"{c.A.Name} and {c.B.Name}", c.Explanation, IconRow.Of([c.A, c.B]))))
@@ -65,15 +68,17 @@ public sealed record OverviewModel(IReadOnlyList<NextRow> Next, IReadOnlyList<Ra
             review.Items.Select((p, i) => new LookForRow($"{i + 1}", p.Name, ColourOf(p), string.Join(" ", p.Reasons.Take(2)),
                 run.Items.FirstOrDefault(h => h.Name == p.Name)?.Count is { } count ? live ? $"You hold {count}" : "You try it out" : "", p.Description)).ToList(),
             problems, review.Target?.Name ?? "", review.Target is null ? "" : ProgressText(), targetSource,
-            [.. review.Progress.Need.Where(t => InPlaceOf(t) is null).Select(t => Part(t, true)), .. review.Progress.Have.Select(t => Part(t, false))]);
+            [.. review.Progress.Need.Where(t => InPlaceOf(t) is null && !NoRoom(t)).Select(t => Part(t, true)), .. review.Progress.Have.Select(t => Part(t, false))]);
 
         string ProgressText()
         {
             if (!live) return $"You start with {string.Join(" and ", run.Weapons.Select(w => w.Name))}. Look for {string.Join(", ", review.Progress.Need.Select(t => t.Name))}.";
-            var missing = review.Progress.Need.Where(t => InPlaceOf(t) is null).Select(t => t.Name).ToList();
+            var missing = review.Progress.Need.Where(t => InPlaceOf(t) is null && !NoRoom(t)).Select(t => t.Name).ToList();
             var swaps = review.Progress.Need.Where(t => InPlaceOf(t) is not null).Select(t => $" For a next run, equip {t.Name} in place of {InPlaceOf(t)}.");
+            var late = review.Progress.Need.Where(NoRoom).Select(t => t.Name).ToList();
             return (review.Progress.Need.Count == 0 ? "You have every part." : $"You have {review.Progress.Have.Count} of {review.TargetParts.Count} parts.")
-                + (missing.Count == 0 ? "" : $" Missing: {string.Join(", ", missing)}.") + string.Concat(swaps);
+                + (missing.Count == 0 ? "" : $" Missing: {string.Join(", ", missing)}.") + string.Concat(swaps)
+                + (late.Count == 0 ? "" : $" Your {run.Weapons.Count} weapon slots are full, so {string.Join(" and ", late)} can't join this run. For the next one, set Weapons per run as the setup says.");
         }
     }
 

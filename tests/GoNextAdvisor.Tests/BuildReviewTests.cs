@@ -72,6 +72,27 @@ public class BuildReviewTests
     }
 
     [Fact]
+    public void Full_weapon_slots_ask_for_no_other_weapon()
+    {
+        _advisor.Target = Known.CharacterBuilds.First(b => b.Character == "Verdicta") with { Weapons = ["Katana", "Shotgun", "Whip", "Drill"] };
+        var three = AdviceTests.Run([], null, Weapon(1, "Katana"), Weapon(2, "Shotgun"), Weapon(3, "Whip"));
+        Assert.Equal(("Drill", true, false), (Review(three).Weapon!.Name, Review(three).Weapon!.IsNew, Review(three).SlotsFull));
+        _advisor.WeaponSlots = 3;
+        Assert.Equal(("Katana", false, true), (Review(three).Weapon!.Name, Review(three).Weapon!.IsNew, Review(three).SlotsFull));
+        // The ranked mode with a random hero has all four, whatever the player set.
+        Assert.False(Review(three with { WeaponSlots = 4 }).SlotsFull);
+    }
+
+    [Fact]
+    public void Thorns_also_block_a_part_of_each_hit()
+    {
+        Assert.Equal([0, 0.01, 0.2, 0.2], new[] { 0, 100, 2000, 9000 }.Select(t => DamageModel.ThornsBlock(t)));
+        double Defence(double thorns) => new DamageModel(AdviceTests.Run([], new() { ["thorns"] = thorns })).Of("thorns", 100).Defence;
+        Assert.InRange(Defence(0), 0.01, 0.0102);
+        Assert.Equal(0, Defence(2000), 9);
+    }
+
+    [Fact]
     public void Only_unlocked_things_are_recommended()
     {
         _planner.Collection = new Collection(Known, SaveData.Parse("""{"version":1,"entries":[{"k":"unlocks.weapons","v":"Black Hole|Aura"},{"k":"unlocks.items","v":"Lucky Penny|Brittle"}]}""")!);

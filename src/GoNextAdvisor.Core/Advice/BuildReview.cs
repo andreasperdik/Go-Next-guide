@@ -19,7 +19,11 @@ public sealed record WeaponTip(string Name, bool IsNew, string Why);
 /// <param name="Target">The build that the player chose, or null.</param>
 /// <param name="TargetParts">Its parts, with locked ones swapped out.</param>
 public sealed record BuildReview(IReadOnlyList<StatTip> Raise, IReadOnlyList<string> LeaveStats, IReadOnlyList<RankedPick> Items, WeaponTip? Weapon,
-    IReadOnlyList<IdlePart> Idle, IReadOnlyList<Conflict> Conflicts, IReadOnlyList<Gap> Gaps, WrittenBuild? Target, IReadOnlyList<Thing> TargetParts, Progress Progress);
+    IReadOnlyList<IdlePart> Idle, IReadOnlyList<Conflict> Conflicts, IReadOnlyList<Gap> Gaps, WrittenBuild? Target, IReadOnlyList<Thing> TargetParts, Progress Progress)
+{
+    /// <summary>The run holds as many weapons as it can, so a missing weapon can't come any more.</summary>
+    public bool SlotsFull { get; init; }
+}
 
 /// <summary>
 /// Looks at a whole build: what is missing, what does nothing, and what to raise. Stats, items and new weapons are put
@@ -64,6 +68,7 @@ public sealed class BuildReviewer(Knowledge knowledge, SynergyEngine engine, Bui
         var character = run.Character is { } name ? knowledge.Characters.GetValueOrDefault(name) : null;
         bool Usable(Thing thing) => planner.Collection is not { } mine || (character is null ? mine.Has(thing) && !(live && mine.IsOff(thing)) : live ? mine.CanAppear(thing, character) : mine.Has(thing, character));
 
+        var slots = live ? advisor.SlotsOf(run) : SynergyEngine.WeaponSlots;
         var stats = RankStats(run, firstStat);
         var items = knowledge.Items.Values.Where(i => i.Tier <= LastCommonTier && Usable(i)).ToList();
         var ranked = advisor.Advise(new Offer(items.Select((item, n) => new OfferedCard(item.Name, item.Description, item.Tier, CardKind.Item, NoAmounts) { Position = n + 1 }).ToList(), 0, 0) { Kind = ChoiceKind.Vault }, run)
@@ -71,14 +76,14 @@ public sealed class BuildReviewer(Knowledge knowledge, SynergyEngine engine, Bui
         var parts = advisor.Target is { } target ? planner.Adapt(knowledge.Characters[target.Character], PartsOf(target)).Parts : [];
 
         var idle = build.Select(t => (Thing: t, Needs: engine.MissingNeeds(t, build))).Where(t => t.Needs.Count > 0).Select(t => new IdlePart(t.Thing, t.Needs,
-            items.Concat(knowledge.Weapons.Values.Where(w => run.Weapons.Count < EnoughWeapons && Usable(w))).Where(c => !build.Any(c.SameSlotAs))
+            items.Concat(knowledge.Weapons.Values.Where(w => run.Weapons.Count < Math.Min(EnoughWeapons, slots) && Usable(w))).Where(c => !build.Any(c.SameSlotAs))
                 .Where(c => engine.MissingNeeds(t.Thing, build.Append(c)).Count == 0).Select(c => engine.FitFor(c, build)).Where(f => !f.DoesNothing && f.Conflicts.Count == 0)
                 // An item is easier to find than a weapon is to level.
                 .OrderBy(f => f.Thing.Kind == ThingKind.Weapon).ThenByDescending(f => f.Value).FirstOrDefault()?.Thing)).ToList();
 
         return new BuildReview(stats.Take(StatTips).Select(s => TipFor(s, build)).ToList(), stats.Count > 12 ? stats.TakeLast(4).Select(s => s.Stat.Name).ToList() : [],
             ranked.Take(ItemTips).Select(Tidy).ToList(), WeaponFor(run, build, Usable), idle, engine.ConflictsWithin(build), live ? GapsOf(run, build, ranked) : [],
-            advisor.Target, parts, planner.ProgressOf(parts, build));
+            advisor.Target, parts, planner.ProgressOf(parts, build)) { SlotsFull = live && run.Weapons.Count >= slots };
     }
 
     private static readonly IReadOnlyDictionary<string, double> NoAmounts = new Dictionary<string, double>();
@@ -122,7 +127,7 @@ public sealed class BuildReviewer(Knowledge knowledge, SynergyEngine engine, Bui
         if (advisor.Target is { } target)
         {
             var wanted = target.Weapons.Select(n => knowledge.Weapons.Values.First(w => w.Name == n)).ToList();
-            if (run.Weapons.Count < (run.WeaponSlots ?? advisor.WeaponSlots) && wanted.FirstOrDefault(w => !build.Any(w.SameSlotAs)) is { } missing)
+            if (run.Weapons.Count < advisor.SlotsOf(run) && wanted.FirstOrDefault(w => !build.Any(w.SameSlotAs)) is { } missing)
                 return new WeaponTip(missing.Name, true, target.Why?.GetValueOrDefault(missing.Name) is { Length: > 0 } why ? why : $"It is a weapon of {target.Name}, the build you chose.");
             if (run.Weapons.FirstOrDefault(w => knowledge.HeldWeapon(w.Name, w.Type) is { } held && held.SameSlotAs(wanted[0])) is { } main)
                 return new WeaponTip(main.Name, false, $"It is the main weapon of {target.Name}, so its levels help most.");

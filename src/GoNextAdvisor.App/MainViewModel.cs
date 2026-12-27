@@ -539,7 +539,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         Active = EffectLine.Group(_engine.LinksWithin(_build)).OrderBy(l => l.From.Any(f => f.Kind == ThingKind.Player)).ThenByDescending(l => l.To.Count)
             .Select(l => new SynergyRow(Capital(l.Tag.Name), l.Text, l.EvidenceLabel != "" ? l.EvidenceLabel : l.Sure ? "Likely" : "Wild idea") { Icons = IconRow.Of(l.From.Concat(l.To)) }).ToList();
         OneAway = _engine.OneAway(_build, 8).Select(FitRow).ToList();
-        WeaponAway = _build.Count(t => t.Kind == ThingKind.Weapon) < SynergyEngine.WeaponSlots ? _engine.OneAway(_build, 5, weapons: true).Select(FitRow).ToList() : [];
+        WeaponAway = _build.Count(t => t.Kind == ThingKind.Weapon) < (_state.Run is { } held ? _advisor.SlotsOf(held) : SynergyEngine.WeaponSlots) ? _engine.OneAway(_build, 5, weapons: true).Select(FitRow).ToList() : [];
         foreach (var name in new[] { nameof(SynergySource), nameof(Active), nameof(OneAway), nameof(HasActive), nameof(HasOneAway), nameof(WeaponAway), nameof(HasWeaponAway),
                      nameof(HasPlan), nameof(PlanText), nameof(BuildLine), nameof(NeedsChoice), nameof(NoPlan) }) Changed(name);
         _overviewKey = "";
