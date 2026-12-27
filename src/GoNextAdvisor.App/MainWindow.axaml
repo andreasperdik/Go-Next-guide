@@ -371,7 +371,7 @@
                           <ItemsControl ItemsSource="{Binding Later}">
                             <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" TextWrapping="Wrap"/></DataTemplate></ItemsControl.ItemTemplate>
                           </ItemsControl>
-                          <TextBlock Classes="quiet small" Margin="0,8,0,0" TextWrapping="Wrap" Text="Prices are from the game's code. Strength is our estimate of how much stronger an ordinary run of 30 minutes gets. Forge passives, Portal Sweep, Wide Eyes, boss skulls and most Astronomy modifiers aren't ranked, because we can't put a gain on them. The list below goes by use alone, without the price."/>
+                          <TextBlock Classes="quiet small" Margin="0,8,0,0" TextWrapping="Wrap" Text="Prices are from the game's code. Strength is our estimate of how much stronger an ordinary run of 30 minutes gets. Forge passives, Portal Sweep, Wide Eyes, boss skulls, Hubble Expansion, Lagrange Point and Solar Gravity aren't ranked, because we can't put a gain on them. Other modifiers count once you choose a build that they suit. The list below goes by use alone, without the price."/>
                         </StackPanel>
                       </DockPanel>
                     </Border>

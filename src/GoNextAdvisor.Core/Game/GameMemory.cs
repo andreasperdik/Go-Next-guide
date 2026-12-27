@@ -133,6 +133,17 @@ public sealed class GameMemory(IMemorySource source)
         return values;
     }
 
+    /// <summary>The keys of a Dictionary with numbers as keys and objects as values.</summary>
+    public List<int> NumberKeys(ulong map, int limit)
+    {
+        var used = Read<int>(map + MapUsed);
+        if (used < 0 || used > limit) throw new UnreadableException("found a table with an impossible size");
+        if (used == 0) return [];
+        var entries = Pointer(map + MapEntries);
+        if ((ulong)used > Read<ulong>(entries + ArrayLength)) throw new UnreadableException("found a table larger than its storage");
+        return Enumerable.Range(0, used).Select(i => entries + ArrayItems + (ulong)(i * MapEntrySize)).Where(at => Read<int>(at) >= 0).Select(at => Read<int>(at + 8)).ToList();
+    }
+
     /// <summary>The objects in a List. Fails if the game changed the list during the read.</summary>
     public ulong[] ObjectList(ulong list, int limit) => ListValues(list, limit, Items<ulong>);
 

@@ -47,6 +47,8 @@ public sealed record BoothItem(string Id, string Name, int Rank, int Gold, IRead
 {
     public const int Completed = 2;
     public int Owned { get; init; }
+    /// <summary>The resource among its costs that only a boss drops, or null.</summary>
+    public string? BossDrop { get; init; }
     /// <summary>What it also gives that isn't a stat here, in words.</summary>
     public IReadOnlyList<string> Extras { get; init; } = [];
     /// <summary>The passive that a completed item carries in this run, or null.</summary>
@@ -56,7 +58,11 @@ public sealed record BoothItem(string Id, string Name, int Rank, int Gold, IRead
 /// <summary>The open tab of the phone booth.</summary>
 /// <param name="Resources">What the player holds, by resource.</param>
 /// <param name="LeftBehind">The player has left this map, so its resources can't be gathered any more.</param>
-public sealed record Booth(IReadOnlyList<BoothItem> Items, IReadOnlyDictionary<string, int> Resources, bool LeftBehind);
+public sealed record Booth(IReadOnlyList<BoothItem> Items, IReadOnlyDictionary<string, int> Resources, bool LeftBehind)
+{
+    /// <summary>The gold for a second world's items on this map. Null while the game doesn't offer that.</summary>
+    public int? SecondWorld { get; init; }
+}
 
 /// <summary>What the player can choose from right now.</summary>
 public sealed record Offer(IReadOnlyList<OfferedCard> Cards, int Rerolls, int Skips)
@@ -88,6 +94,8 @@ public sealed record Snapshot(
     public bool Ranked { get; init; }
     /// <summary>How many weapons this run can hold, where the player's own setting doesn't count. Otherwise null.</summary>
     public int? WeaponSlots { get; init; }
+    /// <summary>How full the items are that grow up to a limit, by name: 1 for one full copy, 2 for two. Empty for others.</summary>
+    public IReadOnlyDictionary<string, double> Grown { get; init; } = new Dictionary<string, double>();
     /// <summary>The powerups that raise a stat for some seconds right now. <see cref="Stats"/> leaves them out, and <see cref="Shown"/> has them.</summary>
     public IReadOnlyList<string> Boosts { get; init; } = [];
     /// <summary>What the game's own stats page shows, where it differs from <see cref="Stats"/>.</summary>

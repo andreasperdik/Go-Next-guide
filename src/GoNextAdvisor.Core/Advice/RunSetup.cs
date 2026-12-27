@@ -111,7 +111,7 @@ public sealed class RunSetupAdvisor(Knowledge knowledge, SynergyEngine engine)
         for (var bit = 0; bit < knowledge.Unlocks.Astronomy.Count; bit++)
         {
             if (!mine.HasAstronomy(bit)) continue;
-            var (on, why) = Modifier(bit, build, weapons, [.. parts, .. rare]);
+            var (on, why) = Modifier(knowledge, bit, build, weapons, [.. parts, .. rare]);
             if (on == ((mine.Save.AstronomyOn >> bit & 1) == 1)) right++;
             else astronomy.Add(new(knowledge.Unlocks.Astronomy[bit].Name, null, on, why));
         }
@@ -140,8 +140,16 @@ public sealed class RunSetupAdvisor(Knowledge knowledge, SynergyEngine engine)
         }
     }
 
+    /// <summary>The same judgment for a modifier that the player doesn't have yet.</summary>
+    internal static (bool On, string Why) Suits(Knowledge knowledge, int bit, WrittenBuild build)
+    {
+        List<Thing> weapons = [.. build.Weapons.Select(n => knowledge.Weapons.Values.First(w => w.Name == n))];
+        var abilities = knowledge.StartOf(knowledge.Characters[build.Character]).Where(t => t.Kind == ThingKind.Character);
+        return Modifier(knowledge, bit, build, weapons, [.. abilities, .. weapons, .. build.Items.Concat(build.Rare).Select(n => knowledge.Items[n])]);
+    }
+
     /// <summary>Whether an Astronomy modifier suits a build. By the game's texts and our judgment, not by who plays with it.</summary>
-    private (bool On, string Why) Modifier(int bit, WrittenBuild build, List<Thing> weapons, List<Thing> parts)
+    private static (bool On, string Why) Modifier(Knowledge knowledge, int bit, WrittenBuild build, List<Thing> weapons, List<Thing> parts)
     {
         bool Raises(params string[] stats) => stats.Any(build.Stats.Contains);
         int Users(string tag) => parts.Count(p => p.Wants(tag) && !p.OnlyMaybeUses(tag));

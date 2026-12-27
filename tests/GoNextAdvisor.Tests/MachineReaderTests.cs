@@ -118,6 +118,23 @@ public class MachineReaderTests
     }
 
     [Fact]
+    public void A_second_world_has_a_price_after_the_superboss_and_until_it_is_unlocked()
+    {
+        _game.StartRun();
+        var ui = OpenBooth(0, 0);
+        _game.Write(_game.Static("ForgeState", "RerollPrices"), _game.Ints([500, 900]));
+        Assert.Null(Run().Offer!.Booth!.SecondWorld);
+        _game.Write(_game.Static("PrestigeObjectives", "s_superBossDown"), true);
+        Assert.Equal(500, Run().Offer!.Booth!.SecondWorld);
+        Assert.Equal("Crown", Run().Offer!.Booth!.Items[1].BossDrop);
+        _game.Set(ui, "ForgeUI", "bonusView", true);
+        Assert.Null(Run().Offer!.Booth!.SecondWorld);
+        _game.Set(ui, "ForgeUI", "bonusView", false);
+        _game.Write(_game.Static("ForgeState", "s_bonus"), _game.NumberTable(0));
+        Assert.Null(Run().Offer!.Booth!.SecondWorld);
+    }
+
+    [Fact]
     public void A_world_that_the_player_never_visited_stays_hidden_like_in_the_game()
     {
         _game.StartRun();

@@ -55,6 +55,7 @@ public sealed partial class Advisor
 
     private RankedPick ScoreCard(OfferedCard card, IReadOnlyList<Thing> build, DamageModel model)
     {
+        if (card.Kind == CardKind.Passive && Passives.Of(card.Name, model) is { } passive) return ScorePassive(card, passive, model);
         var amounts = AmountsOf(card, out var unknown);
         var allKnown = unknown.Count == 0;
         var random = RandomStats().Match(card.Description) is { Success: true } r ? int.Parse(r.Groups[1].Value, CultureInfo.InvariantCulture) : 0;
@@ -66,7 +67,7 @@ public sealed partial class Advisor
                 : new(card.Name, card.Description, card.Tier, 0.03 + 0.02 * card.Tier, ["Its text has no number that the advisor can value."], "Ranked by rarity only") { Guess = true };
 
         var harder = amounts.Remove(Difficulty, out var d) ? d : 0;
-        // A passive's bonus often has a condition that the advisor can't check, so it counts for half.
+        // Only for a passive that this version doesn't know: its bonus often has a condition that the advisor can't check, so it counts for half.
         var share = card.Kind == CardKind.Passive ? 0.5 : 1;
         var gain = amounts.Aggregate(new Gain(), (g, a) => g + model.Of(a.Key, Counting(a.Key, a.Value, model))) * share;
         var forBuild = amounts.Aggregate(new Gain(), (g, a) => g + ForBuild(a.Key, model.Of(a.Key, Counting(a.Key, a.Value, model)))) * share;
@@ -88,6 +89,17 @@ public sealed partial class Advisor
         reasons.AddRange(fit.Links.DistinctBy(l => l.Tag.Id).Take(2).Select(l => l.Explanation));
         var basis = card.Kind == CardKind.Passive ? "Its bonus may have a condition, so it counts for half" : allKnown ? "Numbers from the card, their worth is our estimate" : "Part of this card has no known value";
         return new(card.Name, card.Description, card.Tier, score, reasons.Take(3).ToList(), basis) { Guess = card.Kind == CardKind.Passive || !allKnown, InBuild = place };
+    }
+
+    /// <summary>A level-up passive. Its numbers only hold under a condition, so they aren't read off the card.</summary>
+    private RankedPick ScorePassive(OfferedCard card, PassiveWorth passive, DamageModel model)
+    {
+        var thing = new Thing { Key = "@card", Name = card.Name, Kind = ThingKind.Card, Tier = card.Tier };
+        var (place, bonus, why) = PlaceOf(thing, [passive.Stat], false, model);
+        var worth = model.Worth(passive.Gain, Goal);
+        var effect = worth < 0.005 ? "It does almost nothing for you now." : $"On average {EffectOf(passive.Gain)}.";
+        return new(card.Name, card.Description, card.Tier, model.Worth(ForBuild(passive.Stat, passive.Gain), Goal) + bonus, why is null ? [effect] : [effect, why], "The effect is the game's text, how often it works is our estimate")
+            { Guess = true, InBuild = place };
     }
 
     private static double WholeOnes(string stat, double amount, DamageModel model) => Math.Floor(model.Now(stat) + amount + 1e-6) - Math.Floor(model.Now(stat) + 1e-6);

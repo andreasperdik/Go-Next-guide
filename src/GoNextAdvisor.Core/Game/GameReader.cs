@@ -96,6 +96,11 @@ public sealed partial class GameReader(IMemorySource source, ulong gameAssembly,
             values, Weapons(character), Items(), offer, NotSolo())
         {
             Boosts = boosts,
+            // The game's limits: +100% damage, 100 times and 2,000 metres for each copy.
+            Grown = new Dictionary<string, double>
+            {
+                ["Stockholm Syndrome"] = PlayerFloat(stats, "perKillDamageStack"), ["Snowball"] = Int(stats, "PlayerStats", "snowballProcs") / 100.0, ["Wanderer's Boots"] = PlayerFloat(stats, "distanceDamageBonus") / 2,
+            },
             Shown = StatSheet.Shown(boosted, damageTaken, live.DamageMultiplier(boosted["movespeed"], PlayerFloat(stats, "termsHalvings"), PlayerFloat(stats, "supremePhoenixRebirths"))),
             MapSeconds = mapSeconds,
             BossSkulls = Goal("s_skullsUsed", "s_skullTotal"),

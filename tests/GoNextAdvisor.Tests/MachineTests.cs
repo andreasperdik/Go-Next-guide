@@ -75,6 +75,25 @@ public class MachineTests(ITestOutputHelper output)
         Assert.Equal("You need 50 more gold.", advice.Confidence);
     }
 
+    [Fact]
+    public void Grown_items_are_mixed_when_the_player_keeps_what_they_built_up()
+    {
+        var run = Run(1000, Two("Stockholm Syndrome"));
+        double Score(Snapshot r) => Mix(r).Picks[0].Score;
+        Snapshot Grown(Snapshot r, string item, double full) => r with { Grown = new Dictionary<string, double> { [item] = full } };
+        var done = Mix(Grown(run, "Stockholm Syndrome", 2));
+        Assert.Equal("Mix 2 × Stockholm Syndrome", done.Headline);
+        Assert.Contains("It can't grow any more, and you keep what it built up.", done.Picks[0].Reasons);
+        Assert.True(done.Picks[0].Score > Score(run));
+        // With a third copy left, the game cuts the bonus down to that copy's limit.
+        var three = Run(1000, "Stockholm Syndrome", "Stockholm Syndrome", "Stockholm Syndrome");
+        Assert.True(Score(Grown(three, "Stockholm Syndrome", 3)) < done.Picks[0].Score);
+        Assert.Contains(Mix(Grown(three, "Stockholm Syndrome", 3)).Picks[0].Reasons, r => r.Contains("falls back to +100% damage"));
+        // The boots lose their metres. Two full pairs give 400% of this run's 500% damage.
+        var boots = AdviceTests.Run(Two("Wanderer's Boots"), new() { ["damage"] = 5 }, Shotgun) with { Gold = 1000 };
+        Assert.True(Score(Grown(boots, "Wanderer's Boots", 2)) < Score(boots));
+    }
+
     // The game's own tree, build 27672196. Every map has these costs, and its own names and bonuses.
     private static readonly (int Rank, int Gold, int[] Costs, int[] Parts)[] Tree =
     [
@@ -159,6 +178,32 @@ public class MachineTests(ITestOutputHelper output)
     {
         double Blade(params int[] owned) => Call(Booth(500, false, owned), Run(5000)).Picks.Single(p => p.Name == "Oathsworn Blade").Score;
         Assert.True(Blade(5, 6) < Blade());
+    }
+
+    [Fact]
+    public void Offers_the_second_world_only_when_an_item_from_it_can_be_paid()
+    {
+        Offer With(Offer o) => o with { Booth = o.Booth! with { SecondWorld = 500, Items = [.. o.Booth.Items.Select(i => i.Rank == BoothItem.Completed ? i with { BossDrop = "Crown" } : i)] } };
+        var all = Call(With(Booth(500)), Run(5000));
+        Assert.StartsWith("Forge all 3", all.Headline);
+        Assert.Contains("Then unlock a second world for 500 gold", all.Confidence);
+        Assert.DoesNotContain("second world", Call(With(Booth(500)), Run(2300)).Confidence);
+        var done = Call(With(Booth(500, false, 9, 10, 11)), Run(5000));
+        Assert.Equal("Unlock a second world for 500 gold", done.Headline);
+        Assert.True(done.IsGuess);
+        Assert.DoesNotContain("second world", Call(With(Booth(20, false, 9, 10, 11)), Run(5000)).Headline);
+        Assert.DoesNotContain("second world", Call(Booth(500, false, 9, 10, 11), Run(5000)).Headline);
+    }
+
+    [Fact]
+    public void A_passive_counts_by_what_it_does_for_this_run()
+    {
+        double Score(string? passive, Snapshot run) => Call(Booth(500) is var o ? o with { Booth = o.Booth! with { Items = [.. o.Booth.Items.Select(i => i.Name == "Siege Bulwark" ? i with { Passive = passive } : i)] } } : o, run).Picks.Single(p => p.Name == "Siege Bulwark").Score;
+        var run = Run(5000);
+        Assert.True(Score("Crushing Blow", run) > Score("Payback", run));
+        Assert.Equal(Score(null, run), Score("Size Overflow", run), 6);
+        var big = AdviceTests.Run([], new() { ["projsize"] = 2.5 }, Shotgun) with { Gold = 5000 };
+        Assert.True(Score("Size Overflow", big) > Score("Crushing Blow", big));
     }
 
     [Fact]

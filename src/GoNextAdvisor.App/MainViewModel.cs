@@ -399,7 +399,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         var next = advice.Next;
         string Row(DarkBuy b) => $"{b.Name}{(b.Times > 1 ? $" ×{b.Times}" : "")}: {b.Cost:N0} dark matter for about {b.PercentText}, or {b.PerThousand:0.0}% for each 1,000. {(b.Where == next!.Where ? "In the same place." : $"Where: {b.Where}")}";
         return new DarkCard(advice.Headline, advice.BuyNow ? YesBrush : Brushes.White, next?.Thing?.Name ?? "", next?.Thing is not null, next?.Thing?.Kind == ThingKind.Weapon,
-            new[] { next?.Effect ?? "", next?.Why ?? "", advice.Order, advice.Numbers }.Where(l => l != "").ToList(), next is null ? "" : $"Where: {next.Where}", advice.Later.Select(Row).ToList(),
+            new[] { next?.Effect ?? "", next?.Why ?? "", advice.Order, advice.Numbers, advice.Sureness }.Where(l => l != "").ToList(), next is null ? "" : $"Where: {next.Where}", advice.Later.Select(Row).ToList(),
             [.. advice.Free.Take(5).Select(f => $"{f} costs no dark matter: you have the materials for it in the upgrade tree."), .. advice.FreeChange is { } change ? new[] { change } : []]);
     }
 
@@ -733,7 +733,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private void ShowPick(Snapshot? run)
     {
         // Gold and weapon damage change all the time in a fight, but the game stands still during a choice.
-        var key = run?.Offer is { } o ? $"{_buildKey}|{o.Kind}|{o.TakeAll}|{o.Rerolls}|{o.Uses}|{string.Join(",", o.Booth?.Resources.Values ?? [])}|{run.Gold}|{run.Health}/{run.MaxHealth}|{string.Join("|", o.Cards.Select(c => $"{c.Position}{c.Name}{c.Tier}{c.Price}{c.Description}"))}" : "";
+        var key = run?.Offer is { } o ? $"{_buildKey}|{o.Kind}|{o.TakeAll}|{o.Rerolls}|{o.Uses}|{string.Join(",", o.Booth?.Resources.Values ?? [])}|{o.Booth?.SecondWorld}|{run.Gold}|{run.Health}/{run.MaxHealth}|{string.Join("|", o.Cards.Select(c => $"{c.Position}{c.Name}{c.Tier}{c.Price}{c.Description}"))}" : "";
         if (key == _offerKey && HasPick == (key != "")) return;
         _offerKey = key;
         HasPick = key != "";

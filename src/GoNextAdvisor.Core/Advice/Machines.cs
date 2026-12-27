@@ -9,11 +9,13 @@ public sealed partial class Advisor
     private const double PartByChance = 0.3;
     // What a player loses at most when a random item turns out to be useless or on the list to avoid.
     private const double BadResult = -0.1;
-    // Items that grow have built something up, and the game takes that back with the copy.
-    private const double BuiltUp = 1.5;
+    // These add what they build up to the player's own stats, and the game's mixer only takes back what a copy gave at once.
+    // From the code, build 27672196: none of them has an OnRemove.
+    private static readonly HashSet<string> KeepsGrowth = ["Snowball", "Bootleg Excalibur", "Corsair", "Full Metal Jacket", "Participation Trophy", "Pocket Lint", Stockholm];
+    private const string Stockholm = "Stockholm Syndrome", Boots = "Wanderer's Boots";
     private const int TopRarity = 9;
-    // Our estimate for a passive, whose effect the advisor can't value.
-    private const double PassiveWorth = 0.05;
+    // For a passive that this version doesn't know.
+    private const double UnknownPassive = 0.05;
     private const int CopiesAtOnce = 8;
 
     private PickAdvice AdviseMixer(Offer offer, Snapshot run, DamageModel model)
@@ -51,8 +53,25 @@ public sealed partial class Advisor
 
         // The two copies that go in: what each would add if you didn't have it.
         var lost = WorthOfCopy(item, With(held - 1), model) + WorthOfCopy(item, With(held - 2), model);
-        var grows = item.Stats.Count == 0 && Growth.Of(item.Name, run, model, RunMinutes) is { } g && model.Worth(g.Average, Goal) > model.Worth(g.Now, Goal) + 0.001;
-        if (grows) lost *= BuiltUp;
+        string? growth = null;
+        // Near its limit, an item has little left to give.
+        var toCome = run.Grown.TryGetValue(item.Name, out var full) ? Math.Clamp(1 - full / held, 0, 1) : 1;
+        if (KeepsGrowth.Contains(item.Name))
+        {
+            lost *= toCome;
+            growth = toCome < 0.01 ? "It can't grow any more, and you keep what it built up." : "You keep what it built up so far, and only lose what it would still add.";
+            // The next kill cuts the bonus down to the limit of the copies that are left. Without any copy, nothing does.
+            if (item.Name == Stockholm && held > 2 && full > held - 2)
+            {
+                lost -= model.Worth(model.Of("damage", held - 2 - full), Goal);
+                growth = $"With {held - 2} left, its bonus falls back to +{100 * (held - 2)}% damage.";
+            }
+        }
+        else if (item.Name == Boots)
+        {
+            lost = lost * toCome - model.Worth(model.Of("damage", -2 * full * 2 / held), Goal);
+            growth = "The metres that these two copies have counted are lost.";
+        }
 
         var after = With(held - 2);
         var next = results.Where(r => r.Tier == card.Tier + 1).ToList();
@@ -69,7 +88,7 @@ public sealed partial class Advisor
                 : card.Tier >= TopRarity ? "There is no higher rarity, so you would trade two items for one." : $"No {Tiers.Items[card.Tier + 1]} item can drop for you now, so you would trade two items for one that isn't better.");
         reasons.Add($"{(lost < 0.005 ? "Two copies do nothing for your build yet" : $"Two copies are worth about {Percent(lost)} to your build")}, and {Article(result.FirstOrDefault()?.Tier ?? card.Tier)} item about {Percent(gained)} on average.");
         if (held > 2) reasons.Add($"You keep {held - 2} of {held}.");
-        if (grows) reasons.Add("It grows during the run, and a copy you give away takes that with it.");
+        if (growth is not null) reasons.Add(growth);
         var missing = result.Where(r => knowledge.Items.GetValueOrDefault(r.Name) is { } t && ChosenParts().Any(t.SameSlotAs) && !after.Items.Any(i => i.Name == r.Name)).Select(r => r.Name).ToList();
         if (missing.Count > 0) reasons.Add($"{missing.Count} of the {result.Count} items that can come out {(missing.Count == 1 ? "is a part" : "are parts")} your build still misses: {Listed(missing.Take(3))}.");
         if (run.Items.Any(i => i.Name == Gluttony) && held == 2) reasons.Add("Gluttony counts different items, and that number stays the same if the result is new to you.");
@@ -157,6 +176,15 @@ public sealed partial class Advisor
         // What is left of a map that you have left can't grow, so only gold can still be found for an item there.
         var waits = later.Where(l => !booth.LeftBehind || l.After.OnlyGoldShort).ToList();
         List<RankedPick> All(IEnumerable<RankedPick> first) => first.Concat(later.Select(l => l.Pick)).Concat(finals.Select(f => f.Pick)).DistinctBy(p => p.Name).ToList();
+        // Another world's items cost the same as these and are paid with this map's resources.
+        int? second = null;
+        if (booth.SecondWorld is { } gold)
+        {
+            BoothItem Fresh(BoothItem i) => i with { Owned = 0, Costs = i.Costs.Where(c => c.Key != i.BossDrop).ToDictionary() };
+            var there = booth with { Items = booth.Items.Select(Fresh).ToList(), Resources = left.Resources };
+            if (there.Items.Where(i => i.Rank == BoothItem.Completed).Any(i => { var p = new Purse(there, left.Gold - gold); p.Make(i); return p.Paid; })) second = gold;
+        }
+        const string IfBoss = ", if you have the boss drop for it";
         const string refund = "The game gives the resources back after the run, so using them costs you nothing later.";
 
         if (now.Count > 0)
@@ -165,6 +193,7 @@ public sealed partial class Advisor
             var rest = waits.Count > 0 ? $"For {waits[0].Item.Name} you then still need {waits[0].After.Short}." : refund;
             var skipped = finals.Where(f => f.Pick.Score <= 0).Select(f => f.Pick.Name).ToList();
             if (skipped.Count > 0) rest = $"Leave {Listed(skipped)}: it costs your build more than it gives.";
+            if (second is { } price && waits.Count == 0) rest = $"{(skipped.Count > 0 ? rest + " " : "")}Then unlock a second world for {price:N0} gold: you can still pay for a completed item from there{IfBoss}.";
             return new(all && now.Count > 1 ? $"Forge {(now.Count == 2 ? "both" : $"all {now.Count}")} completed items, {now[0].Name} first" : $"Forge {string.Join(", then ", now.Select(p => p.Name))}", All(now), false)
             {
                 TakeAll = all && now.Count > 1, IsGuess = now[0].Guess || now[0].Score < Close, Confidence = $"Your gold and resources are enough, also for the missing parts. {rest}",
@@ -182,6 +211,9 @@ public sealed partial class Advisor
             }
             return new($"Save up for {goal.Name}", All([]), false) { TakeOne = false, Confidence = $"It is the best one here for your build. You still need {after.Short}." };
         }
+
+        if (second is { } unlock && finals.All(f => f.Pick.Score <= 0))
+            return new($"Unlock a second world for {unlock:N0} gold", All([]), false) { TakeOne = false, IsGuess = true, Confidence = $"There is no completed item left to make here, and you can still pay for one from there{IfBoss}. What its items give stays hidden until you pay." };
 
         // Nothing big is left to make, so what the resources still buy is a gain.
         var copies = new Dictionary<string, (RankedPick Pick, int Count)>();
@@ -247,7 +279,9 @@ public sealed partial class Advisor
         var gives = Sum(used.SelectMany(u => u.Stats));
         double Worth((Gain Gain, Gain ForBuild, double Harder) s) => model.Worth(s.ForBuild + new Gain(0, -0.5 * s.Harder, 0), Goal);
         var cost = price > 0 && run.Gold > 0 ? 0.03 * Math.Min(1, (double)price / run.Gold) : 0;
-        var score = Worth(gets) - Worth(gives) - cost + (item.Passive is null ? 0 : PassiveWorth) + 0.005 * item.Extras.Count;
+        var known = item.Passive is null ? null : Passives.Of(item.Passive, model);
+        var passiveWorth = item.Passive is null ? 0 : known is null ? UnknownPassive : model.Worth(ForBuild(known.Stat, known.Gain), Goal);
+        var score = Worth(gets) - Worth(gives) - cost + passiveWorth + 0.005 * item.Extras.Count;
 
         string One(string stat, double amount) => stat switch
         {
@@ -259,7 +293,7 @@ public sealed partial class Advisor
         var reasons = new List<string> { $"{string.Join(", ", item.Stats.Select(s => One(s.Key, s.Value)).Concat(item.Extras))}: {EffectOf(gets.Gain)}." };
         var wanted = item.Stats.Keys.Select(s => s == GameReader.MaxHealthShare ? "maxhp" : s).Where(Wanted).Select(NameOf).ToList();
         if (Target is { } build && wanted.Count > 0) reasons.Insert(0, $"{build.Name}, the build you chose, wants {Listed(wanted)}.");
-        if (item.Passive is { } passive) reasons.Add($"It carries the passive {passive} in this run.");
+        if (item.Passive is { } passive) reasons.Add(known is null ? $"It carries the passive {passive} in this run." : $"Its passive {passive}: {known.Text}.");
         if (used.Count > 0) reasons.Add($"It uses up {Listed(used.Select(u => u.Name).Distinct())}, and what {(used.Count == 1 ? "it gives" : "they give")} goes with that.");
         return new(item.Name, item.Rank switch { BoothItem.Completed => "Completed item", 1 => "Intermediate item", _ => "Base item" }, item.Rank, score, reasons.Take(3).ToList(), "The game's own numbers, their worth is our estimate")
         {

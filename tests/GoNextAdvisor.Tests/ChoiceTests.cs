@@ -32,6 +32,19 @@ public class ChoiceTests
     }
 
     [Fact]
+    public void A_passive_counts_by_how_often_it_works_and_not_by_the_number_on_its_card()
+    {
+        OfferedCard Passive(string name, string text, int position) => new(name, text, 0, CardKind.Passive, new Dictionary<string, double>()) { Position = position };
+        var advice = _advisor.Advise(new Offer([Passive("Payback", "Getting hit makes your next attack deal +100% damage.", 1), Passive("Pressure", "+3% damage per second without being hit, up to +60%.", 2)], 0, 0), Run());
+        Assert.Equal("Take 2: Pressure", advice.Headline);
+        Assert.Contains("On average", advice.Picks[0].Reasons[0]);
+        // Half of the 100% on the card would be a lot more than this.
+        Assert.True(advice.Picks[1].Score < 0.05);
+        // Without a passive's effect in the list, its number still counts for half.
+        Assert.Contains("counts for half", _advisor.Advise(new Offer([Passive("New One", "+20% damage", 1)], 0, 0), Run()).Picks[0].Basis);
+    }
+
+    [Fact]
     public void Every_bonus_that_a_blessing_can_have_is_known()
     {
         // The template list in the game's code, build 27672196.

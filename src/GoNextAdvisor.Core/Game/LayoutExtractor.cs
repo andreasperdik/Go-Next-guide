@@ -17,7 +17,7 @@ public static class LayoutExtractor
         ("RunSession", "", "@RunId:int @MapDepth:int @Kills:int"),
         ("CharacterSelection", "", "@Selected:string @RunBody:string"),
         ("PlayerStats", "", "@Instance:PlayerStats luckMult:float damageReductionMult:float maxHealthMult:float maxHealthBonus:int " +
-                            "maxHealthPoolPct:float termsHalvings:float bnplCardsBought:float supremePhoenixRebirths:float " + string.Join(' ', LiveBonuses.Fields.Select(f => f + ":float")) + " " + string.Join(' ', Stats.All.Select(s => s.Field + ":float"))),
+                            "maxHealthPoolPct:float termsHalvings:float bnplCardsBought:float supremePhoenixRebirths:float snowballProcs:int " + string.Join(' ', LiveBonuses.Fields.Select(f => f + ":float")) + " " + string.Join(' ', Stats.All.Select(s => s.Field + ":float"))),
         ("PlayerLevel", "", "@Instance:PlayerLevel level:int"),
         ("PlayerGold", "", "@Instance:PlayerGold @Gold:int"),
         ("PlayerHealth", "", "@Instance:PlayerHealth currentHealth:int maxHealth:int _authoredBase:int"),
@@ -63,7 +63,7 @@ public static class LayoutExtractor
         ("Variant", "", "Id:string Base:WeaponType Name:string Description:string Hero:string"),
         ("RunStats", "", "s_tallies:List`1<Tally> @TotalDamageDealt:double"),
         ("Tally", "", "Name:string Kind:Source Damage:double"),
-        ("PrestigeObjectives", "", "s_skullTotal:int s_skullsUsed:int s_lampTotal:int s_lampsUsed:int"),
+        ("PrestigeObjectives", "", "s_skullTotal:int s_skullsUsed:int s_lampTotal:int s_lampsUsed:int s_superBossDown:bool"),
         ("WarboarBossSpawner", "", "s_bonusPerWave:int"),
         ("RunDifficulty", "", "EnemyHealthMult:float"),
         ("BossHealthBar", "", "@Instance:BossHealthBar _slots:List`1<Slot>"),
@@ -76,11 +76,11 @@ public static class LayoutExtractor
         ("RunContentFilter", "", "s_itemsOff:HashSet`1<string> s_runItemsOff:HashSet`1<string>"),
         ("ChestItems", "", "s_banished:HashSet`1<string>"),
         // The phone booth. Its rows are the items on the tab that is open.
-        ("ForgeUI", "", "@Instance:ForgeUI open:bool world:int _rows:List`1<ForgeItem>[]"),
+        ("ForgeUI", "", "@Instance:ForgeUI open:bool bonusView:bool world:int _rows:List`1<ForgeItem>[]"),
         ("ForgeItem", "", "Id:string Name:string Map:int Tier:ForgeRank Gold:int RoleCost:int[] Children:ForgeItem[] Lines:PrestigeLine[]"),
         ("PrestigeLine", "", "Stat:ArmorStatType Special:PrestigeSpecial Amount:float"),
         ("ForgeState", "", "s_owned:Dictionary`2<string,int> s_visited:HashSet`1<int> s_dealt:Dictionary`2<string,ArmorPassiveId> " +
-                           "s_linesFrom:Dictionary`2<string,string> s_bossDealt:Dictionary`2<string,ResourceType>"),
+                           "s_linesFrom:Dictionary`2<string,string> s_bossDealt:Dictionary`2<string,ResourceType> s_bonus:Dictionary`2<int,ForgeItem[]> RerollPrices:int[]"),
         ("ForgeCatalog", "", "s_all:ForgeItem[]"),
         ("ResourceInventory", "", "s_counts:int[]"),
         ("ResourceDropFx", "", "s_monRes:ResourceType[][]"),

@@ -1,3 +1,4 @@
+using GoNextAdvisor.Core.Advice;
 using GoNextAdvisor.Core.Game;
 
 namespace GoNextAdvisor.Tests;
@@ -20,6 +21,10 @@ public class GameFilesTests
         Assert.Equal(49, layout.WeaponTypes.Count);
         // The phone booth's costs are numbers in this list.
         Assert.Equal(["Iron", "Diamond", "Tesserite", "Stardust"], new[] { 4, 21, 82, 29 }.Select(n => layout.Names["ResourceType"][n]));
+        // Every passive that a completed item can carry has a worth.
+        var passives = layout.Names["ArmorPassiveId"].Values.ToList();
+        Assert.True(passives.Count > 45);
+        Assert.DoesNotContain(passives, p => Passives.Of(p, new DamageModel(null)) is null);
         Assert.True(layout.Classes["PlayerStats"].Fields["Instance"].IsStatic);
         Assert.Equal(104, layout.Classes["PlayerStats"].Fields["damageMult"].Offset);
     }

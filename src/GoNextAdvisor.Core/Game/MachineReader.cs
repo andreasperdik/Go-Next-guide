@@ -68,13 +68,15 @@ public sealed partial class GameReader
             var id = RequiredText(item, "ForgeItem", "Id");
             var from = linesFrom.GetValueOrDefault(id) is { } other && all.FirstOrDefault(i => Text(i, "ForgeItem", "Id") == other) is not 0 and var source ? source : item;
             var costs = new Dictionary<string, int>();
+            string? boss = null;
             var units = _memory.IntArray(Link(item, "ForgeItem", "RoleCost"), 7);
             for (var role = 0; role < units.Length; role++)
             {
                 if (units[role] <= 0) continue;
                 // The last one is the drop of a boss. The game deals it when it first shows the item.
-                if (role == 6 && !bosses.ContainsKey(id)) { costs["boss drop"] = units[role]; continue; }
+                if (role == 6 && !bosses.ContainsKey(id)) { costs[boss = "boss drop"] = units[role]; continue; }
                 var number = role == 6 ? bosses[id] : roles[role];
+                if (role == 6) boss = Resource(number);
                 costs[Resource(number)] = costs.GetValueOrDefault(Resource(number)) + units[role];
                 held[Resource(number)] = number < counts.Length ? counts[number] : 0;
             }
@@ -82,13 +84,22 @@ public sealed partial class GameReader
             var parts = Link(item, "ForgeItem", "Children") is not 0 and var children ? _memory.ObjectArray(children, 8).Select(c => RequiredText(c, "ForgeItem", "Id")).ToList() : [];
             return new BoothItem(id, GameText.Plain(RequiredText(item, "ForgeItem", "Name")), Int(item, "ForgeItem", "Tier"), Int(item, "ForgeItem", "Gold"), costs, parts, stats)
             {
-                Owned = owned.GetValueOrDefault(id), Extras = extras,
+                Owned = owned.GetValueOrDefault(id), BossDrop = boss, Extras = extras,
                 Passive = passives.TryGetValue(id, out var p) && layout.Names["ArmorPassiveId"].GetValueOrDefault(p) is { } passive ? Words(passive) : null,
             };
         }
         var items = shown.Select(Item).ToList();
         var cards = items.Select(i => new OfferedCard(i.Name, $"{i.Id} {i.Owned}", 0, CardKind.Crafted, i.Stats) { Price = i.Gold }).ToList();
-        return Flag(ui, "ForgeUI", "open") && Int(ui, "ForgeUI", "world") == world ? new Offer(cards, 0, 0) { Kind = ChoiceKind.PhoneBooth, Booth = new Booth(items, held, visited[^1] != world) } : null;
+        return Flag(ui, "ForgeUI", "open") && Int(ui, "ForgeUI", "world") == world ? new Offer(cards, 0, 0) { Kind = ChoiceKind.PhoneBooth, Booth = new Booth(items, held, visited[^1] != world) { SecondWorld = SecondWorld(ui, visited[^1] == world ? world : -1) } } : null;
+    }
+
+    /// <summary>What a second world costs here. The game offers it once per map, after the superboss.</summary>
+    private int? SecondWorld(ulong ui, int world)
+    {
+        if (world < 0 || Flag(ui, "ForgeUI", "bonusView") || Extra<bool>("PrestigeObjectives", "s_superBossDown") != true) return null;
+        if (_memory.Pointer(Static("ForgeState", "s_bonus")) is not 0 and var unlocked && _memory.NumberKeys(unlocked, 100).Contains(world)) return null;
+        var prices = _memory.IntArray(_memory.Pointer(Static("ForgeState", "RerollPrices")), 100);
+        return prices.Length == 0 ? null : prices[Math.Clamp(_memory.Read<int>(Static("RunSession", "MapDepth")), 0, prices.Length - 1)] is > 0 and var price ? price : null;
     }
 
     // The game writes whole numbers for percents here, and lets a few bonuses exist that aren't on its stats page.

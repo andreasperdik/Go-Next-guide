@@ -92,6 +92,7 @@ string Text(Snapshot run)
         if (offer.Booth is { } booth)
         {
             text.AppendLine($"    You hold {string.Join(", ", booth.Resources.Select(r => $"{r.Value} {r.Key}"))}" + (booth.LeftBehind ? ", and this map is behind you" : ""));
+            if (booth.SecondWorld is { } unlock) text.AppendLine($"    A second world costs {unlock} gold");
             foreach (var item in booth.Items)
                 text.AppendLine($"    {item.Name}: rank {item.Rank}, owned {item.Owned}, first copy {item.Gold} gold, {string.Join(", ", item.Costs.Select(c => $"{c.Value} {c.Key}"))}; gives {string.Join(", ", item.Stats.Select(s => $"{s.Key} {s.Value:0.###}").Concat(item.Extras))}"
                     + (item.Passive is { } passive ? $"; passive {passive}" : ""));

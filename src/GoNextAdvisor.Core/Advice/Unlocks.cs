@@ -124,7 +124,7 @@ public sealed record UnlockTip(UnlockKind Kind, string Name, string Text, double
 public sealed class UnlockAdvisor(Knowledge knowledge)
 {
     // A part of a build the player chose comes first, whatever other builds could use.
-    private const double Chosen = 1, Written = 0.4;
+    private const double Chosen = 1, Written = 0.4, Modifier = 0.3;
 
     /// <summary>Best first. The characters someone plays most count most.</summary>
     /// <param name="chosen">The builds that the player chose, as written, by character.</param>
@@ -159,9 +159,18 @@ public sealed class UnlockAdvisor(Knowledge knowledge)
             var (name, text) = knowledge.Unlocks.Astronomy[bit];
             // It helps every build in the same way: more cards.
             var cards = name == "Planetary Alignment";
-            tips.Add(new UnlockTip(UnlockKind.Astronomy, name, text, cards ? 0.3 : 0, cards ? ["Five levels give 7 cards instead of 5, whatever the build."] : [], "Costs 1,500 dark matter, once. The page opens when you clear chapter 1. The game's text says all 3 chapters, but its code checks only the first.") { Where = "UNLOCKS > ASTRONOMY" });
+            var (share, fits) = Suits(bit, mine, chosen);
+            tips.Add(new UnlockTip(UnlockKind.Astronomy, name, text, cards ? Modifier : Modifier * share, cards ? ["Five levels give 7 cards instead of 5, whatever the build."] : share > 0 ? [fits] : [], "Costs 1,500 dark matter, once. The page opens when you clear chapter 1. The game's text says all 3 chapters, but its code checks only the first.") { Where = "UNLOCKS > ASTRONOMY" });
         }
         return tips.OrderByDescending(t => t.Score).ThenBy(t => t.Name, StringComparer.Ordinal).ToList();
+    }
+
+    /// <summary>How many of the chosen builds an Astronomy modifier suits, as a share, by the same judgment as the setup before a run.</summary>
+    public (double Share, string Why) Suits(int bit, Collection mine, IReadOnlyDictionary<string, WrittenBuild>? chosen)
+    {
+        var builds = chosen?.Where(c => mine.CanPlay(c.Key)).Select(c => c.Value).ToList() ?? [];
+        var fits = builds.Select(b => (Build: b, Fit: RunSetupAdvisor.Suits(knowledge, bit, b))).Where(f => f.Fit.On).ToList();
+        return fits.Count == 0 ? (0, "") : ((double)fits.Count / builds.Count, $"For {fits[0].Build.Name}, the build you chose for {fits[0].Build.Character}: {fits[0].Fit.Why}");
     }
 
     /// <summary>The same score as in <see cref="Rank"/>, also for something the player already has.</summary>
