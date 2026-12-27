@@ -199,6 +199,20 @@
     <Style Selector="Button.block:focus-visible">
       <Setter Property="Background" Value="#7A6658" />
     </Style>
+    <!-- Opens and closes the details below it -->
+    <Style Selector="ToggleButton.how">
+      <Setter Property="Content" Value="How to do it" />
+      <Setter Property="Foreground" Value="{StaticResource Accent}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="Transparent" Padding="0,2"><TextBlock Name="Label" Text="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" /></Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="ToggleButton.how:checked"><Setter Property="Content" Value="Close" /></Style>
+    <Style Selector="ToggleButton.how:pointerover /template/ TextBlock#Label, ToggleButton.how:focus-visible /template/ TextBlock#Label"><Setter Property="TextDecorations" Value="Underline" /></Style>
     <Style Selector="Button.gold">
       <Setter Property="Background" Value="{StaticResource Gold}" />
       <Setter Property="Foreground" Value="{StaticResource Ink}" />

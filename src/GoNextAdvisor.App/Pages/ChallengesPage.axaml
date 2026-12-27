@@ -1,0 +1,79 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="using:GoNextAdvisor.App"
+             x:Class="GoNextAdvisor.App.ChallengesPage" x:DataType="v:MainViewModel">
+  <UserControl.Resources>
+    <DataTemplate x:Key="Line" x:DataType="x:String"><TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,1"/></DataTemplate>
+    <DataTemplate x:Key="Challenge" x:DataType="v:ChallengeRow">
+      <Border Classes="card" Margin="0,0,0,8">
+        <DockPanel>
+          <v:IconSlot DockPanel.Dock="Left" Of="{Binding Name}" IsWeapon="True" Size="68" Margin="0,0,14,0" VerticalAlignment="Top" IsVisible="{Binding IsWeapon}"/>
+          <StackPanel Spacing="4">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Right" Text="{Binding Side}" Classes="quiet small" Margin="10,0,0,0"/>
+              <TextBlock Text="{Binding Name}" Classes="h1" TextWrapping="Wrap"/>
+            </DockPanel>
+            <TextBlock Text="{Binding Goal}" TextWrapping="Wrap" IsVisible="{Binding HasGoal}"/>
+            <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding HasCount}">
+              <ProgressBar Value="{Binding Percent}" Maximum="100" Width="180" Height="8" MinHeight="8" VerticalAlignment="Center" Foreground="{StaticResource Accent}"/>
+              <TextBlock Text="{Binding Count}" Classes="quiet"/>
+            </StackPanel>
+            <TextBlock Text="{Binding Before}" Classes="caution" TextWrapping="Wrap" IsVisible="{Binding HasBefore}"/>
+            <ToggleButton Classes="how" IsChecked="{Binding Open}" IsVisible="{Binding CanClose}" HorizontalAlignment="Left"/>
+            <StackPanel Spacing="4" IsVisible="{Binding Open}">
+              <TextBlock Text="{Binding Where}" Classes="quiet" TextWrapping="Wrap" IsVisible="{Binding HasWhere}"/>
+              <TextBlock Text="{Binding Luck}" Classes="caution" IsVisible="{Binding HasLuck}"/>
+              <TextBlock Text="{Binding With}" Foreground="{StaticResource Accent}" TextWrapping="Wrap" IsVisible="{Binding HasWith}"/>
+              <ItemsControl ItemsSource="{Binding Steps}" ItemTemplate="{StaticResource Line}" IsVisible="{Binding HasSteps}"/>
+              <StackPanel IsVisible="{Binding HasParts}" Margin="0,4,0,0">
+                <TextBlock Text="Look for" Classes="quiet"/>
+                <ItemsControl ItemsSource="{Binding Parts}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="v:ChallengePartRow">
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="0,2" Opacity="{Binding Opacity}">
+                        <v:IconSlot Of="{Binding Name}" IsWeapon="{Binding IsWeapon}" Size="36"/>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Name}" Foreground="{Binding Colour}"/>
+                          <TextBlock Text="{Binding Why}" Classes="quiet small" TextWrapping="Wrap"/>
+                        </StackPanel>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </StackPanel>
+          </StackPanel>
+        </DockPanel>
+      </Border>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <ScrollViewer>
+    <StackPanel Margin="0,0,14,14" Spacing="14">
+      <TextBlock Text="{Binding Challenges.Source}" Classes="quiet" TextWrapping="Wrap"/>
+      <TextBlock Text="{Binding Challenges.Problem}" Classes="caution" TextWrapping="Wrap" IsVisible="{Binding Challenges.HasProblem}"/>
+      <StackPanel IsVisible="{Binding Challenges.HasNext}">
+        <TextBlock Classes="h2" Text="Do this next"/>
+        <TextBlock Text="{Binding Challenges.Reason}" Foreground="{StaticResource Accent}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+        <ItemsControl ItemsSource="{Binding Challenges.Next}" ItemTemplate="{StaticResource Challenge}"/>
+        <Border Classes="card" IsVisible="{Binding Challenges.HasTogether}">
+          <StackPanel>
+            <TextBlock Text="In the same run, also work on" Classes="name"/>
+            <ItemsControl ItemsSource="{Binding Challenges.Together}" ItemTemplate="{StaticResource Line}"/>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+      <ItemsControl ItemsSource="{Binding Challenges.Groups}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="v:ChallengeGroup">
+            <StackPanel Margin="0,0,0,18">
+              <TextBlock Classes="h2" Text="{Binding Title}"/>
+              <TextBlock Text="{Binding Text}" Classes="quiet" TextWrapping="Wrap" Margin="0,0,0,6" IsVisible="{Binding HasText}"/>
+              <ItemsControl ItemsSource="{Binding Rows}" ItemTemplate="{StaticResource Challenge}"/>
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

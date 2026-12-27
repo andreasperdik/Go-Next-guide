@@ -24,10 +24,12 @@ public sealed class App : Application
             // What the player has unlocked. The game saves it now and then, also while no run is loaded.
             var progress = new SaveFile();
             var logs = new RunLogs();
+            var achievements = new SteamAchievements();
             void ReadProgress()
             {
                 if (progress.ReadIfChanged() is { } save) model.Show(save);
                 if (logs.ReadIfChanged() is { } minutes) model.RunMinutes = minutes;
+                model.Show(achievements.ReadIfChanged(), achievements.Problem);
             }
             var timer = new DispatcherTimer(TimeSpan.FromSeconds(5), DispatcherPriority.Background, (_, _) => ReadProgress());
             ReadProgress();

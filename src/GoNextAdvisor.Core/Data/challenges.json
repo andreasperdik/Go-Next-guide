@@ -1,0 +1,2348 @@
+{
+ "characters": [
+  {
+   "name": "Cluckson",
+   "run": "Chapter 1",
+   "minutes": 25,
+   "steps": [
+    "Start chapter 1. Coliseum Ruins is its second map.",
+    "Play Medieval Fortress for totems, altars and chests, kill its superboss at 10:00, then travel straight on. Your weapons, items and level go with you.",
+    "On Coliseum Ruins, raise damage until 10:00. Add no difficulty and no boss skulls: both make Olympus harder.",
+    "At 10:00, set your targeting to Elites & Bosses First and kill Olympus before 13:00, when the next bosses come."
+   ],
+   "parts": [
+    {
+     "name": "Eat the Rich",
+     "why": "+25% damage to elites and bosses"
+    },
+    {
+     "name": "Boss Music",
+     "why": "+50% damage and attack speed while a boss lives"
+    },
+    {
+     "name": "Phoenix",
+     "why": "A second life if the fight goes wrong"
+    }
+   ]
+  },
+  {
+   "name": "Al Pachinko",
+   "run": "Any run",
+   "minutes": 20,
+   "steps": [
+    "Do it on the first map of a run: the price of chests climbs over the whole run, so 30 chests cost least there.",
+    "Open chests from the first minute, and take gold and luck when a card offers them. Skip merchants, because every coin goes to chests.",
+    "Kill bosses and elites for free chests. Dropped chests count and don't raise the price.",
+    "Don't travel after the superboss. Stay on the map and farm until the counter of chests says 30."
+   ],
+   "play": [
+    {
+     "character": "Mustafa",
+     "build": "Fireworks Tycoon",
+     "why": "His chests cost 20% less, and every 10th one he buys is free."
+    },
+    {
+     "character": "Mustafa",
+     "build": "Street Fireworks",
+     "why": "His chests cost 20% less, and every 10th one he buys is free."
+    }
+   ],
+   "parts": [
+    {
+     "name": "Refund Receipt",
+     "why": "7% chance to get your gold back"
+    },
+    {
+     "name": "Schrodinger's Box",
+     "why": "More elites, and so more dropped chests"
+    },
+    {
+     "name": "Magnetism",
+     "why": "Pulls in the free chests of elites and bosses"
+    }
+   ]
+  },
+  {
+   "name": "Zorp",
+   "run": "Score Attack",
+   "minutes": 60,
+   "steps": [
+    "Pick the way that reaches Pyramid Necropolis most often: SCORE ATTACK starts on Medieval Fortress and draws two more maps. Ban the maps you don't need, so that the pyramids come up more often. Chapter 1 always has them, but only as its third map.",
+    "On Pyramid Necropolis, open every pharaoh's tomb. You need them all anyway, because the Lich King can't be hurt before.",
+    "Each tomb adds 5% difficulty for the rest of the run, so open them one by one, with your health full.",
+    "No Alien Technology? The chance is 1 in 20 for each tomb, so 14 tombs give you a chance of about one half. End the run and start again: the odds never improve with time."
+   ],
+   "parts": [
+    {
+     "name": "Discovery",
+     "why": "Shows the whole map, tombs too"
+    }
+   ],
+   "luck": true
+  },
+  {
+   "name": "Kaiju-Kun",
+   "run": "Chapter 3",
+   "minutes": 25,
+   "steps": [
+    "Start chapter 3. Nuclear Test Site is its first map, so you reach the superboss 10 minutes into the run.",
+    "You start from nothing there, so spend the 10 minutes on totems, altars and chests, not on kills alone.",
+    "Leave boss skulls and street lamps alone.",
+    "At 10:00, switch your targeting to Elites & Bosses First and stay on the superboss."
+   ],
+   "parts": [
+    {
+     "name": "Eat the Rich",
+     "why": "+25% damage to elites and bosses"
+    },
+    {
+     "name": "Boss Music",
+     "why": "+50% damage and attack speed while a boss lives"
+    },
+    {
+     "name": "Phoenix",
+     "why": "A second life if the fight goes wrong"
+    }
+   ]
+  },
+  {
+   "name": "Cynja",
+   "run": "Chapter 2",
+   "minutes": 50,
+   "steps": [
+    "Start chapter 2. Synthcity is its last map, after Pirate Archipelago and Mystic Hollow.",
+    "Leave the first two maps once their superboss is dead and the totems and chests near you are done. Your build goes with you, but bosses grow with every minute.",
+    "On Synthcity, raise damage until 10:00, with no boss skulls and no street lamps.",
+    "At 10:00, switch your targeting to Elites & Bosses First. Beating this superboss also opens chapter 3."
+   ],
+   "parts": [
+    {
+     "name": "Eat the Rich",
+     "why": "+25% damage to elites and bosses"
+    },
+    {
+     "name": "Boss Music",
+     "why": "+50% damage and attack speed while a boss lives"
+    },
+    {
+     "name": "Phoenix",
+     "why": "A second life if the fight goes wrong"
+    }
+   ]
+  },
+  {
+   "name": "Verdicta",
+   "run": "Any run",
+   "minutes": 40,
+   "steps": [
+    "Nothing special to do: XP crystals count in every run, and the counter keeps them.",
+    "Kill as many monsters as you can and collect what they drop. Pick up every Magnet on the map, because it pulls in all crystals at once.",
+    "Take Pickup Range early, so you don't leave crystals behind while you run."
+   ],
+   "play": [
+    {
+     "character": "Frogita",
+     "build": "Crystal Diet",
+     "why": "Her tongue pulls in crystals from 30 m away."
+    }
+   ],
+   "parts": [
+    {
+     "name": "BOGO Soul",
+     "why": "Kills can drop a second crystal"
+    },
+    {
+     "name": "Magnetism",
+     "why": "Collects all crystals on the map every 60 seconds"
+    },
+    {
+     "name": "Block Party",
+     "why": "20% more monsters"
+    }
+   ],
+   "alongside": true
+  },
+  {
+   "name": "Zeus",
+   "run": "Any run",
+   "minutes": 15,
+   "steps": [
+    "Do it on the first map of a run, because bosses have by far the least health there.",
+    "A wave has one boss, and each boss skull adds one. Look for 4 skulls: only skulls on the same map count, and they are gone when you travel.",
+    "Wake them after the wave at 3:00 and before 7:00. The wave at 7:00 then has 5 bosses with about half the health of the one at 10:00.",
+    "If you find only 3 skulls by 7:00, go on looking: the waves at 10:00, 13:00 and later count too, but get harder each time.",
+    "Kill all five. Fight one boss at a time and keep moving in a big circle."
+   ],
+   "parts": [
+    {
+     "name": "Discovery",
+     "why": "Shows the whole map, skulls too"
+    },
+    {
+     "name": "Eat the Rich",
+     "why": "+25% damage to elites and bosses"
+    },
+    {
+     "name": "Boss Music",
+     "why": "+50% damage and attack speed while a boss lives"
+    },
+    {
+     "name": "Phoenix",
+     "why": "A second life if the fight goes wrong"
+    }
+   ]
+  },
+  {
+   "name": "Nekage",
+   "run": "Ranked",
+   "minutes": 90,
+   "steps": [
+    "Open RANKED, which you get by clearing chapter 1, and play until your placement runs are finished. The rank screen shows how many are left.",
+    "Finishing them is enough. The result of each run doesn't matter for Nekage.",
+    "Play the build you know best. A good placement also brings you closer to Platinum, which opens Pink Zeppelin."
+   ]
+  },
+  {
+   "name": "Tenzai",
+   "run": "Any run",
+   "minutes": 20,
+   "steps": [
+    "Look at the list of objectives when a map starts: it says how many anvils the map has. You need 3 on one map. If there are fewer, hold R to restart.",
+    "Go to the first anvil early and place a weapon. Do totems and chests nearby while it is forged, then take it back.",
+    "Then do the second and the third the same way. Start the last one before 10:00, because it gets crowded after that.",
+    "Stay on this map until all three are done. Anvils on another map don't count towards it."
+   ],
+   "parts": [
+    {
+     "name": "Discovery",
+     "why": "Shows the whole map, anvils too"
+    }
+   ]
+  },
+  {
+   "name": "Lillia",
+   "run": "Any run",
+   "minutes": 30,
+   "steps": [
+    "The kill must come from the poison, burn or bleed itself, so take few weapons that kill with the hit.",
+    "Poison is the quickest way: it stacks without a limit, and a monster that dies poisoned passes it on to those around it.",
+    "Raise attack speed and projectiles, for more stacks, and not crit: damage over time never crits.",
+    "Stay on the map after 10:00. Big crowds pass the poison on by themselves."
+   ],
+   "play": [
+    {
+     "character": "Frogita",
+     "build": "Toxic Swamp",
+     "why": "All her weapons poison, and her swamp makes poison tick twice as fast."
+    },
+    {
+     "character": "Frogita",
+     "build": "Crystal Diet",
+     "why": "Her Mushroom poisons everything that steps on it."
+    }
+   ],
+   "parts": [
+    {
+     "name": "Radioactive Dust",
+     "why": "Leaves a trail that poisons"
+    },
+    {
+     "name": "Fallout",
+     "why": "Poisons in rings around you"
+    },
+    {
+     "name": "Wizard's Discount Wand",
+     "why": "Poison ticks faster"
+    },
+    {
+     "name": "Spike Protein",
+     "why": "Any hit can poison"
+    },
+    {
+     "name": "Group Chat",
+     "why": "Spreads poison when a monster dies"
+    },
+    {
+     "name": "Double It and Give It to the Next",
+     "why": "Passes on the poison, doubled"
+    }
+   ],
+   "alongside": true
+  },
+  {
+   "name": "Plaguey",
+   "run": "Any run",
+   "minutes": 17,
+   "steps": [
+    "Do it on the first map of a run, where monsters are weakest. The eclipse starts at 10:00 on the map clock.",
+    "Stay on that map until 15:30. Do NOT take the phone booth when the superboss is dead, because the next map starts before its own eclipse.",
+    "Keep 2 of 3 cards on defence from 8:00 on: max HP, armor and evasion.",
+    "From 10:00 every monster flies, and from 11:00 they have twice the health. Run in wide circles, and don't stand in a corner.",
+    "You only have to survive. The superboss can wait, but it is safer dead."
+   ],
+   "play": [
+    {
+     "character": "Freaky Panda",
+     "build": "Bar Fight",
+     "why": "Much health, and a lethal hit leaves her alive once a minute."
+    }
+   ],
+   "parts": [
+    {
+     "name": "Phoenix",
+     "why": "A second life"
+    },
+    {
+     "name": "Plot Armor",
+     "why": "Doubles your armor"
+    },
+    {
+     "name": "Vampire Floss",
+     "why": "Heals while you fight"
+    },
+    {
+     "name": "Bubble Wrap",
+     "why": "Takes the edge off each hit"
+    }
+   ]
+  },
+  {
+   "name": "Dr. Singularity",
+   "run": "Menu",
+   "minutes": 1500,
+   "steps": [
+    "Buy every node in all branches of the UPGRADE TREE. It is the longest challenge of all, so let it happen along the way.",
+    "Follow \"Best buy with dark matter\" on the Unlocks page first, because stronger runs bring more of everything.",
+    "Reach each map once. A branch only opens when you have seen its map.",
+    "Pay with materials where you can, and keep dark matter for branches whose map you rarely play."
+   ],
+   "alongside": true
+  },
+  {
+   "name": "Boingo",
+   "run": "Any run",
+   "minutes": 60,
+   "steps": [
+    "Look for the juggling totem on each map, and start it when few monsters are near.",
+    "Keep the ball in the air and don't let it touch the ground. Every 2 touches are one tier, and only the full number of touches counts.",
+    "Watch the ball's shadow and stand under it before it comes down. Use small steps, no dashes.",
+    "If the ball drops, the totem needs a moment and then lets you try again."
+   ],
+   "parts": [
+    {
+     "name": "Discovery",
+     "why": "Shows the whole map"
+    },
+    {
+     "name": "Stinky Sock",
+     "why": "Makes monsters walk away from you"
+    },
+    {
+     "name": "Banana Peel Halo",
+     "why": "Slows monsters near you"
+    }
+   ],
+   "alongside": true
+  },
+  {
+   "name": "Mister Jackpot",
+   "run": "Any run",
+   "minutes": 45,
+   "steps": [
+    "x2048 takes 11 heads in a row. If the coin is fair, that is 1 chance in 2,048 for each try, or about 4,100 throws on average. So the number of throws decides, not skill.",
+    "Take attack speed and projectiles for Heads or Tails on every card, and little else for it.",
+    "Let the other weapons keep you safe and stay on the map as long as you can. The longer the run, the more throws.",
+    "Don't give up a run with a strong attack speed. Ten throws a second need about 7 minutes on average."
+   ],
+   "play": [
+    {
+     "character": "Al Pachinko",
+     "build": "Hot Streak",
+     "why": "He starts with Heads or Tails."
+    },
+    {
+     "character": "Al Pachinko",
+     "build": "House Always Loses",
+     "why": "He starts with Heads or Tails."
+    }
+   ],
+   "parts": [
+    {
+     "name": "Energy Drink",
+     "why": "+10% attack speed"
+    },
+    {
+     "name": "Extra Hand",
+     "why": "One more projectile"
+    },
+    {
+     "name": "Overclocked GPU",
+     "why": "+100% attack speed"
+    },
+    {
+     "name": "Full Metal Jacket",
+     "why": "Attack speed that grows all run"
+    }
+   ],
+   "needs": [
+    "Heads or Tails"
+   ],
+   "luck": true
+  },
+  {
+   "name": "Gumi",
+   "run": "Any run",
+   "minutes": 3000,
+   "steps": [
+    "Don't hunt for this one. Without luck a chest holds an Extreme item 1 time in 10,000 and a Divine one 1 time in 100,000, and you need both in one run.",
+    "Unlock at least one Extreme and one Divine item in the upgrade tree. Locked items never come out of a chest.",
+    "Take Luck whenever two cards are close, open cursed chests, and kill bosses within 30 seconds: those chests roll with double luck.",
+    "The best chance is a long run with very high luck and as many chests as you can open."
+   ],
+   "play": [
+    {
+     "character": "Mustafa",
+     "build": "Fireworks Tycoon",
+     "why": "Each chest he opens gives 2% luck for the run, and chests cost him less."
+    }
+   ],
+   "parts": [
+    {
+     "name": "Lucky Penny",
+     "why": "+10% luck"
+    },
+    {
+     "name": "Skeleton Key",
+     "why": "Cursed chests roll with 3 times your luck"
+    },
+    {
+     "name": "Blessed RNG",
+     "why": "A Divine item that you can unlock"
+    }
+   ],
+   "alongside": true,
+   "luck": true
+  },
+  {
+   "name": "Professor Mole",
+   "run": "Any run",
+   "minutes": 30,
+   "steps": [
+    "Run through everything on the map that breaks when you touch or hit it, in every run. The counter keeps them.",
+    "Do it in the first 3 minutes of each map, when few monsters are around.",
+    "Take a weapon that hits a wide area, because it breaks things while you fight."
+   ],
+   "alongside": true
+  },
+  {
+   "name": "Pink Zeppelin",
+   "run": "Ranked",
+   "minutes": 900,
+   "steps": [
+    "Platinum comes after Bronze, Silver and Gold. A run raises your rating if it beats the par of your rank.",
+    "Finish your placement runs first. They set where you start.",
+    "Play one character and one build that you know. Changing often costs more than a slightly weaker build.",
+    "Leave the run with EXTRACT once the game says that the maximum is reached, because playing on brings nothing more."
+   ]
+  },
+  {
+   "name": "Auresaurus Jr.",
+   "run": "Chapter 3",
+   "minutes": 60,
+   "steps": [
+    "Reach the Tesseract: it is the fourth map of chapter 3. On Extraterrestrial Base there is no superboss. Jump into the black hole that opens at 10:00.",
+    "The game's own hint: walk on top of the beams. Climb up and look there for the fossil egg.",
+    "Look for it before you turn to Mixidev, because the fight leaves no time.",
+    "Extra jumps help a lot, so take them from totems and altars on the way."
+   ],
+   "parts": [
+    {
+     "name": "Rented Wings",
+     "why": "One more jump, and you can glide"
+    },
+    {
+     "name": "Discovery",
+     "why": "Shows the whole map"
+    },
+    {
+     "name": "Phoenix",
+     "why": "A second life if you fall"
+    }
+   ]
+  },
+  {
+   "name": "TV Head",
+   "run": "Chapter 3",
+   "minutes": 75,
+   "steps": [
+    "Mixidev waits in the Tesseract, the fourth map of chapter 3. On Extraterrestrial Base, jump into the black hole that opens at 10:00.",
+    "He can't be hurt at first. Turn off all his computers: follow the green beams and press E at each.",
+    "Then he can be hurt. Switch your targeting to Elites & Bosses First and stay on him.",
+    "Don't trust the first victory: he comes back for a second phase. Keep your health and your revive for that.",
+    "In the same run, look for the fossil egg on the beams first. It opens Auresaurus Jr."
+   ],
+   "parts": [
+    {
+     "name": "Eat the Rich",
+     "why": "+25% damage to elites and bosses"
+    },
+    {
+     "name": "Boss Music",
+     "why": "+50% damage and attack speed while a boss lives"
+    },
+    {
+     "name": "Phoenix",
+     "why": "A second life if the fight goes wrong"
+    }
+   ]
+  },
+  {
+   "name": "Vivitch",
+   "run": "Chapter 3",
+   "minutes": 45,
+   "steps": [
+    "Extraterrestrial Base is the third map of chapter 3, after Nuclear Test Site and Hanging Gardens.",
+    "The game's own hint: a pale beam of light rises where she left her broom. Look around at the planets when you arrive.",
+    "Do it before 10:00, because from then on the black hole swallows one planet a minute.",
+    "Stand at the anti-gravity device of a planet to get low gravity back. Then a double jump takes you to the next planet.",
+    "Press E at the broom to take it."
+   ],
+   "parts": [
+    {
+     "name": "Rented Wings",
+     "why": "One more jump, and you can glide"
+    },
+    {
+     "name": "Discovery",
+     "why": "Shows the whole map"
+    }
+   ]
+  },
+  {
+   "name": "Os",
+   "run": "Any run",
+   "minutes": 60,
+   "steps": [
+    "The kill must come from Water Drop, so let it do the work: set WEAPONS PER RUN in UNLOCKS to 1 or 2.",
+    "Take Water Drop as soon as it is offered, and give it every weapon card, damage and size first.",
+    "If you hold a second weapon, make it one that slows or holds monsters and kills little.",
+    "Then play as long as you can. Kills count over all runs."
+   ],
+   "parts": [
+    {
+     "name": "Extra Hand",
+     "why": "One more drop per throw"
+    },
+    {
+     "name": "Goblin Glue",
+     "why": "Packs monsters together for the splash"
+    },
+    {
+     "name": "Block Party",
+     "why": "20% more monsters"
+    }
+   ],
+   "needs": [
+    "Water Drop"
+   ],
+   "alongside": true
+  },
+  {
+   "name": "Giggles",
+   "run": "Any run",
+   "minutes": 60,
+   "steps": [
+    "40 levels must be forged in one run, so visit every anvil on every map from the start.",
+    "Go on to the next map instead of staying: new maps bring new anvils. SCORE ATTACK has the most maps.",
+    "Place the weapon you level most. Better anvils forge more levels at once, and Luck makes better anvils more likely.",
+    "If you have dark matter to spare, buy \"Anvils on each map\" in the Singularity."
+   ],
+   "parts": [
+    {
+     "name": "Anvil Polish",
+     "why": "25% chance of a bonus level for each one forged"
+    },
+    {
+     "name": "Lucky Penny",
+     "why": "+10% luck"
+    },
+    {
+     "name": "Discovery",
+     "why": "Shows the whole map, anvils too"
+    }
+   ]
+  }
+ ],
+ "achievements": [
+  {
+   "id": "ACH_GO_NEXT",
+   "name": "GO NEXT!",
+   "text": "Start a new run after your first death.",
+   "run": "Any run",
+   "minutes": 2,
+   "steps": [
+    "After you die, choose REPLAY on the death screen."
+   ],
+   "alongside": true
+  },
+  {
+   "id": "ACH_BIG_GAME",
+   "name": "Big Game",
+   "text": "Defeat your first boss.",
+   "run": "Any run",
+   "minutes": 6,
+   "steps": [
+    "The first boss comes at 3:00 on the first map.",
+    "Take damage and attack speed until then, and set your targeting to Elites & Bosses First when it arrives."
+   ],
+   "alongside": true
+  },
+  {
+   "id": "ACH_GOOD_INVESTMENT",
+   "name": "Good Investment",
+   "text": "Unlock a node in the upgrade tree.",
+   "run": "Menu",
+   "minutes": 3,
+   "steps": [
+    "Open UPGRADE TREE in the main menu and buy the first node of a branch.",
+    "Take what \"Best buy with dark matter\" on the Unlocks page names."
+   ]
+  },
+  {
+   "id": "ACH_QUESTIONABLE_MIXOLOGY",
+   "name": "Questionable Mixology",
+   "text": "Complete a blend at the Smoothie Machine.",
+   "run": "Any run",
+   "minutes": 12,
+   "steps": [
+    "Find the Loot Smoothie machine. There is one on each map.",
+    "Bring two copies of the same item and 120 gold. Two Common copies are enough, so use items you don't need.",
+    "The mixer takes both copies and gives one random item of the next rarity."
+   ],
+   "parts": [
+    {
+     "name": "Discovery",
+     "why": "Shows the whole map"
+    }
+   ],
+   "alongside": true
+  },
+  {
+   "id": "ACH_FULL_SERVICE",
+   "name": "Full Service",
+   "text": "Complete a normal, chase and defense totem across any number of runs.",
+   "run": "Any run",
+   "minutes": 10,
+   "steps": [
+    "Charge one normal totem: stand in its ring until it is done.",
+    "Do one CHASE: touch the shrine each time it jumps away.",
+    "Do one DEFEND: keep monsters off the shrine for 15 seconds. They count over several runs, so take each when you pass it."
+   ],
+   "alongside": true
+  },
+  {
+   "id": "ACH_ARMED_TO_THE_TEETH",
+   "name": "Armed to the Teeth",
+   "text": "Equip four weapons and four pieces of armor at the same time.",
+   "run": "Any run",
+   "minutes": 12,
+   "steps": [
+    "Set WEAPONS PER RUN in UNLOCKS to 4.",
+    "Take every new weapon until you hold four.",
+    "Then take an armor card for each of the four places: Hat, Ring, Belt and Trousers. One level of each is enough."
+   ],
+   "alongside": true
+  },
+  {
+   "id": "ACH_OVERPOPULATION",
+   "name": "Overpopulation Problem",
+   "text": "Defeat 1,000 enemies in a single run.",
+   "run": "Any run",
+   "minutes": 10,
+   "steps": [
+    "Kill 1,000 monsters in one run. A normal run gets there on the first map.",
+    "Stay for the hordes at 4:00 and 7:00."
+   ],
+   "alongside": true
+  },
+  {
+   "id": "ACH_DANGEROUS_TOURIST",
+   "name": "Dangerous Tourist",
+   "text": "Visit all ten maps.",
+   "run": "Chapter 3",
+   "minutes": 150,
+   "steps": [
+    "A map counts once you have been on it, so you only need the maps you miss.",
+    "Travel as soon as each superboss is dead. You don't have to win.",
+    "On Extraterrestrial Base, jump into the black hole that opens at 10:00. It leads to the Tesseract, the tenth map."
+   ],
+   "count": "maps"
+  },
+  {
+   "id": "ACH_NOT_A_SCRATCH",
+   "name": "Not a Scratch",
+   "text": "Defeat a boss without taking damage from your first hit against it until its defeat.",
+   "run": "Any run",
+   "minutes": 8,
+   "steps": [
+    "Use the first boss, at 3:00 on the first map. It has the least health.",
+    "What counts is the time from your first hit on it to its death, so be at full strength before you start.",
+    "Keep your distance and let other monsters thin out first. A hit from any monster may spoil it."
+   ],
+   "play": [
+    {
+     "character": "Agent Bald",
+     "build": "Cold Contract",
+     "why": "He shoots from far away and crits harder at a distance."
+    }
+   ],
+   "parts": [
+    {
+     "name": "Bouncer's Badge",
+     "why": "Blocks one hit"
+    },
+    {
+     "name": "Bubble Wrap",
+     "why": "Soaks up small hits"
+    },
+    {
+     "name": "Boss Music",
+     "why": "+50% damage while a boss lives"
+    }
+   ]
+  },
+  {
+   "id": "ACH_CLEAN_SWEEP",
+   "name": "Clean Sweep",
+   "text": "Defeat a boss on every map of a chapter in a single run.",
+   "run": "Chapter 1",
+   "minutes": 45,
+   "steps": [
+    "Kill at least one boss on each of the three maps of chapter 1, in one run.",
+    "The superboss at 10:00 counts as a boss, and you have to kill it to travel anyway. So winning the chapter does it."
+   ],
+   "alongside": true
+  },
+  {
+   "id": "ACH_GOLEM",
+   "name": "Rock Bottom",
+   "text": "Defeat the Golem in Medieval Fortress.",
+   "run": "Any run",
+   "minutes": 15,
+   "steps": [
+    "The Golem is the superboss of Medieval Fortress, the first map of chapter 1. It comes at 10:00.",
+    "Collect totems, altars and chests until then, and leave boss skulls and street lamps alone.",
+    "Set your targeting to Elites & Bosses First and kill it before the next boss at 13:00."
+   ],
+   "parts": [
+    {
+     "name": "Eat the Rich",
+     "why": "+25% damage to elites and bosses"
+    },
+    {
+     "name": "Boss Music",
+     "why": "+50% damage and attack speed while a boss lives"
+    },
+    {
+     "name": "Phoenix",
+     "why": "A second life if the fight goes wrong"
+    }
+   ],
+   "alongside": true
+  },
+  {
+   "id": "ACH_OLYMPUS",
+   "name": "Chariot Race",
+   "text": "Defeat Olympus in Coliseum Ruins.",
+   "run": "Chapter 1",
+   "minutes": 25,
+   "steps": [],
+   "alongside": true,
+   "follows": "Cluckson"
+  },
+  {
+   "id": "ACH_LICH_KING",
+   "name": "Lich, Please",
+   "text": "Defeat the Lich King in Pyramid Necropolis.",
+   "run": "Chapter 1",
+   "minutes": 45,
+   "steps": [
+    "The Lich King is the superboss of Pyramid Necropolis, the third map of chapter 1.",
+    "Open every tomb on the map before 10:00. He can't be hurt until all of them are open. Each one also makes him weaker.",
+    "Each tomb adds 5% difficulty, so open them between hordes, with full health.",
+    "Then set your targeting to Elites & Bosses First and stay on him."
+   ],
+   "parts": [
+    {
+     "name": "Discovery",
+     "why": "Shows the whole map"
+    },
+    {
+     "name": "Eat the Rich",
+     "why": "+25% damage to elites and bosses"
+    },
+    {
+     "name": "Boss Music",
+     "why": "+50% damage and attack speed while a boss lives"
+    },
+    {
+     "name": "Phoenix",
+     "why": "A second life if the fight goes wrong"
+    }
+   ],
+   "alongside": true
+  },
+  {
+   "id": "ACH_KRAKEN",
+   "name": "Calamari",
+   "text": "Defeat the Kraken in Pirate Archipelago.",
+   "run": "Chapter 2",
+   "minutes": 20,
+   "steps": [
+    "The Kraken is the superboss of Pirate Archipelago, the first map of chapter 2. It comes 10 minutes into the run.",
+    "You start from nothing there, so spend the 10 minutes on totems, altars and chests.",
+    "Stay out of deep water, because it slows you down."
+   ],
+   "parts": [
+    {
+     "name": "Eat the Rich",
+     "why": "+25% damage to elites and bosses"
+    },
+    {
+     "name": "Boss Music",
+     "why": "+50% damage and attack speed while a boss lives"
+    },
+    {
+     "name": "Phoenix",
+     "why": "A second life if the fight goes wrong"
+    }
+   ]
+  },
+  {
+   "id": "ACH_MYCELIUM_QUEEN",
+   "name": "Fungicide",
+   "text": "Defeat the Mycelium Queen in Mystic Hollow.",
+   "run": "Chapter 2",
+   "minutes": 35,
+   "steps": [
+    "She is the superboss of Mystic Hollow, the second map of chapter 2.",
+    "Travel there once the Kraken is dead. Your build goes with you.",
+    "Raise damage until 10:00, and add no boss skulls and no difficulty."
+   ],
+   "parts": [
+    {
+     "name": "Eat the Rich",
+     "why": "+25% damage to elites and bosses"
+    },
+    {
+     "name": "Boss Music",
+     "why": "+50% damage and attack speed while a boss lives"
+    },
+    {
+     "name": "Phoenix",
+     "why": "A second life if the fight goes wrong"
+    }
+   ]
+  },
+  {
+   "id": "ACH_CORPORATE_MECH",
+   "name": "Hostile Takeover",
+   "text": "Defeat the Corporate Mech in Synthcity.",
+   "run": "Chapter 2",
+   "minutes": 50,
+   "steps": [],
+   "follows": "Cynja"
+  },
+  {
+   "id": "ACH_WARHEAD",
+   "name": "Defused",
+   "text": "Defeat the Warhead in Nuclear Test Site.",
+   "run": "Chapter 3",
+   "minutes": 25,
+   "steps": [],
+   "follows": "Kaiju-Kun"
+  },
+  {
+   "id": "ACH_LADY_MONSOON",
+   "name": "After the Storm",
+   "text": "Defeat Lady Monsoon in Hanging Gardens.",
+   "run": "Chapter 3",
+   "minutes": 40,
+   "steps": [
+    "She is the superboss of Hanging Gardens, the second map of chapter 3.",
+    "Travel there once the Warhead is dead. Your build goes with you.",
+    "Raise damage until 10:00, and add no boss skulls and no difficulty."
+   ],
+   "parts": [
+    {
+     "name": "Eat the Rich",
+     "why": "+25% damage to elites and bosses"
+    },
+    {
+     "name": "Boss Music",
+     "why": "+50% damage and attack speed while a boss lives"
+    },
+    {
+     "name": "Phoenix",
+     "why": "A second life if the fight goes wrong"
+    }
+   ]
+  },
+  {
+   "id": "ACH_EVENT_HORIZON",
+   "name": "Event Horizon",
+   "text": "Watch the black hole swallow a planet in Extraterrestrial Base.",
+   "run": "Chapter 3",
+   "minutes": 45,
+   "steps": [
+    "Extraterrestrial Base is the third map of chapter 3.",
+    "There is no superboss. From 10:00 on, a black hole swallows one planet a minute.",
+    "Stay alive until then, on a planet that it doesn't take first, and look at it while it feeds."
+   ],
+   "alongside": true
+  },
+  {
+   "id": "ACH_DEBUGGER",
+   "name": "Debugger",
+   "text": "Survive 5 minutes against Mixidev in the Tesseract.",
+   "run": "Chapter 3",
+   "minutes": 65,
+   "steps": [
+    "Mixidev waits in the Tesseract, the last map of chapter 3.",
+    "You don't have to beat him, only to stay alive for 5 minutes. So take max HP, armor and evasion on the maps before.",
+    "Leave his computers on if you only want to survive, and keep moving."
+   ],
+   "parts": [
+    {
+     "name": "Phoenix",
+     "why": "A second life"
+    },
+    {
+     "name": "Plot Armor",
+     "why": "Doubles your armor"
+    }
+   ]
+  },
+  {
+   "id": "ACH_CHAPTER_ONE",
+   "name": "Chapter One",
+   "text": "Defeat the Golem, Olympus and the Lich King in a single run.",
+   "run": "Chapter 1",
+   "minutes": 45,
+   "steps": [
+    "Win chapter 1 in one go: the Golem, Olympus and then the Lich King.",
+    "Save your strength for the last one. On Pyramid Necropolis, open every tomb before 10:00, or he can't be hurt."
+   ],
+   "parts": [
+    {
+     "name": "Eat the Rich",
+     "why": "+25% damage to elites and bosses"
+    },
+    {
+     "name": "Boss Music",
+     "why": "+50% damage and attack speed while a boss lives"
+    },
+    {
+     "name": "Phoenix",
+     "why": "A second life if the fight goes wrong"
+    }
+   ],
+   "alongside": true
+  },
+  {
+   "id": "ACH_CHAPTER_TWO",
+   "name": "Chapter Two",
+   "text": "Defeat the Kraken, the Mycelium Queen and the Corporate Mech in a single run.",
+   "run": "Chapter 2",
+   "minutes": 50,
+   "steps": [
+    "Win chapter 2 in one go: the Kraken, the Mycelium Queen and then the Corporate Mech.",
+    "Travel when each superboss is dead and the totems near you are done. Bosses grow with every minute.",
+    "It opens Cynja and chapter 3 as well."
+   ],
+   "parts": [
+    {
+     "name": "Eat the Rich",
+     "why": "+25% damage to elites and bosses"
+    },
+    {
+     "name": "Boss Music",
+     "why": "+50% damage and attack speed while a boss lives"
+    },
+    {
+     "name": "Phoenix",
+     "why": "A second life if the fight goes wrong"
+    }
+   ]
+  },
+  {
+   "id": "ACH_END_OF_THE_ROAD",
+   "name": "End of the Road",
+   "text": "Reach the Tesseract.",
+   "run": "Chapter 3",
+   "minutes": 55,
+   "steps": [
+    "The Tesseract is the last map of chapter 3.",
+    "On Extraterrestrial Base there is no superboss. Wait for 10:00 and jump into the black hole.",
+    "Being there is enough. Look for the fossil egg on top of the beams while you are there: it opens Auresaurus Jr."
+   ],
+   "alongside": true
+  },
+  {
+   "id": "ACH_JACKPOT",
+   "name": "Jackpot",
+   "text": "Open 30 chests on a single map.",
+   "run": "Any run",
+   "minutes": 20,
+   "steps": [],
+   "follows": "Al Pachinko"
+  },
+  {
+   "id": "ACH_REMIX",
+   "name": "Remix",
+   "text": "Unlock a weapon variant.",
+   "run": "Menu",
+   "minutes": 30,
+   "steps": [
+    "Open UNLOCKS > WEAPONS, choose a weapon you play and buy one of its VARIANTS.",
+    "Pick the variant that the Unlocks page puts first, so that it helps your builds as well."
+   ]
+  },
+  {
+   "id": "ACH_METHOD_ACTOR",
+   "name": "Method Actor",
+   "text": "Play runs with 10 different characters.",
+   "run": "Any run",
+   "minutes": 120,
+   "steps": [
+    "Start runs with characters you haven't played yet. Four are free, so you need six more from the list of characters on this page.",
+    "The goal only speaks of playing runs, so use these runs for other challenges as well."
+   ],
+   "alongside": true
+  },
+  {
+   "id": "ACH_EXTINCTION_EVENT",
+   "name": "Extinction Event",
+   "text": "Defeat 10,000 enemies in a single run.",
+   "run": "Any run",
+   "minutes": 35,
+   "steps": [
+    "Kill 10,000 monsters in one run. Take weapons that hit whole crowds.",
+    "Don't travel right after the superboss: from 10:00 on, monsters come fastest.",
+    "Some difficulty helps here, because it brings more monsters. Add it only while your health stays full."
+   ],
+   "play": [
+    {
+     "character": "Mustafa",
+     "build": "Fireworks Tycoon",
+     "why": "His blasts set off each other, which clears big crowds."
+    },
+    {
+     "character": "Mustafa",
+     "build": "Street Fireworks",
+     "why": "His blasts set off each other, which clears big crowds."
+    }
+   ],
+   "parts": [
+    {
+     "name": "Block Party",
+     "why": "20% more monsters"
+    },
+    {
+     "name": "Wombo Combo",
+     "why": "A kill can fire your other weapons"
+    },
+    {
+     "name": "Pocket Black Hole",
+     "why": "Kills whole packs at once"
+    },
+    {
+     "name": "Goblin Glue",
+     "why": "Packs monsters together"
+    }
+   ],
+   "alongside": true
+  },
+  {
+   "id": "ACH_MARATHON",
+   "name": "Marathon",
+   "text": "Survive 60 minutes in a single run.",
+   "run": "Score Attack",
+   "minutes": 70,
+   "steps": [
+    "Stay alive for 60 minutes in one run. SCORE ATTACK has four maps, so 15 minutes on each are enough.",
+    "Leave a map before 15:00. After that monsters get tougher much faster.",
+    "Take defence on every third card, and add no difficulty."
+   ],
+   "parts": [
+    {
+     "name": "Phoenix",
+     "why": "A second life"
+    },
+    {
+     "name": "Plot Armor",
+     "why": "Doubles your armor"
+    },
+    {
+     "name": "Vampire Floss",
+     "why": "Heals while you fight"
+    }
+   ]
+  },
+  {
+   "id": "ACH_PEST_CONTROL",
+   "name": "Pest Control",
+   "text": "Defeat 100,000 enemies in total.",
+   "run": "Any run",
+   "minutes": 400,
+   "steps": [
+    "Kills count over all runs, so this comes with playing.",
+    "Long runs give far more than many short ones: most kills come after 10:00."
+   ],
+   "play": [
+    {
+     "character": "Mustafa",
+     "build": "Fireworks Tycoon",
+     "why": "His blasts set off each other, which clears big crowds."
+    },
+    {
+     "character": "Mustafa",
+     "build": "Street Fireworks",
+     "why": "His blasts set off each other, which clears big crowds."
+    }
+   ],
+   "parts": [
+    {
+     "name": "Block Party",
+     "why": "20% more monsters"
+    },
+    {
+     "name": "Wombo Combo",
+     "why": "A kill can fire your other weapons"
+    },
+    {
+     "name": "Pocket Black Hole",
+     "why": "Kills whole packs at once"
+    },
+    {
+     "name": "Goblin Glue",
+     "why": "Packs monsters together"
+    }
+   ],
+   "alongside": true
+  },
+  {
+   "id": "ACH_WINDOW_SHOPPING",
+   "name": "Window Shopping",
+   "text": "Buy something from the merchant.",
+   "run": "Any run",
+   "minutes": 8,
+   "steps": [
+    "Find a merchant and buy the cheapest thing it has.",
+    "A vault stands in place of some merchants. It is free, so it may not count."
+   ],
+   "parts": [
+    {
+     "name": "Discovery",
+     "why": "Shows the whole map"
+    }
+   ],
+   "alongside": true
+  },
+  {
+   "id": "ACH_CURSED_LUCK",
+   "name": "Cursed Luck",
+   "text": "Open a cursed chest.",
+   "run": "Any run",
+   "minutes": 10,
+   "steps": [
+    "Look for a bigger chest with a red glow and open it.",
+    "It calls 5 to 10 elites around you, so do it with full health and a dash ready."
+   ],
+   "parts": [
+    {
+     "name": "Discovery",
+     "why": "Shows the whole map"
+    }
+   ],
+   "alongside": true
+  },
+  {
+   "id": "ACH_ASKING_FOR_IT",
+   "name": "Asking for It",
+   "text": "Light 5 street lamps in a single run.",
+   "run": "Any run",
+   "minutes": 15,
+   "steps": [
+    "Light 5 street lamps in one run. The list of objectives says how many the map has.",
+    "Do it late on the last map you want to play, because each one adds 3 to 7% difficulty until the end of the run.",
+    "They add up over maps, so you don't need five on one."
+   ],
+   "parts": [
+    {
+     "name": "Discovery",
+     "why": "Shows the whole map"
+    }
+   ]
+  },
+  {
+   "id": "ACH_ALTAR_EGO",
+   "name": "Altar Ego",
+   "text": "Complete a kill altar's highest tier.",
+   "run": "Any run",
+   "minutes": 12,
+   "steps": [
+    "Start a kill altar when a big group is coming, such as the horde at 4:00 or 7:00.",
+    "You need 50 kills inside its ring. It then ends by itself. Don't hold E, because that ends it early.",
+    "Stand in the middle and let the monsters come to you."
+   ],
+   "play": [
+    {
+     "character": "Mustafa",
+     "build": "Fireworks Tycoon",
+     "why": "His blasts set off each other, which clears big crowds."
+    },
+    {
+     "character": "Mustafa",
+     "build": "Street Fireworks",
+     "why": "His blasts set off each other, which clears big crowds."
+    }
+   ],
+   "parts": [
+    {
+     "name": "Goblin Glue",
+     "why": "Packs monsters together"
+    },
+    {
+     "name": "Bait",
+     "why": "Pulls monsters into the ring"
+    }
+   ],
+   "alongside": true
+  },
+  {
+   "id": "ACH_OVERACHIEVER",
+   "name": "Overachiever",
+   "text": "Clear all 8 prestige objectives on a single map.",
+   "run": "Any run",
+   "minutes": 40,
+   "steps": [
+    "The list of objectives has eight lines: anvils, boss skulls, chests, knights, magnets, street lamps, totems and treasure pods. All must be done on one map.",
+    "Do it on the first map of a run, where skulls and lamps hurt least and chests are cheapest.",
+    "First totems, magnets and anvils. Then chests, as gold allows.",
+    "Leave street lamps and boss skulls for the end, after the superboss, and cash in each pod before 60 seconds.",
+    "Don't travel before the last line is done."
+   ],
+   "play": [
+    {
+     "character": "Mustafa",
+     "build": "Fireworks Tycoon",
+     "why": "His chests cost 20% less, and chests are the longest line."
+    },
+    {
+     "character": "Mustafa",
+     "build": "Street Fireworks",
+     "why": "His chests cost 20% less, and chests are the longest line."
+    }
+   ],
+   "parts": [
+    {
+     "name": "Discovery",
+     "why": "Shows the whole map"
+    },
+    {
+     "name": "Totem Fast Pass",
+     "why": "Totems charge faster"
+    },
+    {
+     "name": "Refund Receipt",
+     "why": "7% chance to get your gold back"
+    }
+   ]
+  },
+  {
+   "id": "ACH_BETTER_TOGETHER",
+   "name": "Better Together",
+   "text": "Finish a co-op run.",
+   "run": "Co-op",
+   "minutes": 30,
+   "steps": [
+    "Play a co-op run with a friend and finish it. Chapter 1 is the shortest.",
+    "Tell your friend before you travel: the phone booth asks every player."
+   ]
+  },
+  {
+   "id": "ACH_SQUAD_GOALS",
+   "name": "Squad Goals",
+   "text": "Defeat a superboss in co-op.",
+   "run": "Co-op",
+   "minutes": 20,
+   "steps": [
+    "Play co-op and kill the superboss at 10:00 on the first map.",
+    "Do it in the run for Better Together."
+   ]
+  },
+  {
+   "id": "ACH_CLIMBING_THE_LADDER",
+   "name": "Climbing the Ladder",
+   "text": "Reach Gold in ranked.",
+   "run": "Ranked",
+   "minutes": 400,
+   "steps": [
+    "Finish your placement runs first. They set where you start.",
+    "A run raises your rating if it beats the par of your rank, so play one build you know and don't take risks for a record.",
+    "Leave with EXTRACT when the game says the maximum is reached."
+   ]
+  },
+  {
+   "id": "ACH_ULTIMATE_GAMBA",
+   "name": "Ultimate Gamba",
+   "text": "Win a run with Mister Jackpot, choosing only the Mystery Card at every level-up.",
+   "run": "Chapter 1",
+   "minutes": 50,
+   "steps": [
+    "Play Mister Jackpot. At every level-up, take the face-down card, never another one.",
+    "Turn off automatic picks in the settings first, because one other pick spoils the run.",
+    "A run is won when the last superboss of a chapter is dead and you choose END THE RUN at the phone booth. Chapter 1 is the shortest way.",
+    "Get your safety from totems, altars, chests and merchants, because there you may choose."
+   ],
+   "play": [
+    {
+     "character": "Mister Jackpot",
+     "build": "Blind Luck",
+     "why": "It is made for blind picks."
+    },
+    {
+     "character": "Mister Jackpot",
+     "build": "Safe Bet",
+     "why": "It is made for him, with parts that are free from the start."
+    }
+   ],
+   "needs": [
+    "Mister Jackpot"
+   ]
+  },
+  {
+   "id": "ACH_CHAPTER_THREE",
+   "name": "Chapter Three",
+   "text": "Defeat the Warhead and Lady Monsoon, then feed a planet to the black hole, in a single run.",
+   "run": "Chapter 3",
+   "minutes": 55,
+   "steps": [
+    "In one run of chapter 3: kill the Warhead, then Lady Monsoon, then go to Extraterrestrial Base.",
+    "There, stay until 10:00 and let the black hole swallow a planet."
+   ],
+   "parts": [
+    {
+     "name": "Eat the Rich",
+     "why": "+25% damage to elites and bosses"
+    },
+    {
+     "name": "Boss Music",
+     "why": "+50% damage and attack speed while a boss lives"
+    },
+    {
+     "name": "Phoenix",
+     "why": "A second life if the fight goes wrong"
+    }
+   ]
+  },
+  {
+   "id": "ACH_ITS_NOT_OVER",
+   "name": "It's Not Over",
+   "text": "Defeat Mixidev for real.",
+   "run": "Chapter 3",
+   "minutes": 75,
+   "steps": [],
+   "follows": "TV Head"
+  },
+  {
+   "id": "ACH_INTO_THE_VOID",
+   "name": "Into the Void",
+   "text": "Reach the Void.",
+   "run": "Score Attack",
+   "minutes": 55,
+   "steps": [
+    "The Void comes after the third map of SCORE ATTACK. Kill the superboss of each map and travel on.",
+    "Don't stay long on the maps. Leave when the superboss is dead and the totems near you are done.",
+    "Reaching it is enough."
+   ],
+   "parts": [
+    {
+     "name": "Eat the Rich",
+     "why": "+25% damage to elites and bosses"
+    },
+    {
+     "name": "Boss Music",
+     "why": "+50% damage and attack speed while a boss lives"
+    },
+    {
+     "name": "Phoenix",
+     "why": "A second life if the fight goes wrong"
+    }
+   ]
+  },
+  {
+   "id": "ACH_END_OF_THE_WORLD",
+   "name": "End of the World",
+   "text": "Be alive when the end of the world reaches the Void.",
+   "run": "Score Attack",
+   "minutes": 75,
+   "steps": [
+    "Reach the Void in SCORE ATTACK, then stay alive until the end of the world comes. On other maps that is at 15:00.",
+    "Take defence from the third map on. In the Void, monsters can't be slowed or stunned after 15:00.",
+    "Save a revive for the Void."
+   ],
+   "parts": [
+    {
+     "name": "Phoenix",
+     "why": "A second life"
+    },
+    {
+     "name": "Plot Armor",
+     "why": "Doubles your armor"
+    },
+    {
+     "name": "Vampire Floss",
+     "why": "Heals while you fight"
+    }
+   ]
+  },
+  {
+   "id": "ACH_BOSS_RUSH",
+   "name": "Boss Rush",
+   "text": "Defeat a boss on each of the first nine maps in a single run.",
+   "run": "Any run",
+   "minutes": 6000,
+   "steps": [
+    "We don't know a way to do this now. Each chapter is a run of its own with three or four maps, and SCORE ATTACK has only three before the Void.",
+    "Leave it for last, and look in the game for a mode that goes through all nine maps."
+   ]
+  },
+  {
+   "id": "ACH_SPEEDKILL",
+   "name": "Speedkill",
+   "text": "Defeat a boss within 30 seconds of its arrival.",
+   "run": "Any run",
+   "minutes": 8,
+   "steps": [
+    "Kill the boss at 3:00 on the first map within 30 seconds of its arrival. No later boss has less health.",
+    "Take only damage and attack speed until then, and do the totems near the start.",
+    "Set your targeting to Elites & Bosses First, and stand where the boss appears.",
+    "If it lives longer, the next chance is at 7:00."
+   ],
+   "parts": [
+    {
+     "name": "Eat the Rich",
+     "why": "+25% damage to elites and bosses"
+    },
+    {
+     "name": "Boss Music",
+     "why": "+50% damage and attack speed while a boss lives"
+    },
+    {
+     "name": "Phoenix",
+     "why": "A second life if the fight goes wrong"
+    }
+   ],
+   "alongside": true
+  },
+  {
+   "id": "ACH_ONE_MILLION",
+   "name": "One Million",
+   "text": "Deal 1,000,000 damage in a single hit.",
+   "run": "Any run",
+   "minutes": 60,
+   "steps": [
+    "One hit must do 1,000,000 damage, so few big hits are better than many small ones.",
+    "Raise one heavy weapon and its damage, then crit damage. Crit chance above 100% turns into crit damage as well.",
+    "It comes late in a long run, or by luck with Manifesting Damage."
+   ],
+   "play": [
+    {
+     "character": "Agent Bald",
+     "build": "Long-Range Hitman",
+     "why": "It is built for huge single crits."
+    },
+    {
+     "character": "Agent Bald",
+     "build": "Cold Contract",
+     "why": "His crits hit up to twice as hard from far away."
+    }
+   ],
+   "parts": [
+    {
+     "name": "Manifesting Damage",
+     "why": "A small chance for 100 times the damage"
+    },
+    {
+     "name": "Crit Inception",
+     "why": "A crit inside a crit"
+    },
+    {
+     "name": "Lazy Bullets",
+     "why": "+60% damage"
+    },
+    {
+     "name": "Sentient Calculator",
+     "why": "+30% crit damage"
+    }
+   ],
+   "alongside": true
+  },
+  {
+   "id": "ACH_BILLIONAIRE",
+   "name": "Billionaire",
+   "text": "Deal 1,000,000,000 damage in a single run.",
+   "run": "Any run",
+   "minutes": 60,
+   "steps": [
+    "1,000,000,000 damage in one run. The later maps count most, because monsters there have far more health to take.",
+    "Play a run as long as you can, and raise damage and attack speed together."
+   ],
+   "parts": [
+    {
+     "name": "Gluttony",
+     "why": "+6% damage for each different item"
+    },
+    {
+     "name": "Stockholm Syndrome",
+     "why": "Damage for every kill"
+    },
+    {
+     "name": "Plot Armor",
+     "why": "Armor becomes damage"
+    }
+   ],
+   "alongside": true
+  },
+  {
+   "id": "ACH_CHAIN_REACTION",
+   "name": "Chain Reaction",
+   "text": "Defeat 300 enemies in 10 seconds.",
+   "run": "Any run",
+   "minutes": 35,
+   "steps": [
+    "You need 300 kills in 10 seconds, so many monsters must be there at once. That happens after 10:00.",
+    "Let a big crowd gather: run in a circle, then turn into it with your widest weapon.",
+    "Weapons and items that make kills lead to more kills do most of the work."
+   ],
+   "play": [
+    {
+     "character": "Mustafa",
+     "build": "Fireworks Tycoon",
+     "why": "His blasts set off each other, which clears big crowds."
+    },
+    {
+     "character": "Mustafa",
+     "build": "Street Fireworks",
+     "why": "His blasts set off each other, which clears big crowds."
+    }
+   ],
+   "parts": [
+    {
+     "name": "Block Party",
+     "why": "20% more monsters"
+    },
+    {
+     "name": "Wombo Combo",
+     "why": "A kill can fire your other weapons"
+    },
+    {
+     "name": "Pocket Black Hole",
+     "why": "Kills whole packs at once"
+    },
+    {
+     "name": "Goblin Glue",
+     "why": "Packs monsters together"
+    },
+    {
+     "name": "Double It and Give It to the Next",
+     "why": "Poison and burn jump on, doubled"
+    }
+   ],
+   "alongside": true
+  },
+  {
+   "id": "ACH_ELITE_SQUAD",
+   "name": "Elite Squad",
+   "text": "Defeat 15 elites in a single run.",
+   "run": "Any run",
+   "minutes": 15,
+   "steps": [
+    "Kill 15 elites in one run.",
+    "Cursed chests call 5 to 10 at once, so two or three of them are enough."
+   ],
+   "parts": [
+    {
+     "name": "Schrodinger's Box",
+     "why": "25% more elites"
+    },
+    {
+     "name": "Eat the Rich",
+     "why": "+25% damage to elites"
+    }
+   ],
+   "alongside": true
+  },
+  {
+   "id": "ACH_ELITE_HUNTER",
+   "name": "Elite Hunter",
+   "text": "Defeat 500 elites in total.",
+   "run": "Any run",
+   "minutes": 250,
+   "steps": [
+    "500 elites over all runs, so it comes with playing.",
+    "Open every cursed chest you can survive: each one calls 5 to 10 elites."
+   ],
+   "parts": [
+    {
+     "name": "Schrodinger's Box",
+     "why": "25% more elites"
+    },
+    {
+     "name": "Eat the Rich",
+     "why": "+25% damage to elites"
+    }
+   ],
+   "alongside": true
+  },
+  {
+   "id": "ACH_CATCH_ME",
+   "name": "Catch Me If You Can",
+   "text": "Defeat a Chest Runner before it gets away.",
+   "run": "Any run",
+   "minutes": 30,
+   "steps": [
+    "A Chest Runner is a mimic that runs away with its loot. Drop everything and go after it when the game says that one is escaping.",
+    "Keep a dash for it, and use a weapon that reaches far."
+   ],
+   "parts": [
+    {
+     "name": "Mimic Trap",
+     "why": "A running mimic shows up more often"
+    },
+    {
+     "name": "Cargo Shorts",
+     "why": "+10% move speed"
+    }
+   ],
+   "alongside": true,
+   "luck": true
+  },
+  {
+   "id": "ACH_APOCALYPSE",
+   "name": "Apocalypse",
+   "text": "Defeat 1,000,000 enemies in total.",
+   "run": "Any run",
+   "minutes": 3500,
+   "steps": [
+    "1,000,000 kills over all runs. It comes with playing, so don't hunt for it.",
+    "Long runs with a strong build give the most: most kills come after 10:00."
+   ],
+   "play": [
+    {
+     "character": "Mustafa",
+     "build": "Fireworks Tycoon",
+     "why": "His blasts set off each other, which clears big crowds."
+    },
+    {
+     "character": "Mustafa",
+     "build": "Street Fireworks",
+     "why": "His blasts set off each other, which clears big crowds."
+    }
+   ],
+   "parts": [
+    {
+     "name": "Block Party",
+     "why": "20% more monsters"
+    },
+    {
+     "name": "Wombo Combo",
+     "why": "A kill can fire your other weapons"
+    },
+    {
+     "name": "Pocket Black Hole",
+     "why": "Kills whole packs at once"
+    },
+    {
+     "name": "Goblin Glue",
+     "why": "Packs monsters together"
+    }
+   ],
+   "alongside": true
+  },
+  {
+   "id": "ACH_MAXED_OUT",
+   "name": "Maxed Out",
+   "text": "Bring a weapon to its maximum level.",
+   "run": "Any run",
+   "minutes": 35,
+   "steps": [
+    "Set WEAPONS PER RUN in UNLOCKS to 1 or 2. All weapon cards then go to the same weapon.",
+    "Take the weapon's card at every level-up. The maximum is level 50 for most weapons.",
+    "Put it on every anvil you find."
+   ],
+   "parts": [
+    {
+     "name": "Anvil Polish",
+     "why": "Anvils can forge a bonus level"
+    },
+    {
+     "name": "Diploma of brainrot",
+     "why": "+8% XP"
+    },
+    {
+     "name": "Tax Return",
+     "why": "Levels need less XP"
+    }
+   ]
+  },
+  {
+   "id": "ACH_OVERCLOCKED",
+   "name": "Overclocked",
+   "text": "Hold four weapons at their maximum level at the same time.",
+   "run": "Score Attack",
+   "minutes": 90,
+   "steps": [
+    "Hold four weapons and bring each to its maximum, which is level 50 for most. That needs about 200 weapon levels in one run.",
+    "Take weapon cards only. Armor has to wait.",
+    "Use every anvil on every map, and collect XP before everything else."
+   ],
+   "play": [
+    {
+     "character": "TV Head",
+     "build": "Full Channel",
+     "why": "His cartridges give levels to all four weapons."
+    }
+   ],
+   "parts": [
+    {
+     "name": "Anvil Polish",
+     "why": "Anvils can forge a bonus level"
+    },
+    {
+     "name": "Notched Whetstone",
+     "why": "Weapon levels from kills"
+    },
+    {
+     "name": "Diploma of brainrot",
+     "why": "+8% XP"
+    },
+    {
+     "name": "Tax Return",
+     "why": "Levels need less XP"
+    },
+    {
+     "name": "BOGO Soul",
+     "why": "Kills can drop a second crystal"
+    },
+    {
+     "name": "Discovery",
+     "why": "+25% XP"
+    }
+   ]
+  },
+  {
+   "id": "ACH_LIGHTS_OUT",
+   "name": "Lights Out",
+   "text": "Obtain a Darkness item.",
+   "run": "Any run",
+   "minutes": 4000,
+   "steps": [
+    "Don't hunt for this one. Without luck, 1 chest in a million holds a Darkness item.",
+    "Unlock at least one Darkness item in the upgrade tree. Locked items never come out of a chest.",
+    "Take Luck in long runs, open cursed chests, and kill bosses within 30 seconds, because those chests roll with double luck."
+   ],
+   "parts": [
+    {
+     "name": "Lucky Penny",
+     "why": "+10% luck"
+    },
+    {
+     "name": "Skeleton Key",
+     "why": "Cursed chests roll with 3 times your luck"
+    },
+    {
+     "name": "Haunted Backpack",
+     "why": "Every chest gives one rarity more"
+    }
+   ],
+   "alongside": true,
+   "luck": true
+  },
+  {
+   "id": "ACH_GALAXY_BRAIN",
+   "name": "Galaxy Brain",
+   "text": "Obtain a Galaxy item.",
+   "run": "Any run",
+   "minutes": 9000,
+   "steps": [
+    "Don't hunt for this one. Without luck, 1 chest in 100 million holds a Galaxy item.",
+    "Unlock at least one Galaxy item in the upgrade tree. Locked items never come out of a chest.",
+    "Only very high luck in very long runs gives it a real chance."
+   ],
+   "parts": [
+    {
+     "name": "Lucky Penny",
+     "why": "+10% luck"
+    },
+    {
+     "name": "Skeleton Key",
+     "why": "Cursed chests roll with 3 times your luck"
+    }
+   ],
+   "alongside": true,
+   "luck": true
+  },
+  {
+   "id": "ACH_FULL_SPECTRUM",
+   "name": "Full Spectrum",
+   "text": "Hold items of six different tiers at the same time.",
+   "run": "Any run",
+   "minutes": 150,
+   "steps": [
+    "Common to Cosmic are five tiers, so you also need one Extreme item or better.",
+    "The surest way is the mixer: two copies of the same Cosmic item become an Extreme one, for 120 gold.",
+    "For that, unlock an Extreme item in the upgrade tree first, and switch off most Cosmic items so that the same one comes twice. The game wants at least 7 of them on.",
+    "Keep one item of each lower tier, and don't mix the last one away."
+   ],
+   "parts": [
+    {
+     "name": "Skeleton Key",
+     "why": "Cursed chests roll with 3 times your luck"
+    },
+    {
+     "name": "Lucky Penny",
+     "why": "+10% luck"
+    }
+   ],
+   "alongside": true,
+   "luck": true
+  },
+  {
+   "id": "ACH_NOT_INTERESTED",
+   "name": "Not Interested",
+   "text": "Banish 10 times in a single run.",
+   "run": "Any run",
+   "minutes": 25,
+   "steps": [
+    "You have 5 banishes on each map, for level-ups and chests together. So use all 5 on the first map and 5 on the second.",
+    "Banish weapons you don't want when a level-up offers them, and Common items from chests.",
+    "It also makes the rest of the run better, because what you banished never comes back."
+   ],
+   "parts": [
+    {
+     "name": "Ctrl+Z",
+     "why": "One more banish at once and on every map"
+    }
+   ],
+   "alongside": true
+  },
+  {
+   "id": "ACH_RISE_FROM_THE_ASHES",
+   "name": "Rise From the Ashes",
+   "text": "Come back from death with the Phoenix.",
+   "run": "Any run",
+   "minutes": 45,
+   "steps": [
+    "Get the Phoenix: unlock it in the upgrade tree, then find it in a chest or shop. It is Cosmic, so it takes some luck.",
+    "Then let monsters kill you once, best when the run is over anyway."
+   ],
+   "parts": [
+    {
+     "name": "Phoenix",
+     "why": "This is the item you need"
+    }
+   ],
+   "needs": [
+    "Phoenix"
+   ],
+   "alongside": true,
+   "luck": true
+  },
+  {
+   "id": "ACH_HEX_APPEAL",
+   "name": "Hex Appeal",
+   "text": "Open 5 cursed chests in a single run.",
+   "run": "Any run",
+   "minutes": 25,
+   "steps": [
+    "Open 5 cursed chests in one run. They are bigger and glow red.",
+    "Each one calls 5 to 10 elites, so do them after the first few upgrades, one at a time.",
+    "They count over all maps of the run. Look at the rest of each map before you travel."
+   ],
+   "parts": [
+    {
+     "name": "Discovery",
+     "why": "Shows the whole map"
+    },
+    {
+     "name": "Skeleton Key",
+     "why": "Cursed chests roll with 3 times your luck"
+    },
+    {
+     "name": "Haunted Backpack",
+     "why": "Every chest is cursed"
+    }
+   ],
+   "alongside": true
+  },
+  {
+   "id": "ACH_TRIPLE_DIGITS",
+   "name": "Triple Digits",
+   "text": "Reach level 100 in a single run.",
+   "run": "Any run",
+   "minutes": 50,
+   "steps": [
+    "Reach level 100 in one run. XP is what counts, so take XP cards early, when they pay off longest.",
+    "Collect the crystals. Take Pickup Range and use every Magnet.",
+    "The hourglass shrine gives the XP of a whole minute at once."
+   ],
+   "play": [
+    {
+     "character": "Frogita",
+     "build": "Crystal Diet",
+     "why": "Her crystals give 12% more XP, and her tongue collects them."
+    }
+   ],
+   "parts": [
+    {
+     "name": "Diploma of brainrot",
+     "why": "+8% XP"
+    },
+    {
+     "name": "Tax Return",
+     "why": "Levels need less XP"
+    },
+    {
+     "name": "BOGO Soul",
+     "why": "Kills can drop a second crystal"
+    },
+    {
+     "name": "Discovery",
+     "why": "+25% XP"
+    }
+   ],
+   "alongside": true
+  },
+  {
+   "id": "ACH_FEEDING_TIME",
+   "name": "Feeding Time",
+   "text": "Have your Hungry Mimic swallow 1,000 enemies in total.",
+   "run": "Any run",
+   "minutes": 60,
+   "steps": [
+    "Equip Hungry Mimic, the variant of Mysterious Trap, in UNLOCKS > WEAPONS.",
+    "Then play with it. The 1,000 count over all runs.",
+    "Give it size and projectiles, and lure crowds over it."
+   ],
+   "play": [
+    {
+     "character": "Professor Mole",
+     "build": "Gold Rush",
+     "why": "It has Hungry Mimic in it."
+    },
+    {
+     "character": "Cluckson",
+     "build": "Panic Engine",
+     "why": "It has Hungry Mimic in it."
+    }
+   ],
+   "parts": [
+    {
+     "name": "Hungry Mimic",
+     "why": "The weapon it needs"
+    },
+    {
+     "name": "Goblin Glue",
+     "why": "Packs monsters together"
+    },
+    {
+     "name": "Bait",
+     "why": "Pulls monsters to one place"
+    }
+   ],
+   "needs": [
+    "Hungry Mimic"
+   ],
+   "alongside": true
+  },
+  {
+   "id": "ACH_RODEO",
+   "name": "Rodeo",
+   "text": "Defeat 5 enemies with a single Lasso crash.",
+   "run": "Any run",
+   "minutes": 20,
+   "steps": [
+    "Equip Lasso, the variant of Whip, in UNLOCKS > WEAPONS.",
+    "Do it in the first minutes, when monsters die from one crash.",
+    "Run in a circle until the crowd is dense, then let the Lasso throw a monster into it."
+   ],
+   "play": [
+    {
+     "character": "Freaky Panda",
+     "build": "Bar Fight",
+     "why": "She starts with Whip, so she has Lasso from the first second."
+    }
+   ],
+   "parts": [
+    {
+     "name": "Goblin Glue",
+     "why": "Packs monsters together"
+    },
+    {
+     "name": "Bowling Ball",
+     "why": "Monsters that crash hurt more"
+    }
+   ],
+   "needs": [
+    "Lasso"
+   ],
+   "alongside": true
+  },
+  {
+   "id": "ACH_CARE_PACKAGE",
+   "name": "Care Package",
+   "text": "Open 10 airdrop crates in total.",
+   "run": "Any run",
+   "minutes": 60,
+   "steps": [
+    "Crates come down on parachutes. Go to each one you see and press E before it is gone.",
+    "The 10 count over all runs."
+   ],
+   "parts": [
+    {
+     "name": "Answered Prayers",
+     "why": "Crates come twice as often and never go away"
+    }
+   ],
+   "alongside": true
+  },
+  {
+   "id": "ACH_FULLY_UPGRADED",
+   "name": "Fully Upgraded",
+   "text": "Buy every node of the upgrade tree.",
+   "run": "Menu",
+   "minutes": 1500,
+   "steps": [],
+   "alongside": true,
+   "follows": "Dr. Singularity"
+  },
+  {
+   "id": "ACH_FULL_ROSTER",
+   "name": "Full Roster",
+   "text": "Unlock every character.",
+   "run": "Any run",
+   "minutes": 3500,
+   "steps": [
+    "Follow the list of characters on this page, from the top.",
+    "Gumi and Pink Zeppelin take longest, so take luck and ranked runs along early."
+   ],
+   "alongside": true,
+   "count": "characters"
+  },
+  {
+   "id": "ACH_COLLECTOR",
+   "name": "Collector",
+   "text": "Unlock every weapon.",
+   "run": "Menu",
+   "minutes": 1000,
+   "steps": [
+    "Buy the weapons in the UPGRADE TREE. Dragon Egg comes with Cluckson and Heads or Tails with Al Pachinko.",
+    "Buy them in the order of the Unlocks page, so that each one helps your builds as well."
+   ],
+   "alongside": true,
+   "count": "weapons"
+  },
+  {
+   "id": "ACH_VETERAN",
+   "name": "Veteran",
+   "text": "Reach account level 100.",
+   "run": "Any run",
+   "minutes": 2000,
+   "steps": [
+    "Account level 100. Every run gives account XP, so it comes with playing.",
+    "Finish your runs instead of starting over, because only what you did in a run can count."
+   ],
+   "alongside": true
+  },
+  {
+   "id": "ACH_LEGEND",
+   "name": "Legend",
+   "text": "Reach account level 1,000.",
+   "run": "Any run",
+   "minutes": 20000,
+   "steps": [
+    "Account level 1,000. It comes with playing, so don't hunt for it."
+   ],
+   "alongside": true
+  },
+  {
+   "id": "ACH_SHOW_OFF",
+   "name": "Show Off",
+   "text": "Earn your first ornament.",
+   "run": "Any run",
+   "minutes": 60,
+   "steps": [
+    "Open your character's ornaments in the main menu and look for one that fits how you play anyway.",
+    "Press TRACK IN RUN. Its count then shows on the right during your runs.",
+    "Most of them need a SCORE ATTACK or RANKED run with that character, so start one of those."
+   ]
+  },
+  {
+   "id": "ACH_GOLDEN_TICKET",
+   "name": "Golden Ticket",
+   "text": "Find the Golden Frogita skin in a chest.",
+   "run": "Any run",
+   "minutes": 600,
+   "steps": [
+    "Only chests give it, so open as many as you can in every run.",
+    "We don't know the odds, or whether luck helps."
+   ],
+   "play": [
+    {
+     "character": "Mustafa",
+     "build": "Fireworks Tycoon",
+     "why": "His chests cost 20% less, and every 10th one he buys is free."
+    },
+    {
+     "character": "Mustafa",
+     "build": "Street Fireworks",
+     "why": "His chests cost 20% less, and every 10th one he buys is free."
+    }
+   ],
+   "parts": [
+    {
+     "name": "Refund Receipt",
+     "why": "7% chance to get your gold back"
+    },
+    {
+     "name": "Hoarding",
+     "why": "Chests hold one more item"
+    }
+   ],
+   "alongside": true,
+   "luck": true
+  },
+  {
+   "id": "ACH_DRAGON_HOARD",
+   "name": "Dragon Hoard",
+   "text": "Hold 10,000 gold at once.",
+   "run": "Any run",
+   "minutes": 30,
+   "steps": [
+    "You must hold 10,000 gold at one time, so stop buying.",
+    "Do your shopping on the first two maps. Then save: gold from kills grows with time and goes with you when you travel.",
+    "The hourglass shrine gives the gold of a whole minute at once."
+   ],
+   "play": [
+    {
+     "character": "Mustafa",
+     "build": "Fireworks Tycoon",
+     "why": "He gets 20% more gold, and his Grand Finale doubles the gold of its kills."
+    },
+    {
+     "character": "Mustafa",
+     "build": "Street Fireworks",
+     "why": "He gets 20% more gold, and his Grand Finale doubles the gold of its kills."
+    }
+   ],
+   "parts": [
+    {
+     "name": "Prospector",
+     "why": "Drill kills drop about twice the gold"
+    },
+    {
+     "name": "Block Party",
+     "why": "20% more monsters, so more gold"
+    }
+   ],
+   "alongside": true
+  },
+  {
+   "id": "ACH_THRILL_SEEKER",
+   "name": "Thrill Seeker",
+   "text": "Win a run with the Difficulty at +500% or more.",
+   "run": "Chapter 1",
+   "minutes": 240,
+   "steps": [
+    "You need +500% difficulty at the moment you win. At that level bosses have about 31 times their normal health.",
+    "Our idea: win first, add it last. Leave lamps, tombs that you don't need and boss skulls until the last superboss is dead. Then light what is left and END THE RUN.",
+    "Lamps give only 3 to 7% each, so most must come from cards. Take Difficulty on totems and altars once your build kills bosses within seconds.",
+    "Hubble Expansion in ASTRONOMY makes all difficulty count 1.5 times.",
+    "Try it only with a build that wins chapter 1 easily."
+   ],
+   "parts": [
+    {
+     "name": "Eat the Rich",
+     "why": "+25% damage to elites and bosses"
+    },
+    {
+     "name": "Boss Music",
+     "why": "+50% damage and attack speed while a boss lives"
+    },
+    {
+     "name": "Phoenix",
+     "why": "A second life if the fight goes wrong"
+    }
+   ]
+  },
+  {
+   "id": "ACH_GROUNDED",
+   "name": "Grounded",
+   "text": "Win a run without ever dashing.",
+   "run": "Chapter 1",
+   "minutes": 50,
+   "steps": [
+    "A run is won when the last superboss of a chapter is dead and you choose END THE RUN at the phone booth. Chapter 1 is the shortest way.",
+    "Take the dash key away in SETTINGS > CONTROLS before the run, because a single dash spoils it.",
+    "Don't dive in the air with CTRL either. It costs a dash charge, so it may count.",
+    "Take move speed and extra jumps to get out of crowds."
+   ],
+   "parts": [
+    {
+     "name": "Cargo Shorts",
+     "why": "+10% move speed"
+    },
+    {
+     "name": "Ghost Pepper",
+     "why": "Faster when monsters are near"
+    },
+    {
+     "name": "Rented Wings",
+     "why": "One more jump, and you can glide"
+    }
+   ]
+  },
+  {
+   "id": "ACH_MINIMALIST",
+   "name": "Minimalist",
+   "text": "Win a run without opening a single chest.",
+   "run": "Chapter 1",
+   "minutes": 55,
+   "steps": [
+    "A run is won when the last superboss of a chapter is dead and you choose END THE RUN at the phone booth. Chapter 1 is the shortest way.",
+    "Open no chest at all. Chests that monsters drop open as soon as you touch them, so walk around those of bosses and elites.",
+    "Spend your gold at merchants, the capsule machine and the forge instead. A vault gives an item as well.",
+    "Do every totem, altar and anvil, because they replace what the chests would give."
+   ],
+   "parts": [
+    {
+     "name": "Totem Fast Pass",
+     "why": "Totems charge faster and give more"
+    }
+   ],
+   "against": [
+    "ACH_JACKPOT",
+    "ACH_CURSED_LUCK",
+    "ACH_HEX_APPEAL",
+    "ACH_GOLDEN_TICKET",
+    "ACH_OVERACHIEVER",
+    "ACH_LIGHTS_OUT",
+    "ACH_GALAXY_BRAIN",
+    "ACH_FULL_SPECTRUM"
+   ]
+  },
+  {
+   "id": "ACH_FRIENDLY_RIVALRY",
+   "name": "Friendly Rivalry",
+   "text": "Win a Versus duel against a friend.",
+   "run": "Versus",
+   "minutes": 30,
+   "steps": [
+    "Choose VERSUS and play against a friend on Steam. It is 1 against 1, and no rating is at stake.",
+    "Win one duel."
+   ]
+  },
+  {
+   "id": "ACH_DUELIST",
+   "name": "Duelist",
+   "text": "Win a ranked duel.",
+   "run": "Versus",
+   "minutes": 60,
+   "steps": [
+    "Play RANKED VERSUS, which opens when you clear chapter 1.",
+    "Win one duel. Play the character and the build you know best."
+   ]
+  },
+  {
+   "id": "ACH_TOP_OF_THE_LADDER",
+   "name": "Top of the Ladder",
+   "text": "Reach Grandmaster in ranked.",
+   "run": "Ranked",
+   "minutes": 4000,
+   "steps": [
+    "Steam says Grandmaster, but the update of 28 November 2026 lowered it to Diamond.",
+    "Diamond comes after Platinum, so you unlock Pink Zeppelin on the way.",
+    "Play one character and one build, and leave with EXTRACT when the game says the maximum is reached."
+   ]
+  },
+  {
+   "id": "ACH_TO_BE_CONTINUED",
+   "name": "To Be Continued",
+   "text": "Save and quit a run, continue it, and win it.",
+   "run": "Chapter 1",
+   "minutes": 50,
+   "steps": [
+    "Start chapter 1 with a build you trust. In the middle of the run, pause, save and quit.",
+    "Continue the run from the main menu, then win it.",
+    "A run is won when the last superboss of a chapter is dead and you choose END THE RUN at the phone booth. Chapter 1 is the shortest way.",
+    "Save and quit early, on the first map. Then you lose little if something goes wrong."
+   ],
+   "alongside": true
+  },
+  {
+   "id": "ACH_WRONG_CATEGORY",
+   "name": "Wrong Category",
+   "text": "Die within the first minute of a run.",
+   "run": "Its own run",
+   "minutes": 2,
+   "steps": [
+    "Start any run and die before the clock shows 1:00.",
+    "Run into the first monsters and stand still. A character with little health and no armor is quickest."
+   ],
+   "play": [
+    {
+     "character": "Mustafa",
+     "build": "Street Fireworks",
+     "why": "He has the least health of the four free characters."
+    }
+   ]
+  },
+  {
+   "id": "ACH_NEXT_STOP",
+   "name": "Next Stop",
+   "text": "Ride on the roof of a monorail train for 20 seconds without stepping off.",
+   "run": "Any run",
+   "minutes": 45,
+   "steps": [
+    "Look for a map with a monorail. We don't know yet which one has it, but Synthcity is our first guess. Get above the track and drop onto the roof of a train.",
+    "Then stand still for 20 seconds. Don't jump or dash, and don't let monsters push you off.",
+    "Do it in the first 3 minutes of the map, while few monsters are around."
+   ],
+   "parts": [
+    {
+     "name": "Rented Wings",
+     "why": "One more jump, and you can glide"
+    },
+    {
+     "name": "Discovery",
+     "why": "Shows the whole map"
+    }
+   ]
+  },
+  {
+   "id": "ACH_FULL_WARDROBE",
+   "name": "Full Wardrobe",
+   "text": "Unlock every skin in the game.",
+   "run": "Any run",
+   "minutes": 60000,
+   "steps": [
+    "Skins come from kills with one character: 100,000 for the first, 10,000,000 for the last. All characters need them, so it is the longest goal in the game.",
+    "Stay with one character until its skins are done."
+   ],
+   "alongside": true
+  }
+ ]
+}

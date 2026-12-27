@@ -97,6 +97,7 @@
           <TabStripItem Content="Library"/>
           <TabStripItem Content="Characters"/>
           <TabStripItem Content="Unlocks"/>
+          <TabStripItem Content="Challenges"/>
         </TabStrip>
       </Grid>
     </Border>
@@ -414,6 +415,7 @@
           </StackPanel>
         </ScrollViewer>
       </TabItem>
+      <TabItem Header="Challenges"><v:ChallengesPage/></TabItem>
     </TabControl>
   </DockPanel>
 </Window>

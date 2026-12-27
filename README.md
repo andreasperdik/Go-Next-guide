@@ -2,7 +2,7 @@
 
 A Windows companion for solo runs of [Go Next!](https://store.steampowered.com/app/5064170/Go_Next!/). In a ranked solo run it shows a warning, and in co-op, versus and arcade modes it gives no live advice. Keep it open beside the game: it shows your build, how its parts work together, and which level-up card to take and why.
 
-It only reads. The app opens the game with the rights to read and to query (`PROCESS_VM_READ`, `PROCESS_QUERY_INFORMATION`), so Windows refuses any write. It opens the game's progress file and run logs for reading only, and takes only the date and length of each run from the logs. Runs from before 26 December 2026, 18:36:44 UTC were tests of the advisor and don't count. It works offline and sends nothing.
+It only reads. The app opens the game with the rights to read and to query (`PROCESS_VM_READ`, `PROCESS_QUERY_INFORMATION`), so Windows refuses any write. It opens the game's progress file and run logs, and Steam's achievement file for this game, for reading only, and takes only the date and length of each run from the logs. Runs from before 26 December 2026, 18:36:44 UTC were tests of the advisor and don't count. It works offline and sends nothing.
 
 **Status:** the live part has not been confirmed against the running game yet. Run the reading test first and go through [CHECKLIST.md](CHECKLIST.md).
 
@@ -13,6 +13,7 @@ It only reads. The app opens the game with the rights to read and to query (`PRO
 - **Builds:** choose one of three builds for your character before a run. The choice is saved, and every pick follows it: level-ups, altars, vaults, shops, chests, anvils, the mixer and the phone booth. What other players hold is no reason for a pick. The app also invents builds, and you can choose those too. Each has a label, such as Likely or Wild idea.
 - **Characters:** passive, active, start weapon, what top players of the week hold, and entire builds for all 26 characters.
 - **Unlocks:** what to unlock next and why: first what your chosen builds still miss, then what other builds for your characters use. Builds use only what you have unlocked, unless you switch that off on the Builds page. Every entry says where in the game to find it, by the names on the game's screen, and what to buy before it. At the top stands the best buy with dark matter: one purchase, or what to save up for.
+- **Challenges:** what to do next to open characters and weapons and to earn the achievements you still miss, with steps, who to play and what to look for. It names one to do now, and what fits into the same run.
 - **Library:** all items and weapons as icons, with search and details beside them. With no run loaded, try items out to see what works together.
 
 ## Build
@@ -39,6 +40,7 @@ Set `GONEXT_FOLDER` to the game's folder to also test against the installed game
 | Written advice | `Core/Data/character-synergies.json`, `character-builds.json` | Pairs and entire builds with reasons, written from the game's texts. A written pair replaces a computed link. |
 | Top players | `Core/Data/leaderboard-builds.json` | What strong solo runs held at their end, from the public leaderboard, without player names. Read it again with `python tools/leaderboard_builds.py <folder>`. Only shown on the Characters page. No pick uses it. |
 | Unlocks | `Core/Game/SaveFile.cs`, `Core/Advice/Unlocks.cs`, `Core/Data/unlocks.json` | Reads the game's `progress.json` and keeps only unlocks, switched-off parts and runs per character. Never put a real progress file in this repository. |
+| Challenges | `Core/Advice/Challenges.cs`, `Core/Data/challenges.json`, `Core/Game/SteamAchievements.cs` | The goals are the game's. The steps, times and order are our ideas from its texts and rules. **Edit `challenges.json` to correct them.** Achievements come from the files that Steam keeps in `appcache\stats` for this game, opened for reading only. The account number in their names is never shown or stored. Never put these files in this repository. |
 | Best buy with dark matter | `Core/Advice/DarkMatter.cs` | Prices, effects and the order in the upgrade tree are from the game's code, build 27672196. Every purchase is compared by strength for each 1,000 dark matter, with the price of all that must be bought before it. The strengths are our estimates: the constants at the top of the file and in `HoleOptions`. Parts of builds get their score from `UnlockAdvisor`, so the card and the unlock tips agree. |
 | Look | `App/App.axaml`, `App/Theme/` | The colors, fonts and blocks of Andreas's trainer. `IconSlot` shows an item, weapon, variant or stat by its name. |
 | Icons | `App/Theme/GameIcons.cs` | Reads the icons from the installed game at each start. They are the game maker's art, so **never commit them**. Without the game, names stand in. |

@@ -149,6 +149,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private readonly BuildPlanner _planner;
     private readonly BuildReviewer _reviewer;
     private readonly UnlockAdvisor _unlocks;
+    private readonly ChallengeAdvisor _challenges;
+    private AchievementList? _achievements;
+    private string _achievementProblem = "Your achievements haven't been read yet.";
     private readonly DarkMatterAdvisor _darkMatter;
     private readonly UserData _userData;
     private readonly Action _tryUnknownBuild;
@@ -189,6 +192,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _engine = new SynergyEngine(knowledge);
         _planner = new BuildPlanner(knowledge, _engine);
         _unlocks = new UnlockAdvisor(knowledge);
+        _challenges = new ChallengeAdvisor(knowledge);
         _darkMatter = new DarkMatterAdvisor(knowledge, _unlocks);
         _setups = new RunSetupAdvisor(knowledge, _engine);
         _advisor = new Advisor(knowledge, _engine) { Goal = userData.Settings.Goal, Creative = userData.Settings.Creative };
@@ -264,6 +268,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public IReadOnlyList<UnlockGroup> UnlockGroups { get; private set; } = [];
     /// <summary>None or one.</summary>
     public IReadOnlyList<DarkCard> DarkCards { get; private set; } = [];
+    /// <summary>What the Challenges page shows.</summary>
+    public ChallengesModel Challenges { get; private set; } = ChallengesModel.Empty;
     public bool HasCollection => _collection is not null;
     /// <summary>Builds only use what the player has unlocked.</summary>
     public bool OnlyUnlocked { get => _userData.Settings.OnlyUnlocked; set => Set(_userData.Settings with { OnlyUnlocked = value }); }
@@ -375,6 +381,17 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }.Where(g => g.Rows.Count > 0).ToList();
         Changed(nameof(UnlocksSource));
         Changed(nameof(UnlockGroups));
+        Challenges = ChallengesModel.Of(_challenges.Advise(mine, chosen, _achievements?.All, tips), _achievements, _achievementProblem, t => Colour(t.Tier), Challenges);
+        Changed(nameof(Challenges));
+    }
+
+    /// <summary>Takes in the achievements, each time Steam saved them.</summary>
+    /// <param name="problem">Why there are none, or empty.</param>
+    public void Show(AchievementList? achievements, string problem)
+    {
+        if (achievements is null && problem == _achievementProblem) return;
+        (_achievements, _achievementProblem) = (achievements ?? _achievements, problem);
+        if (_collection is { } mine) ShowUnlocks(mine);
     }
 
     private static DarkCard CardOf(DarkAdvice advice)

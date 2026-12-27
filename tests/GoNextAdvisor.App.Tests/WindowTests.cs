@@ -295,6 +295,68 @@ public sealed class WindowTests : IDisposable
         Assert.Contains(model.Shown.Builds[0].Weapons, w => w.Name == "Sword of Damocles");
     }
 
+    // An invented player on the way, with invented numbers.
+    private static MainViewModel WithChallenges(MainViewModel model)
+    {
+        static string Entry(string key, string value) => $$"""{"k":"{{key}}","v":"{{value}}"}""";
+        model.Show(SaveData.Parse($$"""{"version":1,"entries":[{{string.Join(",", Entry("unlocks.weapons", "Black Hole|Aura|Drill|Meteor"), Entry("unlocks.items", "Lucky Penny|Discovery|Boss Music|Refund Receipt"),
+            Entry("maps.visited", "Medieval Fortress|Coliseum Ruins|Pyramid Necropolis"), Entry("unlocks.superbosses", "Coliseum Ruins"), Entry("filter.itemsOff", "Discovery"), Entry("unlocks.stat.props", "210"),
+            Entry("unlocks.stat.souls", "6400"), Entry("tree.layout.v1", @"#2\nMedieval Fortress\tw|Chainsaw\ti|Snowball\nSynthcity\tw|Water Drop\ti|Smite"))}}]}""")!);
+        model.Show(new AchievementList([new("A", "Example Done", "Do one thing.", true), new("B", "Example Counted", "Do a thing 100 times.", false, 30, 100)], true, new DateTime(2026, 12, 26, 12, 0, 0, DateTimeKind.Utc)), "");
+        return model;
+    }
+
+    [Fact]
+    public void Challenges_name_one_to_do_next_and_leave_out_what_is_done()
+    {
+        Assert.False(Model().Challenges.HasNext);
+        var page = WithChallenges(Model()).Challenges;
+        Assert.Single(page.Next);
+        Assert.Contains("5 of 26 characters and 1 of 2 achievements", page.Source);
+        Assert.Contains("the account that played last", page.Source);
+        Assert.DoesNotContain(page.Groups.SelectMany(g => g.Rows), r => r.Name is "Example Done" or "Cluckson");
+        Assert.Contains(page.Groups.Single(g => g.Title == "Achievements").Rows, r => r.Name == "Example Counted" && r.Percent == 30);
+        Assert.True(page.Next[0].Open && !page.Next[0].CanClose);
+    }
+
+    [Fact]
+    public void An_opened_challenge_stays_open_when_the_game_saves()
+    {
+        var model = WithChallenges(Model());
+        var row = model.Challenges.Groups[0].Rows[1];
+        Assert.False(row.Open);
+        row.Open = true;
+        WithChallenges(model);
+        Assert.Equal([row.Name], model.Challenges.Groups.SelectMany(g => g.Rows).Where(r => r.Open).Select(r => r.Name));
+    }
+
+    [Fact]
+    public void Challenges_without_steam_still_show_the_characters()
+    {
+        var model = Model();
+        model.Show(null, "No file.");
+        model.Show(SaveData.Parse("""{"version":1,"entries":[{"k":"unlocks.weapons","v":""},{"k":"unlocks.items","v":""}]}""")!);
+        Assert.Equal("No file.", model.Challenges.Problem);
+        Assert.True(model.Challenges.HasNext);
+        Assert.DoesNotContain(model.Challenges.Groups, g => g.Title == "Achievements");
+    }
+
+    [Fact]
+    public Task Challenges_draw() => Session.Dispatch(() =>
+    {
+        var model = WithChallenges(Model());
+        var window = new MainWindow { DataContext = model, Width = 1080, Height = 780 };
+        window.Show();
+        model.Tab = 5;
+        Draw(window, "9-challenges");
+        model.Show(new AchievementList(Known.Challenges.Achievements.Select(a => new Achievement(a.Id!, a.Name, a.Text!, a.Name.Length % 3 == 0)).ToList(), false, DateTime.UtcNow), "");
+        model.Challenges.Groups[0].Rows[1].Open = true;
+        window.Height = 7000;
+        Draw(window, "9-challenges-all");
+        window.Close();
+        return true;
+    }, CancellationToken.None);
+
     /// <summary>Draws every page. Set SCREENSHOTS to a folder to keep the pictures.</summary>
     [Fact]
     public async Task Every_page_draws()
