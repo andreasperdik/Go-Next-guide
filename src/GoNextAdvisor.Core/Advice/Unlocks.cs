@@ -110,7 +110,7 @@ public sealed class Collection(Knowledge knowledge, SaveData save)
         return $"Buy it in the upgrade tree, {map} branch. {PathTo(thing)}";
     }
 
-    public string HowTo(CharacterGate gate) => gate.Goal > 1 ? $"{gate.How} You are at {save.Stat(gate.Stat!):N0} of {gate.Goal:N0}." : gate.How;
+    public string HowTo(CharacterGate gate) => gate.Goal > 1 ? $"{gate.How} {(gate.OneRun ? "Your best run has" : "You are at")} {save.Stat(gate.Stat!):N0} of {gate.Goal:N0}." : gate.How;
 }
 
 public enum UnlockKind { Weapon, Variant, Item, Character, Astronomy }
@@ -149,7 +149,8 @@ public sealed class UnlockAdvisor(Knowledge knowledge)
         }
         foreach (var gate in knowledge.Unlocks.Characters.Where(g => !mine.CanPlay(g.Name)))
         {
-            var progress = mine.Progress(gate.Name);
+            // A goal for one run starts at 0 in the next one, so the best run so far is no head start.
+            var progress = gate.OneRun ? 0 : mine.Progress(gate.Name);
             var why = new List<string>();
             if (knowledge.Plans.GetValueOrDefault(gate.Name)?.Idea is { Length: > 0 } idea) why.Add(idea);
             if (progress > 0) why.Add($"You are {progress * 100:0}% of the way there.");

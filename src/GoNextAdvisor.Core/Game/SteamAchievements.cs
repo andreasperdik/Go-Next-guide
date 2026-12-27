@@ -42,7 +42,11 @@ public sealed class SteamAchievements(string? statsFolder = null)
             var files = Directory.GetFiles(_folder, $"UserGameStats_*_{App}.bin").OrderByDescending(File.GetLastWriteTimeUtc).ToList();
             if (!File.Exists(schema) || files.Count == 0) return Fail("Steam has no achievement file for Go Next! on this PC yet. Start the game once through Steam.");
             var now = (files[0], File.GetLastWriteTimeUtc(files[0]), File.GetLastWriteTimeUtc(schema));
-            if (_read == now) return null;
+            if (_read == now)
+            {
+                Problem = "";
+                return null;
+            }
             var all = Parse(Bytes(schema), Bytes(files[0]));
             if (all.Count == 0) return Fail("Steam's achievement file is in a form this app doesn't know.");
             (_read, Problem) = (now, "");

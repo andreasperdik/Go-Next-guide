@@ -26,6 +26,14 @@ public sealed class UnlockTests
     private static Thing Weapon(string name) => Known.Weapons.Values.Single(w => w.Name == name);
 
     [Fact]
+    public void The_best_run_is_no_head_start_for_a_goal_within_one_run()
+    {
+        var tip = new UnlockAdvisor(Known).Rank(Mine(("unlocks.stat.forgelevelsrun", "30")), null).Single(t => t.Name == "Giggles");
+        Assert.Contains("Your best run has 30 of 40", tip.How);
+        Assert.DoesNotContain(tip.Why, w => w.Contains("of the way there"));
+    }
+
+    [Fact]
     public void Knows_what_is_unlocked()
     {
         var mine = Mine();
