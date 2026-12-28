@@ -272,8 +272,23 @@ public sealed class WindowTests : IDisposable
         var model = Model();
         model.CharacterIndex = model.CharacterNames.ToList().IndexOf("Professor Mole");
         Assert.StartsWith("Drill", model.Shown!.Top!.Weapons[0].Name);
-        model.CharacterIndex = model.CharacterNames.ToList().IndexOf("Zorp");
-        Assert.Null(model.Shown!.Top);
+        // A character with no strong run has no summary, but still has its best runs.
+        model.CharacterIndex = model.CharacterNames.ToList().IndexOf("Pink Zeppelin");
+        Assert.Equal(3, model.Shown!.TopRuns.Count);
+    }
+
+    [Fact]
+    public void Builds_show_the_three_best_runs_of_every_character()
+    {
+        var model = Model();
+        foreach (var name in model.CharacterNames)
+        {
+            model.CharacterIndex = model.CharacterNames.ToList().IndexOf(name);
+            var runs = model.Shown!.TopRuns;
+            Assert.True(runs.Count == 3, $"{name}: {runs.Count} runs");
+            Assert.All(runs, r => Assert.True(r.Weapons.Count > 0 && r.Items.Count > 0, name));
+            Assert.StartsWith("1. ", runs[0].Title);
+        }
     }
 
     // An invented player who has little.

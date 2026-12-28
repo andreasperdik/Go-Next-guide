@@ -62,22 +62,22 @@
   },
   "source": "Top players",
   "board": {
-   "strongRuns": 9,
+   "strongRuns": 28,
    "held": {
-    "9mm": 9,
-    "Phantom Blades": 5,
-    "Implosion": 3,
-    "Granny's Glasses": 7,
-    "Sentient Calculator": 6,
-    "Crit Inception": 9,
-    "Clanker Detector": 2,
-    "Stockholm Syndrome": 9,
-    "Diploma of brainrot": 6,
-    "Blessed RNG": 3,
-    "Boss Music": 6,
-    "Wombo Combo": 6
+    "9mm": 27,
+    "Phantom Blades": 6,
+    "Implosion": 2,
+    "Granny's Glasses": 21,
+    "Sentient Calculator": 22,
+    "Crit Inception": 25,
+    "Clanker Detector": 11,
+    "Stockholm Syndrome": 17,
+    "Diploma of brainrot": 23,
+    "Blessed RNG": 5,
+    "Boss Music": 25,
+    "Wombo Combo": 19
    },
-   "allWeapons": 1
+   "allWeapons": 0
   }
  },
  {
@@ -141,19 +141,19 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 9,
+   "strongRuns": 28,
    "held": {
-    "9mm": 9,
-    "Zeus Lightning": 2,
+    "9mm": 27,
+    "Zeus Lightning": 3,
     "Firecracker": 0,
-    "Goblin Glue": 4,
-    "Refrigerator": 6,
-    "Energy Drink": 8,
-    "Sticky Note": 2,
-    "Vampire Floss": 4,
-    "Knockoff Sword": 3,
-    "Lava Lamp": 1,
-    "Hot Take": 6,
+    "Goblin Glue": 11,
+    "Refrigerator": 20,
+    "Energy Drink": 23,
+    "Sticky Note": 10,
+    "Vampire Floss": 15,
+    "Knockoff Sword": 18,
+    "Lava Lamp": 9,
+    "Hot Take": 12,
     "Phoenix": 0
    },
    "allWeapons": 0
@@ -220,20 +220,20 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 9,
+   "strongRuns": 28,
    "held": {
-    "Akimbo": 9,
-    "Future Shotgun": 2,
-    "Circular Saw": 0,
-    "Ignition": 5,
-    "Spike Protein": 4,
-    "Gambling": 2,
-    "Banana Phone": 2,
-    "Manifesting Damage": 4,
-    "Extra Hand": 6,
-    "Hot Take": 6,
-    "Smite": 4,
-    "Overclocked GPU": 6
+    "Akimbo": 14,
+    "Future Shotgun": 1,
+    "Circular Saw": 4,
+    "Ignition": 12,
+    "Spike Protein": 17,
+    "Gambling": 10,
+    "Banana Phone": 6,
+    "Manifesting Damage": 17,
+    "Extra Hand": 19,
+    "Hot Take": 12,
+    "Smite": 19,
+    "Overclocked GPU": 18
    },
    "allWeapons": 0
   },
@@ -315,20 +315,20 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 6,
+   "strongRuns": 13,
    "held": {
-    "Puffball": 6,
+    "Puffball": 7,
     "Fallout": 0,
     "Coronabirus": 0,
-    "Spike Protein": 4,
-    "Wizard's Discount Wand": 1,
-    "Group Chat": 4,
-    "BOGO Soul": 3,
-    "Ten Thousand Bees": 5,
-    "Bait": 4,
-    "Double It and Give It to the Next": 4,
-    "Blood Moon": 1,
-    "Block Party": 5
+    "Spike Protein": 5,
+    "Wizard's Discount Wand": 3,
+    "Group Chat": 5,
+    "BOGO Soul": 9,
+    "Ten Thousand Bees": 7,
+    "Bait": 11,
+    "Double It and Give It to the Next": 7,
+    "Blood Moon": 2,
+    "Block Party": 10
    },
    "allWeapons": 0
   }
@@ -394,20 +394,20 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 6,
+   "strongRuns": 13,
    "held": {
-    "Mushroom": 6,
-    "Zeus Lightning": 1,
-    "Whip": 2,
-    "Diploma of brainrot": 5,
-    "Glitched Cartridge": 6,
+    "Mushroom": 12,
+    "Zeus Lightning": 2,
+    "Whip": 5,
+    "Diploma of brainrot": 10,
+    "Glitched Cartridge": 13,
     "Goblin Glue": 1,
-    "Vampire Floss": 2,
-    "Loaf of Bread": 1,
-    "Energy Drink": 4,
-    "Holy Nova": 5,
-    "Buy Now, Pay Later": 1,
-    "Blood Moon": 1
+    "Vampire Floss": 6,
+    "Loaf of Bread": 4,
+    "Energy Drink": 9,
+    "Holy Nova": 6,
+    "Buy Now, Pay Later": 2,
+    "Blood Moon": 2
    },
    "allWeapons": 0
   },
@@ -475,22 +475,22 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 6,
+   "strongRuns": 13,
    "held": {
-    "Void Tentacles": 4,
+    "Void Tentacles": 3,
     "Pulse Aura": 2,
-    "Mushroom": 6,
-    "Granny's Glasses": 6,
-    "Sentient Calculator": 5,
-    "Crit Inception": 6,
-    "Full Metal Jacket": 6,
-    "Hand Warmer": 3,
-    "Gluttony": 6,
-    "Boss Music": 6,
-    "Wombo Combo": 4,
-    "Smite": 4
+    "Mushroom": 12,
+    "Granny's Glasses": 12,
+    "Sentient Calculator": 11,
+    "Crit Inception": 12,
+    "Full Metal Jacket": 12,
+    "Hand Warmer": 10,
+    "Gluttony": 13,
+    "Boss Music": 11,
+    "Wombo Combo": 9,
+    "Smite": 11
    },
-   "allWeapons": 2
+   "allWeapons": 0
   },
   "key": [
    "Void Tentacles",
@@ -571,20 +571,20 @@
   },
   "source": "Few runs",
   "board": {
-   "strongRuns": 3,
+   "strongRuns": 9,
    "held": {
-    "Whip": 3,
+    "Whip": 9,
     "Black Hole": 2,
-    "Circular Saw": 2,
-    "Rage": 0,
-    "Pre-Workout (Expired)": 1,
-    "Participation Trophy": 2,
-    "Refrigerator": 3,
-    "Hot Skull": 3,
-    "Gluttony": 3,
-    "Terms and Conditions": 0,
-    "Block Party": 3,
-    "Wombo Combo": 2
+    "Circular Saw": 4,
+    "Rage": 1,
+    "Pre-Workout (Expired)": 4,
+    "Participation Trophy": 7,
+    "Refrigerator": 6,
+    "Hot Skull": 8,
+    "Gluttony": 7,
+    "Terms and Conditions": 1,
+    "Block Party": 9,
+    "Wombo Combo": 4
    },
    "allWeapons": 1
   },
@@ -655,19 +655,19 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 3,
+   "strongRuns": 9,
    "held": {
-    "Whip": 3,
+    "Whip": 9,
     "Shotgun": 0,
     "Firecracker": 0,
-    "Vampire Floss": 2,
-    "Loaf of Bread": 2,
-    "Energy Drink": 3,
-    "Knockoff Sword": 1,
-    "Goblin Glue": 1,
-    "Mood Ring": 3,
-    "Plot Armor": 1,
-    "Boss Music": 3,
+    "Vampire Floss": 4,
+    "Loaf of Bread": 5,
+    "Energy Drink": 8,
+    "Knockoff Sword": 6,
+    "Goblin Glue": 4,
+    "Mood Ring": 9,
+    "Plot Armor": 7,
+    "Boss Music": 8,
     "Phoenix": 0
    },
    "allWeapons": 0
@@ -737,19 +737,19 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 3,
+   "strongRuns": 9,
    "held": {
-    "Whip": 3,
+    "Whip": 9,
     "Pulse Aura": 0,
     "Divine Claw": 0,
-    "Resting Bitch Face": 1,
-    "Personal Space": 0,
-    "Porcupine Panic": 0,
-    "Self-Reflection": 2,
-    "Pre-Workout (Expired)": 1,
-    "Cross Necklace": 2,
-    "Plot Armor": 1,
-    "Block Party": 3,
+    "Resting Bitch Face": 4,
+    "Personal Space": 1,
+    "Porcupine Panic": 1,
+    "Self-Reflection": 5,
+    "Pre-Workout (Expired)": 4,
+    "Cross Necklace": 4,
+    "Plot Armor": 7,
+    "Block Party": 9,
     "Supreme Phoenix": 0
    },
    "allWeapons": 0
@@ -826,22 +826,22 @@
   },
   "source": "Top players",
   "board": {
-   "strongRuns": 12,
+   "strongRuns": 24,
    "held": {
-    "Firecracker": 12,
-    "Whip": 7,
-    "Circular Saw": 4,
-    "Corsair": 9,
-    "Gluttony": 11,
-    "Refund Receipt": 6,
-    "Credit Card Debt": 5,
-    "Lucky Penny": 12,
-    "Anvil Polish": 11,
-    "Angel Investor": 3,
-    "Guardian Angel": 7,
-    "Hoarding": 0
+    "Firecracker": 24,
+    "Whip": 11,
+    "Circular Saw": 11,
+    "Corsair": 20,
+    "Gluttony": 24,
+    "Refund Receipt": 11,
+    "Credit Card Debt": 7,
+    "Lucky Penny": 23,
+    "Anvil Polish": 17,
+    "Angel Investor": 5,
+    "Guardian Angel": 14,
+    "Hoarding": 1
    },
-   "allWeapons": 2
+   "allWeapons": 4
   }
  },
  {
@@ -906,20 +906,20 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 12,
+   "strongRuns": 24,
    "held": {
-    "Firecracker": 12,
+    "Firecracker": 24,
     "Mushroom": 0,
-    "Zeus Lightning": 1,
-    "Goblin Glue": 4,
-    "Refrigerator": 6,
-    "Energy Drink": 10,
-    "Knockoff Sword": 5,
-    "Evade Window": 3,
-    "Caffeinated Cat": 10,
-    "Block Party": 10,
-    "Holy Nova": 3,
-    "Boss Music": 10
+    "Zeus Lightning": 0,
+    "Goblin Glue": 7,
+    "Refrigerator": 14,
+    "Energy Drink": 19,
+    "Knockoff Sword": 16,
+    "Evade Window": 7,
+    "Caffeinated Cat": 19,
+    "Block Party": 17,
+    "Holy Nova": 6,
+    "Boss Music": 20
    },
    "allWeapons": 0
   },
@@ -987,20 +987,20 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 12,
+   "strongRuns": 24,
    "held": {
-    "Hot Potato": 12,
-    "Chain Reaction": 0,
+    "Hot Potato": 13,
+    "Chain Reaction": 1,
     "Meteor": 0,
-    "Hot Skull": 7,
-    "Zombie Missile": 5,
-    "Ignition": 8,
-    "Stockholm Syndrome": 8,
-    "Snowball": 10,
-    "BOGO Soul": 8,
-    "Wombo Combo": 9,
-    "Necromancer's Punchcard": 10,
-    "Pocket Black Hole": 3
+    "Hot Skull": 14,
+    "Zombie Missile": 9,
+    "Ignition": 12,
+    "Stockholm Syndrome": 16,
+    "Snowball": 18,
+    "BOGO Soul": 17,
+    "Wombo Combo": 22,
+    "Necromancer's Punchcard": 18,
+    "Pocket Black Hole": 7
    },
    "allWeapons": 0
   },
@@ -1074,23 +1074,23 @@
   },
   "source": "Few runs",
   "board": {
-   "strongRuns": 4,
+   "strongRuns": 11,
    "held": {
-    "Dragon Egg": 4,
-    "Goblin Catapult": 3,
-    "Hungry Mimic": 3,
-    "Phantom Blades": 3,
-    "Scepter of Annihilation": 3,
-    "Cursed Yo-Yo": 2,
-    "Participation Trophy": 2,
-    "Extra Hand": 3,
-    "Walking Bait": 2,
-    "Gluttony": 4,
-    "Block Party": 3,
-    "Wombo Combo": 3,
-    "Boss Music": 3
+    "Dragon Egg": 11,
+    "Goblin Catapult": 7,
+    "Hungry Mimic": 8,
+    "Phantom Blades": 6,
+    "Scepter of Annihilation": 5,
+    "Cursed Yo-Yo": 3,
+    "Participation Trophy": 6,
+    "Extra Hand": 8,
+    "Walking Bait": 6,
+    "Gluttony": 11,
+    "Block Party": 8,
+    "Wombo Combo": 8,
+    "Boss Music": 8
    },
-   "allWeapons": 3
+   "allWeapons": 6
   },
   "key": [
    "Goblin Catapult",
@@ -1165,22 +1165,22 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 4,
+   "strongRuns": 11,
    "held": {
-    "Dragon Egg": 4,
-    "Whip": 0,
-    "Zeus Lightning": 0,
+    "Dragon Egg": 11,
+    "Whip": 3,
+    "Zeus Lightning": 1,
     "Ghost Pepper": 0,
-    "Granny's Glasses": 2,
-    "Vampire Floss": 1,
-    "Energy Drink": 3,
-    "Knockoff Sword": 2,
-    "Loaf of Bread": 1,
+    "Granny's Glasses": 9,
+    "Vampire Floss": 3,
+    "Energy Drink": 7,
+    "Knockoff Sword": 7,
+    "Loaf of Bread": 2,
     "Hyperdrive": 0,
-    "Sick Combo": 3,
-    "Phoenix": 0
+    "Sick Combo": 6,
+    "Phoenix": 1
    },
-   "allWeapons": 0
+   "allWeapons": 1
   },
   "starter": true
  },
@@ -1244,20 +1244,20 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 4,
+   "strongRuns": 11,
    "held": {
-    "Adult Dragon": 4,
+    "Adult Dragon": 5,
     "Pyromaniac": 0,
     "Burning Forge": 0,
-    "Ignition": 3,
-    "Wizard's Discount Wand": 4,
-    "Cargo Shorts": 1,
-    "Speeding Ticket": 0,
-    "Fight or Flight": 1,
-    "Bait": 2,
-    "Hot Take": 3,
-    "Double It and Give It to the Next": 3,
-    "Spicy Sneakers": 0
+    "Ignition": 7,
+    "Wizard's Discount Wand": 6,
+    "Cargo Shorts": 5,
+    "Speeding Ticket": 3,
+    "Fight or Flight": 3,
+    "Bait": 6,
+    "Hot Take": 7,
+    "Double It and Give It to the Next": 7,
+    "Spicy Sneakers": 2
    },
    "allWeapons": 0
   },
@@ -1268,6 +1268,96 @@
    "Pyromaniac": [
     "ground"
    ]
+  }
+ },
+ {
+  "character": "Cluckson",
+  "name": "Barnyard Stampede",
+  "style": "Let the animals and the mimic fight",
+  "idea": "Four weapons that fight on their own while he runs and sprints.",
+  "weapons": [
+   "Adult Dragon",
+   "Goblin Jockey",
+   "Hungry Mimic",
+   "Phantom Blades"
+  ],
+  "items": [
+   "Lucky Penny",
+   "Rusty Spoon",
+   "Wanderer's Boots",
+   "Existential Mirror",
+   "Gluttony",
+   "Sentient Calculator"
+  ],
+  "rare": [
+   "Sick Combo",
+   "Block Party",
+   "Boss Music"
+  ],
+  "stats": [
+   "movespeed",
+   "damage",
+   "attackspeed",
+   "critchance"
+  ],
+  "steps": [
+   "Adult Dragon burns the nearest pack for 5 s at a time.",
+   "Goblin Jockey rides a monster and rams whatever is in the way.",
+   "Hungry Mimic chomps what gets close and grows with each meal.",
+   "Phantom Blades strike monsters within 25 m by themselves.",
+   "Lucky Penny raises luck, which improves every card.",
+   "Rusty Spoon is plain damage for all four weapons.",
+   "Damage grows with distance walked, and he is always running.",
+   "A copy of him fires one of the weapons every 2 s.",
+   "Gluttony adds 6% damage for every different item.",
+   "His speed above base adds crit chance, and this makes those crits harder.",
+   "Sick Combo multiplies all damage while you keep jumping and vaulting.",
+   "More monsters mean more meals and more damage.",
+   "A boss doesn't die to summons quickly, and this adds 50% damage and attack speed."
+  ],
+  "play": "Keep moving in big loops. The sprint after a hit is your escape.",
+  "weak": "Weapons fight on their own, so bosses can take long.",
+  "avoid": [],
+  "check": "Do the Goblin and the Mimic count as summons for Scepter of Annihilation?",
+  "label": "Likely",
+  "why": {
+   "Adult Dragon": "Adult Dragon burns the nearest pack for 5 s at a time.",
+   "Goblin Jockey": "Goblin Jockey rides a monster and rams whatever is in the way.",
+   "Hungry Mimic": "Hungry Mimic chomps what gets close and grows with each meal.",
+   "Phantom Blades": "Phantom Blades strike monsters within 25 m by themselves.",
+   "Lucky Penny": "Lucky Penny raises luck, which improves every card.",
+   "Rusty Spoon": "Rusty Spoon is plain damage for all four weapons.",
+   "Wanderer's Boots": "Damage grows with distance walked, and he is always running.",
+   "Existential Mirror": "A copy of him fires one of the weapons every 2 s.",
+   "Gluttony": "Gluttony adds 6% damage for every different item.",
+   "Sentient Calculator": "His speed above base adds crit chance, and this makes those crits harder.",
+   "Sick Combo": "Sick Combo multiplies all damage while you keep jumping and vaulting.",
+   "Block Party": "More monsters mean more meals and more damage.",
+   "Boss Music": "A boss doesn't die to summons quickly, and this adds 50% damage and attack speed."
+  },
+  "source": "Top players",
+  "key": [
+   "Goblin Jockey",
+   "Hungry Mimic"
+  ],
+  "board": {
+   "strongRuns": 11,
+   "held": {
+    "Adult Dragon": 5,
+    "Goblin Jockey": 5,
+    "Hungry Mimic": 8,
+    "Phantom Blades": 6,
+    "Lucky Penny": 10,
+    "Rusty Spoon": 10,
+    "Wanderer's Boots": 3,
+    "Existential Mirror": 4,
+    "Gluttony": 11,
+    "Sentient Calculator": 10,
+    "Sick Combo": 6,
+    "Block Party": 8,
+    "Boss Music": 8
+   },
+   "allWeapons": 2
   }
  },
  {
@@ -1331,20 +1421,20 @@
   },
   "source": "Top players",
   "board": {
-   "strongRuns": 22,
+   "strongRuns": 30,
    "held": {
-    "Shuriken": 22,
-    "Phantom Blades": 5,
-    "Whip": 8,
-    "Energy Drink": 19,
-    "Extra Hand": 15,
-    "Full Metal Jacket": 19,
-    "Existential Mirror": 8,
-    "Stockholm Syndrome": 18,
-    "Gluttony": 22,
-    "Overclocked GPU": 11,
-    "Sick Combo": 12,
-    "Wombo Combo": 19
+    "Shuriken": 30,
+    "Phantom Blades": 4,
+    "Whip": 9,
+    "Energy Drink": 25,
+    "Extra Hand": 20,
+    "Full Metal Jacket": 27,
+    "Existential Mirror": 10,
+    "Stockholm Syndrome": 22,
+    "Gluttony": 30,
+    "Overclocked GPU": 22,
+    "Sick Combo": 21,
+    "Wombo Combo": 22
    },
    "allWeapons": 1
   }
@@ -1411,22 +1501,22 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 22,
+   "strongRuns": 30,
    "held": {
-    "Shuriken": 22,
-    "Zeus Lightning": 2,
-    "Whip": 8,
-    "Sticky Note": 9,
-    "Refrigerator": 13,
-    "Goblin Glue": 8,
-    "Banana Phone": 4,
-    "Evade Window": 6,
-    "Rusty Spoon": 18,
-    "Smite": 12,
-    "Hot Take": 14,
-    "Block Party": 13
+    "Shuriken": 30,
+    "Zeus Lightning": 0,
+    "Whip": 9,
+    "Sticky Note": 12,
+    "Refrigerator": 15,
+    "Goblin Glue": 12,
+    "Banana Phone": 9,
+    "Evade Window": 8,
+    "Rusty Spoon": 24,
+    "Smite": 22,
+    "Hot Take": 21,
+    "Block Party": 22
    },
-   "allWeapons": 1
+   "allWeapons": 0
   },
   "starter": true
  },
@@ -1493,22 +1583,104 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 22,
+   "strongRuns": 30,
    "held": {
-    "Shuriken": 22,
+    "Shuriken": 30,
     "Circular Saw": 6,
-    "Arrow Rain": 1,
-    "Vampire Floss": 12,
-    "Wizard's Discount Wand": 8,
-    "Curse": 10,
-    "Ten Thousand Bees": 16,
-    "Bait": 9,
-    "Hot Skull": 16,
-    "Lava Lamp": 8,
-    "Ratio'd": 7,
-    "Balance Patch": 0
+    "Arrow Rain": 0,
+    "Vampire Floss": 16,
+    "Wizard's Discount Wand": 13,
+    "Curse": 12,
+    "Ten Thousand Bees": 21,
+    "Bait": 13,
+    "Hot Skull": 22,
+    "Lava Lamp": 7,
+    "Ratio'd": 12,
+    "Balance Patch": 1
    },
    "allWeapons": 0
+  }
+ },
+ {
+  "character": "Cynja",
+  "name": "Water Ring",
+  "style": "Planets, drops and stars all around",
+  "idea": "Three weapons keep the crowd busy while her own stars bounce and fly back.",
+  "weapons": [
+   "Shuriken",
+   "Solar System",
+   "Water Drop"
+  ],
+  "items": [
+   "Gluttony",
+   "Lucky Penny",
+   "Diploma of brainrot",
+   "Full Metal Jacket",
+   "Crit Inception",
+   "Totem Fast Pass"
+  ],
+  "rare": [
+   "Block Party",
+   "Wombo Combo",
+   "Smite"
+  ],
+  "stats": [
+   "damage",
+   "attackspeed",
+   "projectiles",
+   "critchance"
+  ],
+  "steps": [
+   "His caught stars are thrown again half the time and bleed everything on the way back.",
+   "Solar System's planets hit, poison and burn around him.",
+   "Water Drop bursts into plumes that hit whole groups.",
+   "Gluttony adds 6% damage for every different item.",
+   "Lucky Penny raises luck, which improves every card.",
+   "Every level adds Shuriken damage and attack speed, and this brings more levels.",
+   "Hits on groups build attack speed with Full Metal Jacket.",
+   "Crit Inception gives some crits a second one on top.",
+   "Totems charge faster and give better stat rewards.",
+   "More monsters mean more hits for every star and planet.",
+   "A kill can fire the other weapons for free.",
+   "Three weapons that hit constantly each roll to chain lightning."
+  ],
+  "play": "Stay near the crowd so the planets hit, and use your active when surrounded.",
+  "weak": "Damage is spread over three weapons, so each one levels slower.",
+  "avoid": [],
+  "check": "Do the planets' poison ticks count toward Full Metal Jacket?",
+  "label": "Likely",
+  "why": {
+   "Shuriken": "His caught stars are thrown again half the time and bleed everything on the way back.",
+   "Solar System": "Solar System's planets hit, poison and burn around him.",
+   "Water Drop": "Water Drop bursts into plumes that hit whole groups.",
+   "Gluttony": "Gluttony adds 6% damage for every different item.",
+   "Lucky Penny": "Lucky Penny raises luck, which improves every card.",
+   "Diploma of brainrot": "Every level adds Shuriken damage and attack speed, and this brings more levels.",
+   "Full Metal Jacket": "Hits on groups build attack speed with Full Metal Jacket.",
+   "Crit Inception": "Crit Inception gives some crits a second one on top.",
+   "Totem Fast Pass": "Totems charge faster and give better stat rewards.",
+   "Block Party": "More monsters mean more hits for every star and planet.",
+   "Wombo Combo": "A kill can fire the other weapons for free.",
+   "Smite": "Three weapons that hit constantly each roll to chain lightning."
+  },
+  "source": "Top players",
+  "board": {
+   "strongRuns": 30,
+   "held": {
+    "Shuriken": 30,
+    "Solar System": 4,
+    "Water Drop": 5,
+    "Gluttony": 30,
+    "Lucky Penny": 27,
+    "Diploma of brainrot": 26,
+    "Full Metal Jacket": 27,
+    "Crit Inception": 28,
+    "Totem Fast Pass": 26,
+    "Block Party": 22,
+    "Wombo Combo": 22,
+    "Smite": 22
+   },
+   "allWeapons": 2
   }
  },
  {
@@ -1572,21 +1744,21 @@
   },
   "source": "Few runs",
   "board": {
-   "strongRuns": 2,
+   "strongRuns": 7,
    "held": {
-    "Katana": 2,
-    "Phantom Blades": 1,
-    "Day-One DLC: The Dash": 0,
-    "BIC Pen Springs": 0,
-    "Edge of the Mirror": 0,
-    "Full Metal Jacket": 2,
+    "Katana": 7,
+    "Phantom Blades": 0,
+    "Day-One DLC: The Dash": 5,
+    "BIC Pen Springs": 4,
+    "Edge of the Mirror": 4,
+    "Full Metal Jacket": 6,
     "Speeding Ticket": 0,
-    "Gluttony": 2,
-    "Spicy Sneakers": 1,
+    "Gluttony": 7,
+    "Spicy Sneakers": 3,
     "Hyperdrive": 0,
-    "Sick Combo": 1
+    "Sick Combo": 6
    },
-   "allWeapons": 1
+   "allWeapons": 0
   }
  },
  {
@@ -1649,20 +1821,20 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 2,
+   "strongRuns": 7,
    "held": {
-    "Katana": 2,
-    "Shotgun": 0,
+    "Katana": 7,
+    "Shotgun": 1,
     "Firecracker": 0,
-    "Goblin Glue": 0,
-    "Refrigerator": 1,
-    "Evade Window": 0,
-    "Knockoff Sword": 1,
-    "Rusty Spoon": 2,
-    "Vampire Floss": 2,
-    "Holy Nova": 1,
+    "Goblin Glue": 1,
+    "Refrigerator": 7,
+    "Evade Window": 3,
+    "Knockoff Sword": 3,
+    "Rusty Spoon": 7,
+    "Vampire Floss": 4,
+    "Holy Nova": 6,
     "Skill Issue": 1,
-    "Pocket Black Hole": 1
+    "Pocket Black Hole": 6
    },
    "allWeapons": 0
   },
@@ -1727,20 +1899,20 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 2,
+   "strongRuns": 7,
    "held": {
     "Blood Crescent": 0,
-    "Katana": 2,
+    "Katana": 7,
     "Sword of Damocles": 0,
-    "Granny's Glasses": 2,
-    "Squeaky Hammer": 1,
-    "Sentient Calculator": 2,
-    "Reaper's Punch Card": 1,
-    "Crit Inception": 2,
-    "Fresh Meat Detector": 0,
-    "Blessed RNG": 1,
-    "Hot Take": 2,
-    "Boss Music": 2
+    "Granny's Glasses": 6,
+    "Squeaky Hammer": 5,
+    "Sentient Calculator": 5,
+    "Reaper's Punch Card": 4,
+    "Crit Inception": 7,
+    "Fresh Meat Detector": 2,
+    "Blessed RNG": 0,
+    "Hot Take": 5,
+    "Boss Music": 7
    },
    "allWeapons": 0
   },
@@ -1809,20 +1981,20 @@
   },
   "source": "Few runs",
   "board": {
-   "strongRuns": 3,
+   "strongRuns": 9,
    "held": {
-    "Blood Crescent": 3,
-    "Whip": 2,
+    "Blood Crescent": 9,
+    "Whip": 4,
     "Circular Saw": 1,
-    "Energy Drink": 3,
-    "Extra Hand": 2,
-    "Full Metal Jacket": 3,
-    "Hand Warmer": 3,
-    "Hot Skull": 2,
-    "Gluttony": 3,
-    "Overclocked GPU": 3,
-    "Block Party": 2,
-    "Pocket Black Hole": 2
+    "Energy Drink": 8,
+    "Extra Hand": 5,
+    "Full Metal Jacket": 9,
+    "Hand Warmer": 8,
+    "Hot Skull": 7,
+    "Gluttony": 9,
+    "Overclocked GPU": 6,
+    "Block Party": 6,
+    "Pocket Black Hole": 6
    },
    "allWeapons": 1
   }
@@ -1887,20 +2059,20 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 3,
+   "strongRuns": 9,
    "held": {
-    "Blood Crescent": 3,
+    "Blood Crescent": 9,
     "9mm": 0,
     "Mushroom": 0,
-    "Vampire Floss": 0,
-    "Evade Window": 0,
-    "Loaf of Bread": 0,
-    "Refrigerator": 2,
-    "Goblin Glue": 1,
-    "Granny's Glasses": 3,
-    "Holy Nova": 1,
+    "Vampire Floss": 1,
+    "Evade Window": 4,
+    "Loaf of Bread": 3,
+    "Refrigerator": 6,
+    "Goblin Glue": 5,
+    "Granny's Glasses": 8,
+    "Holy Nova": 6,
     "Phoenix": 0,
-    "Smite": 1
+    "Smite": 6
    },
    "allWeapons": 0
   },
@@ -1967,20 +2139,20 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 3,
+   "strongRuns": 9,
    "held": {
     "Sword of Damocles": 1,
-    "Blood Crescent": 3,
+    "Blood Crescent": 9,
     "Mjolnir": 0,
-    "Curse": 2,
-    "Ten Thousand Bees": 2,
-    "Fresh Meat Detector": 3,
-    "Schrodinger's Box": 2,
-    "Cross Necklace": 1,
-    "Bait": 2,
-    "Blood Moon": 1,
-    "Lava Lamp": 0,
-    "Ratio'd": 2
+    "Curse": 6,
+    "Ten Thousand Bees": 6,
+    "Fresh Meat Detector": 5,
+    "Schrodinger's Box": 5,
+    "Cross Necklace": 4,
+    "Bait": 4,
+    "Blood Moon": 0,
+    "Lava Lamp": 3,
+    "Ratio'd": 4
    },
    "allWeapons": 0
   },
@@ -2059,19 +2231,19 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 2,
+   "strongRuns": 4,
    "held": {
-    "Coronabirus": 2,
-    "Web Shot": 1,
-    "Fallout": 0,
+    "Coronabirus": 4,
+    "Web Shot": 0,
+    "Fallout": 2,
     "Spike Protein": 1,
-    "Wizard's Discount Wand": 1,
-    "Group Chat": 1,
+    "Wizard's Discount Wand": 2,
+    "Group Chat": 2,
     "Schrodinger's Box": 1,
-    "Extra Hand": 1,
-    "Bait": 1,
+    "Extra Hand": 2,
+    "Bait": 3,
     "Double It and Give It to the Next": 2,
-    "Block Party": 2,
+    "Block Party": 3,
     "Pocket Black Hole": 1
    },
    "allWeapons": 0
@@ -2140,17 +2312,17 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 2,
+   "strongRuns": 4,
    "held": {
-    "Coronabirus": 2,
-    "Mushroom": 1,
+    "Coronabirus": 4,
+    "Mushroom": 2,
     "Zeus Lightning": 0,
     "Vampire Floss": 2,
     "Goblin Glue": 1,
-    "Energy Drink": 2,
-    "Diploma of brainrot": 2,
-    "Evade Window": 2,
-    "Loaf of Bread": 1,
+    "Energy Drink": 4,
+    "Diploma of brainrot": 4,
+    "Evade Window": 1,
+    "Loaf of Bread": 2,
     "Blood Moon": 0,
     "Holy Nova": 1,
     "Phoenix": 0
@@ -2221,20 +2393,20 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 2,
+   "strongRuns": 4,
    "held": {
-    "Sword of Damocles": 1,
-    "Coronabirus": 2,
+    "Sword of Damocles": 0,
+    "Coronabirus": 4,
     "Future Shotgun": 0,
     "Eat the Rich": 1,
-    "Refrigerator": 2,
-    "Granny's Glasses": 2,
-    "Sentient Calculator": 1,
+    "Refrigerator": 4,
+    "Granny's Glasses": 3,
+    "Sentient Calculator": 0,
     "Stockholm Syndrome": 1,
     "Cross Necklace": 0,
     "Boss Music": 1,
     "Ratio'd": 0,
-    "Smite": 1
+    "Smite": 2
    },
    "allWeapons": 0
   },
@@ -2306,20 +2478,20 @@
   "board": {
    "strongRuns": 2,
    "held": {
-    "Heads or Tails": 2,
-    "Sword of Damocles": 1,
-    "Void Tentacles": 1,
-    "Magnetism": 2,
-    "Corsair": 2,
-    "Schrodinger's Box": 1,
-    "Eat the Rich": 0,
+    "Heads or Tails": 1,
+    "Sword of Damocles": 0,
+    "Void Tentacles": 0,
+    "Magnetism": 1,
+    "Corsair": 1,
+    "Schrodinger's Box": 0,
+    "Eat the Rich": 1,
     "Vampire Floss": 1,
     "Gluttony": 2,
     "Haunted Backpack": 0,
     "Hoarding": 0,
-    "Angel Investor": 1
+    "Angel Investor": 0
    },
-   "allWeapons": 1
+   "allWeapons": 0
   },
   "key": [
    "Magnetism",
@@ -2389,18 +2561,18 @@
   "board": {
    "strongRuns": 2,
    "held": {
-    "Heads or Tails": 2,
+    "Heads or Tails": 1,
     "Zeus Lightning": 0,
-    "Shotgun": 0,
+    "Shotgun": 1,
     "Energy Drink": 1,
-    "Knockoff Sword": 0,
-    "Granny's Glasses": 1,
-    "Goblin Glue": 0,
+    "Knockoff Sword": 1,
+    "Granny's Glasses": 2,
+    "Goblin Glue": 1,
     "Loaf of Bread": 0,
-    "Banana Phone": 0,
-    "Overclocked GPU": 2,
+    "Banana Phone": 1,
+    "Overclocked GPU": 1,
     "Boss Music": 1,
-    "Holy Nova": 2
+    "Holy Nova": 1
    },
    "allWeapons": 0
   },
@@ -2469,17 +2641,17 @@
    "strongRuns": 2,
    "held": {
     "Poker Hand": 0,
-    "Heads or Tails": 2,
+    "Heads or Tails": 1,
     "D20": 0,
-    "Gambling": 0,
-    "Manifesting Damage": 1,
+    "Gambling": 1,
+    "Manifesting Damage": 2,
     "Crit Inception": 2,
     "Lucky Penny": 2,
     "Reaper's Punch Card": 1,
     "Extra Hand": 2,
-    "Blessed RNG": 2,
-    "Slot Machine": 2,
-    "Guardian Angel": 1
+    "Blessed RNG": 1,
+    "Slot Machine": 1,
+    "Guardian Angel": 0
    },
    "allWeapons": 0
   },
@@ -2556,22 +2728,22 @@
   },
   "source": "Top players",
   "board": {
-   "strongRuns": 6,
+   "strongRuns": 13,
    "held": {
-    "Sword of Damocles": 6,
-    "Whip": 3,
-    "Circular Saw": 3,
-    "Energy Drink": 6,
-    "Full Metal Jacket": 6,
-    "Fresh Meat Detector": 5,
-    "Hot Skull": 5,
-    "Diploma of brainrot": 5,
-    "Gluttony": 6,
-    "Holy Nova": 4,
-    "Smite": 6,
-    "Wombo Combo": 5
+    "Sword of Damocles": 11,
+    "Whip": 6,
+    "Circular Saw": 4,
+    "Energy Drink": 13,
+    "Full Metal Jacket": 12,
+    "Fresh Meat Detector": 6,
+    "Hot Skull": 9,
+    "Diploma of brainrot": 12,
+    "Gluttony": 13,
+    "Holy Nova": 8,
+    "Smite": 9,
+    "Wombo Combo": 8
    },
-   "allWeapons": 2
+   "allWeapons": 3
   },
   "key": [
    "Sword of Damocles"
@@ -2644,20 +2816,20 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 6,
+   "strongRuns": 13,
    "held": {
-    "Judgment Arrow": 6,
-    "Zeus Lightning": 0,
-    "Whip": 3,
-    "Energy Drink": 6,
-    "Goblin Glue": 3,
-    "Refrigerator": 5,
-    "Sticky Note": 0,
-    "Vampire Floss": 3,
-    "Knockoff Sword": 3,
-    "Block Party": 4,
-    "Boss Music": 6,
-    "Lava Lamp": 1
+    "Judgment Arrow": 13,
+    "Zeus Lightning": 2,
+    "Whip": 6,
+    "Energy Drink": 13,
+    "Goblin Glue": 6,
+    "Refrigerator": 10,
+    "Sticky Note": 7,
+    "Vampire Floss": 7,
+    "Knockoff Sword": 9,
+    "Block Party": 11,
+    "Boss Music": 9,
+    "Lava Lamp": 3
    },
    "allWeapons": 0
   },
@@ -2724,19 +2896,19 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 6,
+   "strongRuns": 13,
    "held": {
-    "Judgment Arrow": 6,
+    "Judgment Arrow": 13,
     "Arrow Rain": 0,
     "Solar System": 0,
-    "Curse": 5,
-    "Ten Thousand Bees": 3,
-    "Bait": 5,
-    "Snowball": 4,
-    "Brittle": 2,
-    "Goblin Glue": 3,
-    "Necromancer's Punchcard": 4,
-    "Ratio'd": 1,
+    "Curse": 7,
+    "Ten Thousand Bees": 9,
+    "Bait": 4,
+    "Snowball": 7,
+    "Brittle": 4,
+    "Goblin Glue": 6,
+    "Necromancer's Punchcard": 7,
+    "Ratio'd": 3,
     "Blood Moon": 0
    },
    "allWeapons": 0
@@ -2819,20 +2991,20 @@
   },
   "source": "Top players",
   "board": {
-   "strongRuns": 9,
+   "strongRuns": 30,
    "held": {
-    "Zeus Lightning": 9,
-    "Circular Saw": 2,
-    "Spiritual spear": 1,
-    "Diploma of brainrot": 9,
-    "Discovery": 8,
-    "BOGO Soul": 6,
-    "Tax Return": 5,
-    "Magnetism": 8,
-    "Gluttony": 9,
-    "Holy Nova": 5,
-    "Blood Moon": 1,
-    "Buy Now, Pay Later": 1
+    "Zeus Lightning": 27,
+    "Circular Saw": 5,
+    "Spiritual spear": 2,
+    "Diploma of brainrot": 30,
+    "Discovery": 25,
+    "BOGO Soul": 23,
+    "Tax Return": 22,
+    "Magnetism": 26,
+    "Gluttony": 26,
+    "Holy Nova": 18,
+    "Blood Moon": 2,
+    "Buy Now, Pay Later": 6
    },
    "allWeapons": 1
   }
@@ -2898,20 +3070,20 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 9,
+   "strongRuns": 30,
    "held": {
-    "Zeus Lightning": 9,
+    "Zeus Lightning": 27,
     "Mushroom": 0,
-    "Whip": 1,
-    "Refrigerator": 9,
-    "Goblin Glue": 6,
-    "Energy Drink": 9,
-    "Sticky Note": 7,
-    "Knockoff Sword": 6,
-    "Ghost Pepper": 4,
-    "Smite": 4,
-    "Boss Music": 8,
-    "Overclocked GPU": 5
+    "Whip": 12,
+    "Refrigerator": 21,
+    "Goblin Glue": 13,
+    "Energy Drink": 24,
+    "Sticky Note": 12,
+    "Knockoff Sword": 18,
+    "Ghost Pepper": 7,
+    "Smite": 21,
+    "Boss Music": 27,
+    "Overclocked GPU": 15
    },
    "allWeapons": 0
   },
@@ -2981,22 +3153,22 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 9,
+   "strongRuns": 30,
    "held": {
-    "Zeus Cloud": 9,
-    "Pulse Aura": 2,
-    "Divine Claw": 0,
-    "Resting Bitch Face": 3,
-    "Personal Space": 2,
-    "Participation Trophy": 6,
-    "Self-Reflection": 3,
-    "Pre-Workout (Expired)": 5,
-    "Loaf of Bread": 3,
-    "Plot Armor": 5,
-    "Block Party": 8,
-    "Supreme Phoenix": 0
+    "Zeus Cloud": 6,
+    "Pulse Aura": 3,
+    "Divine Claw": 1,
+    "Resting Bitch Face": 7,
+    "Personal Space": 3,
+    "Participation Trophy": 14,
+    "Self-Reflection": 9,
+    "Pre-Workout (Expired)": 14,
+    "Loaf of Bread": 8,
+    "Plot Armor": 18,
+    "Block Party": 24,
+    "Supreme Phoenix": 3
    },
-   "allWeapons": 0
+   "allWeapons": 1
   },
   "key": [
    "Resting Bitch Face"
@@ -3068,22 +3240,22 @@
   },
   "source": "Top players",
   "board": {
-   "strongRuns": 25,
+   "strongRuns": 45,
    "held": {
-    "Plague": 25,
-    "Circular Saw": 8,
-    "Phantom Blades": 6,
-    "Extra Hand": 14,
-    "Energy Drink": 20,
-    "Goblin Glue": 15,
-    "Bait": 12,
-    "Full Metal Jacket": 20,
-    "Gluttony": 24,
-    "Block Party": 19,
-    "Overclocked GPU": 14,
-    "Pocket Black Hole": 15
+    "Plague": 45,
+    "Circular Saw": 7,
+    "Phantom Blades": 4,
+    "Extra Hand": 29,
+    "Energy Drink": 37,
+    "Goblin Glue": 18,
+    "Bait": 21,
+    "Full Metal Jacket": 37,
+    "Gluttony": 42,
+    "Block Party": 33,
+    "Overclocked GPU": 24,
+    "Pocket Black Hole": 23
    },
-   "allWeapons": 2
+   "allWeapons": 1
   }
  },
  {
@@ -3149,20 +3321,20 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 25,
+   "strongRuns": 45,
    "held": {
-    "Plague": 25,
+    "Plague": 45,
     "Mushroom": 1,
-    "Whip": 8,
-    "Vampire Floss": 11,
-    "Loaf of Bread": 8,
-    "Refrigerator": 18,
-    "Sticky Note": 12,
-    "Knockoff Sword": 16,
-    "Evade Window": 13,
-    "Plot Armor": 13,
-    "Boss Music": 21,
-    "Holy Nova": 15
+    "Whip": 13,
+    "Vampire Floss": 25,
+    "Loaf of Bread": 14,
+    "Refrigerator": 34,
+    "Sticky Note": 20,
+    "Knockoff Sword": 28,
+    "Evade Window": 15,
+    "Plot Armor": 24,
+    "Boss Music": 35,
+    "Holy Nova": 26
    },
    "allWeapons": 0
   },
@@ -3231,20 +3403,20 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 25,
+   "strongRuns": 45,
    "held": {
-    "Plague": 25,
+    "Plague": 45,
     "Pyromaniac": 0,
-    "Fallout": 0,
-    "Group Chat": 9,
-    "Wizard's Discount Wand": 13,
-    "Ignition": 15,
-    "Spike Protein": 9,
-    "Curse": 15,
-    "Ten Thousand Bees": 14,
-    "Double It and Give It to the Next": 17,
-    "Hot Take": 15,
-    "Lava Lamp": 4
+    "Fallout": 3,
+    "Group Chat": 16,
+    "Wizard's Discount Wand": 23,
+    "Ignition": 23,
+    "Spike Protein": 21,
+    "Curse": 21,
+    "Ten Thousand Bees": 27,
+    "Double It and Give It to the Next": 24,
+    "Hot Take": 25,
+    "Lava Lamp": 9
    },
    "allWeapons": 0
   },
@@ -3316,21 +3488,21 @@
   },
   "source": "Few runs",
   "board": {
-   "strongRuns": 4,
+   "strongRuns": 10,
    "held": {
-    "Black Hole": 4,
-    "Whip": 2,
-    "Pulse Aura": 1,
+    "Black Hole": 10,
+    "Whip": 6,
+    "Pulse Aura": 2,
     "Void Tentacles": 1,
-    "Refrigerator": 4,
-    "Brittle": 2,
-    "Ice Cube Tray": 2,
-    "Full Metal Jacket": 4,
+    "Refrigerator": 6,
+    "Brittle": 4,
+    "Ice Cube Tray": 4,
+    "Full Metal Jacket": 9,
     "Cross Necklace": 2,
-    "Gluttony": 4,
-    "Block Party": 4,
-    "Boss Music": 4,
-    "Smite": 3
+    "Gluttony": 10,
+    "Block Party": 8,
+    "Boss Music": 8,
+    "Smite": 8
    },
    "allWeapons": 1
   }
@@ -3396,19 +3568,19 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 4,
+   "strongRuns": 10,
    "held": {
-    "Black Hole": 4,
+    "Black Hole": 10,
     "Firecracker": 0,
     "Zeus Lightning": 0,
-    "Refrigerator": 4,
-    "Energy Drink": 4,
-    "Knockoff Sword": 1,
+    "Refrigerator": 6,
+    "Energy Drink": 9,
+    "Knockoff Sword": 5,
     "Sticky Note": 2,
     "Banana Phone": 0,
-    "Evade Window": 1,
-    "Lava Lamp": 3,
-    "Wombo Combo": 3,
+    "Evade Window": 2,
+    "Lava Lamp": 5,
+    "Wombo Combo": 9,
     "Phoenix": 0
    },
    "allWeapons": 0
@@ -3478,22 +3650,104 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 4,
+   "strongRuns": 10,
    "held": {
-    "Black Hole": 4,
-    "Chain Reaction": 0,
+    "Black Hole": 10,
+    "Chain Reaction": 1,
     "Meteor": 0,
-    "Extra Hand": 2,
-    "Hot Skull": 3,
-    "Zombie Missile": 0,
-    "Stockholm Syndrome": 2,
-    "Last-Minute Essay": 1,
-    "Snowball": 4,
-    "Pocket Black Hole": 3,
-    "Necromancer's Punchcard": 4,
-    "Wombo Combo": 3
+    "Extra Hand": 6,
+    "Hot Skull": 8,
+    "Zombie Missile": 4,
+    "Stockholm Syndrome": 4,
+    "Last-Minute Essay": 5,
+    "Snowball": 7,
+    "Pocket Black Hole": 8,
+    "Necromancer's Punchcard": 9,
+    "Wombo Combo": 9
    },
    "allWeapons": 0
+  }
+ },
+ {
+  "character": "Dr. Singularity",
+  "name": "Point Blank Horizon",
+  "style": "Gather them, then blow them apart",
+  "idea": "Black Hole pulls the crowd together, and Whip and Shotgun hit the packed group.",
+  "weapons": [
+   "Black Hole",
+   "Whip",
+   "Shotgun"
+  ],
+  "items": [
+   "Gluttony",
+   "Sentient Calculator",
+   "Lucky Penny",
+   "Granny's Glasses",
+   "Pre-Workout (Expired)",
+   "Full Metal Jacket"
+  ],
+  "rare": [
+   "Sick Combo",
+   "Pocket Black Hole",
+   "Wombo Combo"
+  ],
+  "stats": [
+   "damage",
+   "critchance",
+   "attackspeed",
+   "range"
+  ],
+  "steps": [
+   "His Black Holes are bigger, pull harder, slow what is inside and explode when they end.",
+   "Whip cracks everything in front of him and knocks it back.",
+   "Shotgun's pellets all land in a crowd held in one place.",
+   "Gluttony adds 6% damage for every different item.",
+   "Sentient Calculator makes every crit hit harder.",
+   "Lucky Penny raises luck, which improves every card.",
+   "Granny's Glasses make him crit more often.",
+   "Pre-Workout gives him more HP for fighting at close range.",
+   "Every blast hits many at once, which builds up Full Metal Jacket.",
+   "Sick Combo multiplies all damage while you keep jumping and vaulting.",
+   "It drops extra black holes on kills, which pull more into his blasts.",
+   "A kill can fire the other weapons for free."
+  ],
+  "play": "Drop into a fight right after a Black Hole forms, and use his 60 s untouchable when surrounded.",
+  "weak": "Whip and Shotgun need you close, where fast monsters reach him.",
+  "avoid": [],
+  "check": "Does Whip's knockback push monsters out of the Black Hole?",
+  "label": "Likely",
+  "why": {
+   "Black Hole": "His Black Holes are bigger, pull harder, slow what is inside and explode when they end.",
+   "Whip": "Whip cracks everything in front of him and knocks it back.",
+   "Shotgun": "Shotgun's pellets all land in a crowd held in one place.",
+   "Gluttony": "Gluttony adds 6% damage for every different item.",
+   "Sentient Calculator": "Sentient Calculator makes every crit hit harder.",
+   "Lucky Penny": "Lucky Penny raises luck, which improves every card.",
+   "Granny's Glasses": "Granny's Glasses make him crit more often.",
+   "Pre-Workout (Expired)": "Pre-Workout gives him more HP for fighting at close range.",
+   "Full Metal Jacket": "Every blast hits many at once, which builds up Full Metal Jacket.",
+   "Sick Combo": "Sick Combo multiplies all damage while you keep jumping and vaulting.",
+   "Pocket Black Hole": "It drops extra black holes on kills, which pull more into his blasts.",
+   "Wombo Combo": "A kill can fire the other weapons for free."
+  },
+  "source": "Top players",
+  "board": {
+   "strongRuns": 10,
+   "held": {
+    "Black Hole": 10,
+    "Whip": 6,
+    "Shotgun": 2,
+    "Gluttony": 10,
+    "Sentient Calculator": 10,
+    "Lucky Penny": 9,
+    "Granny's Glasses": 8,
+    "Pre-Workout (Expired)": 9,
+    "Full Metal Jacket": 9,
+    "Sick Combo": 7,
+    "Pocket Black Hole": 8,
+    "Wombo Combo": 9
+   },
+   "allWeapons": 2
   }
  },
  {
@@ -3557,21 +3811,21 @@
   },
   "source": "Few runs",
   "board": {
-   "strongRuns": 3,
+   "strongRuns": 9,
    "held": {
-    "Pyromaniac": 2,
-    "Circular Saw": 2,
-    "Pre-Workout (Expired)": 3,
-    "Participation Trophy": 3,
-    "Cross Necklace": 1,
-    "Refrigerator": 2,
-    "Hot Skull": 2,
-    "Gluttony": 3,
-    "Plot Armor": 1,
-    "Block Party": 2,
-    "Pocket Black Hole": 2
+    "Pyromaniac": 8,
+    "Circular Saw": 1,
+    "Pre-Workout (Expired)": 6,
+    "Participation Trophy": 6,
+    "Cross Necklace": 4,
+    "Refrigerator": 5,
+    "Hot Skull": 4,
+    "Gluttony": 9,
+    "Plot Armor": 5,
+    "Block Party": 8,
+    "Pocket Black Hole": 4
    },
-   "allWeapons": 2
+   "allWeapons": 1
   }
  },
  {
@@ -3637,20 +3891,20 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 3,
+   "strongRuns": 9,
    "held": {
-    "Pyromaniac": 2,
+    "Pyromaniac": 8,
     "Mushroom": 0,
     "Firecracker": 0,
-    "Goblin Glue": 1,
-    "Vampire Floss": 3,
-    "Loaf of Bread": 1,
-    "Energy Drink": 3,
-    "Knockoff Sword": 1,
-    "Ghost Pepper": 1,
-    "Double It and Give It to the Next": 2,
-    "Holy Nova": 0,
-    "Boss Music": 3
+    "Goblin Glue": 3,
+    "Vampire Floss": 6,
+    "Loaf of Bread": 5,
+    "Energy Drink": 7,
+    "Knockoff Sword": 4,
+    "Ghost Pepper": 2,
+    "Double It and Give It to the Next": 9,
+    "Holy Nova": 5,
+    "Boss Music": 8
    },
    "allWeapons": 0
   },
@@ -3719,20 +3973,20 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 3,
+   "strongRuns": 9,
    "held": {
     "Mjolnir": 0,
-    "Pyromaniac": 2,
+    "Pyromaniac": 8,
     "Spiritual spear": 1,
-    "Bouncer's Badge": 2,
-    "Bubble Wrap": 2,
-    "Forbidden Candy": 2,
-    "Brand New White Sneakers": 1,
-    "Main Character Syndrome": 0,
-    "Clanker Detector": 1,
-    "Terms and Conditions": 1,
+    "Bouncer's Badge": 3,
+    "Bubble Wrap": 3,
+    "Forbidden Candy": 4,
+    "Brand New White Sneakers": 3,
+    "Main Character Syndrome": 2,
+    "Clanker Detector": 3,
+    "Terms and Conditions": 3,
     "Quicksave": 0,
-    "Boss Music": 3
+    "Boss Music": 8
    },
    "allWeapons": 0
   },
@@ -3744,6 +3998,84 @@
    "Brand New White Sneakers": [
     "sneaker"
    ]
+  }
+ },
+ {
+  "character": "Kaiju-Kun",
+  "name": "Whip Bonfire",
+  "style": "Burn the ground, whip the survivors",
+  "idea": "Pyromaniac burns whoever follows and Whip clears the ones that get through.",
+  "weapons": [
+   "Pyromaniac",
+   "Whip"
+  ],
+  "items": [
+   "Gluttony",
+   "Lucky Penny",
+   "Rusty Spoon",
+   "Granny's Glasses",
+   "Hand Warmer",
+   "Totem Fast Pass"
+  ],
+  "rare": [
+   "Hot Take",
+   "Double It and Give It to the Next",
+   "Block Party"
+  ],
+  "stats": [
+   "damage",
+   "attackspeed",
+   "projsize",
+   "critchance"
+  ],
+  "steps": [
+   "Pyromaniac sets the ground on fire, and his active makes monsters touching him take half its hit.",
+   "Whip cracks everything in front and knocks it back off him.",
+   "Gluttony adds 6% damage for every different item.",
+   "Lucky Penny raises luck, which improves every card.",
+   "Rusty Spoon is plain damage for both weapons.",
+   "Granny's Glasses make him crit, which matters with Hot Take.",
+   "Hand Warmer speeds up both weapons while something is close.",
+   "Totems charge faster and give better stat rewards, for a character who stays on them.",
+   "Every hit on a burning monster is a crit, and his fire burns them.",
+   "A monster that dies burning passes the burn on, doubled.",
+   "More monsters mean more targets in the fire and more damage."
+  ],
+  "play": "Lead monsters in a loop over your own fire and whip the ones that reach you.",
+  "weak": "Two weapons leave two slots empty, and Whip's knockback can push monsters out of the fire.",
+  "avoid": [],
+  "check": "Does Pyromaniac's ignition set off Hot Take on its own?",
+  "label": "Likely",
+  "why": {
+   "Pyromaniac": "Pyromaniac sets the ground on fire, and his active makes monsters touching him take half its hit.",
+   "Whip": "Whip cracks everything in front and knocks it back off him.",
+   "Gluttony": "Gluttony adds 6% damage for every different item.",
+   "Lucky Penny": "Lucky Penny raises luck, which improves every card.",
+   "Rusty Spoon": "Rusty Spoon is plain damage for both weapons.",
+   "Granny's Glasses": "Granny's Glasses make him crit, which matters with Hot Take.",
+   "Hand Warmer": "Hand Warmer speeds up both weapons while something is close.",
+   "Totem Fast Pass": "Totems charge faster and give better stat rewards, for a character who stays on them.",
+   "Hot Take": "Every hit on a burning monster is a crit, and his fire burns them.",
+   "Double It and Give It to the Next": "A monster that dies burning passes the burn on, doubled.",
+   "Block Party": "More monsters mean more targets in the fire and more damage."
+  },
+  "source": "Top players",
+  "board": {
+   "strongRuns": 9,
+   "held": {
+    "Pyromaniac": 8,
+    "Whip": 6,
+    "Gluttony": 9,
+    "Lucky Penny": 9,
+    "Rusty Spoon": 8,
+    "Granny's Glasses": 8,
+    "Hand Warmer": 9,
+    "Totem Fast Pass": 9,
+    "Hot Take": 9,
+    "Double It and Give It to the Next": 9,
+    "Block Party": 8
+   },
+   "allWeapons": 6
   }
  },
  {
@@ -3806,20 +4138,20 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 0,
+   "strongRuns": 2,
    "held": {
-    "Guided Missile": 0,
+    "Guided Missile": 2,
     "Whip": 0,
     "Phantom Blades": 0,
-    "Discovery": 0,
-    "Diploma of brainrot": 0,
-    "Tax Return": 0,
+    "Discovery": 2,
+    "Diploma of brainrot": 2,
+    "Tax Return": 1,
     "Bait": 0,
-    "Goblin Glue": 0,
-    "Stockholm Syndrome": 0,
-    "Block Party": 0,
+    "Goblin Glue": 2,
+    "Stockholm Syndrome": 2,
+    "Block Party": 1,
     "Blood Moon": 0,
-    "Holy Nova": 0
+    "Holy Nova": 1
    },
    "allWeapons": 0
   }
@@ -3884,19 +4216,19 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 0,
+   "strongRuns": 2,
    "held": {
-    "Guided Missile": 0,
+    "Guided Missile": 2,
     "Zeus Lightning": 0,
     "Mushroom": 0,
-    "Energy Drink": 0,
-    "Granny's Glasses": 0,
-    "Refrigerator": 0,
-    "Evade Window": 0,
-    "Loaf of Bread": 0,
-    "Knockoff Sword": 0,
-    "Smite": 0,
-    "Boss Music": 0,
+    "Energy Drink": 1,
+    "Granny's Glasses": 2,
+    "Refrigerator": 2,
+    "Evade Window": 1,
+    "Loaf of Bread": 1,
+    "Knockoff Sword": 1,
+    "Smite": 1,
+    "Boss Music": 2,
     "Phoenix": 0
    },
    "allWeapons": 0
@@ -3964,18 +4296,18 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 0,
+   "strongRuns": 2,
    "held": {
-    "Guided Missile": 0,
+    "Guided Missile": 2,
     "Future Shotgun": 0,
     "Sword of Damocles": 0,
     "Lazy Bullets": 0,
-    "Extra Hand": 0,
-    "Eat the Rich": 0,
+    "Extra Hand": 1,
+    "Eat the Rich": 1,
     "Sentient Calculator": 0,
-    "Last-Minute Essay": 0,
-    "Reaper's Punch Card": 0,
-    "Boss Music": 0,
+    "Last-Minute Essay": 2,
+    "Reaper's Punch Card": 1,
+    "Boss Music": 2,
     "Ratio'd": 0,
     "Terms and Conditions": 0
    },
@@ -4049,20 +4381,20 @@
   },
   "source": "Few runs",
   "board": {
-   "strongRuns": 2,
+   "strongRuns": 4,
    "held": {
     "Bowling Strike": 0,
-    "Playing Card": 2,
+    "Playing Card": 4,
     "Whip": 1,
-    "Yeet Energy": 1,
+    "Yeet Energy": 0,
     "Bowling Ball": 0,
-    "Pigeon Trauma": 0,
-    "Shockwave": 1,
-    "Full Metal Jacket": 2,
-    "Gluttony": 2,
+    "Pigeon Trauma": 1,
+    "Shockwave": 0,
+    "Full Metal Jacket": 3,
+    "Gluttony": 4,
     "Sick Combo": 2,
     "Smite": 2,
-    "Block Party": 2
+    "Block Party": 3
    },
    "allWeapons": 0
   },
@@ -4130,19 +4462,19 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 2,
+   "strongRuns": 4,
    "held": {
-    "Playing Card": 2,
+    "Playing Card": 4,
     "Zeus Lightning": 0,
     "Firecracker": 0,
-    "Energy Drink": 2,
-    "Granny's Glasses": 2,
-    "Knockoff Sword": 0,
+    "Energy Drink": 4,
+    "Granny's Glasses": 4,
+    "Knockoff Sword": 2,
     "Goblin Glue": 1,
-    "Refrigerator": 1,
+    "Refrigerator": 2,
     "Vampire Floss": 1,
     "Overclocked GPU": 2,
-    "Hot Take": 2,
+    "Hot Take": 1,
     "Holy Nova": 1
    },
    "allWeapons": 0
@@ -4209,17 +4541,17 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 2,
+   "strongRuns": 4,
    "held": {
     "Poker Hand": 2,
-    "Sword of Damocles": 0,
+    "Sword of Damocles": 1,
     "Phantom Blades": 0,
-    "Extra Hand": 2,
+    "Extra Hand": 1,
     "Reaper's Punch Card": 0,
-    "Crit Inception": 2,
-    "Sentient Calculator": 2,
-    "Lucky Penny": 2,
-    "Eat the Rich": 0,
+    "Crit Inception": 3,
+    "Sentient Calculator": 4,
+    "Lucky Penny": 4,
+    "Eat the Rich": 2,
     "Blessed RNG": 2,
     "Guardian Angel": 2,
     "Boss Music": 2
@@ -4291,22 +4623,22 @@
   },
   "source": "Top players",
   "board": {
-   "strongRuns": 9,
+   "strongRuns": 22,
    "held": {
-    "Wheel of Fortune": 9,
-    "Mjolnir": 5,
-    "Circular Saw": 3,
-    "Discovery": 8,
-    "Diploma of brainrot": 9,
-    "Tax Return": 5,
-    "BOGO Soul": 8,
-    "Lucky Penny": 9,
-    "Gluttony": 9,
-    "Guardian Angel": 3,
-    "Buy Now, Pay Later": 3,
-    "Pity Timer": 6
+    "Wheel of Fortune": 21,
+    "Mjolnir": 9,
+    "Circular Saw": 7,
+    "Discovery": 13,
+    "Diploma of brainrot": 19,
+    "Tax Return": 11,
+    "BOGO Soul": 13,
+    "Lucky Penny": 21,
+    "Gluttony": 22,
+    "Guardian Angel": 8,
+    "Buy Now, Pay Later": 5,
+    "Pity Timer": 18
    },
-   "allWeapons": 2
+   "allWeapons": 5
   }
  },
  {
@@ -4370,20 +4702,20 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 9,
+   "strongRuns": 22,
    "held": {
-    "Wheel of Fortune": 9,
+    "Wheel of Fortune": 21,
     "Zeus Lightning": 2,
     "Shotgun": 2,
-    "Energy Drink": 7,
-    "Sticky Note": 2,
-    "Refrigerator": 6,
-    "Glitched Cartridge": 6,
-    "Mood Ring": 5,
-    "Vampire Floss": 2,
-    "Boss Music": 5,
-    "Overclocked GPU": 7,
-    "Holy Nova": 2
+    "Energy Drink": 19,
+    "Sticky Note": 6,
+    "Refrigerator": 11,
+    "Glitched Cartridge": 20,
+    "Mood Ring": 14,
+    "Vampire Floss": 11,
+    "Boss Music": 17,
+    "Overclocked GPU": 18,
+    "Holy Nova": 10
    },
    "allWeapons": 0
   },
@@ -4449,20 +4781,20 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 9,
+   "strongRuns": 22,
    "held": {
-    "Wheel of Fortune": 9,
-    "Super Combo": 1,
-    "Poker Hand": 0,
-    "Gambling": 2,
-    "Manifesting Damage": 2,
-    "Extra Hand": 4,
-    "Existential Mirror": 4,
-    "Ignition": 3,
-    "Banana Phone": 5,
-    "Slot Machine": 6,
-    "Smite": 7,
-    "Blessed RNG": 4
+    "Wheel of Fortune": 21,
+    "Super Combo": 2,
+    "Poker Hand": 1,
+    "Gambling": 7,
+    "Manifesting Damage": 12,
+    "Extra Hand": 13,
+    "Existential Mirror": 12,
+    "Ignition": 10,
+    "Banana Phone": 8,
+    "Slot Machine": 19,
+    "Smite": 16,
+    "Blessed RNG": 11
    },
    "allWeapons": 0
   },
@@ -4536,22 +4868,22 @@
   },
   "source": "Few runs",
   "board": {
-   "strongRuns": 1,
+   "strongRuns": 6,
    "held": {
-    "Solar System": 1,
-    "Void Tentacles": 1,
-    "Fallout": 1,
-    "Refrigerator": 0,
-    "Brittle": 0,
-    "Ice Cube Tray": 0,
+    "Solar System": 6,
+    "Void Tentacles": 0,
+    "Fallout": 0,
+    "Refrigerator": 2,
+    "Brittle": 2,
+    "Ice Cube Tray": 1,
     "Cargo Shorts": 1,
     "Speeding Ticket": 1,
-    "Gluttony": 1,
-    "Hyperdrive": 0,
-    "Boss Music": 1,
-    "Block Party": 1
+    "Gluttony": 6,
+    "Hyperdrive": 1,
+    "Boss Music": 4,
+    "Block Party": 4
    },
-   "allWeapons": 1
+   "allWeapons": 0
   }
  },
  {
@@ -4617,20 +4949,20 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 1,
+   "strongRuns": 6,
    "held": {
-    "Solar System": 1,
+    "Solar System": 6,
     "Mushroom": 0,
     "Zeus Lightning": 0,
-    "Ghost Pepper": 0,
-    "Knockoff Sword": 0,
-    "Rusty Spoon": 1,
-    "Energy Drink": 1,
+    "Ghost Pepper": 1,
+    "Knockoff Sword": 3,
+    "Rusty Spoon": 5,
+    "Energy Drink": 5,
     "Loaf of Bread": 0,
-    "Vampire Floss": 0,
-    "Holy Nova": 1,
-    "Lava Lamp": 0,
-    "Phoenix": 0
+    "Vampire Floss": 2,
+    "Holy Nova": 0,
+    "Lava Lamp": 2,
+    "Phoenix": 1
    },
    "allWeapons": 0
   },
@@ -4699,20 +5031,20 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 1,
+   "strongRuns": 6,
    "held": {
-    "Asteroid Belt": 1,
+    "Asteroid Belt": 0,
     "Pulse Aura": 0,
     "Phantom Blades": 0,
-    "Extra Hand": 1,
-    "Spike Protein": 0,
-    "Ignition": 0,
-    "Full Metal Jacket": 1,
-    "Gambling": 0,
-    "Bubble Wrap": 0,
-    "Smite": 1,
-    "Hot Take": 1,
-    "Overclocked GPU": 0
+    "Extra Hand": 4,
+    "Spike Protein": 5,
+    "Ignition": 4,
+    "Full Metal Jacket": 5,
+    "Gambling": 1,
+    "Bubble Wrap": 1,
+    "Smite": 5,
+    "Hot Take": 6,
+    "Overclocked GPU": 5
    },
    "allWeapons": 0
   },
@@ -4723,6 +5055,84 @@
    "Asteroid Belt": [
     "belt"
    ]
+  }
+ },
+ {
+  "character": "Gumi",
+  "name": "Saw Orbit",
+  "style": "Planets and saws while you keep running",
+  "idea": "Her orbits do the damage close by, and a second weapon reaches the rest.",
+  "weapons": [
+   "Solar System",
+   "Circular Saw"
+  ],
+  "items": [
+   "Rusty Spoon",
+   "Lucky Penny",
+   "Gluttony",
+   "Energy Drink",
+   "Sentient Calculator",
+   "Hand Warmer"
+  ],
+  "rare": [
+   "Smite",
+   "Overclocked GPU",
+   "Ratio'd"
+  ],
+  "stats": [
+   "attackspeed",
+   "damage",
+   "movespeed",
+   "critchance"
+  ],
+  "steps": [
+   "Solar System's planets hit, poison and burn around her, and her field makes the same monsters take x1.20 damage.",
+   "Circular Saw bounces between monsters and stacks bleed on those outside the field.",
+   "Rusty Spoon is plain damage for both weapons.",
+   "Lucky Penny raises luck, which improves every card.",
+   "Gluttony adds 6% damage for every different item.",
+   "Energy Drink adds attack speed.",
+   "Sentient Calculator makes every crit hit harder.",
+   "Hand Warmer adds 30% attack speed while something is close, and she fights in the crowd.",
+   "Planets hit constantly, and every hit can chain lightning.",
+   "Its heat burns everything within 8 m, which is where she fights.",
+   "Ratio'd strikes the toughest monster nearby for a third of its max HP."
+  ],
+  "play": "Run in wide circles without jumping, so her speed bonus builds and her orbits sweep the crowd.",
+  "weak": "A jump resets her speed bonus and the block that comes with it.",
+  "avoid": [],
+  "check": "Does her field's x1.20 reach monsters hit by the saw?",
+  "label": "Likely",
+  "why": {
+   "Solar System": "Solar System's planets hit, poison and burn around her, and her field makes the same monsters take x1.20 damage.",
+   "Circular Saw": "Circular Saw bounces between monsters and stacks bleed on those outside the field.",
+   "Rusty Spoon": "Rusty Spoon is plain damage for both weapons.",
+   "Lucky Penny": "Lucky Penny raises luck, which improves every card.",
+   "Gluttony": "Gluttony adds 6% damage for every different item.",
+   "Energy Drink": "Energy Drink adds attack speed.",
+   "Sentient Calculator": "Sentient Calculator makes every crit hit harder.",
+   "Hand Warmer": "Hand Warmer adds 30% attack speed while something is close, and she fights in the crowd.",
+   "Smite": "Planets hit constantly, and every hit can chain lightning.",
+   "Overclocked GPU": "Its heat burns everything within 8 m, which is where she fights.",
+   "Ratio'd": "Ratio'd strikes the toughest monster nearby for a third of its max HP."
+  },
+  "source": "Top players",
+  "board": {
+   "strongRuns": 6,
+   "held": {
+    "Solar System": 6,
+    "Circular Saw": 3,
+    "Rusty Spoon": 5,
+    "Lucky Penny": 4,
+    "Gluttony": 6,
+    "Energy Drink": 5,
+    "Sentient Calculator": 6,
+    "Hand Warmer": 5,
+    "Smite": 5,
+    "Overclocked GPU": 5,
+    "Ratio'd": 6
+   },
+   "allWeapons": 3
   }
  },
  {
@@ -4785,21 +5195,21 @@
   },
   "source": "Top players",
   "board": {
-   "strongRuns": 40,
+   "strongRuns": 74,
    "held": {
-    "Drill": 40,
-    "Whip": 33,
-    "Full Metal Jacket": 29,
-    "Sentient Calculator": 33,
-    "Crit Inception": 35,
-    "Tax Return": 33,
-    "Schrodinger's Box": 29,
-    "Gluttony": 39,
-    "Smite": 24,
-    "Overclocked GPU": 26,
-    "Boss Music": 27
+    "Drill": 73,
+    "Whip": 56,
+    "Full Metal Jacket": 54,
+    "Sentient Calculator": 57,
+    "Crit Inception": 66,
+    "Tax Return": 55,
+    "Schrodinger's Box": 40,
+    "Gluttony": 73,
+    "Smite": 48,
+    "Overclocked GPU": 49,
+    "Boss Music": 52
    },
-   "allWeapons": 33
+   "allWeapons": 55
   }
  },
  {
@@ -4862,20 +5272,20 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 40,
+   "strongRuns": 74,
    "held": {
-    "Drill": 40,
-    "Zeus Lightning": 0,
+    "Drill": 73,
+    "Zeus Lightning": 1,
     "Mushroom": 1,
-    "Vampire Floss": 15,
-    "Goblin Glue": 8,
-    "Refrigerator": 15,
-    "Energy Drink": 35,
-    "Sticky Note": 8,
-    "Granny's Glasses": 26,
-    "Hot Take": 29,
-    "Boss Music": 27,
-    "Plot Armor": 31
+    "Vampire Floss": 28,
+    "Goblin Glue": 23,
+    "Refrigerator": 42,
+    "Energy Drink": 64,
+    "Sticky Note": 25,
+    "Granny's Glasses": 61,
+    "Hot Take": 51,
+    "Boss Music": 52,
+    "Plot Armor": 44
    },
    "allWeapons": 0
   },
@@ -4944,22 +5354,22 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 40,
+   "strongRuns": 74,
    "held": {
-    "Prospector": 40,
-    "Hungry Mimic": 2,
-    "Whip": 33,
-    "Corsair": 32,
-    "Refund Receipt": 20,
-    "Lucky Penny": 36,
-    "Magnetism": 37,
-    "Anvil Polish": 29,
-    "Schrodinger's Box": 29,
-    "Angel Investor": 13,
+    "Prospector": 7,
+    "Hungry Mimic": 4,
+    "Whip": 56,
+    "Corsair": 55,
+    "Refund Receipt": 36,
+    "Lucky Penny": 68,
+    "Magnetism": 65,
+    "Anvil Polish": 48,
+    "Schrodinger's Box": 40,
+    "Angel Investor": 34,
     "Hoarding": 6,
-    "Haunted Backpack": 6
+    "Haunted Backpack": 9
    },
-   "allWeapons": 1
+   "allWeapons": 2
   },
   "key": [
    "Prospector"
@@ -5029,20 +5439,20 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 0,
+   "strongRuns": 3,
    "held": {
-    "Claws": 0,
-    "Whip": 0,
+    "Claws": 3,
+    "Whip": 2,
     "Phantom Blades": 0,
     "Bowling Ball": 0,
     "Pigeon Trauma": 0,
     "Shockwave": 0,
-    "Full Metal Jacket": 0,
-    "Extra Hand": 0,
-    "Gluttony": 0,
-    "Block Party": 0,
-    "Wombo Combo": 0,
-    "Overclocked GPU": 0
+    "Full Metal Jacket": 3,
+    "Extra Hand": 2,
+    "Gluttony": 3,
+    "Block Party": 3,
+    "Wombo Combo": 3,
+    "Overclocked GPU": 2
    },
    "allWeapons": 0
   }
@@ -5109,20 +5519,20 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 0,
+   "strongRuns": 3,
    "held": {
-    "Claws": 0,
+    "Claws": 3,
     "Zeus Lightning": 0,
     "Shotgun": 0,
-    "Energy Drink": 0,
-    "Rusty Spoon": 0,
-    "Knockoff Sword": 0,
-    "Granny's Glasses": 0,
+    "Energy Drink": 2,
+    "Rusty Spoon": 2,
+    "Knockoff Sword": 2,
+    "Granny's Glasses": 2,
     "Vampire Floss": 0,
     "Evade Window": 0,
-    "Smite": 0,
-    "Boss Music": 0,
-    "Holy Nova": 0
+    "Smite": 2,
+    "Boss Music": 3,
+    "Holy Nova": 1
    },
    "allWeapons": 0
   },
@@ -5190,20 +5600,20 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 0,
+   "strongRuns": 3,
    "held": {
-    "Claws": 0,
+    "Claws": 3,
     "Future Shotgun": 0,
-    "Sword of Damocles": 0,
+    "Sword of Damocles": 1,
     "Reaper's Punch Card": 0,
-    "Crit Inception": 0,
-    "Squeaky Hammer": 0,
-    "Sentient Calculator": 0,
+    "Crit Inception": 3,
+    "Squeaky Hammer": 1,
+    "Sentient Calculator": 3,
     "Sticky Note": 0,
     "Eat the Rich": 0,
-    "Boss Music": 0,
-    "Blessed RNG": 0,
-    "Skill Issue": 0
+    "Boss Music": 3,
+    "Blessed RNG": 1,
+    "Skill Issue": 1
    },
    "allWeapons": 0
   }
@@ -5269,22 +5679,22 @@
   },
   "source": "Few runs",
   "board": {
-   "strongRuns": 3,
+   "strongRuns": 14,
    "held": {
-    "Meteor": 2,
-    "Whip": 2,
-    "Circular Saw": 2,
-    "Wanderer's Boots": 2,
-    "Rented Wings": 1,
-    "Yeet Energy": 1,
-    "Static Sweater": 0,
-    "Edge of the Mirror": 2,
-    "Gluttony": 3,
-    "Sick Combo": 3,
-    "Spicy Sneakers": 1,
-    "Hyperdrive": 0
+    "Meteor": 13,
+    "Whip": 1,
+    "Circular Saw": 1,
+    "Wanderer's Boots": 4,
+    "Rented Wings": 4,
+    "Yeet Energy": 5,
+    "Static Sweater": 1,
+    "Edge of the Mirror": 4,
+    "Gluttony": 14,
+    "Sick Combo": 13,
+    "Spicy Sneakers": 3,
+    "Hyperdrive": 1
    },
-   "allWeapons": 1
+   "allWeapons": 0
   },
   "words": {
    "Rented Wings": [
@@ -5353,20 +5763,20 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 3,
+   "strongRuns": 14,
    "held": {
-    "Meteor": 2,
+    "Meteor": 13,
     "Firecracker": 0,
     "Zeus Lightning": 0,
-    "Goblin Glue": 0,
-    "Refrigerator": 1,
-    "Energy Drink": 1,
-    "Knockoff Sword": 2,
-    "Loaf of Bread": 1,
-    "Ghost Pepper": 1,
-    "Block Party": 2,
-    "Lava Lamp": 1,
-    "Boss Music": 3
+    "Goblin Glue": 3,
+    "Refrigerator": 6,
+    "Energy Drink": 10,
+    "Knockoff Sword": 7,
+    "Loaf of Bread": 4,
+    "Ghost Pepper": 2,
+    "Block Party": 9,
+    "Lava Lamp": 3,
+    "Boss Music": 12
    },
    "allWeapons": 0
   },
@@ -5434,20 +5844,20 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 3,
+   "strongRuns": 14,
    "held": {
-    "Bouncing Comet": 2,
-    "Black Hole": 0,
+    "Bouncing Comet": 0,
+    "Black Hole": 1,
     "Arrow Rain": 1,
-    "Brittle": 0,
-    "Ice Cube Tray": 0,
-    "Extra Hand": 3,
-    "Last-Minute Essay": 2,
-    "Hot Skull": 2,
-    "Doomsday Yapper": 2,
-    "Pocket Black Hole": 1,
-    "Wombo Combo": 2,
-    "Ratio'd": 0
+    "Brittle": 1,
+    "Ice Cube Tray": 2,
+    "Extra Hand": 8,
+    "Last-Minute Essay": 5,
+    "Hot Skull": 12,
+    "Doomsday Yapper": 5,
+    "Pocket Black Hole": 5,
+    "Wombo Combo": 11,
+    "Ratio'd": 7
    },
    "allWeapons": 0
   },
@@ -5462,6 +5872,84 @@
    "Black Hole": [
     "hole"
    ]
+  }
+ },
+ {
+  "character": "Auresaurus Jr.",
+  "name": "Meteor Barrage",
+  "style": "Blast them up close, rain rocks on the rest",
+  "idea": "Meteor covers the far crowd while a Shotgun clears whatever you run into during tricks.",
+  "weapons": [
+   "Meteor",
+   "Shotgun"
+  ],
+  "items": [
+   "Gluttony",
+   "Sentient Calculator",
+   "Crit Inception",
+   "Lucky Penny",
+   "Diploma of brainrot",
+   "Ignition"
+  ],
+  "rare": [
+   "Sick Combo",
+   "Overclocked GPU",
+   "Wombo Combo"
+  ],
+  "stats": [
+   "damage",
+   "critdamage",
+   "attackspeed",
+   "critchance"
+  ],
+  "steps": [
+   "Meteor drops on the crowd by itself while he is busy chaining tricks.",
+   "Shotgun fires a 10-pellet cone, so damage upgrades count on every pellet.",
+   "Gluttony adds 6% damage for every different item, so take new ones.",
+   "Sentient Calculator makes every crit hit harder.",
+   "Crit Inception gives some crits a second one on top.",
+   "Lucky Penny raises luck, which improves every card.",
+   "Diploma of brainrot brings more levels, and each level makes his trick meteor stronger.",
+   "Ignition can set monsters on fire with any hit, and they explode on death.",
+   "Sick Combo multiplies all damage for the same chained moves that call his meteor.",
+   "Overclocked GPU doubles attack speed for both weapons.",
+   "A kill can fire the other weapon for free."
+  ],
+  "play": "Keep chaining jumps, wall runs and vaults, and never stay on the ground.",
+  "weak": "Two weapons leave two slots empty, so early damage is low until they are leveled.",
+  "avoid": [],
+  "check": "Does Sick Combo's chain and his trick chain count the same moves?",
+  "label": "Likely",
+  "why": {
+   "Meteor": "Meteor drops on the crowd by itself while he is busy chaining tricks.",
+   "Shotgun": "Shotgun fires a 10-pellet cone, so damage upgrades count on every pellet.",
+   "Gluttony": "Gluttony adds 6% damage for every different item, so take new ones.",
+   "Sentient Calculator": "Sentient Calculator makes every crit hit harder.",
+   "Crit Inception": "Crit Inception gives some crits a second one on top.",
+   "Lucky Penny": "Lucky Penny raises luck, which improves every card.",
+   "Diploma of brainrot": "Diploma of brainrot brings more levels, and each level makes his trick meteor stronger.",
+   "Ignition": "Ignition can set monsters on fire with any hit, and they explode on death.",
+   "Sick Combo": "Sick Combo multiplies all damage for the same chained moves that call his meteor.",
+   "Overclocked GPU": "Overclocked GPU doubles attack speed for both weapons.",
+   "Wombo Combo": "A kill can fire the other weapon for free."
+  },
+  "source": "Top players",
+  "board": {
+   "strongRuns": 14,
+   "held": {
+    "Meteor": 13,
+    "Shotgun": 9,
+    "Gluttony": 14,
+    "Sentient Calculator": 13,
+    "Crit Inception": 12,
+    "Lucky Penny": 14,
+    "Diploma of brainrot": 11,
+    "Ignition": 9,
+    "Sick Combo": 13,
+    "Overclocked GPU": 12,
+    "Wombo Combo": 11
+   },
+   "allWeapons": 9
   }
  },
  {
@@ -5528,21 +6016,21 @@
   },
   "source": "Few runs",
   "board": {
-   "strongRuns": 1,
+   "strongRuns": 2,
    "held": {
-    "Electrostatic Generator": 1,
+    "Electrostatic Generator": 2,
     "Future Shotgun": 1,
-    "Drill": 1,
+    "Drill": 0,
     "Pulse Aura": 0,
-    "Cargo Shorts": 1,
-    "Discovery": 1,
-    "Rented Wings": 0,
-    "Anvil Polish": 1,
-    "Wanderer's Boots": 0,
-    "Gluttony": 1,
-    "Answered Prayers": 1,
+    "Cargo Shorts": 2,
+    "Discovery": 2,
+    "Rented Wings": 1,
+    "Anvil Polish": 2,
+    "Wanderer's Boots": 1,
+    "Gluttony": 2,
+    "Answered Prayers": 2,
     "Sick Combo": 1,
-    "Wombo Combo": 1
+    "Wombo Combo": 2
    },
    "allWeapons": 0
   }
@@ -5610,20 +6098,20 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 1,
+   "strongRuns": 2,
    "held": {
-    "Electrostatic Generator": 1,
+    "Electrostatic Generator": 2,
     "Zeus Lightning": 0,
     "Shotgun": 1,
     "Mushroom": 0,
-    "Goblin Glue": 0,
+    "Goblin Glue": 1,
     "Refrigerator": 0,
-    "Energy Drink": 1,
-    "Vampire Floss": 0,
+    "Energy Drink": 2,
+    "Vampire Floss": 1,
     "Knockoff Sword": 0,
     "Banana Phone": 0,
-    "Block Party": 1,
-    "Boss Music": 1,
+    "Block Party": 2,
+    "Boss Music": 2,
     "Holy Nova": 1
    },
    "allWeapons": 0
@@ -5690,20 +6178,20 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 1,
+   "strongRuns": 2,
    "held": {
-    "Electrostatic Generator": 1,
+    "Electrostatic Generator": 2,
     "Web Shot": 0,
     "Black Hole": 0,
     "Bait": 1,
     "Turret": 0,
-    "Brittle": 0,
-    "Extra Hand": 0,
+    "Brittle": 1,
+    "Extra Hand": 1,
     "Ice Cube Tray": 0,
     "Doomsday Yapper": 0,
-    "Lava Lamp": 0,
-    "Pocket Black Hole": 1,
-    "Quicksave": 0
+    "Lava Lamp": 1,
+    "Pocket Black Hole": 0,
+    "Quicksave": 1
    },
    "allWeapons": 0
   },
@@ -5782,22 +6270,22 @@
   },
   "source": "Top players",
   "board": {
-   "strongRuns": 12,
+   "strongRuns": 33,
    "held": {
-    "Void Tentacles": 11,
-    "Pulse Aura": 3,
-    "Circular Saw": 4,
-    "Hand Warmer": 12,
-    "Granny's Glasses": 10,
-    "Crit Inception": 12,
-    "Sentient Calculator": 9,
-    "Full Metal Jacket": 10,
-    "Vampire Floss": 5,
-    "Boss Music": 11,
-    "Overclocked GPU": 7,
-    "Pocket Black Hole": 8
+    "Void Tentacles": 30,
+    "Pulse Aura": 6,
+    "Circular Saw": 19,
+    "Hand Warmer": 25,
+    "Granny's Glasses": 24,
+    "Crit Inception": 33,
+    "Sentient Calculator": 28,
+    "Full Metal Jacket": 23,
+    "Vampire Floss": 16,
+    "Boss Music": 23,
+    "Overclocked GPU": 23,
+    "Pocket Black Hole": 14
    },
-   "allWeapons": 3
+   "allWeapons": 4
   },
   "key": [
    "Pulse Aura"
@@ -5864,20 +6352,20 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 12,
+   "strongRuns": 33,
    "held": {
-    "Void Rain": 11,
-    "Zeus Lightning": 2,
+    "Void Rain": 32,
+    "Zeus Lightning": 4,
     "Mushroom": 0,
-    "Goblin Glue": 3,
-    "Refrigerator": 7,
-    "Sticky Note": 4,
-    "Energy Drink": 11,
-    "Evade Window": 5,
-    "Loaf of Bread": 2,
-    "Smite": 7,
-    "Block Party": 10,
-    "Phoenix": 0
+    "Goblin Glue": 8,
+    "Refrigerator": 18,
+    "Sticky Note": 11,
+    "Energy Drink": 30,
+    "Evade Window": 7,
+    "Loaf of Bread": 4,
+    "Smite": 19,
+    "Block Party": 27,
+    "Phoenix": 2
    },
    "allWeapons": 0
   },
@@ -5945,26 +6433,104 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 12,
+   "strongRuns": 33,
    "held": {
-    "Void Rain": 11,
+    "Void Rain": 32,
     "Arrow Rain": 0,
     "Coronabirus": 0,
-    "Group Chat": 5,
-    "Curse": 8,
-    "Extra Hand": 6,
-    "Brittle": 5,
-    "Ice Cube Tray": 3,
-    "Goblin Glue": 3,
-    "Double It and Give It to the Next": 9,
-    "Necromancer's Punchcard": 5,
-    "Block Party": 10
+    "Group Chat": 13,
+    "Curse": 20,
+    "Extra Hand": 17,
+    "Brittle": 8,
+    "Ice Cube Tray": 10,
+    "Goblin Glue": 8,
+    "Double It and Give It to the Next": 20,
+    "Necromancer's Punchcard": 22,
+    "Block Party": 27
    },
    "allWeapons": 0
   },
   "key": [
    "Group Chat"
   ]
+ },
+ {
+  "character": "Vivitch",
+  "name": "Tentacle Buckshot",
+  "style": "Curse the pack, then blast it",
+  "idea": "Curse the far crowd first, and finish at close range what gets through.",
+  "weapons": [
+   "Void Tentacles",
+   "Shotgun"
+  ],
+  "items": [
+   "Sentient Calculator",
+   "Gluttony",
+   "Diploma of brainrot",
+   "Energy Drink",
+   "Hand Warmer",
+   "Crit Inception"
+  ],
+  "rare": [
+   "Block Party",
+   "Wombo Combo",
+   "Necromancer's Punchcard"
+  ],
+  "stats": [
+   "damage",
+   "critchance",
+   "attackspeed",
+   "critdamage"
+  ],
+  "steps": [
+   "Void Tentacles slam monsters and, with her curse, set off small explosions that can open more rifts.",
+   "Shotgun's 10 pellets hit cursed monsters for 20% more.",
+   "Sentient Calculator makes every crit hit harder.",
+   "Gluttony adds 6% damage for every different item.",
+   "Diploma of brainrot brings more levels, so weapons grow faster.",
+   "Energy Drink makes both weapons attack more often.",
+   "Hand Warmer speeds up both while something is close.",
+   "Crit Inception gives some crits a second one on top.",
+   "More monsters mean more curses spreading.",
+   "A kill can fire the other weapon for free.",
+   "Two souls rise from each slain monster and hit the ones nearby."
+  ],
+  "play": "Stay at mid range and let the rifts open in the thickest part of the crowd.",
+  "weak": "Bosses give little for the curse to spread from.",
+  "avoid": [],
+  "check": "Do the tentacle explosions count for Block Party's kills?",
+  "label": "Likely",
+  "why": {
+   "Void Tentacles": "Void Tentacles slam monsters and, with her curse, set off small explosions that can open more rifts.",
+   "Shotgun": "Shotgun's 10 pellets hit cursed monsters for 20% more.",
+   "Sentient Calculator": "Sentient Calculator makes every crit hit harder.",
+   "Gluttony": "Gluttony adds 6% damage for every different item.",
+   "Diploma of brainrot": "Diploma of brainrot brings more levels, so weapons grow faster.",
+   "Energy Drink": "Energy Drink makes both weapons attack more often.",
+   "Hand Warmer": "Hand Warmer speeds up both while something is close.",
+   "Crit Inception": "Crit Inception gives some crits a second one on top.",
+   "Block Party": "More monsters mean more curses spreading.",
+   "Wombo Combo": "A kill can fire the other weapon for free.",
+   "Necromancer's Punchcard": "Two souls rise from each slain monster and hit the ones nearby."
+  },
+  "source": "Top players",
+  "board": {
+   "strongRuns": 33,
+   "held": {
+    "Void Tentacles": 30,
+    "Shotgun": 4,
+    "Sentient Calculator": 28,
+    "Gluttony": 32,
+    "Diploma of brainrot": 27,
+    "Energy Drink": 30,
+    "Hand Warmer": 25,
+    "Crit Inception": 33,
+    "Block Party": 27,
+    "Wombo Combo": 23,
+    "Necromancer's Punchcard": 22
+   },
+   "allWeapons": 4
+  }
  },
  {
   "character": "Os",
@@ -6027,22 +6593,22 @@
   },
   "source": "Top players",
   "board": {
-   "strongRuns": 5,
+   "strongRuns": 12,
    "held": {
-    "Water Drop": 5,
-    "Whip": 4,
-    "Phantom Blades": 3,
-    "Energy Drink": 5,
-    "Full Metal Jacket": 3,
-    "Sentient Calculator": 5,
-    "Crit Inception": 5,
-    "Hot Skull": 4,
-    "Gluttony": 5,
-    "Smite": 5,
-    "Block Party": 5,
-    "Overclocked GPU": 4
+    "Water Drop": 12,
+    "Whip": 10,
+    "Phantom Blades": 4,
+    "Energy Drink": 11,
+    "Full Metal Jacket": 9,
+    "Sentient Calculator": 11,
+    "Crit Inception": 12,
+    "Hot Skull": 8,
+    "Gluttony": 12,
+    "Smite": 10,
+    "Block Party": 11,
+    "Overclocked GPU": 7
    },
-   "allWeapons": 3
+   "allWeapons": 4
   }
  },
  {
@@ -6105,20 +6671,20 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 5,
+   "strongRuns": 12,
    "held": {
-    "Water Drop": 5,
+    "Water Drop": 12,
     "Zeus Lightning": 0,
     "Firecracker": 0,
-    "Goblin Glue": 2,
-    "Refrigerator": 0,
-    "Sticky Note": 1,
-    "Rusty Spoon": 5,
-    "Loaf of Bread": 1,
-    "Evade Window": 0,
-    "Holy Nova": 3,
-    "Lava Lamp": 1,
-    "Boss Music": 2
+    "Goblin Glue": 4,
+    "Refrigerator": 6,
+    "Sticky Note": 2,
+    "Rusty Spoon": 11,
+    "Loaf of Bread": 2,
+    "Evade Window": 2,
+    "Holy Nova": 7,
+    "Lava Lamp": 3,
+    "Boss Music": 8
    },
    "allWeapons": 0
   },
@@ -6187,26 +6753,112 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 5,
+   "strongRuns": 12,
    "held": {
-    "Water Drop": 5,
-    "Pulse Aura": 1,
+    "Water Drop": 12,
+    "Pulse Aura": 2,
     "Blood Crescent": 0,
-    "Forbidden Candy": 2,
-    "Bubble Wrap": 1,
-    "Cursed Yo-Yo": 0,
+    "Forbidden Candy": 4,
+    "Bubble Wrap": 2,
+    "Cursed Yo-Yo": 4,
     "Self-Reflection": 3,
-    "Porcupine Panic": 0,
-    "Participation Trophy": 2,
-    "Plot Armor": 4,
-    "Boss Music": 2,
-    "Supreme Phoenix": 0
+    "Porcupine Panic": 1,
+    "Participation Trophy": 8,
+    "Plot Armor": 9,
+    "Boss Music": 8,
+    "Supreme Phoenix": 1
    },
    "allWeapons": 0
   },
   "key": [
    "Forbidden Candy"
   ]
+ },
+ {
+  "character": "Os",
+  "name": "Pop Rotation",
+  "style": "Drops, whip, saws and pulses all at once",
+  "idea": "Four weapons that cover near and far, with her bubble soaking the mistakes.",
+  "weapons": [
+   "Water Drop",
+   "Whip",
+   "Circular Saw",
+   "Pulse Aura"
+  ],
+  "items": [
+   "Lucky Penny",
+   "Energy Drink",
+   "Rusty Spoon",
+   "Sentient Calculator",
+   "Gluttony",
+   "Big Red Button"
+  ],
+  "rare": [
+   "Block Party",
+   "Wombo Combo",
+   "Boss Music"
+  ],
+  "stats": [
+   "attackspeed",
+   "damage",
+   "critchance",
+   "projsize"
+  ],
+  "steps": [
+   "Water Drop bursts into plumes, and her active pops for 200% of its hit.",
+   "Whip cracks everything in front and knocks it back.",
+   "Circular Saw bounces between monsters and stacks bleed.",
+   "Pulse Aura hits and pushes back everything near her every 1.1 s.",
+   "Lucky Penny raises luck, which improves every card.",
+   "Energy Drink makes all four attack more often.",
+   "Rusty Spoon is plain damage for all four weapons.",
+   "Sentient Calculator makes every crit hit harder.",
+   "Gluttony adds 6% damage for every different item.",
+   "Big Red Button keeps random power-ups coming.",
+   "More monsters mean more hits and more damage.",
+   "A kill can fire the other weapons for free.",
+   "A boss dies faster with 50% more damage and attack speed."
+  ],
+  "play": "Stay close to the crowd, and use the bubble when surrounded.",
+  "weak": "Knockback can push monsters away from each other, and bouncing hits then find fewer targets.",
+  "avoid": [],
+  "check": "Does popping her bubble with a hit still give the attack speed buff?",
+  "label": "Likely",
+  "why": {
+   "Water Drop": "Water Drop bursts into plumes, and her active pops for 200% of its hit.",
+   "Whip": "Whip cracks everything in front and knocks it back.",
+   "Circular Saw": "Circular Saw bounces between monsters and stacks bleed.",
+   "Pulse Aura": "Pulse Aura hits and pushes back everything near her every 1.1 s.",
+   "Lucky Penny": "Lucky Penny raises luck, which improves every card.",
+   "Energy Drink": "Energy Drink makes all four attack more often.",
+   "Rusty Spoon": "Rusty Spoon is plain damage for all four weapons.",
+   "Sentient Calculator": "Sentient Calculator makes every crit hit harder.",
+   "Gluttony": "Gluttony adds 6% damage for every different item.",
+   "Big Red Button": "Big Red Button keeps random power-ups coming.",
+   "Block Party": "More monsters mean more hits and more damage.",
+   "Wombo Combo": "A kill can fire the other weapons for free.",
+   "Boss Music": "A boss dies faster with 50% more damage and attack speed."
+  },
+  "source": "Top players",
+  "board": {
+   "strongRuns": 12,
+   "held": {
+    "Water Drop": 12,
+    "Whip": 10,
+    "Circular Saw": 6,
+    "Pulse Aura": 2,
+    "Lucky Penny": 10,
+    "Energy Drink": 11,
+    "Rusty Spoon": 11,
+    "Sentient Calculator": 11,
+    "Gluttony": 12,
+    "Big Red Button": 7,
+    "Block Party": 11,
+    "Wombo Combo": 10,
+    "Boss Music": 8
+   },
+   "allWeapons": 2
+  }
  },
  {
   "character": "Giggles",
@@ -6269,20 +6921,20 @@
   },
   "source": "Top players",
   "board": {
-   "strongRuns": 7,
+   "strongRuns": 9,
    "held": {
-    "Burning Forge": 6,
+    "Burning Forge": 9,
     "Whip": 3,
-    "Circular Saw": 2,
+    "Circular Saw": 3,
     "Anvil Polish": 6,
-    "Lucky Penny": 7,
+    "Lucky Penny": 9,
     "Overforge": 6,
-    "Notched Whetstone": 7,
-    "Full Metal Jacket": 7,
-    "Gluttony": 7,
+    "Notched Whetstone": 9,
+    "Full Metal Jacket": 9,
+    "Gluttony": 9,
     "Answered Prayers": 7,
-    "Wombo Combo": 7,
-    "Overclocked GPU": 6
+    "Wombo Combo": 9,
+    "Overclocked GPU": 5
    },
    "allWeapons": 1
   }
@@ -6349,19 +7001,19 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 7,
+   "strongRuns": 9,
    "held": {
-    "Burning Forge": 6,
+    "Burning Forge": 9,
     "Mushroom": 0,
     "Firecracker": 0,
     "Goblin Glue": 3,
-    "Refrigerator": 3,
-    "Vampire Floss": 3,
-    "Knockoff Sword": 3,
-    "Rusty Spoon": 6,
-    "Loaf of Bread": 1,
-    "Lava Lamp": 1,
-    "Double It and Give It to the Next": 5,
+    "Refrigerator": 6,
+    "Vampire Floss": 2,
+    "Knockoff Sword": 5,
+    "Rusty Spoon": 7,
+    "Loaf of Bread": 0,
+    "Lava Lamp": 2,
+    "Double It and Give It to the Next": 7,
     "Boss Music": 7
    },
    "allWeapons": 0
@@ -6431,19 +7083,19 @@
   },
   "source": "Own idea",
   "board": {
-   "strongRuns": 7,
+   "strongRuns": 9,
    "held": {
     "Pyromaniac": 0,
-    "Burning Forge": 6,
+    "Burning Forge": 9,
     "Fireball": 0,
-    "Ignition": 6,
+    "Ignition": 7,
     "Wizard's Discount Wand": 3,
-    "Group Chat": 2,
-    "Granny's Glasses": 5,
+    "Group Chat": 1,
+    "Granny's Glasses": 4,
     "Bait": 5,
-    "Ten Thousand Bees": 3,
+    "Ten Thousand Bees": 5,
     "Hot Take": 7,
-    "Double It and Give It to the Next": 5,
+    "Double It and Give It to the Next": 7,
     "Blood Moon": 1
    },
    "allWeapons": 0

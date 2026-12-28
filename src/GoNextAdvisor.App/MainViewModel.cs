@@ -116,6 +116,11 @@ public sealed record BuildRow(string Key, string Title, string Label, string Lab
 /// <summary>What the top players of one week held with a character.</summary>
 public sealed record TopRow(string Source, IReadOnlyList<PartRow> Weapons, IReadOnlyList<PartRow> Items, string Damage, string Best);
 
+/// <summary>An item of a top run. <paramref name="Count"/> is empty for a single copy.</summary>
+public sealed record HeldRow(string Name, string Count, string Tip, bool Several);
+/// <summary>One of the best runs of the week with a character.</summary>
+public sealed record TopRunRow(string Title, string Facts, IReadOnlyList<PartRow> Weapons, IReadOnlyList<HeldRow> Items, string Astronomy);
+
 /// <summary>One character: what they bring, and builds around it.</summary>
 public sealed record CharacterCard(string Name, string Idea, string Perks, string Weapon, string PassiveName, string PassiveText, string ActiveName, string ActiveText,
     IReadOnlyList<SynergyRow> Own, TopRow? Top, IReadOnlyList<BuildRow> Builds)
@@ -126,6 +131,10 @@ public sealed record CharacterCard(string Name, string Idea, string Perks, strin
     /// <summary>The builds to choose from. The last of <see cref="Builds"/> is an invented one.</summary>
     public IReadOnlyList<BuildRow> Written { get; init; } = [];
     public bool HasTop => Top is not null;
+    /// <summary>The best runs of the week, at most three.</summary>
+    public IReadOnlyList<TopRunRow> TopRuns { get; init; } = [];
+    public bool HasTopRuns => TopRuns.Count > 0;
+    public string TopRunsSource { get; init; } = "";
     public bool HasOwn => Own.Count > 0;
 }
 
@@ -619,6 +628,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
             [.. written, .. _characterIdeas.Select(InventedRow)])
         {
             Written = written,
+            TopRuns = TopRunsOf(character),
+            TopRunsSource = _knowledge.Top is { } list ? $"The three best solo runs with {character.Name} on the leaderboard, read {list.Read}. They show what each player held at the end. No pick uses them: your picks follow the build you choose." : "",
             Locked = _collection is { } mine && !mine.CanPlay(character.Name) && mine.GateOf(character.Name) is { } gate ? $"Locked. {mine.HowTo(gate)}" : "",
         };
         Changed(nameof(Shown));
@@ -640,6 +651,15 @@ public sealed class MainViewModel : INotifyPropertyChanged
             string.Join(", ", top.DamageShare.Select(d => $"{d.Name} {d.Share * 100:0}%")),
             best is null ? "" : $"{best.Kills:N0} kills in {best.Minutes} minutes with {string.Join(", ", best.Weapons.Select(w => $"{w.Key} (level {w.Value})"))}");
     }
+
+    private IReadOnlyList<TopRunRow> TopRunsOf(Character character) =>
+        _knowledge.Top?.Characters.GetValueOrDefault(character.Name)?.BestRuns?.Take(3).Select((run, place) => new TopRunRow(
+            $"{place + 1}. {run.Kills:N0} kills",
+            $"{run.Minutes} minutes",
+            run.Weapons.Select(w => new PartRow($"{w.Key} {w.Value}", Brushes.White, $"{w.Key}, level {w.Value}", false) { Icon = w.Key, IsWeapon = true }).ToList(),
+            (run.Items ?? new Dictionary<string, int>()).OrderByDescending(i => i.Value).ThenBy(i => i.Key).Select(i => new HeldRow(i.Key, $"{i.Value}",
+                $"{i.Key} x{i.Value}\n\n{_knowledge.Items.GetValueOrDefault(i.Key)?.Description}".TrimEnd(), i.Value > 1)).ToList(),
+            run.Astronomy is { Count: > 0 } on ? $"Astronomy: {string.Join(", ", on)}" : "No Astronomy modifiers")).ToList() ?? [];
 
     private void ShowIdeas()
     {

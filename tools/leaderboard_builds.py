@@ -53,7 +53,7 @@ def main(out):
     with concurrent.futures.ThreadPoolExecutor(4) as pool:
         for row, dealt in zip(strong, pool.map(damage, strong)):
             row["dealt"] = dealt
-    for r in strong:
+    for r in rows.values():
         r["w"] = {weapon(k): int(v) for k, v in pairs(r["weapons"]).items()}
         r["i"] = {ITEM_NAMES.get(k, k): int(v) for k, v in pairs(r["items"]).items()}
     others = [set(ITEM_NAMES.get(k, k) for k in pairs(r["items"])) for r in rows.values() if r["kills"] < MIN_KILLS and r["timeSec"] >= 1500]
@@ -102,7 +102,10 @@ def main(out):
         runs = by.get(name, [])
         entry = summary(runs) if runs else {"runs": 0}
         entry["enoughRuns"] = len(runs) >= ENOUGH
-        entry["bestRuns"] = [{"kills": r["kills"], "minutes": round(r["timeSec"] / 60), "weapons": r["w"]} for r in runs[:3]]
+        # The best three of the week, strong or not: most kills first.
+        best = sorted((r for r in rows.values() if r["character"] == name), key=lambda r: -r["kills"])[:3]
+        entry["bestRuns"] = [{"kills": r["kills"], "minutes": round(r["timeSec"] / 60), "weapons": r["w"],
+            "items": dict(sorted(r["i"].items(), key=lambda x: -x[1])), "astronomy": lit(r)} for r in best]
         entry["writtenWeapons"] = {w: sum(w in {VARIANTS.get(x, x) for x in r["w"]} for r in runs) for w in b["weapons"]}
         characters[name] = entry
     result = {"source": SITE, "read": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "board": "solo, full game, this week",
@@ -132,7 +135,8 @@ def page(d):
     for name, c in sorted(d["characters"].items(), key=lambda x: -x[1]["runs"]):
         L += ["", f"### {name}: {c['runs']} strong run{'' if c['runs'] == 1 else 's'}", ""]
         if not c["runs"]:
-            L.append("Nobody has a strong run with this character yet, so the board says nothing about the written build."); continue
+            L.append("Nobody has a strong run with this character yet, so the board says nothing about the written build.")
+            L += [f"  - {r['kills']:,} kills in {r['minutes']} min: " + ", ".join(r["weapons"]) for r in c["bestRuns"]]; continue
         if not c["enoughRuns"]:
             L += ["**Too few runs to call a pattern.** Read it as examples.", ""]
         L += [f"- **Weapons:** {runs(c['weapons'])}", "- **Most copies of:** " + ", ".join(x["name"] for x in c["mostCopied"][:8]),

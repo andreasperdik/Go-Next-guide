@@ -207,6 +207,36 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
+            <StackPanel IsVisible="{Binding Shown.HasTopRuns}" Margin="0,4,0,8">
+              <TextBlock Classes="h2" Text="Top 3 on the leaderboard" Margin="0"/>
+              <TextBlock Classes="quiet" Text="{Binding Shown.TopRunsSource}"/>
+              <ItemsControl Name="TopRuns" ItemsSource="{Binding Shown.TopRuns}" ItemsPanel="{StaticResource Wrap}" Margin="0,8,-12,0">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="v:TopRunRow">
+                    <Border Classes="card" Width="336" Margin="0,0,12,12">
+                      <StackPanel Spacing="8">
+                        <StackPanel>
+                          <TextBlock Text="{Binding Title}" Classes="big"/>
+                          <TextBlock Text="{Binding Facts}" Classes="quiet small"/>
+                        </StackPanel>
+                        <ItemsControl ItemsSource="{Binding Weapons}" ItemTemplate="{StaticResource Part}" ItemsPanel="{StaticResource Wrap}"/>
+                        <ItemsControl ItemsSource="{Binding Items}" ItemsPanel="{StaticResource Wrap}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="v:HeldRow">
+                              <Panel Margin="0,0,4,4" ToolTip.Tip="{Binding Tip}">
+                                <v:IconSlot Of="{Binding Name}" Size="40"/>
+                                <Border Classes="tag" HorizontalAlignment="Right" VerticalAlignment="Bottom" IsVisible="{Binding Several}"><TextBlock Text="{Binding Count}" FontSize="11" FontWeight="SemiBold"/></Border>
+                              </Panel>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{Binding Astronomy}" Classes="quiet small"/>
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
             <TextBlock Classes="h2" Text="The same builds in full"/>
             <ItemsControl ItemsSource="{Binding Shown.Written}" ItemTemplate="{StaticResource Build}"/>
             <DockPanel Margin="0,0,0,12">
