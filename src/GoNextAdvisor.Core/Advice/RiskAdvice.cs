@@ -27,6 +27,8 @@ public sealed class RiskAdvisor(Advisor advisor)
     private const double OneStep = 0.07;
     // An answer changes only once the estimate is clearly past the limit, so it doesn't flicker.
     private const double Hold = 1.35;
+    // The estimate is careful, so a no says "up to". In a live run on 2026-12-27 two whole waves took 0.5 and 0.6 of the time it gave.
+    // Growing the last fight's damage by the player's own stats, or by the damage to all monsters, came no closer to those waves.
     // Damage can still jump before the wave comes, so a no needs a larger distance to be sure.
     private const double SureYes = 1.6, SureNo = 3;
     private const double LowHealth = 1.5;
@@ -89,7 +91,7 @@ public sealed class RiskAdvisor(Advisor advisor)
             var many = $"the {bosses + 1} bosses at {at}";
             if (hurt) return new(false, "Boss skull: not now", "Your health is low, so heal first.", $"Until you use it, each boss wave has one chest less. You have until {at} for the next one.", false);
             if (!fits)
-                return new(false, "Boss skull: not yet", $"With one more, {many} would take you about {Rounded(time)}. {(time > GoldChest ? $"A boss leaves a gold chest only if it dies within {GoldChest:0} seconds." : $"That is too close to the {GoldChest:0} seconds in which a boss leaves a gold chest.")}",
+                return new(false, "Boss skull: not yet", $"With one more, {many} could take you {UpTo(time)}. {(time > GoldChest ? $"A boss leaves a gold chest only if it dies within {GoldChest:0} seconds." : $"That is too close to the {GoldChest:0} seconds in which a boss leaves a gold chest.")}",
                     "Waiting costs you one chest per boss wave. You can still use the skull later on this map.", guess);
             var why = fan is null ? "" : $" {fan.Name} also gets more out of {(fan.Wants("bosses") ? "bosses" : "chests")}.";
             return new(true, "Boss skull: yes, use one now", $"With one more, {many} should take you about {Rounded(time)}, and each one drops a chest.{why}",
@@ -113,7 +115,7 @@ public sealed class RiskAdvisor(Advisor advisor)
             var them = bosses == 1 ? $"the boss at {at}" : $"the {bosses} bosses at {at}";
             if (hurt) return new(false, "More difficulty: not now", "Your health is low, so heal first.", wait, false);
             if (!fits)
-                return new(false, "More difficulty: not yet", $"With {OneStep * 100:0}% more, the most one lamp adds, {them} would take you about {Rounded(time)}. That is too long for something that lasts the whole run.", wait, guess);
+                return new(false, "More difficulty: not yet", $"With {OneStep * 100:0}% more, the most one lamp adds, {them} could take you {UpTo(time)}. That is too long for something that lasts the whole run.", wait, guess);
             var why = fan is null ? "" : $" {fan.Name} also gets more out of {(fan.Wants("crowd") ? "extra monsters" : "extra kills")}.";
             return new(true, "More difficulty: yes, add one step", $"Even with {OneStep * 100:0}% more, the most one lamp adds, {them} should take you about {Rounded(time)}. More monsters come, so you get more kills, XP and gold.{why}",
                 $"You can't undo it, and it lasts for the whole run. {OneStep * 100:0}% more difficulty gives bosses {100 * 6 * OneStep / (1 + 6 * now):0}% more health and other monsters {100 * 2 * OneStep / (1 + 2 * now):0}%.", guess);
@@ -127,6 +129,8 @@ public sealed class RiskAdvisor(Advisor advisor)
     }
 
     private static bool Near(double time, double limit) => time > limit / SureYes && time < limit * SureNo;
+
+    private static string UpTo(double seconds) => seconds < 600 ? $"up to {Rounded(seconds)}" : Rounded(seconds);
 
     private static string Rounded(double seconds) => seconds switch
     {
