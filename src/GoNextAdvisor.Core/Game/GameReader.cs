@@ -297,9 +297,20 @@ public sealed partial class GameReader(IMemorySource source, ulong gameAssembly,
         };
     }
 
-    // The game adds one charge per Ctrl+Z held.
-    private int? Banishes() => TryClass("BanishCharges", out _)
-        ? Math.Max(0, _memory.Read<int>(Static("BanishCharges", "s_left")) + (Items().FirstOrDefault(i => i.Name == "Ctrl+Z")?.Count ?? 0)) : null;
+    /// <summary>
+    /// The game's own sum: 5 on every map less those used, one per Ctrl+Z held, and one on the first map for the Singularity's
+    /// Spare Banish. The lowest number stands for a map on which the game hasn't counted yet.
+    /// </summary>
+    private int? Banishes()
+    {
+        if (!TryClass("BanishCharges", out _)) return null;
+        var left = _memory.Read<int>(Static("BanishCharges", "s_left"));
+        var spare = TryClass("SingularityBonuses", out _) && _memory.Read<byte>(Static("SingularityBonuses", "s_enabled")) != 0
+            && (_memory.Read<int>(Static("SingularityBonuses", "s_ones")) & SpareBanish) != 0 && _memory.Read<int>(Static("RunSession", "MapDepth")) == 0;
+        return Math.Max(0, (left == int.MinValue ? BanishesPerMap : left) + (Items().FirstOrDefault(i => i.Name == "Ctrl+Z")?.Count ?? 0) + (spare ? 1 : 0));
+    }
+
+    private const int BanishesPerMap = 5, SpareBanish = 1 << 1;
 
     /// <summary>Why the last read left out a shop, altar or other window, or null. For the reading test.</summary>
     public string? ChoiceProblem { get; private set; }

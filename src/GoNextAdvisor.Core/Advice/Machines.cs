@@ -271,7 +271,7 @@ public sealed partial class Advisor
                 if (name == Difficulty) { harder += amount; continue; }
                 var (stat, real) = name == GameReader.MaxHealthShare ? ("maxhp", amount * model.MaxHealth) : (name, amount);
                 var g = model.Of(stat, Counting(stat, real, model));
-                (gain, forBuild) = (gain + g, forBuild + ForBuild(stat, g));
+                (gain, forBuild) = (gain + g, forBuild + ForBuild(stat, g, model));
             }
             return (gain, forBuild, harder);
         }
@@ -280,7 +280,7 @@ public sealed partial class Advisor
         double Worth((Gain Gain, Gain ForBuild, double Harder) s) => model.Worth(s.ForBuild + new Gain(0, -0.5 * s.Harder, 0), Goal);
         var cost = price > 0 && run.Gold > 0 ? 0.03 * Math.Min(1, (double)price / run.Gold) : 0;
         var known = item.Passive is null ? null : Passives.Of(item.Passive, model);
-        var passiveWorth = item.Passive is null ? 0 : known is null ? UnknownPassive : model.Worth(ForBuild(known.Stat, known.Gain), Goal);
+        var passiveWorth = item.Passive is null ? 0 : known is null ? UnknownPassive : model.Worth(ForBuild(known.Stat, known.Gain, model), Goal);
         var score = Worth(gets) - Worth(gives) - cost + passiveWorth + 0.005 * item.Extras.Count;
 
         string One(string stat, double amount) => stat switch

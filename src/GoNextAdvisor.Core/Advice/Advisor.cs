@@ -42,6 +42,8 @@ public sealed record PickAdvice(string Headline, IReadOnlyList<RankedPick> Picks
     public bool IsGuess { get; init; }
     /// <summary>The game gives the player every choice, one after the other.</summary>
     public bool TakeAll { get; init; }
+    /// <summary>The card to banish before anything else. The player still gets a card after that.</summary>
+    public RankedPick? Banish { get; init; }
     /// <summary>False if the advice is to leave all of them.</summary>
     public bool TakeOne { get; init; } = true;
 }
@@ -115,7 +117,7 @@ public sealed partial class Advisor(Knowledge knowledge, SynergyEngine engine)
         if (item.MaxUseful is { } max && held >= max)
             return new(item.Name, item.Description, item.Tier, -1, [$"You already hold {held}. More copies do nothing."], "Based on the item text");
 
-        var fit = engine.FitFor(item, build);
+        var fit = engine.FitFor(item, build, Enough(model));
         if (fit.DoesNothing)
             return new(item.Name, item.Description, item.Tier, -0.5, [$"Does nothing yet: it needs {string.Join(" and ", fit.MissingNeeds)}."], "Based on the item text, not tested");
 

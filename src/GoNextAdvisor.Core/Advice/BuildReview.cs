@@ -97,7 +97,7 @@ public sealed class BuildReviewer(Knowledge knowledge, SynergyEngine engine, Bui
 
     private List<(Stat Stat, string Worth)> RankStats(Snapshot run, string? firstStat)
     {
-        var open = Stats.All.Where(s => !Caps.TryGetValue(s.Key, out var cap) || run.Stats.GetValueOrDefault(s.Key) < cap).ToList();
+        var open = Stats.All.Where(s => !Caps.TryGetValue(s.Key, out var cap) || run.Stats.GetValueOrDefault(s.Key) < cap).Where(s => s.Key != "critchance" || !new DamageModel(run).CritFull).ToList();
         var picks = advisor.Advise(new Offer(open.Select((s, i) => new OfferedCard(s.Name, $"+{s.Format(OrdinaryBonus[s.Key])} {s.Name}", 0, CardKind.Stat,
             new Dictionary<string, double> { [s.Key] = OrdinaryBonus[s.Key] }) { Position = i + 1 }).ToList(), 0, 0), run).Picks.ToList();
         var ranked = picks.Select(p => (Stat: open[p.Position - 1], p.Score, Worth: p.Reasons[0].Replace(" hp", " HP").Replace("xp gain", "XP gain"))).ToList();

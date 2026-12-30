@@ -183,10 +183,11 @@ public sealed class SynergyEngine
             yield return (string.Join(" or ", thing.Spreads.Select(t => _knowledge.Tags[t].Name)), 1);
     }
 
-    public Fit FitFor(Thing thing, IReadOnlyCollection<Thing> build)
+    /// <param name="enough">An effect that the build has enough of, so the thing gets nothing for giving more of it.</param>
+    public Fit FitFor(Thing thing, IReadOnlyCollection<Thing> build, string? enough = null)
     {
         var others = build.Where(b => b != thing).ToList();
-        var links = others.SelectMany(o => Links(o, thing).Concat(Links(thing, o))).OrderByDescending(Strength).ToList();
+        var links = others.SelectMany(o => Links(o, thing).Concat(Links(thing, o).Where(l => l.Tag.Id != enough))).OrderByDescending(Strength).ToList();
         var conflicts = others.Select(o => FindConflict(thing, o)).OfType<Conflict>().ToList();
         var missing = MissingNeeds(thing, others);
 

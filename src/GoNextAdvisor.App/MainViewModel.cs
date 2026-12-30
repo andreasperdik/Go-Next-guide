@@ -753,7 +753,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private void ShowPick(Snapshot? run)
     {
         // Gold and weapon damage change all the time in a fight, but the game stands still during a choice.
-        var key = run?.Offer is { } o ? $"{_buildKey}|{o.Kind}|{o.TakeAll}|{o.Rerolls}|{o.Uses}|{string.Join(",", o.Booth?.Resources.Values ?? [])}|{o.Booth?.SecondWorld}|{run.Gold}|{run.Health}/{run.MaxHealth}|{string.Join("|", o.Cards.Select(c => $"{c.Position}{c.Name}{c.Tier}{c.Price}{c.Description}"))}" : "";
+        var key = run?.Offer is { } o ? $"{_buildKey}|{o.Kind}|{o.TakeAll}|{o.Rerolls}|{o.Skips}|{o.Banishes}|{o.Uses}|{string.Join(",", o.Booth?.Resources.Values ?? [])}|{o.Booth?.SecondWorld}|{run.Gold}|{run.Health}/{run.MaxHealth}|{string.Join("|", o.Cards.Select(c => $"{c.Position}{c.Name}{c.Tier}{c.Price}{c.Description}"))}" : "";
         if (key == _offerKey && HasPick == (key != "")) return;
         _offerKey = key;
         HasPick = key != "";
@@ -773,7 +773,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             {
                 IsWeapon = p.Kind is CardKind.Weapon or CardKind.HeldWeapon,
                 Price = p.Price switch { null => "", 0 => "Free", { } gold => $"{gold:N0} gold{(p.TooExpensive ? ", too expensive now" : "")}" },
-                Badge = offer.Kind == ChoiceKind.Mixer ? p == best ? "Mix this" : "" : offer.Kind == ChoiceKind.PhoneBooth ? advice.TakeAll || p.Take ? "Forge this" : "" : advice.TakeAll ? "Take this" : p == best ? advice.IsGuess ? "Take this (a guess)" : "Take this" : "",
+                Badge = offer.Kind == ChoiceKind.Mixer ? p == best ? "Mix this" : "" : offer.Kind == ChoiceKind.PhoneBooth ? advice.TakeAll || p.Take ? "Forge this" : "" : advice.TakeAll ? "Take this" : p == advice.Banish ? "Banish this" : p == best ? advice.Banish is not null ? "Then take this" : advice.IsGuess ? "Take this (a guess)" : "Take this" : "",
             }).ToList();
         }
         else (PickPlace, PickHeadline, PickConfidence, PickIsGuess, PickExtras, Picks) = ("", "", "", false, "", []);

@@ -49,6 +49,7 @@ public sealed partial class Advisor
         if (offer.Kind == ChoiceKind.Anvil && run.Weapons.Count == 1 && advice.TakeOne)
             return advice with { Headline = "Don't forge yet", TakeOne = false, IsGuess = false, Confidence = $"{run.Weapons[0].Name} is your only weapon, and the anvil keeps it for a minute. Come back with a second weapon." };
         advice = WithBuildNote(advice);
+        if (offer.Kind == ChoiceKind.LevelUp) advice = WithCharges(advice, offer, run, model);
         return model.Urgency < LowHealth || advice.TakeAll || !advice.TakeOne ? advice
             : advice with { Confidence = $"{advice.Confidence} Your health is low, so survival counts more.".Trim() };
     }
@@ -70,14 +71,15 @@ public sealed partial class Advisor
         // Only for a passive that this version doesn't know: its bonus often has a condition that the advisor can't check, so it counts for half.
         var share = card.Kind == CardKind.Passive ? 0.5 : 1;
         var gain = amounts.Aggregate(new Gain(), (g, a) => g + model.Of(a.Key, Counting(a.Key, a.Value, model))) * share;
-        var forBuild = amounts.Aggregate(new Gain(), (g, a) => g + ForBuild(a.Key, model.Of(a.Key, Counting(a.Key, a.Value, model)))) * share;
+        var forBuild = amounts.Aggregate(new Gain(), (g, a) => g + ForBuild(a.Key, model.Of(a.Key, Counting(a.Key, a.Value, model)), model)) * share;
         var thing = new Thing { Key = "@card", Name = "This card", Kind = ThingKind.Card, Tier = card.Tier };
         foreach (var stat in amounts.Where(a => a.Value > 0 && StatTags.ContainsKey(a.Key))) knowledge.AddGives(thing.Gives, StatTags[stat.Key]);
-        var fit = engine.FitFor(thing, build);
+        var fit = engine.FitFor(thing, build, Enough(model));
         var score = model.Worth(forBuild + new Gain(0, -0.5 * harder, 0), Goal) + LiveLink * Math.Min(2, fit.Value) + RandomStat * random;
 
         var reasons = new List<string>();
         if (WorthOf(amounts, gain) is { } worth) reasons.Add(worth);
+        if (CritNote(amounts.GetValueOrDefault(CritChance), model) is { } full) reasons.Add(full);
         var (place, bonus, why) = PlaceOf(thing, amounts.Where(a => a.Value > 0).Select(a => a.Key), false, model);
         score += bonus;
         if (why is not null) reasons.Add(why);
@@ -98,7 +100,7 @@ public sealed partial class Advisor
         var (place, bonus, why) = PlaceOf(thing, [passive.Stat], false, model);
         var worth = model.Worth(passive.Gain, Goal);
         var effect = worth < 0.005 ? "It does almost nothing for you now." : $"On average {EffectOf(passive.Gain)}.";
-        return new(card.Name, card.Description, card.Tier, model.Worth(ForBuild(passive.Stat, passive.Gain), Goal) + bonus, why is null ? [effect] : [effect, why], "The effect is the game's text, how often it works is our estimate")
+        return new(card.Name, card.Description, card.Tier, model.Worth(ForBuild(passive.Stat, passive.Gain, model), Goal) + bonus, why is null ? [effect] : [effect, why], "The effect is the game's text, how often it works is our estimate")
             { Guess = true, InBuild = place };
     }
 
@@ -193,6 +195,8 @@ public sealed partial class Advisor
         var reasons = new List<string>();
         if (lines.Count > 0) reasons.Add($"{Capital(string.Join(", ", lines.Take(3).Select(WeaponCard.Describe)))}: about {(better - 1) * 100:0}% more damage from {held.Name}.");
         else reasons.Add($"Levels up {held.Name}, now level {held.Level}.");
+        if (lines.FirstOrDefault(l => l.Label == "Crit Chance") is { } crit && crit.New / 100 + model.Now(CritChance) > 1)
+            reasons.Add($"Its hits reach 100% crit chance with this. What is above that counts as crit damage.");
         if (measured > 0) reasons.Add($"{held.Name} did {measured * 100:0}% of your weapon damage so far.");
         var place = BuildRole.None;
         if (Target is { } target && knowledge.HeldWeapon(held.Name, held.Type) is { } weapon)
@@ -206,13 +210,7 @@ public sealed partial class Advisor
     }
 
     /// <summary>A weapon's measured share of the damage, and the share to expect from now on.</summary>
-    private static (double Measured, double Expected) ShareOf(HeldWeapon weapon, Snapshot run)
-    {
-        var all = run.Weapons.Sum(w => w.Damage);
-        var equal = 1.0 / Math.Max(1, run.Weapons.Count);
-        // A weapon that came late has done little yet, so an equal share counts for half.
-        return all > 0 ? (weapon.Damage / all, (weapon.Damage / all + equal) / 2) : (0, equal);
-    }
+    private static (double Measured, double Expected) ShareOf(HeldWeapon weapon, Snapshot run) => DamageModel.ShareOf(weapon, run.Weapons);
 
     // What a further weapon is worth, by how many you hold.
     // A second one can wait for a good offer at first, and gets more pressing with every level.
@@ -223,7 +221,7 @@ public sealed partial class Advisor
         var weapon = knowledge.Weapons.Values.FirstOrDefault(w => w.Name.Equals(card.Name, StringComparison.OrdinalIgnoreCase));
         if (weapon is null) return new(card.Name, card.Description, card.Tier, 0.02, ["The advisor doesn't know this weapon."], "No data") { Guess = true };
 
-        var fit = engine.FitFor(weapon, build);
+        var fit = engine.FitFor(weapon, build, Enough(model));
         var works = Math.Clamp(fit.Value, 0, 2) / 2;
         var score = WorthOfSlot(run.Weapons.Count, run.Level) * (0.3 + 0.7 * works) + 2 * LiveLink * works;
         var reasons = new List<string>();
@@ -299,11 +297,12 @@ public sealed partial class Advisor
             pick = pick with { Score = pick.Score + model.Worth(model.Of("maxhp", -0.5 * model.MaxHealth), Goal) };
             reasons.Insert(0, "It doubles your damage but halves your max HP.");
         }
-        var wanted = item.Stats.Concat(item.Conditional.Select(c => KeyValuePair.Create(c.Stat, c.Amount * Share(c.Tag, item, build)))).Where(a => Wanted(a.Key)).Aggregate(new Gain(), (g, a) => g + model.Of(a.Key, a.Value) * WantedStat);
-        if (worth is { Stats.Count: > 0 }) wanted += worth.Average * (WantedStat * worth.Stats.Count(Wanted) / worth.Stats.Count);
+        var wanted = item.Stats.Concat(item.Conditional.Select(c => KeyValuePair.Create(c.Stat, c.Amount * Share(c.Tag, item, build)))).Select(a => (a.Key, Gain: model.Of(a.Key, a.Value))).Aggregate(new Gain(), (g, a) => g + a.Gain * (WantedStat * Weight(a.Key, a.Gain, model)));
+        if (worth is { Stats.Count: > 0 }) wanted += worth.Average * (WantedStat * worth.Stats.Sum(s => Weight(s, worth.Average, model)) / worth.Stats.Count);
         var (place, bonus, why) = PlaceOf(item, [.. item.Stats.Where(a => a.Value > 0).Select(a => a.Key), .. item.Conditional.Where(c => c.Amount > 0).Select(c => c.Stat), .. worth?.Stats ?? []], holds, model);
         // Being a part, or on the list to avoid, says more than the numbers. Feeding the build comes after them.
         if (why is not null) reasons.Insert(place == BuildRole.Feeds ? Math.Min(1, reasons.Count) : 0, why);
+        if (CritNote(item.Stats.GetValueOrDefault(CritChance), model) is { } full && !(place == BuildRole.Part && bonus == 0)) reasons.Insert(0, full);
         reasons = reasons.Distinct().ToList();
         // The build is a reason of its own, also for a part whose effect has no number.
         if (place == BuildRole.Part && !holds) pick = pick with { Guess = false };
@@ -328,7 +327,7 @@ public sealed partial class Advisor
         var reasons = new List<string> { $"{card.Name}: {EffectOf(plus)}.", $"{card.Description}: {EffectOf(minus)}." };
         if (Target is { } build && card.Pact.Down is { } costs && Wanted(costs)) reasons.Insert(0, $"{build.Name}, the build you chose, needs the stat that goes down.");
         if (!known) reasons.Add("The advisor can't value one of the two stats.");
-        return new(card.Name, card.Description, card.Tier, model.Worth(ForBuild(card.Pact.Up ?? "", plus) + ForBuild(card.Pact.Down ?? "", minus), Goal) - (known ? 0 : 0.03), reasons, "The game's pact amounts, their worth is our estimate") { Guess = !known, InBuild = Target is null ? BuildRole.None : Wanted(card.Pact.Up ?? "") ? BuildRole.Feeds : BuildRole.Outside };
+        return new(card.Name, card.Description, card.Tier, model.Worth(ForBuild(card.Pact.Up ?? "", plus, model) + ForBuild(card.Pact.Down ?? "", minus, model), Goal) - (known ? 0 : 0.03), reasons, "The game's pact amounts, their worth is our estimate") { Guess = !known, InBuild = Target is null ? BuildRole.None : Wanted(card.Pact.Up ?? "") ? BuildRole.Feeds : BuildRole.Outside };
     }
 
     private RankedPick ScoreAnvil(OfferedCard card, Snapshot run)

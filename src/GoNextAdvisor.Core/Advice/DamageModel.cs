@@ -28,14 +28,15 @@ public sealed class DamageModel
     internal const double ArmorHalf = 0.805;
 
     private readonly IReadOnlyDictionary<string, double> _stats;
-    private readonly double _weaponCrit, _weaponCritDamage, _projectiles, _health, _early;
+    private readonly double _projectiles, _health, _early;
+    // Crit chance and crit damage of each weapon, with its share of the damage. A weapon without data stands for a usual one.
+    private readonly IReadOnlyList<(double Share, double Chance, double Damage)> _crits;
 
     public DamageModel(Snapshot? run)
     {
         _stats = run?.Stats ?? new Dictionary<string, double>();
         var weapons = run?.Weapons ?? [];
-        _weaponCrit = weapons.Count > 0 ? weapons.Average(w => w.CritChance) : 0.05;
-        _weaponCritDamage = weapons.Count > 0 ? weapons.Average(w => w.CritDamage) : 0;
+        _crits = weapons.Count > 0 ? weapons.Select(w => (ShareOf(w, weapons).Expected, w.CritChance, w.CritDamage)).ToList() : [(1, 0.05, 0)];
         _projectiles = 1 + Stat("projectiles", 0) + (weapons.Count > 0 ? weapons.Average(w => w.ExtraProjectiles) : 0);
         _health = Math.Max(50, run?.MaxHealth ?? 100);
         Urgency = run is null ? 1 : UrgencyOf(run);
@@ -51,10 +52,32 @@ public sealed class DamageModel
         1 + Math.Clamp(chance, 0, 1) * (Math.Max(1, multiplier) - 1 + Math.Max(0, chance - 1));
 
     // The game's own sum: a crit does twice the damage, plus the bonuses of the player and the weapon.
-    public double CritChance => _weaponCrit + Stat("critchance", 0);
-    private double Multiplier => StatSheet.BaseCrit + Stat("critdamage", 1) - 1 + _weaponCritDamage;
+    public double CritChance => _crits.Sum(w => w.Share * w.Chance) + Stat("critchance", 0);
 
-    private double CritGain(double chance, double damage) => CritFactor(CritChance + chance, Multiplier + damage) / CritFactor(CritChance, Multiplier);
+    // Weapon by weapon, because one can be above 100% while another still has room.
+    private double CritGain(double chance, double damage) => _crits.Sum(w => w.Share * CritOf(w.Chance + chance, w.Damage + damage) / CritOf(w.Chance, w.Damage));
+
+    /// <summary>
+    /// How much of this crit chance still makes more hits crit, from 1 (all of it) to 0. The rest isn't lost: the game's code
+    /// adds what is above 100% to the crit damage, so 10% too much is worth exactly 10% crit damage.
+    /// </summary>
+    public double CritRoom(double amount = 0.1)
+    {
+        double Below(double chance) => Math.Clamp(1 - chance - Stat("critchance", 0), 0, amount) / amount;
+        return amount <= 0 ? 1 : _crits.Sum(w => w.Share * Below(w.Chance));
+    }
+
+    /// <summary>Most hits crit anyway, so more crit chance is mainly crit damage.</summary>
+    public bool CritFull => CritRoom() < 0.5;
+
+    /// <summary>A weapon's measured share of the damage, and the share to expect from now on.</summary>
+    internal static (double Measured, double Expected) ShareOf(HeldWeapon weapon, IReadOnlyList<HeldWeapon> weapons)
+    {
+        var all = weapons.Sum(w => w.Damage);
+        var equal = 1.0 / Math.Max(1, weapons.Count);
+        // A weapon that came late has done little yet, so an equal share counts for half.
+        return all > 0 ? (weapon.Damage / all, (weapon.Damage / all + equal) / 2) : (0, equal);
+    }
 
     /// <summary>The crit factor of one weapon, from its own crit chance and crit damage and the player's.</summary>
     public double CritOf(double chance, double damage) => CritFactor(chance + Stat("critchance", 0), StatSheet.BaseCrit + Stat("critdamage", 1) - 1 + damage);

@@ -53,3 +53,6 @@ Use a solo run with "Upload score to Leaderboards" turned off. Results marked "l
 | 64 | Follow "Do this next" in a run | The steps can be done as written, and the places and times are right. Correct them in `challenges.json` | Not run |
 | 71 | On game version 9E60576E-2625F87E, press "Check this version", play a solo run and repeat rows on stats, level-up cards, weapons and items | Everything matches the game. Then its hashes can go into `GameFiles.cs` | Passed in a live ranked solo run on 2026-12-27: stats, weapons, items, altar blessings and a level-up with two cards. A level-up with three cards wasn't compared |
 | 72 | Set Weapons per run to 3, choose a build of 4 weapons, and take three weapons | Nothing asks for a fourth weapon any more, and the Build page says that the last one can't join this run | Not run |
+| 73 | At a level-up, when the advice says to banish a card, press the banish button and that card | The card leaves, the others stay, and one banish less shows. The card is not offered again in this run | Not run |
+| 74 | When the advice says Skip, press it | No card is taken, one skip less shows, and the next level-up shows | Not run |
+| 75 | Compare "Banishes left" with the game on the first map and on a later map | The same number on both | Not run |
