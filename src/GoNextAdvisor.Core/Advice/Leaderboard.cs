@@ -7,7 +7,11 @@ public sealed record TopDamage(string Name, double Share);
 /// <summary>An item that strong runs hold far more often than other long runs. Both are shares from 0 to 1.</summary>
 public sealed record TopMark(string Name, double Strong, double Others);
 /// <summary>One player's run, as it ended. Weapons carry their level, items their number of copies.</summary>
-public sealed record TopRun(int Kills, int Minutes, IReadOnlyDictionary<string, int> Weapons, IReadOnlyDictionary<string, int>? Items = null, IReadOnlyList<string>? Astronomy = null);
+public sealed record TopRun(int Kills, int Minutes, IReadOnlyDictionary<string, int> Weapons, IReadOnlyDictionary<string, int>? Items = null, IReadOnlyList<string>? Astronomy = null,
+    IReadOnlyList<RunMap>? Maps = null);
+
+/// <summary>What a run held when it finished a map, and at which minute that was. Weapons carry their level, items their copies.</summary>
+public sealed record RunMap(int Minutes, IReadOnlyDictionary<string, int> Weapons, IReadOnlyDictionary<string, int> Items);
 
 /// <summary>What strong runs held at their end. It shows what good players choose, not what makes a run strong. The lists are null when Runs is 0.</summary>
 public sealed record TopHoldings(int Runs, IReadOnlyList<TopCount> Weapons, IReadOnlyDictionary<string, int> WeaponsHeld, IReadOnlyList<TopItem> MostCopied,
@@ -42,6 +46,8 @@ public sealed record HeldInRuns(int Strong, int Others, IReadOnlyDictionary<stri
 /// <summary>Read from the public leaderboard by tools/leaderboard_builds.py. It holds no player names.</summary>
 public sealed record Leaderboard(string Read, string Board, string StrongRun, TopHoldings Overall, IReadOnlyDictionary<string, TopHoldings> Characters)
 {
+    /// <summary>When the best runs were read, if that was later than the rest.</summary>
+    public string? BestRead { get; init; }
     // A character with few runs leans on what all strong runs hold, as if there were this many more of them.
     private const double BorrowedRuns = 8;
 

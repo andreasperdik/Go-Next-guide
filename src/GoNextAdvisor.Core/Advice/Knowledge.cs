@@ -80,7 +80,17 @@ public sealed record WrittenPlan(string Character, string Idea, IReadOnlyList<st
 public sealed record WrittenBuild(string Character, string Name, IReadOnlyList<string> Weapons, IReadOnlyList<string> Items, IReadOnlyList<string> Rare, string Idea,
     IReadOnlyList<string> Stats, IReadOnlyList<string> Steps, string Play, string Weak, IReadOnlyList<string> Avoid, string Label, string Check = "", IReadOnlyDictionary<string, string>? Why = null,
     string Source = "", BuildOnBoard? Board = null, string Style = "", bool Starter = false,
-    IReadOnlyList<string>? Key = null, IReadOnlyDictionary<string, IReadOnlyList<string>>? Words = null);
+    IReadOnlyList<string>? Key = null, IReadOnlyDictionary<string, IReadOnlyList<string>>? Words = null)
+{
+    /// <summary>For a copy of a run: how many copies of each item it held. Null for any other build.</summary>
+    public IReadOnlyDictionary<string, int>? Copies { get; init; }
+    /// <summary>For a copy of a run: the items it held besides the core. They count as parts, but come after the core.</summary>
+    public IReadOnlyList<string>? Also { get; init; }
+    /// <summary>For a copy of a run: the Astronomy modifiers it had on.</summary>
+    public IReadOnlyList<string>? Astronomy { get; init; }
+    /// <summary>For a copy of a run: what it held at the end of map 1, map 2 and so on. Null or empty if that isn't known.</summary>
+    public IReadOnlyList<RunMap>? Maps { get; init; }
+}
 
 /// <param name="StrongRuns">The character's strong runs on the leaderboard.</param>
 /// <param name="AllWeapons">How many of them held every weapon of the build, variants counted.</param>

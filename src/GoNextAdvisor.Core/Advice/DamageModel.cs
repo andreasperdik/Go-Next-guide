@@ -32,8 +32,12 @@ public sealed class DamageModel
     // Crit chance and crit damage of each weapon, with its share of the damage. A weapon without data stands for a usual one.
     private readonly IReadOnlyList<(double Share, double Chance, double Damage)> _crits;
 
+    /// <summary>The map that the run is on, from 1.</summary>
+    public int Map { get; }
+
     public DamageModel(Snapshot? run)
     {
+        Map = Math.Max(1, run?.MapNumber ?? 1);
         _stats = run?.Stats ?? new Dictionary<string, double>();
         var weapons = run?.Weapons ?? [];
         _crits = weapons.Count > 0 ? weapons.Select(w => (ShareOf(w, weapons).Expected, w.CritChance, w.CritDamage)).ToList() : [(1, 0.05, 0)];

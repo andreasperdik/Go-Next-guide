@@ -70,6 +70,38 @@ public sealed class BuildPlanner(Knowledge knowledge, SynergyEngine engine)
         return new AdaptedBuild(result, swaps);
     }
 
+    /// <summary>The most copied items of a run that make the core of its copy.</summary>
+    public const int CoreOfRun = 10;
+
+    /// <summary>
+    /// One finished run as a build the player can choose. It only says how the run ended, so the most copied items up to
+    /// Legendary are taken as its core. Rarer items are wanted when they come, and the rest counts after the core.
+    /// </summary>
+    public WrittenBuild FromRun(Character character, TopRun run)
+    {
+        List<Thing> weapons = [.. run.Weapons.OrderByDescending(w => w.Value).Select(w => knowledge.Weapons.Values.FirstOrDefault(k => k.Name == w.Key)).OfType<Thing>()];
+        var held = (run.Items ?? new Dictionary<string, int>()).Where(i => knowledge.Items.ContainsKey(i.Key))
+            .Select(i => (Item: knowledge.Items[i.Key], Copies: i.Value))
+            .OrderByDescending(i => i.Copies).ThenByDescending(i => i.Item.Tier).ThenBy(i => i.Item.Name, StringComparer.Ordinal).ToList();
+        // With the maps known, the core is what the run stacked while it still went through them, not what piled up in the Void.
+        var mapped = run.Maps is { Count: > 0 } maps ? maps[^1].Items : null;
+        List<Thing> core = [.. held.Where(i => i.Item.Tier <= LastCommonTier)
+            .OrderByDescending(i => mapped?.GetValueOrDefault(i.Item.Name) ?? 0).ThenByDescending(i => i.Copies).Take(CoreOfRun).Select(i => i.Item)];
+        List<Thing> rare = [.. held.Where(i => i.Item.Tier > LastCommonTier).Select(i => i.Item)];
+        var copies = held.ToDictionary(i => i.Item.Name, i => i.Copies);
+        List<Thing> parts = [.. knowledge.StartOf(character).Where(t => t.Kind == ThingKind.Character), .. weapons, .. core];
+        return new WrittenBuild(character.Name, $"The {run.Kills:N0}-kill run", [.. weapons.Select(w => w.Name)], [.. core.Select(i => i.Name)], [.. rare.Select(i => i.Name)],
+            $"A copy of one run that lasted {run.Minutes} minutes. Its most copied items are the core, and the rest of what it held comes after them.",
+            StatsFor(character, parts), [.. core.Select(i => $"{i.Name}: it had {copies[i.Name]}.")], "Get the weapons first, then stack the core items as far as you can.", "",
+            [], "Copy", Why: core.Concat(rare).ToDictionary(i => i.Name, i => $"The run had {copies[i.Name]}."), Key: [.. weapons.Select(w => w.Name)])
+        {
+            Copies = copies,
+            Also = [.. held.Select(i => i.Item).Except(core).Except(rare).Select(i => i.Name)],
+            Astronomy = run.Astronomy ?? [],
+            Maps = run.Maps ?? [],
+        };
+    }
+
     /// <summary>
     /// A written build as this player can play it: locked parts are swapped, and no text still talks about them. What other
     /// players hold is left out too, because it is no reason to play something.
@@ -77,9 +109,12 @@ public sealed class BuildPlanner(Knowledge knowledge, SynergyEngine engine)
     public WrittenBuild ForPlayer(WrittenBuild build)
     {
         var character = knowledge.Characters[build.Character];
-        var (parts, swaps) = Adapt(character, [.. build.Weapons.Select(n => knowledge.Weapons.Values.First(w => w.Name == n)), .. build.Items.Select(n => knowledge.Items[n])]);
+        // A copy of a run holds plenty of items, so a locked one is left out instead of replaced by something the run didn't have.
+        bool Has(string item) => Collection?.Has(knowledge.Items[item]) != false;
+        var (parts, swaps) = Adapt(character, [.. build.Weapons.Select(n => knowledge.Weapons.Values.First(w => w.Name == n)),
+            .. build.Items.Where(n => build.Copies is null || Has(n)).Select(n => knowledge.Items[n])]);
         var rare = build.Rare.Where(n => Collection?.Has(knowledge.Items[n]) != false).ToList();
-        var gone = swaps.Select(s => s.Locked.Name).Concat(build.Rare.Except(rare)).ToList();
+        var gone = swaps.Select(s => s.Locked.Name).Concat(build.Rare.Except(rare)).Concat(build.Items.Where(n => build.Copies is not null && !Has(n))).ToList();
         // Whole names only, so that a locked Curse doesn't take "cursed" with it.
         var words = gone.Select(g => $@"(?<!\w){Regex.Escape(g)}s?(?!\w)").Concat(gone.SelectMany(g => build.Words?.GetValueOrDefault(g) ?? []).Select(w => $@"\b{Regex.Escape(w)}")).ToList();
         bool Talks(string text) => words.Any(w => Regex.IsMatch(text, w, RegexOptions.IgnoreCase));
@@ -90,6 +125,14 @@ public sealed class BuildPlanner(Knowledge knowledge, SynergyEngine engine)
         return build with
         {
             Weapons = [.. parts.Where(p => p.Kind == ThingKind.Weapon).Select(p => p.Name)], Items = [.. parts.Where(p => p.Kind == ThingKind.Item).Select(p => p.Name)], Rare = rare,
+            Also = build.Also is null ? null : [.. build.Also.Where(Has)],
+            // The maps hold the same things as the build, so a locked item goes and a swapped weapon takes the old one's level.
+            Maps = build.Maps?.Select(m => m with
+            {
+                Items = m.Items.Where(i => knowledge.Items.ContainsKey(i.Key) && Has(i.Key)).ToDictionary(),
+                Weapons = m.Weapons.Select(w => (Name: swaps.FirstOrDefault(s => s.Locked.Name == w.Key) is { } swap ? swap.Instead?.Name : w.Key, w.Value))
+                    .Where(w => w.Name is not null).DistinctBy(w => w.Name).ToDictionary(w => w.Name!, w => w.Value),
+            }).ToList(),
             Avoid = [.. build.Avoid.Where(a => parts.All(p => p.Name != a))],
             Idea = Or(Without(build.Idea), "What is left of the build until you unlock its main part."), Steps = [.. build.Steps.Select(Without).Where(s => s != "")], Play = Or(Without(build.Play), keyless && Meanwhile(build) is { } other ? $"Play it like {other.Name} until you unlock its main part. {ForPlayer(other).Play}" : ""),
             Weak = Or(Without(build.Weak), "It misses the part that it is about."), Check = Without(build.Check),

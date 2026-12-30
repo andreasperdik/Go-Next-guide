@@ -80,7 +80,7 @@ public sealed partial class Advisor
         var reasons = new List<string>();
         if (WorthOf(amounts, gain) is { } worth) reasons.Add(worth);
         if (CritNote(amounts.GetValueOrDefault(CritChance), model) is { } full) reasons.Add(full);
-        var (place, bonus, why) = PlaceOf(thing, amounts.Where(a => a.Value > 0).Select(a => a.Key), false, model);
+        var (place, bonus, why) = PlaceOf(thing, amounts.Where(a => a.Value > 0).Select(a => a.Key), 0, model);
         score += bonus;
         if (why is not null) reasons.Add(why);
         foreach (var (stat, amount) in amounts.Where(a => Whole.Contains(a.Key) && WholeOnes(a.Key, a.Value, model) < 1 && a.Value > 0))
@@ -97,7 +97,7 @@ public sealed partial class Advisor
     private RankedPick ScorePassive(OfferedCard card, PassiveWorth passive, DamageModel model)
     {
         var thing = new Thing { Key = "@card", Name = card.Name, Kind = ThingKind.Card, Tier = card.Tier };
-        var (place, bonus, why) = PlaceOf(thing, [passive.Stat], false, model);
+        var (place, bonus, why) = PlaceOf(thing, [passive.Stat], 0, model);
         var worth = model.Worth(passive.Gain, Goal);
         var effect = worth < 0.005 ? "It does almost nothing for you now." : $"On average {EffectOf(passive.Gain)}.";
         return new(card.Name, card.Description, card.Tier, model.Worth(ForBuild(passive.Stat, passive.Gain, model), Goal) + bonus, why is null ? [effect] : [effect, why], "The effect is the game's text, how often it works is our estimate")
@@ -225,7 +225,7 @@ public sealed partial class Advisor
         var works = Math.Clamp(fit.Value, 0, 2) / 2;
         var score = WorthOfSlot(run.Weapons.Count, run.Level) * (0.3 + 0.7 * works) + 2 * LiveLink * works;
         var reasons = new List<string>();
-        var (place, bonus, why) = PlaceOf(weapon, weapon.Stats.Keys, false, model);
+        var (place, bonus, why) = PlaceOf(weapon, weapon.Stats.Keys, 0, model);
         if (Target is { } target)
         {
             if (why is not null) reasons.Add(why);
@@ -269,7 +269,7 @@ public sealed partial class Advisor
         if (pick.Score <= -0.5)
         {
             // A missing part of the build is worth having before the part that wakes it up. A useless extra copy isn't.
-            var (part, _, whyPart) = PlaceOf(item, item.Stats.Keys, holds, model);
+            var (part, _, whyPart) = PlaceOf(item, item.Stats.Keys, run.Items.FirstOrDefault(i => i.Name == item.Name)?.Count ?? 0, model);
             return part == BuildRole.Part && !holds ? pick with { Score = SleepingPart, InBuild = part, Reasons = [whyPart!, .. pick.Reasons.Take(2)] } : pick with { InBuild = part };
         }
         var reasons = pick.Reasons.ToList();
@@ -299,7 +299,7 @@ public sealed partial class Advisor
         }
         var wanted = item.Stats.Concat(item.Conditional.Select(c => KeyValuePair.Create(c.Stat, c.Amount * Share(c.Tag, item, build)))).Select(a => (a.Key, Gain: model.Of(a.Key, a.Value))).Aggregate(new Gain(), (g, a) => g + a.Gain * (WantedStat * Weight(a.Key, a.Gain, model)));
         if (worth is { Stats.Count: > 0 }) wanted += worth.Average * (WantedStat * worth.Stats.Sum(s => Weight(s, worth.Average, model)) / worth.Stats.Count);
-        var (place, bonus, why) = PlaceOf(item, [.. item.Stats.Where(a => a.Value > 0).Select(a => a.Key), .. item.Conditional.Where(c => c.Amount > 0).Select(c => c.Stat), .. worth?.Stats ?? []], holds, model);
+        var (place, bonus, why) = PlaceOf(item, [.. item.Stats.Where(a => a.Value > 0).Select(a => a.Key), .. item.Conditional.Where(c => c.Amount > 0).Select(c => c.Stat), .. worth?.Stats ?? []], run.Items.FirstOrDefault(i => i.Name == item.Name)?.Count ?? 0, model);
         // Being a part, or on the list to avoid, says more than the numbers. Feeding the build comes after them.
         if (why is not null) reasons.Insert(place == BuildRole.Feeds ? Math.Min(1, reasons.Count) : 0, why);
         if (CritNote(item.Stats.GetValueOrDefault(CritChance), model) is { } full && !(place == BuildRole.Part && bonus == 0)) reasons.Insert(0, full);

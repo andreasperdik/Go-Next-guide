@@ -86,6 +86,35 @@
           </ItemsControl.ItemTemplate>
         </ItemsControl>
 
+        <!-- A copied run, map by map -->
+        <Border Name="MapByMap" Classes="card" IsVisible="{Binding Overview.HasStages}">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="h2" Text="The run you copy, map by map" Margin="0"/>
+            <ItemsControl ItemsSource="{Binding Overview.Stages}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="v:StageRow">
+                  <StackPanel Margin="0,4,0,8" Spacing="4">
+                    <TextBlock Text="{Binding Title}" Classes="name caution"/>
+                    <TextBlock Text="{Binding Weapons}"/>
+                    <ItemsControl ItemsSource="{Binding Items}" ItemsPanel="{StaticResource Wrap}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="v:HeldRow">
+                          <Panel Margin="0,0,4,4" ToolTip.Tip="{Binding Tip}">
+                            <v:IconSlot Of="{Binding Name}" Size="40"/>
+                            <Border Classes="tag" HorizontalAlignment="Right" VerticalAlignment="Bottom" IsVisible="{Binding Several}"><TextBlock Text="{Binding Count}" FontSize="11" FontWeight="SemiBold"/></Border>
+                          </Panel>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{Binding More}" IsVisible="{Binding HasMore}" Classes="quiet small"/>
+                    <TextBlock Text="{Binding Short}" IsVisible="{Binding HasShort}"/>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
         <Grid Name="Columns" ColumnDefinitions="6*,5*,210" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="12">
           <StackPanel Name="Improve" Spacing="12">
             <Border Classes="card" IsVisible="{Binding Overview.HasTarget}">

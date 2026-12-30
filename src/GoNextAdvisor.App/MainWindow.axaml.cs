@@ -22,6 +22,7 @@ public sealed partial class MainWindow : Window
     private void OnClearPlan(object? sender, RoutedEventArgs e) => Model.ClearPlan();
     private void OnPlanCharacter(object? sender, RoutedEventArgs e) => Model.PlanCharacter();
     private void OnChooseBuild(object? sender, RoutedEventArgs e) => Model.Choose(Row<BuildRow>(sender));
+    private void OnCopyRun(object? sender, RoutedEventArgs e) => Model.Choose(Row<TopRunRow>(sender));
     private void OnHideRankedWarning(object? sender, RoutedEventArgs e) => Model.HideRankedWarning();
     private void OnShowBuilds(object? sender, RoutedEventArgs e) => Model.Tab = 1;
     private void OnBuildWorked(object? sender, RoutedEventArgs e) => Model.Judge(Row<BuildRow>(sender).Key, true);

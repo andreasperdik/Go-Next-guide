@@ -3,7 +3,7 @@
     python tools/leaderboard_builds.py <output folder>
 
 Writes leaderboard-builds.json and leaderboard-builds.md. Player names and Steam ids are never written.
-The board resets every Friday at 19:00 UTC. A row shows the END of each player's best run, not the order of the picks.
+The board resets every Friday at 19:00 UTC. A row shows the end of each player's best run. The best three also get what they held after each map, but not the order of the picks.
 """
 import collections, concurrent.futures, datetime, json, pathlib, statistics, sys, time, urllib.request
 
@@ -33,6 +33,42 @@ def get(path):
 def pairs(text):
     """ "Drill:126,Whip:150" -> {"Drill": 126.0, "Whip": 150.0} """
     return {k: float(v) for k, _, v in (p.rpartition(":") for p in (text or "").split(",")) if k}
+
+
+def maps(extra, weapon):
+    """What a run held at the end of each map it finished, from the run log that the game sends with a score.
+
+    After the first "#" come statistics: ilog.names lists items, ilog.maps has "<next map>:<item number>*<copies>+..."
+    per finished map, ilog.mapw the weapons with their levels and ilog.mapt the second at which each map ended.
+    Rows copied from Steam have none of this.
+    """
+    stats = dict(p.split("=", 1) for p in (extra or "").partition("#")[2].replace("\n", ",").split(",") if "=" in p)
+    try:
+        names = stats["ilog.names"].split("/")
+        held = [{names[int(i)]: int(n or 1) for i, _, n in (t.partition("*") for t in part.split(":", 1)[1].split("+"))} for part in stats["ilog.maps"].split("/")]
+        worn = [{weapon(k): int(v) for k, v in (t.rsplit(":", 1) for t in part.split("+"))} for part in stats["ilog.mapw"].split("/")]
+        ends = [int(float(t)) for t in stats["ilog.mapt"].split("/")]
+    except (KeyError, IndexError, ValueError):
+        return []
+    if not len(held) == len(worn) == len(ends):
+        return []
+    return [{"minutes": round(t / 60), "weapons": w, "items": dict(sorted(((ITEM_NAMES.get(k, k), v) for k, v in i.items()), key=lambda x: -x[1]))}
+            for t, w, i in zip(ends, worn, held)]
+
+
+def best_runs(rows, character, weapon, lit):
+    """The three runs with the most kills of one character, strong or not, with what they held after each map."""
+    result = []
+    for r in sorted((r for r in rows if r["character"] == character), key=lambda r: -r["kills"])[:3]:
+        try:
+            full = get(f"/v1/boards/{BOARD}/players/{r['steamId']}?appId={APP}").get("row") or {}
+        except OSError:
+            full = {}
+        time.sleep(0.5)
+        result.append({"kills": r["kills"], "minutes": round(r["timeSec"] / 60), "weapons": r["w"],
+            "items": dict(sorted(r["i"].items(), key=lambda x: -x[1])), "astronomy": lit(r),
+            "maps": maps(full.get("extra"), weapon) if full.get("kills") == r["kills"] else []})
+    return result
 
 
 def main(out):
@@ -102,10 +138,7 @@ def main(out):
         runs = by.get(name, [])
         entry = summary(runs) if runs else {"runs": 0}
         entry["enoughRuns"] = len(runs) >= ENOUGH
-        # The best three of the week, strong or not: most kills first.
-        best = sorted((r for r in rows.values() if r["character"] == name), key=lambda r: -r["kills"])[:3]
-        entry["bestRuns"] = [{"kills": r["kills"], "minutes": round(r["timeSec"] / 60), "weapons": r["w"],
-            "items": dict(sorted(r["i"].items(), key=lambda x: -x[1])), "astronomy": lit(r)} for r in best]
+        entry["bestRuns"] = best_runs(rows.values(), name, weapon, lit)
         entry["writtenWeapons"] = {w: sum(w in {VARIANTS.get(x, x) for x in r["w"]} for r in runs) for w in b["weapons"]}
         characters[name] = entry
     result = {"source": SITE, "read": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "board": "solo, full game, this week",
