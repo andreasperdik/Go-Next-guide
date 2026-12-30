@@ -9,6 +9,10 @@ public sealed partial class Advisor
     // What a stat is worth on top when the build is made for it.
     private const double WantedStat = 0.5;
     private const double BuildLink = 0.03;
+    // In a copy of a run: what the run held besides its core, what is still short of the run's copies, and what is past them.
+    private const double AlsoHeld = 0.5, ShortOfCopies = 0.4, PastCopies = 0.02;
+    // A part that the copied run only got on a later map than this one.
+    private const double LaterMap = 0.4;
     private const double LowHealth = 1.5;
 
     private (WrittenBuild? Build, IReadOnlyList<Thing> Parts) _chosen;
@@ -19,7 +23,7 @@ public sealed partial class Advisor
         if (Target is not { } build) return [];
         if (_chosen.Build == build) return _chosen.Parts;
         List<Thing> parts = [.. build.Weapons.Select(n => knowledge.Weapons.Values.FirstOrDefault(w => w.Name == n)).OfType<Thing>(),
-            .. build.Items.Concat(build.Rare).Select(n => knowledge.Items.GetValueOrDefault(n)).OfType<Thing>()];
+            .. build.Items.Concat(build.Rare).Concat(build.Also ?? []).Select(n => knowledge.Items.GetValueOrDefault(n)).OfType<Thing>()];
         if (knowledge.Characters.GetValueOrDefault(build.Character) is { } character)
             parts.AddRange([knowledge.Abilities[character.PassiveKey], knowledge.Abilities[character.ActiveKey]]);
         _chosen = (build, parts);
@@ -41,15 +45,30 @@ public sealed partial class Advisor
 
     /// <summary>What the chosen build makes of a choice.</summary>
     /// <param name="stats">The stats that it raises.</param>
-    /// <param name="held">The player already holds one.</param>
-    private (BuildRole Place, double Bonus, string? Reason) PlaceOf(Thing thing, IEnumerable<string> stats, bool held, DamageModel model)
+    /// <param name="held">How many the player already holds.</param>
+    private (BuildRole Place, double Bonus, string? Reason) PlaceOf(Thing thing, IEnumerable<string> stats, int held, DamageModel model)
     {
         if (Target is not { } build) return (BuildRole.None, 0, null);
         var why = ForPick(build.Why?.GetValueOrDefault(thing.Name));
         if (build.Avoid.Contains(thing.Name)) return (BuildRole.Outside, Avoided, $"{build.Name}, the build you chose, avoids it. {why}".Trim());
         var parts = ChosenParts();
         if (parts.Any(thing.SameSlotAs))
-            return (BuildRole.Part, model.Urgency >= LowHealth ? PartWhenHurt : held ? AnotherCopy : MissingPart, $"It is part of {build.Name}, the build you chose. {why}".Trim());
+        {
+            var also = build.Also?.Contains(thing.Name) == true;
+            var total = build.Copies?.GetValueOrDefault(thing.Name) ?? 0;
+            // Where the run's maps are known, what it had by the end of this map comes first.
+            var stage = total > 0 && build.Maps is { } maps && model.Map <= maps.Count ? maps[model.Map - 1] : null;
+            var now = stage?.Items.GetValueOrDefault(thing.Name) ?? 0;
+            var goal = now > held ? now : total;
+            var bonusForPart = held == 0 ? also ? AlsoHeld : MissingPart
+                : total == 0 ? AnotherCopy
+                : held < goal ? AnotherCopy + ShortOfCopies * (also ? 0.25 : 1) * (goal - held) / goal : PastCopies;
+            if (stage is not null && now == 0) bonusForPart *= LaterMap;
+            if (stage is not null && now > 0) why = $"By the end of map {model.Map} the run had {now} of it.";
+            else if (stage is not null) why = $"The run didn't have it yet by the end of map {model.Map}. It ended with {total}.";
+            else if (also) why = $"The run had {total}.";
+            return (BuildRole.Part, model.Urgency >= LowHealth ? PartWhenHurt : bonusForPart, $"It is part of {build.Name}, the build you chose. {why}".Trim());
+        }
 
         var fit = engine.FitFor(thing, parts);
         var bonus = fit.DoesNothing ? 0 : BuildLink * Math.Clamp(fit.Value, -2, 3);

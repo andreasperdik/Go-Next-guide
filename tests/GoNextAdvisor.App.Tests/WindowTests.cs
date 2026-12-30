@@ -291,6 +291,22 @@ public sealed class WindowTests : IDisposable
         }
     }
 
+    [Fact]
+    public void A_top_run_can_be_copied_and_is_followed_map_by_map()
+    {
+        var model = Model();
+        model.CharacterIndex = model.CharacterNames.ToList().IndexOf("Gumi");
+        var run = model.Shown!.TopRuns[0];
+        Assert.True(run.HasStages);
+        model.Choose(run);
+        Assert.True(model.Shown!.TopRuns[0].Chosen);
+        Assert.False(model.Shown.TopRuns[1].Chosen);
+        Assert.Contains(run.Build.Name, model.BuildLine);
+        Assert.True(model.Overview.HasStages);
+        // It is kept after a restart.
+        Assert.True(Model().Overview.HasStages);
+    }
+
     // An invented player who has little.
     private const string Save = """{"version":1,"entries":[{"k":"unlocks.weapons","v":"Black Hole|Aura"},{"k":"unlocks.items","v":"Lucky Penny|Brittle|Gluttony"},{"k":"unlocks.stat.souls","v":"12000"},{"k":"filter.weaponsOff","v":"Whip"}]}""";
 

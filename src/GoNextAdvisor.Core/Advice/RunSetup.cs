@@ -61,7 +61,9 @@ public sealed class RunSetupAdvisor(Knowledge knowledge, SynergyEngine engine)
         bool Harmful(Thing i) => build.Avoid.Contains(i.Name) || Against(i, parts) is not null || engine.MissingNeeds(i, parts.Concat(rare)).Count > 0;
         var safe = ranked.Select(r => r.Thing).Where(i => !Harmful(i)).ToList();
         var alive = safe.Where(i => Healing.Any(i.Gives.ContainsKey)).Take(HealingKept).Concat(safe.Where(i => Protection.Any(i.Gives.ContainsKey)).Take(ProtectionKept)).ToHashSet();
-        var keep = items.Concat(rare).Concat(alive).ToHashSet();
+        // A copy of a run keeps everything on that the run held.
+        var copied = unlocked.Where(i => build.Also?.Contains(i.Name) == true).ToList();
+        var keep = items.Concat(rare).Concat(copied).Concat(alive).ToHashSet();
         foreach (var tier in unlocked.GroupBy(i => i.Tier))
         {
             var missing = Math.Min(ItemsOn(tier.Key), tier.Count()) - tier.Count(keep.Contains);
@@ -125,7 +127,7 @@ public sealed class RunSetupAdvisor(Knowledge knowledge, SynergyEngine engine)
             return advisor.Advise(new Offer(all.Select((t, i) => new OfferedCard(t.Name, t.Description, t.Tier, kind, new Dictionary<string, double>()) { Position = i + 1 }).ToList(), 0, 0) { Kind = ChoiceKind.Vault }, with)
                 .Picks.Select(p => (all[p.Position - 1], p)).ToList();
         }
-        string WhyOn(Thing item) => items.Contains(item) ? "A part of the build." : rare.Contains(item) ? "The build wants it if you're lucky."
+        string WhyOn(Thing item) => items.Contains(item) ? "A part of the build." : rare.Contains(item) ? "The build wants it if you're lucky." : copied.Contains(item) ? "The run held it."
             : alive.Contains(item) ? "It keeps you alive, which every build needs." : "It fits better than the others of its rarity, and the game keeps a minimum on.";
         string WhyOff(Thing item)
         {
@@ -153,6 +155,8 @@ public sealed class RunSetupAdvisor(Knowledge knowledge, SynergyEngine engine)
     {
         bool Raises(params string[] stats) => stats.Any(build.Stats.Contains);
         int Users(string tag) => parts.Count(p => p.Wants(tag) && !p.OnlyMaybeUses(tag));
+        if (build.Astronomy is { } had)
+            return had.Contains(knowledge.Unlocks.Astronomy[bit].Name) ? (true, "The run had it on.") : (false, "The run had it off.");
         var main = weapons[0].Name;
         var close = Close.Contains(main);
         return knowledge.Unlocks.Astronomy[bit].Name switch

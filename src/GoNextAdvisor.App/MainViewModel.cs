@@ -119,7 +119,18 @@ public sealed record TopRow(string Source, IReadOnlyList<PartRow> Weapons, IRead
 /// <summary>An item of a top run. <paramref name="Count"/> is empty for a single copy.</summary>
 public sealed record HeldRow(string Name, string Count, string Tip, bool Several);
 /// <summary>One of the best runs of the week with a character.</summary>
-public sealed record TopRunRow(string Title, string Facts, IReadOnlyList<PartRow> Weapons, IReadOnlyList<HeldRow> Items, string Astronomy);
+public sealed record TopRunRow(string Title, string Facts, IReadOnlyList<PartRow> Weapons, IReadOnlyList<HeldRow> Items, string Astronomy)
+{
+    /// <summary>The run as a build, for when the player chooses to copy it.</summary>
+    public required WrittenBuild Build { get; init; }
+    public bool Chosen { get; init; }
+    public string ChooseText => Chosen ? "Your build" : "Copy this run";
+    /// <summary>What of the run the player hasn't unlocked, or empty.</summary>
+    public string Locked { get; init; } = "";
+    public bool HasLocked => Locked != "";
+    public IReadOnlyList<StageRow> Stages { get; init; } = [];
+    public bool HasStages => Stages.Count > 0;
+}
 
 /// <summary>One character: what they bring, and builds around it.</summary>
 public sealed record CharacterCard(string Name, string Idea, string Perks, string Weapon, string PassiveName, string PassiveText, string ActiveName, string ActiveText,
@@ -422,16 +433,20 @@ public sealed class MainViewModel : INotifyPropertyChanged
     }
 
     /// <summary>Makes it the build for this character's runs. It is kept until the player chooses another one, also after a restart.</summary>
-    public void Choose(BuildRow row)
+    public void Choose(BuildRow row) => Choose(row.Build);
+
+    public void Choose(TopRunRow row) => Choose(row.Build);
+
+    private void Choose(WrittenBuild build)
     {
-        _userData.Choose(row.Build);
+        _userData.Choose(build);
         if (!HasRun) PlanChoice();
         if (_collection is { } mine) ShowUnlocks(mine);
         RebuildAdvice();
         _offerKey = "";
         ShowPick(_state.Run);
         // During a run for somebody else, the choice is for later.
-        if (!HasRun || _state.Run!.Character == row.Build.Character) Tab = 0;
+        if (!HasRun || _state.Run!.Character == build.Character) Tab = 0;
     }
 
     /// <summary>The choice for a character, as written. Null if there is none, or if it names something this version doesn't know.</summary>
@@ -440,7 +455,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         if (character is null || _userData.Chosen.GetValueOrDefault(character) is not { } build) return null;
         // A newer text of the same build wins over the saved one.
         if (_knowledge.CharacterBuilds.FirstOrDefault(b => b.Character == character && b.Name == build.Name) is { } written) return written;
-        return build.Weapons.Count > 0 && build.Weapons.All(n => _knowledge.Weapons.Values.Any(w => w.Name == n)) && build.Items.Concat(build.Rare).All(_knowledge.Items.ContainsKey) && build.Stats.All(Stats.ByKey.ContainsKey) ? build : null;
+        return build.Weapons.Count > 0 && build.Weapons.All(n => _knowledge.Weapons.Values.Any(w => w.Name == n)) && build.Items.Concat(build.Rare).Concat(build.Also ?? []).All(_knowledge.Items.ContainsKey) && build.Stats.All(Stats.ByKey.ContainsKey) ? build : null;
     }
 
     /// <summary>Loads the build that was chosen last as the plan for the next run.</summary>
@@ -583,7 +598,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         else
         {
             var all = live.Weapons.Sum(w => w.Damage);
-            var key = $"{live.MaxHealth / 10}|{Math.Round(4.0 * live.Health / Math.Max(1, live.MaxHealth))}|{live.Level}|{string.Join(",", live.Stats.Values.Select(v => Math.Round(v, 1)))}|{string.Join(",", live.Weapons.Select(w => $"{w.Level}:{(all > 0 ? Math.Round(10 * w.Damage / all) : 0)}"))}";
+            var key = $"{live.MapNumber}|{string.Join(",", live.Items.Select(i => i.Count))}|{live.MaxHealth / 10}|{Math.Round(4.0 * live.Health / Math.Max(1, live.MaxHealth))}|{live.Level}|{string.Join(",", live.Stats.Values.Select(v => Math.Round(v, 1)))}|{string.Join(",", live.Weapons.Select(w => $"{w.Level}:{(all > 0 ? Math.Round(10 * w.Damage / all) : 0)}"))}";
             if (key != _overviewKey)
             {
                 _overviewKey = key;
@@ -601,7 +616,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     {
         var review = _reviewer.Review(run, _firstStat, HasRun);
         if (HasRun) _firstStat = review.Raise.FirstOrDefault()?.Stat.Key;
-        return OverviewModel.Of(review, run, HasRun, review.Target?.Play ?? "", t => t.Kind == ThingKind.Weapon ? Brushes.White : Colour(t.Tier), BadBrush);
+        return OverviewModel.Of(review, run, HasRun, review.Target?.Play ?? "", t => t.Kind == ThingKind.Weapon ? Brushes.White : Colour(t.Tier), BadBrush, Describe);
     }
 
     private static NoteRow FitRow(Fit fit) => new(fit.Thing.Name,
@@ -629,7 +644,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         {
             Written = written,
             TopRuns = TopRunsOf(character),
-            TopRunsSource = _knowledge.Top is { } list ? $"The three best solo runs with {character.Name} on the leaderboard, read {list.Read}. They show what each player held at the end. No pick uses them: your picks follow the build you choose." : "",
+            TopRunsSource = _knowledge.Top is { } list ? $"The three best solo runs with {character.Name} on the leaderboard, read {list.BestRead ?? list.Read}. They show what each player held after each map and at the end, not the order of the picks. Copy one, and your picks, setup and unlock tips aim for it." : "",
             Locked = _collection is { } mine && !mine.CanPlay(character.Name) && mine.GateOf(character.Name) is { } gate ? $"Locked. {mine.HowTo(gate)}" : "",
         };
         Changed(nameof(Shown));
@@ -652,14 +667,27 @@ public sealed class MainViewModel : INotifyPropertyChanged
             best is null ? "" : $"{best.Kills:N0} kills in {best.Minutes} minutes with {string.Join(", ", best.Weapons.Select(w => $"{w.Key} (level {w.Value})"))}");
     }
 
+    private string Describe(string item) => _knowledge.Items.GetValueOrDefault(item)?.Description ?? "";
+
     private IReadOnlyList<TopRunRow> TopRunsOf(Character character) =>
-        _knowledge.Top?.Characters.GetValueOrDefault(character.Name)?.BestRuns?.Take(3).Select((run, place) => new TopRunRow(
-            $"{place + 1}. {run.Kills:N0} kills",
-            $"{run.Minutes} minutes",
-            run.Weapons.Select(w => new PartRow($"{w.Key} {w.Value}", Brushes.White, $"{w.Key}, level {w.Value}", false) { Icon = w.Key, IsWeapon = true }).ToList(),
-            (run.Items ?? new Dictionary<string, int>()).OrderByDescending(i => i.Value).ThenBy(i => i.Key).Select(i => new HeldRow(i.Key, $"{i.Value}",
-                $"{i.Key} x{i.Value}\n\n{_knowledge.Items.GetValueOrDefault(i.Key)?.Description}".TrimEnd(), i.Value > 1)).ToList(),
-            run.Astronomy is { Count: > 0 } on ? $"Astronomy: {string.Join(", ", on)}" : "No Astronomy modifiers")).ToList() ?? [];
+        _knowledge.Top?.Characters.GetValueOrDefault(character.Name)?.BestRuns?.Take(3).Select((run, place) =>
+        {
+            var build = _planner.FromRun(character, run);
+            var locked = _collection is { } mine ? PartsOf(build with { Items = [.. build.Items, .. build.Rare, .. build.Also ?? []] }).Where(p => !mine.Has(p, character)).Select(p => p.Name).ToList() : [];
+            return new TopRunRow(
+                $"{place + 1}. {run.Kills:N0} kills",
+                $"{run.Minutes} minutes",
+                run.Weapons.Select(w => new PartRow($"{w.Key} {w.Value}", Brushes.White, $"{w.Key}, level {w.Value}", false) { Icon = w.Key, IsWeapon = true }).ToList(),
+                (run.Items ?? new Dictionary<string, int>()).OrderByDescending(i => i.Value).ThenBy(i => i.Key).Select(i => new HeldRow(i.Key, $"{i.Value}",
+                    $"{i.Key} x{i.Value}\n\n{_knowledge.Items.GetValueOrDefault(i.Key)?.Description}".TrimEnd(), i.Value > 1)).ToList(),
+                run.Astronomy is { Count: > 0 } on ? $"Astronomy: {string.Join(", ", on)}" : "No Astronomy modifiers")
+            {
+                Build = build,
+                Stages = StageRow.Of(run.Maps, Describe),
+                Chosen = ChosenFor(character.Name) is { } chosen && chosen.Name == build.Name && chosen.Weapons.SequenceEqual(build.Weapons),
+                Locked = locked.Count > 0 ? $"Still locked for you: {string.Join(", ", locked)}." : "",
+            };
+        }).ToList() ?? [];
 
     private void ShowIdeas()
     {
@@ -671,7 +699,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private List<Thing> PartsOf(WrittenBuild build) =>
         [.. build.Weapons.Select(n => _knowledge.Weapons.Values.First(w => w.Name == n)), .. build.Items.Select(n => _knowledge.Items[n])];
 
-    private IReadOnlyList<Thing> Adapted(WrittenBuild build) => _planner.Adapt(_knowledge.Characters[build.Character], PartsOf(build)).Parts;
+    private IReadOnlyList<Thing> Adapted(WrittenBuild build) => PartsOf(_planner.ForPlayer(build));
 
     /// <summary>A build without the part that it is about is another build, so the player hears what to unlock and what to play until then.</summary>
     private string NeedsOf(WrittenBuild build) => _planner.LockedKeys(build) is { Count: > 0 } keys && _collection is { } mine

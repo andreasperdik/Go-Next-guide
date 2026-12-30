@@ -188,10 +188,10 @@ public sealed class UnlockAdvisor(Knowledge knowledge)
 
     private (double Score, List<string> Why) ValueOf(Thing part, Dictionary<string, double> weights, IReadOnlyDictionary<string, WrittenBuild>? chosen)
     {
-        bool Uses(WrittenBuild b) => b.Weapons.Contains(part.Name) || b.Items.Contains(part.Name) || b.Rare.Contains(part.Name);
+        bool Uses(WrittenBuild b) => b.Weapons.Contains(part.Name) || b.Items.Contains(part.Name) || b.Rare.Contains(part.Name) || b.Also?.Contains(part.Name) == true;
         string? For(WrittenBuild b) => Advisor.ForPick(b.Why?.GetValueOrDefault(part.Name)) is { Length: > 0 } reason ? $"{b.Character}: {reason}" : null;
         // A rare part turns up in few runs.
-        double Size(WrittenBuild b) => b.Rare.Contains(part.Name) ? 0.4 : 1;
+        double Size(WrittenBuild b) => b.Also?.Contains(part.Name) == true ? 0.2 : b.Rare.Contains(part.Name) ? 0.4 : 1;
         var mine = chosen?.Where(c => weights.ContainsKey(c.Key) && Uses(c.Value)).Select(c => c.Value).OrderByDescending(b => weights[b.Character]).ToList() ?? [];
         var others = knowledge.CharacterBuilds.Where(b => weights.ContainsKey(b.Character) && Uses(b) && mine.All(m => m.Character != b.Character || m.Name != b.Name)).OrderByDescending(b => weights[b.Character]).ToList();
         var why = mine.Select(b => $"It is part of {b.Name}, the build you chose for {b.Character}.").ToList();

@@ -231,6 +231,21 @@
                           </ItemsControl.ItemTemplate>
                         </ItemsControl>
                         <TextBlock Text="{Binding Astronomy}" Classes="quiet small"/>
+                        <StackPanel IsVisible="{Binding HasStages}" Spacing="6">
+                          <ItemsControl ItemsSource="{Binding Stages}">
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="v:StageRow">
+                                <StackPanel Margin="0,4,0,0">
+                                  <TextBlock Text="{Binding Title}" Classes="name"/>
+                                  <TextBlock Text="{Binding Weapons}" Classes="small"/>
+                                </StackPanel>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                          <TextBlock Text="Copy the run to see its items map by map on the Build page." Classes="quiet small"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding Locked}" IsVisible="{Binding HasLocked}" Foreground="{StaticResource Accent}" Classes="small"/>
+                        <Button Classes="block gold" Content="{Binding ChooseText}" IsEnabled="{Binding !Chosen}" Click="OnCopyRun" HorizontalAlignment="Left"/>
                       </StackPanel>
                     </Border>
                   </DataTemplate>

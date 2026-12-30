@@ -23,10 +23,39 @@ public sealed record LookForRow(string Place, string Name, IBrush Colour, string
     public bool HasHeld => Held != "";
 }
 
+/// <summary>What a copied run held at the end of one map.</summary>
+/// <param name="Short">What the player still needs for this map, or empty.</param>
+public sealed record StageRow(string Title, string Weapons, IReadOnlyList<HeldRow> Items, string More, string Short)
+{
+    /// <summary>How many items are drawn. The rest had the fewest copies.</summary>
+    private const int Drawn = 14;
+    public bool HasShort => Short != "";
+    public bool HasMore => More != "";
+
+    /// <param name="current">The map that the run is on, or 0 before a run.</param>
+    public static IReadOnlyList<StageRow> Of(IReadOnlyList<RunMap>? maps, Func<string, string> describe, int current = 0, Snapshot? run = null) =>
+        maps?.Select((map, i) =>
+        {
+            var items = map.Items.OrderByDescending(x => x.Value).ThenBy(x => x.Key, StringComparer.Ordinal).ToList();
+            var missing = run is null || i + 1 != current ? [] : map.Weapons.Select(w => (w.Key, Want: w.Value, Have: run.Weapons.FirstOrDefault(h => h.Name == w.Key)?.Level ?? 0))
+                .Concat(items.Take(Drawn).Select(x => (x.Key, Want: x.Value, Have: run.Items.FirstOrDefault(h => h.Name == x.Key)?.Count ?? 0)))
+                .Where(x => x.Have < x.Want).Select(x => $"{x.Key} {x.Have} of {x.Want}").ToList();
+            return new StageRow(
+                $"End of map {i + 1}, minute {map.Minutes}{(i + 1 == current ? " (your map)" : "")}",
+                string.Join(", ", map.Weapons.Select(w => $"{w.Key} level {w.Value}")),
+                items.Take(Drawn).Select(x => new HeldRow(x.Key, $"{x.Value}", $"{x.Key} x{x.Value}\n\n{describe(x.Key)}".TrimEnd(), x.Value > 1)).ToList(),
+                items.Count > Drawn ? $"And {items.Count - Drawn} more items with fewer copies." : "",
+                missing.Count > 0 ? $"Still short on this map: {string.Join(", ", missing)}." : "");
+        }).ToList() ?? [];
+}
+
 /// <summary>Everything the build page says about one build. It is made new when the build or its stats change.</summary>
 public sealed record OverviewModel(IReadOnlyList<NextRow> Next, IReadOnlyList<RaiseRow> Raise, string Leave, IReadOnlyList<LookForRow> LookFor, IReadOnlyList<ProblemRow> Problems,
     string TargetName, string TargetProgress, string TargetSource, IReadOnlyList<TargetPart> Parts)
 {
+    /// <summary>The copied run map by map. Empty for any other build.</summary>
+    public IReadOnlyList<StageRow> Stages { get; init; } = [];
+    public bool HasStages => Stages.Count > 0;
     public static OverviewModel Empty { get; } = new([], [], "", [], [], "", "", "", []);
 
     public bool HasLeave => Leave != "";
@@ -37,7 +66,7 @@ public sealed record OverviewModel(IReadOnlyList<NextRow> Next, IReadOnlyList<Ra
 
     /// <param name="live">False before a run, when the stats are not known.</param>
     /// <param name="targetSource">How to play it.</param>
-    public static OverviewModel Of(BuildReview review, Snapshot run, bool live, string targetSource, Func<Thing, IBrush> colour, IBrush bad)
+    public static OverviewModel Of(BuildReview review, Snapshot run, bool live, string targetSource, Func<Thing, IBrush> colour, IBrush bad, Func<string, string>? describe = null)
     {
         string Now(Stat s) => live ? $"now {s.Format(run.Shown.GetValueOrDefault(s.Key, run.Stats[s.Key]))}" : "";
         IBrush ColourOf(RankedPick pick) => colour(new Thing { Key = pick.Name, Name = pick.Name, Kind = ThingKind.Item, Tier = pick.Tier });
@@ -68,7 +97,10 @@ public sealed record OverviewModel(IReadOnlyList<NextRow> Next, IReadOnlyList<Ra
             review.Items.Select((p, i) => new LookForRow($"{i + 1}", p.Name, ColourOf(p), string.Join(" ", p.Reasons.Take(2)),
                 run.Items.FirstOrDefault(h => h.Name == p.Name)?.Count is { } count ? live ? $"You hold {count}" : "You try it out" : "", p.Description)).ToList(),
             problems, review.Target?.Name ?? "", review.Target is null ? "" : ProgressText(), targetSource,
-            [.. review.Progress.Need.Where(t => InPlaceOf(t) is null && !NoRoom(t)).Select(t => Part(t, true)), .. review.Progress.Have.Select(t => Part(t, false))]);
+            [.. review.Progress.Need.Where(t => InPlaceOf(t) is null && !NoRoom(t)).Select(t => Part(t, true)), .. review.Progress.Have.Select(t => Part(t, false))])
+        {
+            Stages = StageRow.Of(review.Target?.Maps, describe ?? (_ => ""), live ? run.MapNumber : 0, live ? run : null),
+        };
 
         string ProgressText()
         {

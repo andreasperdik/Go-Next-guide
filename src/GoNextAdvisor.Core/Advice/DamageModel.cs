@@ -30,8 +30,12 @@ public sealed class DamageModel
     private readonly IReadOnlyDictionary<string, double> _stats;
     private readonly double _weaponCrit, _weaponCritDamage, _projectiles, _health, _early;
 
+    /// <summary>The map that the run is on, from 1.</summary>
+    public int Map { get; }
+
     public DamageModel(Snapshot? run)
     {
+        Map = Math.Max(1, run?.MapNumber ?? 1);
         _stats = run?.Stats ?? new Dictionary<string, double>();
         var weapons = run?.Weapons ?? [];
         _weaponCrit = weapons.Count > 0 ? weapons.Average(w => w.CritChance) : 0.05;
