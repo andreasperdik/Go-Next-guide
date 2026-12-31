@@ -105,7 +105,8 @@ Bouncer's Badge: +shield ?unhurt !gethit
 Brittle: <slow damage@slow=0.25
 # The cat only harvests resource spots (materials). It brings no XP and no gold.
 Caffeinated Cat:
-Curse: +curse +bleed
+# Curse is its own damage over time, not a bleed (game code).
+Curse: +curse +dot
 Day-One DLC: The Dash: +dash ?unhurt max=2
 Demolisher: +totems
 Eat the Rich: elitedamage=0.25 ~elites
@@ -229,16 +230,17 @@ Hyperdrive: ~dash ~speed ~airtime ~armor +kills max=1
 Supreme Phoenix: +death +bighit max=4
 
 [weapons]
-# "hits" as a gift means many separate hits, which on-hit items like. The game's texts don't say whether damage
-# that ticks counts as a hit, so ticking weapons have ?hits. Zones that stay in place have ~?slow, because slowed
+# "hits" as a gift means many separate hits, which on-hit items like. The game's code counts the ticks of a weapon as
+# hits (some at half the item chances, see docs/game-rules.md). Radioactive Dust and the bites of Fallout don't count:
+# they act like damage over time, so no on-hit item reads them. Zones that stay in place have ~?slow, because slowed
 # monsters stay inside longer, and ~?group.
 Implosion: +kills ~group
 # Aura, Radioactive Dust, Combo Counter and Judgment Arrow turn extra projectiles into damage (game code).
-Aura: ~size ~projectiles ~group ~?slow ?hits ?gethit
+Aura: ~size ~projectiles ~group ~?slow +hits ?gethit
 GuidedMissile: ~size ~hits
 SpiritSpear: +kills ~group
 # Black Hole and Snowball also slow (game code).
-GravityOrb: +group +slow ~size ?hits
+GravityOrb: +group +slow ~size +hits
 Meteor: ~size ~group ~?slow ?bighit
 RadioactiveDust: +poison ~projectiles ~speed ~?group
 Coronabirus: +poison ~kills ~group
@@ -246,41 +248,41 @@ PlayingCard: ~hits
 WheelOfFortune: ~hits ~luck ?slow ?burn ?poison
 HeadsOrTails: ~hits ?bighit
 DiceRoll: ~hits ~luck
-VoidRain: ~hits ~?slow ?hits
+VoidRain: ~hits ~?slow +hits
 Firecracker: ~size ~group ~?slow ?bighit
 DragonEgg: +summon ~hits
 ComboCounter: ~hits ~projectiles
 BurningForge: +burn ~group ~size ~?slow
-Snowball: +slow ~kills ~hits ?hits
-ZeusLightning: ~hits ~group ?hits
+Snowball: +slow ~kills ~hits +hits
+ZeusLightning: ~hits ~group +hits
 Fireball: +burn ~hits
 Shotgun: ~hits ~bighit +hits
 Claw: ~hits ~group
 WaterDrop: ~size ~group
 ArrowRain: +bleed ~hits ~?slow ~group +hits
-SolarSystem: +poison +burn ~hits ?hits ~?group
+SolarSystem: +poison +burn ~hits +hits ~?group
 Plague: ~group
 JudgmentArrow: ~projectiles ~group ?bighit
 Pyromaniac: +burn ~group ~size ~?slow
 GravityCannon: +launched +slow ?bighit
-GoblinCatapult: +summon ~hits ?hits
+GoblinCatapult: +summon ~hits +hits
 OlympusFist: +slow ~size ~group +bighit
 Donation: ~gold
 MysteriousTrap: +kills +group ~?crowd
-TransmissionTower: ~hits ~?slow ~?group ?hits
+TransmissionTower: ~hits ~?slow ~?group +hits
 NineMM: ~hits
 Mjolnir: ~group ~size
 WebShot: +slow ~size
 Whip: +knockback ~range ~group ?gethit
-Shuriken: +bleed ~hits ~?slow ?hits
+Shuriken: +bleed ~hits ~?slow +hits
 Drill: ~hits +hits ?gethit
-Chainsaw: ~group ~size ~?slow ?hits
+Chainsaw: ~group ~size ~?slow +hits
 Mushroom: +poison ~size ~?crowd ~?group
-Tornado: +launched +knockback ~size ?hits
+Tornado: +launched +knockback ~size +hits
 Vinyl: ~group
 Katana: ~group ~size
 BloodCrescent: ~group ~size
-PhantomBlades: +summon ~hits ~projectiles ?hits
+PhantomBlades: +summon ~hits ~projectiles +hits
 
 # Variants. A player equips one instead of the original, so a build never holds both (game code). A variant also
 # counts as its original for abilities that name the original, which is our reading.
@@ -288,7 +290,7 @@ Puffball: +poison ~size ~group ~crowd
 ZeusCloud: ~hits ~group ~size
 PokerHand: ~hits
 FutureShotgun: +debuff +hits ~hits
-AsteroidBelt: ~hits ~?group ?hits
+AsteroidBelt: ~hits ~?group +hits
 AdultDragon: +summon +burn ~group ~hits
 Fallout: +poison ~group ~projectiles
 ChainReaction: +kills ~group ~size
@@ -299,7 +301,7 @@ Lasso: ~group +launched ?knockback
 SwordOfDamocles: ~group ~projectiles ~bosses ~elites
 DivineClaw: +slow ~size ~group
 CircularSaw: +bleed ~hits ~group +hits
-HotPotato: ~group ~size ?hits
+HotPotato: ~group ~size +hits
 GoblinJockey: +summon ~group
 Prospector: +gold ~hits +hits ~kills ~projectiles ?gethit
 BouncingComet: ~size ~group

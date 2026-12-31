@@ -136,6 +136,14 @@ public class AdviceTests
     }
 
     [Fact]
+    public void Elite_damage_adds_to_damage_so_it_is_worth_less_with_much_damage()
+    {
+        double Worth(double damage) => new DamageModel(Run([], new() { ["damage"] = damage, ["elitedamage"] = 1 })).Of("elitedamage", 0.1).Attack;
+        Assert.Equal(0.25 * Math.Log(1.1), Worth(1), 6);
+        Assert.Equal(0.25 * Math.Log(3.1 / 3), Worth(3), 6);
+    }
+
+    [Fact]
     public void Damage_is_worth_less_when_there_is_already_a_lot()
     {
         double Worth(double have) => new DamageModel(Run([], new() { ["damage"] = have })).Of("damage", 0.1).Attack;

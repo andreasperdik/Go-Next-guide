@@ -21,7 +21,7 @@
    "Group Chat"
   ],
   "idea": "The GPU burns what is close, burning enemies take a crit from every hit, and Group Chat spreads the burn",
-  "check": "Does the GPU's burn count for Hot Take?"
+  "check": "Is the GPU's heat wave, once every 20 s, enough to keep monsters burning?"
  },
  {
   "name": "Punching Bag",
