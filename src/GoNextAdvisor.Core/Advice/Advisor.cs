@@ -57,6 +57,10 @@ public sealed partial class Advisor(Knowledge knowledge, SynergyEngine engine)
     private const double Weak = 0.025;
     private const string NothingYet = "Nothing in your build works with it yet.";
     private const string Gluttony = "Gluttony";
+    private const string Terms = "Terms and Conditions", SickCombo = "Sick Combo";
+    // From the game's code: each of the first six copies doubles all damage, and each one after that adds as much as the first hit did.
+    private const int TermsDoublings = 6;
+    private static double TermsDamage(int copies) => Math.Pow(2, Math.Min(copies, TermsDoublings)) + Math.Max(0, copies - TermsDoublings);
     private const double GluttonyPerItem = 0.06;
 
     public Goal Goal { get; set; } = Goal.Balanced;
@@ -126,8 +130,16 @@ public sealed partial class Advisor(Knowledge knowledge, SynergyEngine engine)
         if (fit.DoesNothing)
             return new(item.Name, item.Description, item.Tier, -0.5, [$"Does nothing yet: it needs {string.Join(" and ", fit.MissingNeeds)}."], "Based on the item text, not tested");
 
-        var gain = item.Stats.Aggregate(new Gain(), (g, s) => g + model.Of(item, s.Key, s.Value));
-        foreach (var bonus in item.Conditional) gain += model.Of(item, bonus.Stat, bonus.Amount) * Share(bonus.Tag, item, build);
+        var adds = !(item.StatsOnce && held > 0);
+        var gain = adds ? item.Stats.Aggregate(new Gain(), (g, s) => g + model.Of(s.Key, s.Value)) : new Gain();
+        foreach (var bonus in adds ? item.Conditional : []) gain += model.Of(bonus.Stat, bonus.Amount) * Share(bonus.Tag, item, build);
+        // These two multiply all damage, so their numbers don't add to the other damage bonuses.
+        if (item.Key == Terms) gain = new Gain(Math.Log(TermsDamage(held + 1) / TermsDamage(held)), 0, 0);
+        if (item.Key == SickCombo)
+        {
+            var combo = item.Conditional.Sum(c => c.Amount * Share(c.Tag, item, build));
+            gain = new Gain(Math.Log((1 + combo * (held + 1)) / (1 + combo * held)), 0, 0);
+        }
         // Gluttony counts different items, so a new item beats a second copy.
         var feedsGluttony = held == 0 && build.Any(t => t.Key == Gluttony);
         if (feedsGluttony) gain += model.Of("damage", GluttonyPerItem * (run?.Items.FirstOrDefault(i => i.Name == Gluttony)?.Count ?? 1));

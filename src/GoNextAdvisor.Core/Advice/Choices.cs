@@ -10,7 +10,6 @@ public sealed partial class Advisor
     // Links between texts are guesses, so for a live choice they only break near-ties.
     private double LiveLink => Creative ? 0.02 : 0.01;
     private const string Difficulty = "difficulty";
-    private const string HalvesHealth = "Terms and Conditions";
     // Below every real score: the game refuses to hand it over.
     private const double Refused = -2;
     // About the average worth of one stat on the Common armor cards of a live run.
@@ -77,7 +76,7 @@ public sealed partial class Advisor
         var thing = new Thing { Key = "@card", Name = "This card", Kind = ThingKind.Card, Tier = card.Tier };
         foreach (var stat in amounts.Where(a => a.Value > 0 && StatTags.ContainsKey(a.Key))) knowledge.AddGives(thing.Gives, StatTags[stat.Key]);
         var fit = engine.FitFor(thing, build, Enough(model));
-        var score = model.Worth(forBuild + new Gain(0, -0.5 * harder, 0), Goal) + LiveLink * Math.Min(2, fit.Value) + RandomStat * random;
+        var score = model.Worth(forBuild + model.Harder(harder), Goal) + LiveLink * Math.Min(2, fit.Value) + RandomStat * random;
 
         var reasons = new List<string>();
         if (WorthOf(amounts, gain) is { } worth) reasons.Add(worth);
@@ -88,7 +87,7 @@ public sealed partial class Advisor
         foreach (var (stat, amount) in amounts.Where(a => Whole.Contains(a.Key) && WholeOnes(a.Key, a.Value, model) < 1 && a.Value > 0))
             reasons.Add($"+{amount:0.##} {Stats.ByKey[stat].Name.ToLowerInvariant()} does nothing until your total reaches the next whole number, so it counts for half.");
         if (!allKnown && card.Kind == CardKind.Stat) reasons.Add($"The advisor can't value {string.Join(" or ", unknown)}, so that part doesn't count.");
-        if (harder > 0) reasons.Add($"It also makes the game {harder * 100:0.#}% harder.");
+        if (harder > 0) reasons.Insert(Math.Min(1, reasons.Count), HarderNote(harder, model));
         reasons.AddRange(fit.Conflicts.Take(1).Select(c => c.Explanation));
         reasons.AddRange(fit.Links.DistinctBy(l => l.Tag.Id).Take(2).Select(l => l.Explanation));
         var basis = card.Kind == CardKind.Passive ? "Its bonus may have a condition, so it counts for half" : allKnown ? "Numbers from the card, their worth is our estimate" : "Part of this card has no known value";
@@ -169,6 +168,10 @@ public sealed partial class Advisor
         return $"{plain}: {EffectOf(gain)}.";
     }
 
+    /// <summary>What added difficulty does, in words.</summary>
+    internal static string HarderNote(double harder, DamageModel model) =>
+        $"It also adds {harder * 100:0.#}% difficulty for the rest of the run: monsters and bosses get more health, which feels like {EffectOf(model.Harder(harder) with { Growth = 0 })}.";
+
     /// <summary>A gain in words, largest part first, for example "about 9% more damage and 2% more survival".</summary>
     internal static string EffectOf(Gain gain)
     {
@@ -209,6 +212,15 @@ public sealed partial class Advisor
             reasons.Insert(1, part switch { 0 => $"It is the main weapon of {target.Name}, the build you chose.", > 0 => $"It is a weapon of {target.Name}, the build you chose.", _ => $"It isn't part of {target.Name}, the build you chose, so it counts for half." });
         }
         return new(card.Name, card.Description, card.Tier, score, reasons, lines.Count > 0 ? "Numbers from the card, their worth is our estimate" : "Ranked by rarity only") { Guess = lines.Count == 0, InBuild = place };
+    }
+
+    /// <summary>What an upgrade of a held weapon scores, without the words.</summary>
+    private double UpgradeValue(HeldWeapon held, double share, IEnumerable<UpgradeLine> lines, DamageModel model)
+    {
+        var score = Math.Log(Math.Max(0.1, 1 + share * (WeaponCard.Factor(lines, model, held) - 1)));
+        if (score <= 0 || Target is not { } target || knowledge.HeldWeapon(held.Name, held.Type) is not { } weapon) return score;
+        var part = target.Weapons.ToList().FindIndex(n => knowledge.Weapons.Values.First(w => w.Name == n).SameSlotAs(weapon));
+        return score * part switch { 0 => MainWeapon, > 0 => 1, _ => OutsideWeapon };
     }
 
     /// <summary>A weapon's measured share of the damage, and the share to expect from now on.</summary>
@@ -294,12 +306,12 @@ public sealed partial class Advisor
             if (worth is null) pick = pick with { Basis = "Rarity, because its effect has no number to compare" };
         }
         if (reasons is [NothingYet]) reasons = [numberless ? "Its text has no number that the advisor can compare, so its rarity counts a little." : "Its bonus works part of the time, whatever else you hold."];
-        if (item.Key == HalvesHealth)
+        if (item.Key == Terms && run.Items.FirstOrDefault(i => i.Name == item.Name) is not { Count: >= TermsDoublings })
         {
             pick = pick with { Score = pick.Score + model.Worth(model.Of("maxhp", -0.5 * model.MaxHealth), Goal) };
             reasons.Insert(0, "It doubles your damage but halves your max HP.");
         }
-        var wanted = item.Stats.Concat(item.Conditional.Select(c => KeyValuePair.Create(c.Stat, c.Amount * Share(c.Tag, item, build)))).Select(a => (a.Key, Gain: model.Of(item, a.Key, a.Value))).Aggregate(new Gain(), (g, a) => g + a.Gain * (WantedStat * Weight(a.Key, a.Gain, model)));
+        var wanted = item.Stats.Concat(item.Conditional.Select(c => KeyValuePair.Create(c.Stat, c.Amount * Share(c.Tag, item, build)))).Select(a => (a.Key, Gain: model.Of(a.Key, a.Value))).Aggregate(new Gain(), (g, a) => g + a.Gain * (WantedStat * Weight(a.Key, a.Gain, model)));
         if (worth is { Stats.Count: > 0 }) wanted += worth.Average * (WantedStat * worth.Stats.Sum(s => Weight(s, worth.Average, model)) / worth.Stats.Count);
         var (place, bonus, why) = PlaceOf(item, [.. item.Stats.Where(a => a.Value > 0).Select(a => a.Key), .. item.Conditional.Where(c => c.Amount > 0).Select(c => c.Stat), .. worth?.Stats ?? []], run.Items.FirstOrDefault(i => i.Name == item.Name)?.Count ?? 0, model);
         // Being a part, or on the list to avoid, says more than the numbers. Feeding the build comes after them.

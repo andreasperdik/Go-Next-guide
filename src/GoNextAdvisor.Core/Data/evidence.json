@@ -117,5 +117,12 @@
     "status": "log-supported",
     "source": "leaderboard",
     "note": "Weak evidence. Top players' runs, same character, length and size of build: more than 1000x its share of damage in 59 runs with it, against 50 without (p = 0.0001). With it, that is 0.2% of all damage in the middle run."
+  },
+  {
+    "a": "Overclocked GPU",
+    "b": "Hot Take",
+    "status": "code-confirmed",
+    "source": "code",
+    "note": "The GPU's heat wave sets a real 3 s burn, the kind that Hot Take reads, so every hit on those monsters is a crit while it lasts."
   }
 ]

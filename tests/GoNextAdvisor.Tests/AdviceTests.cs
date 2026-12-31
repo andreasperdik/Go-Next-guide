@@ -29,7 +29,7 @@ public class AdviceTests
         Assert.Equal([17, 22, 43, 22, 13, 7, 4, 4, 4, 2], Known.Items.Values.GroupBy(i => i.Tier).OrderBy(g => g.Key).Select(g => g.Count()));
         // Only items with no effect on others may be blank.
         var blank = Known.All.Where(t => t.Kind != ThingKind.Character && t.Gives.Keys.Count(g => !g.StartsWith(Knowledge.WeaponTag)) + t.MaybeGives.Count + t.Needs.Count + t.Uses.Count + t.Spreads.Count + t.Stats.Count + t.Conditional.Count == 0);
-        Assert.Equal(["Mood Ring", "Over-Tailored"], blank.Select(t => t.Name).Order());
+        Assert.Equal(["Caffeinated Cat", "Mood Ring", "Over-Tailored"], blank.Select(t => t.Name).Order());
     }
 
     // The handoff's starter rules. The engine has to find them from the effects alone.
@@ -133,6 +133,14 @@ public class AdviceTests
         Assert.Equal(1.30, DamageModel.CritFactor(0.30, 2), 6);
         Assert.Equal(1.40 / 1.30, DamageModel.CritFactor(0.40, 2) / DamageModel.CritFactor(0.30, 2), 6);
         Assert.Equal(1.345 / 1.30, DamageModel.CritFactor(0.30, 2.15) / DamageModel.CritFactor(0.30, 2), 6);
+    }
+
+    [Fact]
+    public void Elite_damage_adds_to_damage_so_it_is_worth_less_with_much_damage()
+    {
+        double Worth(double damage) => new DamageModel(Run([], new() { ["damage"] = damage, ["elitedamage"] = 1 })).Of("elitedamage", 0.1).Attack;
+        Assert.Equal(0.25 * Math.Log(1.1), Worth(1), 6);
+        Assert.Equal(0.25 * Math.Log(3.1 / 3), Worth(3), 6);
     }
 
     [Fact]

@@ -10,7 +10,6 @@ public class ReviewTests
     private static readonly SynergyEngine Engine = new(Known);
     private static readonly IReadOnlySet<string> None = new HashSet<string>();
 
-    private static WrittenBuild Build(string name) => Known.CharacterBuilds.First(b => b.Name == name);
     private static Thing Weapon(string name) => Known.Weapons.Values.First(w => w.Name == name);
     private static HeldWeapon Held(string name, double crit = 0, double damage = 0) => new(1, Weapon(name).VariantOf ?? Weapon(name).Key, name, 5, 50, 10, crit, 0, 1, 0) { Damage = damage };
     private static OfferedCard Card(int position, string name, string text = "", CardKind kind = CardKind.Weapon) => new(name, text, 0, kind, new Dictionary<string, double>()) { Position = position };
@@ -80,20 +79,10 @@ public class ReviewTests
     [Fact]
     public void The_setup_knows_that_cards_bring_crit_and_armor_to_every_run()
     {
-        var build = Build("Iron Gym");
+        var build = Known.CharacterBuilds.First(b => b.Character == "Zeus");
         var mine = new Collection(Known, Save(Known.Weapons.Values.Select(w => w.Name), Known.Items.Keys));
         var setup = new RunSetupAdvisor(Known, Engine).Of(build, mine, Goal.Balanced);
         Assert.DoesNotContain(setup.Items, s => s.Why.Contains("needs crit chance") || s.Why.Contains("needs armor"));
-    }
-
-    [Fact]
-    public void Doubled_damage_is_worth_the_same_however_strong_the_run_is()
-    {
-        var item = Known.Items["Terms and Conditions"];
-        double Worth(double damage, Thing thing) => new DamageModel(AdviceTests.Run([], new() { ["damage"] = damage })).Of(thing, "damage", 1).Attack;
-        Assert.Equal(Math.Log(2), Worth(1, item), 6);
-        Assert.Equal(Math.Log(2), Worth(20, item), 6);
-        Assert.True(Worth(20, Known.Items["Rusty Spoon"]) < 0.05);
     }
 
     [Theory]

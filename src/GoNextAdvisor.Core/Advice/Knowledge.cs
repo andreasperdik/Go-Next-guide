@@ -37,8 +37,8 @@ public sealed class Thing
     public Dictionary<string, double> Stats { get; } = [];
     public List<ConditionalBonus> Conditional { get; } = [];
     public int? MaxUseful { get; internal set; }
-    /// <summary>Its damage bonus multiplies everything else, instead of adding to the player's damage stat.</summary>
-    public bool Multiplies { get; internal set; }
+    /// <summary>Further copies don't add its stats again.</summary>
+    public bool StatsOnce { get; internal set; }
 
     public bool Wants(string tag) => Needs.ContainsKey(tag) || Uses.Contains(tag) || Spreads.Contains(tag) || MaybeUses.Contains(tag);
     /// <summary>The same thing, or a weapon and its variant. A player can only have one of the two.</summary>
@@ -92,7 +92,15 @@ public sealed record WrittenBuild(string Character, string Name, IReadOnlyList<s
     public IReadOnlyList<string>? Astronomy { get; init; }
     /// <summary>For a copy of a run: what it held at the end of map 1, map 2 and so on. Null or empty if that isn't known.</summary>
     public IReadOnlyList<RunMap>? Maps { get; init; }
+    /// <summary>Items that are worth many copies in this build, without being parts of it.</summary>
+    public IReadOnlyList<string>? Stack { get; init; }
+    /// <summary>What to do in each part of the run.</summary>
+    public PlayPlan? Plan { get; init; }
+    /// <summary>The pace to aim for by the end of each map: the middle of the top runs' levels and copies, not something this build has reached.</summary>
+    public IReadOnlyList<RunMap>? Goals { get; init; }
 }
+
+public sealed record PlayPlan(string Early, string Map1, string Map2, string Map3);
 
 /// <param name="StrongRuns">The character's strong runs on the leaderboard.</param>
 /// <param name="AllWeapons">How many of them held every weapon of the build, variants counted.</param>
@@ -269,7 +277,6 @@ public sealed class Knowledge
 
     private void AddMark(Thing thing, string mark)
     {
-        if (mark == "times") { thing.Multiplies = true; return; }
         var rest = mark[1..];
         switch (mark[0])
         {
@@ -283,6 +290,7 @@ public sealed class Knowledge
             case '~': thing.Uses.Add(Known(rest)); break;
             case '*': thing.Spreads.Add(Known(rest)); break;
             case '!': thing.WorksAgainst.Add(Known(rest)); break;
+            case 'o' when mark == "once": thing.StatsOnce = true; break;
             default:
                 var (name, value) = (mark.Split('=')[0], Number(mark.Split('=')[1]));
                 if (name == "max") { thing.MaxUseful = (int)value; break; }

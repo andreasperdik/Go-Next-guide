@@ -112,6 +112,16 @@ public static class Growth
             case "Last-Minute Essay":
                 double Essay(double minute) => pace.MapClockAt(minute) is var m ? 0.03 * (Math.Min(m, 10) + 2 * Math.Max(0, m - 10)) : 0;
                 return Grows("+3% damage per minute on the map, and it starts again on the next map", Essay, false, ("damage", 1));
+            // The code: each copy gives 100 max HP, and then 20% damage for every full 100 max HP, times the copies.
+            case "Exo Mech":
+                var held = run.Items.FirstOrDefault(i => i.Name == item)?.Count ?? 0;
+                var bonus = 0.2 * ((held + 1) * Math.Floor((model.MaxHealth + 100) / 100) - held * Math.Floor(model.MaxHealth / 100));
+                return Fixed($"+100 max HP, and +{100 * bonus:0}% damage from your max HP.", model.Of("maxhp", 100) + model.Of("damage", bonus)) with { Stats = ["maxhp", "damage"] };
+            // The code: each copy makes 10% of crits hit twice as hard, up to all of them.
+            case "Crit Inception":
+                var chance = Math.Clamp(model.CritChance, 0, 1);
+                var multiplier = StatSheet.BaseCrit + Math.Max(0, model.Now("critdamage") - 1);
+                return ShareOfDamage("10% of your crits hit twice as hard.", 0.1 * chance * multiplier / (1 + chance * (multiplier - 1)));
             case "Stockholm Syndrome":
                 return Grows("+0.1% damage per kill, up to +100%", t => Math.Min(1, 0.001 * pace.KillsUntil(t)), false, ("damage", 1));
             case "Snowball":
@@ -170,9 +180,6 @@ public static class Growth
             // A hit of 100 times the damage mostly lands on something that one hit would have killed, so it counts for a quarter.
             case "Manifesting Damage":
                 return Fixed("0.4% of hits do 100 times the damage. Most of that is wasted, except on bosses.", new Gain(Math.Log(1 + 0.25 * 0.004 * 99), 0, 0), rough: true);
-            // An overcrit doubles the whole hit once more, so what counts is how much of the damage comes from crits.
-            case "Crit Inception":
-                return ShareOfDamage("10% of your crits hit twice as hard again.", 0.1 * model.CritShare) with { Stats = ["critchance", "critdamage"] };
             // The first crit lights an enemy, and from then on every hit on it crits. Many enemies die before that pays.
             case "Hot Take":
                 return Fixed("A burning enemy takes a crit from every hit, and your crits light it.", model.Of("critchance", 0.5 * Math.Max(0, 1 - model.CritChance)), rough: true, partly: true) with { Stats = ["critdamage"] };

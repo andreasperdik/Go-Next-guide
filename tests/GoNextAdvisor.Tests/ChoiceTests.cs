@@ -151,6 +151,23 @@ public class ChoiceTests
     }
 
     [Fact]
+    public void Terms_and_Conditions_stops_halving_health_after_six_copies()
+    {
+        var offer = Shop(ChoiceKind.Vault, Item("Terms and Conditions", 1, 0));
+        var first = _advisor.Advise(offer, Run()).Picks[0];
+        var seventh = _advisor.Advise(offer, Run() with { Items = [new HeldItem("Terms and Conditions", 7, 6)] }).Picks[0];
+        Assert.DoesNotContain(seventh.Reasons, r => r.Contains("halves"));
+        Assert.True(seventh.Score < first.Score);
+    }
+
+    [Fact]
+    public void A_second_Refrigerator_does_not_add_its_damage_bonus_again()
+    {
+        double Score(int held) => _advisor.Advise(Shop(ChoiceKind.Vault, Item("Refrigerator", 1, 0)), Run() with { Items = held == 0 ? [] : [new HeldItem("Refrigerator", 3, held)] }).Picks[0].Score;
+        Assert.True(Score(1) < Score(0));
+    }
+
+    [Fact]
     public void A_chest_gives_both_of_its_items()
     {
         var both = Shop(ChoiceKind.Chest, Item("Personal Space", 1), Item("Rusty Spoon", 2)) with { Banishes = 2 };
@@ -243,7 +260,7 @@ public class ChoiceTests
     {
         var run = Verdicta(20, 1000, 0);
         var measured = Known.Items.Values.Where(i => Growth.Of(i.Name, run, new DamageModel(run)) is not null).ToList();
-        Assert.Equal(47, measured.Count);
+        Assert.Equal(48, measured.Count);
         foreach (var kills in new[] { 0, 500, 5000, 60_000, 500_000 })
             foreach (var item in measured)
             {
@@ -311,10 +328,10 @@ public class ChoiceTests
     [Fact]
     public void A_missing_part_of_the_chosen_build_comes_first()
     {
-        var vault = Shop(ChoiceKind.Vault, Item("Stockholm Syndrome", 1, 0), Item("Hot Skull", 2, 0), Item("Wanderer's Boots", 3, 0));
+        var vault = Shop(ChoiceKind.Vault, Item("Stockholm Syndrome", 1, 0), Item("Snowball", 2, 0), Item("Wanderer's Boots", 3, 0));
         Assert.StartsWith("Take 3", _advisor.Advise(vault, Verdicta(5, 100, 0)).Headline);
         var advice = Following("Supreme Court").Advise(vault, Verdicta(5, 100, 0));
-        Assert.Equal("Take 2: Hot Skull", advice.Headline);
+        Assert.Equal("Take 2: Snowball", advice.Headline);
         Assert.Equal(BuildRole.Part, advice.Picks[0].InBuild);
         Assert.Contains("Supreme Court, the build you chose", advice.Picks[0].Reasons[0]);
         Assert.False(advice.IsGuess);

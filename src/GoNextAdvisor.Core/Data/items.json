@@ -172,7 +172,7 @@
  {
   "name": "Soul Sommelier",
   "tier": 1,
-  "description": ""
+  "description": "XP crystals left on the ground for 45 s age and are worth +20% XP. Extra copies raise it, never above +50%. (read from the code)"
  },
  {
   "name": "Squeaky Hammer",
@@ -442,7 +442,7 @@
  {
   "name": "Exo Mech",
   "tier": 3,
-  "description": ""
+  "description": "+100 max HP. +20% Damage per 100 max HP, multiplied by the number of copies you hold."
  },
  {
   "name": "Full Metal Jacket",

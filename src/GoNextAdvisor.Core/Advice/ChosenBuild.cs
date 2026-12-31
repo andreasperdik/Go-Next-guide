@@ -90,6 +90,10 @@ public sealed partial class Advisor
             return (BuildRole.Part, model.Urgency >= LowHealth ? PartWhenHurt : bonusForPart, $"It is part of {build.Name}, the build you chose. {why}".Trim());
         }
 
+        // Worth many copies here without being a part, so it counts as a further copy does.
+        if (build.Stack?.Contains(thing.Name) == true && !(model.CritFull && thing.Stats.Count == 1 && thing.Stats.ContainsKey(CritChance)))
+            return (BuildRole.Feeds, AnotherCopy, $"{build.Name}, the build you chose, stacks it: more copies keep paying off.");
+
         var fit = engine.FitFor(thing, parts, Enough(model));
         var bonus = fit.DoesNothing ? 0 : BuildLink * Math.Clamp(fit.Value, -2, 3);
         if (stats.FirstOrDefault(s => Wanted(s) && !(s == CritChance && model.CritFull)) is { } stat) return (BuildRole.Feeds, bonus, $"{build.Name}, the build you chose, wants {Game.Stats.ByKey[stat].Name.ToLowerInvariant()}.");
