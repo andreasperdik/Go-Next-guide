@@ -6,7 +6,7 @@ namespace GoNextAdvisor.Core.Evidence;
 
 /// <summary>One finished run from the leaderboard, without anything that points to its player. Names are display names.</summary>
 public sealed record LeaderboardRun(string Character, long Kills, double Minutes, string? Map, Dictionary<string, int> Weapons, Dictionary<string, int> Items,
-    List<LeaderboardDamage>? Damage)
+    List<LeaderboardDamage>? Damage, bool SeenBefore = false)
 {
     public double TotalDamage => Damage?.Sum(d => d.Damage) ?? 0;
     public double DamageOf(string kind, string name) => Damage?.Where(d => d.Kind == kind && d.Name == name).Sum(d => d.Damage) ?? 0;
