@@ -209,6 +209,15 @@ public sealed partial class Advisor
         return new(card.Name, card.Description, card.Tier, score, reasons, lines.Count > 0 ? "Numbers from the card, their worth is our estimate" : "Ranked by rarity only") { Guess = lines.Count == 0, InBuild = place };
     }
 
+    /// <summary>What an upgrade of a held weapon scores, without the words.</summary>
+    private double UpgradeValue(HeldWeapon held, double share, IEnumerable<UpgradeLine> lines, DamageModel model)
+    {
+        var score = Math.Log(Math.Max(0.1, 1 + share * (WeaponCard.Factor(lines, model, held) - 1)));
+        if (score <= 0 || Target is not { } target || knowledge.HeldWeapon(held.Name, held.Type) is not { } weapon) return score;
+        var part = target.Weapons.ToList().FindIndex(n => knowledge.Weapons.Values.First(w => w.Name == n).SameSlotAs(weapon));
+        return score * part switch { 0 => MainWeapon, > 0 => 1, _ => OutsideWeapon };
+    }
+
     /// <summary>A weapon's measured share of the damage, and the share to expect from now on.</summary>
     private static (double Measured, double Expected) ShareOf(HeldWeapon weapon, Snapshot run) => DamageModel.ShareOf(weapon, run.Weapons);
 

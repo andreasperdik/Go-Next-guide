@@ -32,6 +32,9 @@ public sealed class DamageModel
     // Crit chance and crit damage of each weapon, with its share of the damage. A weapon without data stands for a usual one.
     private readonly IReadOnlyList<(double Share, double Chance, double Damage)> _crits;
 
+    // The share of the damage that is done by a Shotgun.
+    private readonly double _shotgun;
+
     /// <summary>The map that the run is on, from 1.</summary>
     public int Map { get; }
 
@@ -42,6 +45,7 @@ public sealed class DamageModel
         var weapons = run?.Weapons ?? [];
         _crits = weapons.Count > 0 ? weapons.Select(w => (ShareOf(w, weapons).Expected, w.CritChance, w.CritDamage)).ToList() : [(1, 0.05, 0)];
         _projectiles = 1 + Stat("projectiles", 0) + (weapons.Count > 0 ? weapons.Average(w => w.ExtraProjectiles) : 0);
+        _shotgun = weapons.Where(w => w.Name == "Shotgun").Sum(w => ShareOf(w, weapons).Expected);
         _health = Math.Max(50, run?.MaxHealth ?? 100);
         Urgency = run is null ? 1 : UrgencyOf(run);
         // XP, gold and luck pay off over the rest of the run.
@@ -115,7 +119,9 @@ public sealed class DamageModel
             "damage" or "attackspeed" => new(Grow(1), 0, 0),
             "critchance" => new(Ln(CritGain(amount, 0)), 0, 0),
             "critdamage" => new(Ln(CritGain(0, amount)), 0, 0),
-            "projectiles" => new(0.8 * Ln((_projectiles + amount) / _projectiles), 0, 0),
+            // The game gives a Shotgun 65% more damage for each of the player's extra projectiles, instead of more pellets.
+            "projectiles" => new((1 - _shotgun) * 0.8 * Ln((_projectiles + amount) / _projectiles)
+                + _shotgun * Ln((1 + 0.65 * (ExtraProjectiles + amount)) / (1 + 0.65 * ExtraProjectiles)), 0, 0),
             "elitedamage" => new(0.25 * Grow(1), 0, 0),
             "projsize" => new(0.3 * Grow(1), 0, 0),
             "range" => new(0.15 * Grow(1), 0, 0),

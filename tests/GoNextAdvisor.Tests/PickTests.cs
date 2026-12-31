@@ -48,8 +48,9 @@ public class PickTests
     [Fact]
     public void The_weapon_that_does_the_damage_gets_the_upgrade()
     {
-        var run = Run(Weapon(1, "Shuriken", 9000), Weapon(2, "Shotgun", 1000));
-        var advice = Advisor.Advise(new Offer([Card(1, "Shotgun", "Damage: +0 → +3"), Card(2, "Shuriken", "Damage: +0 → +3")], 0, 0), run);
+        // Both do 8 damage of their own, so the same card raises both by as much.
+        var run = Run(Weapon(1, "Shuriken", 9000), Weapon(2, "Firecracker", 1000));
+        var advice = Advisor.Advise(new Offer([Card(1, "Firecracker", "Damage: +0 → +3"), Card(2, "Shuriken", "Damage: +0 → +3")], 0, 0), run);
         Assert.Equal("Take 2: Shuriken", advice.Headline);
         Assert.Contains(advice.Picks[0].Reasons, r => r.Contains("90% of your weapon damage"));
     }

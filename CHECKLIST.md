@@ -56,3 +56,4 @@ Use a solo run with "Upload score to Leaderboards" turned off. Results marked "l
 | 73 | At a level-up, when the advice says to banish a card, press the banish button and that card | The card leaves, the others stay, and one banish less shows. The card is not offered again in this run | Not run |
 | 74 | When the advice says Skip, press it | No card is taken, one skip less shows, and the next level-up shows | Not run |
 | 75 | Compare "Banishes left" with the game on the first map and on a later map | The same number on both | Not run |
+| 78 | With every weapon slot full, watch the level-up advice for a few minutes | Reroll shows only for clearly poor cards, a skip or the face-down card only when the open cards are weak, and a banish only for a weapon that does little | Not run |
