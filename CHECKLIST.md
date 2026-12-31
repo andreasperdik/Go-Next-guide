@@ -56,3 +56,5 @@ Use a solo run with "Upload score to Leaderboards" turned off. Results marked "l
 | 73 | At a level-up, when the advice says to banish a card, press the banish button and that card | The card leaves, the others stay, and one banish less shows. The card is not offered again in this run | Not run |
 | 74 | When the advice says Skip, press it | No card is taken, one skip less shows, and the next level-up shows | Not run |
 | 75 | Compare "Banishes left" with the game on the first map and on a later map | The same number on both | Not run |
+| 76 | Note your HP while a weapon hits and you hold only Lifesteal, no regeneration | It rises by 1 now and then, about Lifesteal times the number of hits, whatever damage the hits do | Not run |
+| 77 | Look at an altar or armor card with Difficulty on it | The advice says what the harder monsters cost you, and it only wins when the rest of the card is worth more | Not run |

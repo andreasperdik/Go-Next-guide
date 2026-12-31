@@ -277,7 +277,7 @@ public sealed partial class Advisor
         }
         var gets = Sum(item.Stats);
         var gives = Sum(used.SelectMany(u => u.Stats));
-        double Worth((Gain Gain, Gain ForBuild, double Harder) s) => model.Worth(s.ForBuild + new Gain(0, -0.5 * s.Harder, 0), Goal);
+        double Worth((Gain Gain, Gain ForBuild, double Harder) s) => model.Worth(s.ForBuild + model.Harder(s.Harder), Goal);
         var cost = price > 0 && run.Gold > 0 ? 0.03 * Math.Min(1, (double)price / run.Gold) : 0;
         var known = item.Passive is null ? null : Passives.Of(item.Passive, model);
         var passiveWorth = item.Passive is null ? 0 : known is null ? UnknownPassive : model.Worth(ForBuild(known.Stat, known.Gain, model), Goal);
@@ -293,6 +293,7 @@ public sealed partial class Advisor
         var reasons = new List<string> { $"{string.Join(", ", item.Stats.Select(s => One(s.Key, s.Value)).Concat(item.Extras))}: {EffectOf(gets.Gain)}." };
         var wanted = item.Stats.Keys.Select(s => s == GameReader.MaxHealthShare ? "maxhp" : s).Where(Wanted).Select(NameOf).ToList();
         if (Target is { } build && wanted.Count > 0) reasons.Insert(0, $"{build.Name}, the build you chose, wants {Listed(wanted)}.");
+        if (gets.Harder > 0) reasons.Add(HarderNote(gets.Harder, model));
         if (item.Passive is { } passive) reasons.Add(known is null ? $"It carries the passive {passive} in this run." : $"Its passive {passive}: {known.Text}.");
         if (used.Count > 0) reasons.Add($"It uses up {Listed(used.Select(u => u.Name).Distinct())}, and what {(used.Count == 1 ? "it gives" : "they give")} goes with that.");
         return new(item.Name, item.Rank switch { BoothItem.Completed => "Completed item", 1 => "Intermediate item", _ => "Base item" }, item.Rank, score, reasons.Take(3).ToList(), "The game's own numbers, their worth is our estimate")

@@ -75,7 +75,7 @@ public sealed partial class Advisor
         var thing = new Thing { Key = "@card", Name = "This card", Kind = ThingKind.Card, Tier = card.Tier };
         foreach (var stat in amounts.Where(a => a.Value > 0 && StatTags.ContainsKey(a.Key))) knowledge.AddGives(thing.Gives, StatTags[stat.Key]);
         var fit = engine.FitFor(thing, build, Enough(model));
-        var score = model.Worth(forBuild + new Gain(0, -0.5 * harder, 0), Goal) + LiveLink * Math.Min(2, fit.Value) + RandomStat * random;
+        var score = model.Worth(forBuild + model.Harder(harder), Goal) + LiveLink * Math.Min(2, fit.Value) + RandomStat * random;
 
         var reasons = new List<string>();
         if (WorthOf(amounts, gain) is { } worth) reasons.Add(worth);
@@ -86,7 +86,7 @@ public sealed partial class Advisor
         foreach (var (stat, amount) in amounts.Where(a => Whole.Contains(a.Key) && WholeOnes(a.Key, a.Value, model) < 1 && a.Value > 0))
             reasons.Add($"+{amount:0.##} {Stats.ByKey[stat].Name.ToLowerInvariant()} does nothing until your total reaches the next whole number, so it counts for half.");
         if (!allKnown && card.Kind == CardKind.Stat) reasons.Add($"The advisor can't value {string.Join(" or ", unknown)}, so that part doesn't count.");
-        if (harder > 0) reasons.Add($"It also makes the game {harder * 100:0.#}% harder.");
+        if (harder > 0) reasons.Insert(Math.Min(1, reasons.Count), HarderNote(harder, model));
         reasons.AddRange(fit.Conflicts.Take(1).Select(c => c.Explanation));
         reasons.AddRange(fit.Links.DistinctBy(l => l.Tag.Id).Take(2).Select(l => l.Explanation));
         var basis = card.Kind == CardKind.Passive ? "Its bonus may have a condition, so it counts for half" : allKnown ? "Numbers from the card, their worth is our estimate" : "Part of this card has no known value";
@@ -166,6 +166,10 @@ public sealed partial class Advisor
         var plain = string.Join(", ", stats.Select(s => $"{(s.Value >= 0 ? "+" : "")}{Stats.ByKey[s.Key].Format(s.Value)} {Stats.ByKey[s.Key].Name.ToLowerInvariant()}"));
         return $"{plain}: {EffectOf(gain)}.";
     }
+
+    /// <summary>What added difficulty does, in words.</summary>
+    internal static string HarderNote(double harder, DamageModel model) =>
+        $"It also adds {harder * 100:0.#}% difficulty for the rest of the run: monsters and bosses get more health, which feels like {EffectOf(model.Harder(harder) with { Growth = 0 })}.";
 
     /// <summary>A gain in words, largest part first, for example "about 9% more damage and 2% more survival".</summary>
     internal static string EffectOf(Gain gain)
