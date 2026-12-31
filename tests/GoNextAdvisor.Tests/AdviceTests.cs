@@ -29,7 +29,7 @@ public class AdviceTests
         Assert.Equal([17, 22, 43, 22, 13, 7, 4, 4, 4, 2], Known.Items.Values.GroupBy(i => i.Tier).OrderBy(g => g.Key).Select(g => g.Count()));
         // Only items with no effect on others may be blank.
         var blank = Known.All.Where(t => t.Kind != ThingKind.Character && t.Gives.Keys.Count(g => !g.StartsWith(Knowledge.WeaponTag)) + t.MaybeGives.Count + t.Needs.Count + t.Uses.Count + t.Spreads.Count + t.Stats.Count + t.Conditional.Count == 0);
-        Assert.Equal(["Mood Ring", "Over-Tailored"], blank.Select(t => t.Name).Order());
+        Assert.Equal(["Caffeinated Cat", "Mood Ring", "Over-Tailored"], blank.Select(t => t.Name).Order());
     }
 
     // The handoff's starter rules. The engine has to find them from the effects alone.

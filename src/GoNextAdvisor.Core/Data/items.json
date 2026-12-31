@@ -172,7 +172,7 @@
  {
   "name": "Soul Sommelier",
   "tier": 1,
-  "description": ""
+  "description": "XP crystals left on the ground for 45 s age and are worth +20% XP. Extra copies raise it, never above +50%. (read from the code)"
  },
  {
   "name": "Squeaky Hammer",

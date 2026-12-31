@@ -102,7 +102,8 @@ Totem Fast Pass: +totems
 Banana Peel Halo: +slow
 Bouncer's Badge: +shield ?unhurt !gethit
 Brittle: <slow damage@slow=0.25
-Caffeinated Cat: ?gold ?xp
+# The cat only harvests resource spots (materials). It brings no XP and no gold.
+Caffeinated Cat:
 Curse: +curse +bleed
 Day-One DLC: The Dash: +dash ?unhurt max=2
 Demolisher: +totems
@@ -112,11 +113,12 @@ Fresh Meat Detector: damage@crowd=0.1 ~crowd
 Ghost Pepper: +speed ~crowd ~group
 Ghosting Energy: evasion=0.13 +evasion ?unhurt
 Knockoff Sword: damage=0.2 +bighit
-Pigeon Trauma: <launched damage@launched=0.4
+# Also counts monsters that fly by themselves, so it does something without knockback.
+Pigeon Trauma: ~launched damage@launched=0.4
 Pocket Lint: ~levelup
 Rage: damage@gethit=0.5 ~gethit !heal
 Refund Receipt: +gold
-Soul Sommelier: ?xp
+Soul Sommelier: +xp
 Squeaky Hammer: critdamage=0.15 +critdmg ~crit
 Sticky Note: +mark damage@mark=0.15
 Vampire Floss: lifesteal=0.1 +heal ~hits
