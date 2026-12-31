@@ -71,7 +71,7 @@
    "id": "takeit",
    "name": "TAKE IT",
    "text": "30 s cooldown. For 4 s she moves at half speed and takes 80% less damage, then monsters within 8 m lose 5% max HP per hit she took, up to 40% (bosses 0.3% a hit, up to 2.4%).",
-   "matchedBy": "elimination"
+   "matchedBy": "code"
   }
  },
  {
@@ -95,7 +95,7 @@
   "active": {
    "id": "grandfinale",
    "name": "GRAND FINALE",
-   "text": "45 s cooldown. 12 Firecrackers (or Hot Potatoes) blow in a chain around him, one weapon hit each (grows with attack speed), +50% per link: the 12th hits x6.5 and its kills drop 2x gold.",
+   "text": "45 s cooldown. 12 Firecrackers (or Hot Potatoes) blow in a chain around him, one weapon hit each (grows with attack speed), +50% per link: the 12th hits x6.5 and its kills drop 2x gold. With neither weapon it uses his recent weapon hit. Bosses lose at most 20% of their max HP from one cast.",
    "matchedBy": "text names the weapon or passive"
   }
  },
@@ -140,12 +140,12 @@
   "passive": {
    "id": "ShurikenReturn",
    "name": "RETURN TO SENDER",
-   "text": "After spinning, his Shurikens bounce to 2 nearby monsters, then fly back to his hand, cutting and bleeding everything on the way. A caught Shuriken has a 50% chance to be thrown again for free. +1% Shuriken damage and +1% attack speed per level (up to level 150)."
+   "text": "After spinning, his Shurikens bounce to 2 nearby monsters, then fly back to his hand, cutting and bleeding everything on the way. A caught Shuriken has a 50% chance to be thrown again for free. +1% Shuriken damage and +1% attack speed per level (up to level 150). A monster takes one Shuriken cut every 0.2 s, whichever star hits it."
   },
   "active": {
    "id": "shurikenstorm",
    "name": "SHURIKEN STORM",
-   "text": "40 s cooldown. A ring of 24 shurikens that fly back to him, cutting again. For 5 s each ring shuriken he catches is thrown again (100% instead of 50%).",
+   "text": "40 s cooldown. A ring of 24 shurikens that fly back to him, cutting again. For 5 s each ring shuriken he catches is thrown again (100% instead of 50%). Without the Shuriken it uses his recent weapon hit.",
    "matchedBy": "text names the weapon or passive"
   }
  },
@@ -170,7 +170,7 @@
   "active": {
    "id": "tsubamegaeshi",
    "name": "TSUBAME GAESHI",
-   "text": "30 s cooldown. An unhittable 15 m dash where he looks (up and down too): every monster he passes through takes 5x his Katana hit (grows with attack speed). Uses no dash charge.",
+   "text": "30 s cooldown. An unhittable 15 m dash where he looks (up and down too): every monster he passes through takes 5x his Katana hit (grows with attack speed). Uses no dash charge. Without the Katana it uses his recent weapon hit.",
    "matchedBy": "text names the weapon or passive"
   }
  },
@@ -196,7 +196,7 @@
    "id": "bloodmoon",
    "name": "BLOOD MOON",
    "text": "50 s cooldown. For 5 s a blood moon drains monsters within 10 m: 6% max HP a second (bosses 1%), healing him 2% max HP a second meanwhile. Its kills count for Blood Frenzy.",
-   "matchedBy": "elimination"
+   "matchedBy": "code"
   }
  },
  {
@@ -220,7 +220,7 @@
   "active": {
    "id": "goinglive",
    "name": "GOING LIVE",
-   "text": "45 s cooldown. Everything within 15 m is poisoned at her Coronabirus's level and her poisons tick 2x as fast for 8 s; then a free Trending pulse fires.",
+   "text": "45 s cooldown. Everything within 15 m is poisoned at her Coronabirus's level and her poisons tick 2x as fast for 8 s; then a free Trending pulse fires. Without a Coronabirus it uses her recent weapon hits.",
    "matchedBy": "text names the weapon or passive"
   }
  },
@@ -246,7 +246,7 @@
    "id": "allin",
    "name": "ALL IN",
    "text": "45 s cooldown. A coin flip on a 12 m area he aims at (up to 25 m away). Heads: normal monsters die and drop 2x gold, elites lose 50% max HP, bosses 10%. Tails: he loses 20% of his current HP.",
-   "matchedBy": "elimination"
+   "matchedBy": "code"
   }
  },
  {
@@ -265,13 +265,13 @@
   "passive": {
    "id": "Execution",
    "name": "EXECUTION",
-   "text": "Her hits execute non-boss monsters below 15% HP (+0.15% per level, up to 30%) and bosses below 5%. Each execution has a 25% chance to fire a free Judgment Arrow at another monster."
+   "text": "Her hits execute non-boss monsters below 15% HP (+0.15% per level, up to 30%) and bosses below 5%. Each execution has a 25% chance to fire a free Judgment Arrow at another monster. The free arrow flies at most once every 0.35 s, at a monster within 12 m."
   },
   "active": {
    "id": "courtinsession",
    "name": "COURT IN SESSION",
-   "text": "50 s cooldown. For 6 s, 12 Swords of Damocles fly one every 0.5 s at the nearest monster within 10 m: normal ones are executed, elites lose 50% max HP, bosses 0.3% a sword.",
-   "matchedBy": "elimination"
+   "text": "50 s cooldown. For 6 s, 12 Swords of Damocles fly one every 0.5 s at the nearest monster within 10 m: normal ones are executed, elites lose 50% max HP, bosses 0.3% a sword. The swords' executions can fire her passive's free Judgment Arrow too.",
+   "matchedBy": "code"
   }
  },
  {
@@ -295,7 +295,7 @@
   "active": {
    "id": "thunderclap",
    "name": "THUNDERCLAP",
-   "text": "30 s cooldown. 3 bolts strike the 3 toughest monsters within 20 m (bosses, then elites) for 300% of his Zeus Lightning hit (grows with attack speed), each chaining to 5 others for half.",
+   "text": "30 s cooldown. 3 bolts strike the 3 toughest monsters within 20 m (bosses, then elites) for 300% of his Zeus Lightning hit (grows with attack speed), each chaining to 5 others for half. Without Zeus Lightning the bolts use his recent weapon hit.",
    "matchedBy": "text names the weapon or passive"
   }
  },
@@ -320,7 +320,7 @@
   "active": {
    "id": "plagueofruin",
    "name": "PLAGUE OF RUIN",
-   "text": "55 s cooldown. He heals to full; everything within 15 m (bosses too) gets his Plague's poison, a bleed and a burn. For 5 s Plague kills spread poison to 5 instead of 2.",
+   "text": "55 s cooldown. He heals to full; everything within 15 m (bosses too) gets his Plague's poison, a bleed and a burn. For 5 s Plague kills spread poison to 5 instead of 2. Without the Plague weapon it only heals.",
    "matchedBy": "text names the weapon or passive"
   }
  },
@@ -346,7 +346,7 @@
    "id": "exoticmatter",
    "name": "EXOTIC MATTER",
    "text": "60 s cooldown. For 6 s he cannot be hit and pushes away monsters within 2.5 m; each one touched loses 20% max HP once (bosses 2%).",
-   "matchedBy": "elimination"
+   "matchedBy": "code"
   }
  },
  {
@@ -370,7 +370,7 @@
   "active": {
    "id": "titaniumplate",
    "name": "TITANIUM PLATE",
-   "text": "55 s cooldown. For 7 s he takes 80% less damage, and monsters touching him take 50% of his Pyromaniac hit (grows with attack speed) and lose 3% max HP (bosses 0.2%) twice a second.",
+   "text": "55 s cooldown. For 7 s he takes 80% less damage, and monsters touching him take 50% of his Pyromaniac hit (grows with attack speed) and lose 3% max HP (bosses 0.2%) twice a second. Without Pyromaniac the contact hit uses his recent weapon hit.",
    "matchedBy": "text names the weapon or passive"
   }
  },
@@ -445,7 +445,7 @@
   "active": {
    "id": "roulette",
    "name": "ROULETTE",
-   "text": "60 s cooldown. Spin! Red 47%: 500% of his Wheel of Fortune hit within 12 m (grows with attack speed). Black 47%: 3 s unhittable, monsters within 12 m rooted 3 s. Green 5%: +5% to a random stat for the run. Zero 1%: nothing.",
+   "text": "60 s cooldown. Spin! Red 47%: 500% of his Wheel of Fortune hit within 12 m (grows with attack speed). Black 47%: 3 s unhittable, monsters within 12 m rooted 3 s. Green 5%: +5% to a random stat for the run. Zero 1%: nothing. Red without the Wheel uses his recent weapon hit; on Red, bosses lose at most 20% of their max HP.",
    "matchedBy": "text names the weapon or passive"
   }
  },
@@ -495,7 +495,7 @@
   "active": {
    "id": "overdrive",
    "name": "OVERDRIVE",
-   "text": "60 s cooldown (40 s at Drill level 50). For 8 s the drill is red-hot: x3 attack speed on top of his own, and its target burns.",
+   "text": "60 s cooldown (40 s at Drill level 50). For 8 s the drill is red-hot: x3 attack speed on top of his own, and its target burns. The cooldown falls evenly from 60 s at Drill level 1.",
    "matchedBy": "text names the weapon or passive"
   }
  },
@@ -520,7 +520,7 @@
   "active": {
    "id": "solo",
    "name": "SOLO",
-   "text": "40 s cooldown. For 4 s she walks at half speed and plays 8 Riff waves all around her, one every 0.5 s, each at full first-target strength (grows with attack speed), with knockback.",
+   "text": "40 s cooldown. For 4 s she walks at half speed and plays 8 Riff waves all around her, one every 0.5 s, each at full first-target strength (grows with attack speed), with knockback. Without Claws it uses her recent weapon hit. Bosses lose at most 20% of their max HP from one cast.",
    "matchedBy": "text names the weapon or passive"
   }
  },
@@ -570,7 +570,7 @@
   "active": {
    "id": "rewind",
    "name": "REWIND",
-   "text": "60 s cooldown. He goes back to where he was 4 s ago, with the HP he had then. Monsters within 6 m of that spot take 300% of his Electrostatic Generator hit (grows with attack speed).",
+   "text": "60 s cooldown. He goes back to where he was 4 s ago, with the HP he had then. Monsters within 6 m of that spot take 300% of his Electrostatic Generator hit (grows with attack speed). Without the Generator it uses his recent weapon hit. Bosses lose at most 20% of their max HP from one cast.",
    "matchedBy": "text names the weapon or passive"
   }
  },
@@ -595,7 +595,7 @@
   "active": {
    "id": "hexburst",
    "name": "HEX BURST",
-   "text": "45 s cooldown. Cursed monsters within 35 m take 300% of her Void Rain hit (grows with attack speed) and pass the curse to 2 neighbours within 8 m. For 6 s her curse is x2 (not x1.20).",
+   "text": "45 s cooldown. Cursed monsters within 35 m take 300% of her Void Rain hit (grows with attack speed) and pass the curse to 2 neighbours within 8 m. For 6 s her curse is x2 (not x1.20). Without Void Rain it uses her recent weapon hit. Bosses lose at most 20% of their max HP from one cast.",
    "matchedBy": "text names the weapon or passive"
   }
  },
@@ -620,7 +620,7 @@
   "active": {
    "id": "bubbleup",
    "name": "BUBBLE UP",
-   "text": "60 s cooldown. A big bubble at once, even while hers is recharging: 2 s unhittable, then it pops for 200% of her Water Drop hit within 8 m (grows with attack speed) and starts her pop buff.",
+   "text": "60 s cooldown. A big bubble at once, even while hers is recharging: 2 s unhittable, then it pops for 200% of her Water Drop hit within 8 m (grows with attack speed) and starts her pop buff. Without Water Drop it uses her recent weapon hit. Bosses lose at most 20% of their max HP from one cast.",
    "matchedBy": "text names the weapon or passive"
   }
  },
@@ -645,7 +645,7 @@
   "active": {
    "id": "forgestrike",
    "name": "FORGE STRIKE",
-   "text": "45 s cooldown. His anvil slams for 500% of his Burning Forge hit within 7 m (grows with attack speed) and burns all it hits, plus a 7 m magma pool for 8 s (beside his 3). Both grow with the Forge.",
+   "text": "45 s cooldown. His anvil slams for 500% of his Burning Forge hit within 7 m (grows with attack speed) and burns all it hits, plus a 7 m magma pool for 8 s (beside his 3). Both grow with the Forge. Without the Forge it uses her recent weapon hit. Bosses lose at most 20% of their max HP from one cast.",
    "matchedBy": "text names the weapon or passive"
   }
  }

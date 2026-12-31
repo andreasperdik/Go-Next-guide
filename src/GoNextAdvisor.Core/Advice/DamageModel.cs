@@ -19,8 +19,8 @@ public readonly record struct Gain(double Attack, double Defence, double Growth)
 }
 
 /// <summary>
-/// A simple model of what stats are worth. The game's real damage formula is unknown, so this is only
-/// used to put picks in order, and the numbers are never shown as facts.
+/// A simple model of what stats are worth, after the game's damage rules in docs/game-rules.md. It leaves out most of
+/// them, so it is only used to put picks in order, and the numbers are never shown as facts.
 /// </summary>
 public sealed class DamageModel
 {
@@ -122,7 +122,8 @@ public sealed class DamageModel
             // The game gives a Shotgun 65% more damage for each of the player's extra projectiles, instead of more pellets.
             "projectiles" => new((1 - _shotgun) * 0.8 * Ln((_projectiles + amount) / _projectiles)
                 + _shotgun * Ln((1 + 0.65 * (ExtraProjectiles + amount)) / (1 + 0.65 * ExtraProjectiles)), 0, 0),
-            "elitedamage" => new(0.25 * Grow(1), 0, 0),
+            // The game adds this to +% damage instead of multiplying the two, so it is worth less with much damage.
+            "elitedamage" => new(0.25 * Grow(1, Stat("damage", 1) - 1), 0, 0),
             "projsize" => new(0.3 * Grow(1), 0, 0),
             "range" => new(0.15 * Grow(1), 0, 0),
             "projspeed" => new(0.1 * Grow(1), 0, 0),

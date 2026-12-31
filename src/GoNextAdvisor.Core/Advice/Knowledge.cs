@@ -37,6 +37,8 @@ public sealed class Thing
     public Dictionary<string, double> Stats { get; } = [];
     public List<ConditionalBonus> Conditional { get; } = [];
     public int? MaxUseful { get; internal set; }
+    /// <summary>Further copies don't add its stats again.</summary>
+    public bool StatsOnce { get; internal set; }
 
     public bool Wants(string tag) => Needs.ContainsKey(tag) || Uses.Contains(tag) || Spreads.Contains(tag) || MaybeUses.Contains(tag);
     /// <summary>The same thing, or a weapon and its variant. A player can only have one of the two.</summary>
@@ -280,6 +282,7 @@ public sealed class Knowledge
             case '~': thing.Uses.Add(Known(rest)); break;
             case '*': thing.Spreads.Add(Known(rest)); break;
             case '!': thing.WorksAgainst.Add(Known(rest)); break;
+            case 'o' when mark == "once": thing.StatsOnce = true; break;
             default:
                 var (name, value) = (mark.Split('=')[0], Number(mark.Split('=')[1]));
                 if (name == "max") { thing.MaxUseful = (int)value; break; }

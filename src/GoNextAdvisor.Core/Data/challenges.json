@@ -2248,12 +2248,12 @@
   {
    "id": "ACH_MINIMALIST",
    "name": "Minimalist",
-   "text": "Win a run without opening a single chest.",
+   "text": "Win a run without buying a single chest.",
    "run": "Chapter 1",
    "minutes": 55,
    "steps": [
     "A run is won when the last superboss of a chapter is dead and you choose END THE RUN at the phone booth. Chapter 1 is the shortest way.",
-    "Open no chest at all. Chests that monsters drop open as soon as you touch them, so walk around those of bosses and elites.",
+    "Buy no chest. Only a chest you pay for counts, so free ones, such as those that bosses and elites drop, are fine.",
     "Spend your gold at merchants, the capsule machine and the forge instead. A vault gives an item as well.",
     "Do every totem, altar and anvil, because they replace what the chests would give."
    ],
@@ -2299,11 +2299,11 @@
   {
    "id": "ACH_TOP_OF_THE_LADDER",
    "name": "Top of the Ladder",
-   "text": "Reach Grandmaster in ranked.",
+   "text": "Reach Diamond in ranked.",
    "run": "Ranked",
    "minutes": 4000,
    "steps": [
-    "Steam says Grandmaster, but the update of 28 November 2026 lowered it to Diamond.",
+    "The goal is Diamond. It was Grandmaster before the update of 28 November 2026, and Steam may still say so.",
     "Diamond comes after Platinum, so you unlock Pink Zeppelin on the way.",
     "Play one character and one build, and leave with EXTRACT when the game says the maximum is reached."
    ]
@@ -2343,13 +2343,13 @@
   {
    "id": "ACH_NEXT_STOP",
    "name": "Next Stop",
-   "text": "Ride on the roof of a monorail train for 20 seconds without stepping off.",
-   "run": "Any run",
+   "text": "Ride on the roof of a monorail train on Skyline Heights for 20 seconds without stepping off.",
+   "run": "Versus",
    "minutes": 45,
    "steps": [
-    "Look for a map with a monorail. We don't know yet which one has it, but Synthcity is our first guess. Get above the track and drop onto the roof of a train.",
-    "Then stand still for 20 seconds. Don't jump or dash, and don't let monsters push you off.",
-    "Do it in the first 3 minutes of the map, while few monsters are around."
+    "Skyline Heights is the map of Versus duels, so play one, ranked or against a friend. Get above the track and drop onto the roof of a monorail train.",
+    "Then stay on the roof for 20 seconds. You ride along with the train, and a hop on the roof doesn't start the count again.",
+    "Do it early in the duel, while few monsters are around."
    ],
    "parts": [
     {
