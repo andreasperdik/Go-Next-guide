@@ -108,4 +108,19 @@ public class ReviewTests
         var run = AdviceTests.Run([]);
         Assert.InRange(Growth.Of("Smite", run, new DamageModel(run))!.Average.Attack, 0.005, 0.03);
     }
+
+    [Fact]
+    public void An_avoided_item_loses_to_an_ordinary_one_however_strong_it_is()
+    {
+        var run = AdviceTests.Run([], new() { ["damage"] = 20 }, Held("Judgment Arrow", 0.3));
+        foreach (var build in Known.CharacterBuilds)
+        {
+            var advisor = new Advisor(Known, Engine) { Target = build };
+            foreach (var name in build.Avoid.Where(Known.Items.ContainsKey))
+            {
+                var advice = advisor.Advise(new Offer([Card(1, name, "", CardKind.Item), Card(2, "Rusty Spoon", "", CardKind.Item)], 0, 0) { Kind = ChoiceKind.Vault }, run with { Character = build.Character });
+                Assert.Equal("Rusty Spoon", advice.Picks[0].Name);
+            }
+        }
+    }
 }
