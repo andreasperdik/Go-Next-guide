@@ -243,7 +243,7 @@ public class ChoiceTests
     {
         var run = Verdicta(20, 1000, 0);
         var measured = Known.Items.Values.Where(i => Growth.Of(i.Name, run, new DamageModel(run)) is not null).ToList();
-        Assert.Equal(35, measured.Count);
+        Assert.Equal(47, measured.Count);
         foreach (var kills in new[] { 0, 500, 5000, 60_000, 500_000 })
             foreach (var item in measured)
             {

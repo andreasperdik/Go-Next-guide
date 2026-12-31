@@ -102,6 +102,7 @@ public static class Growth
         }
         ItemWorth Fixed(string reason, Gain gain, bool rough = false, bool partly = false) => new(gain, gain, reason, rough, partly);
         ItemWorth ShareOfDamage(string reason, double share) => Fixed(reason, new Gain(Math.Log(1 + share), 0, 0), rough: true);
+        ItemWorth Measured(string name, double share) => ShareOfDamage($"One copy of {name} does {(share < 0.01 ? "less than 1%" : $"about {100 * share:0}%")} of all damage in public leaderboard runs.", share);
         Gain OnAverage(double amount) => MoodStats.Aggregate(new Gain(), (g, s) => g + model.Of(s, amount)) * (1.0 / MoodStats.Length);
         double Since(double minute) => minute - pace.Now;
 
@@ -169,19 +170,40 @@ public static class Growth
             // A hit of 100 times the damage mostly lands on something that one hit would have killed, so it counts for a quarter.
             case "Manifesting Damage":
                 return Fixed("0.4% of hits do 100 times the damage. Most of that is wasted, except on bosses.", new Gain(Math.Log(1 + 0.25 * 0.004 * 99), 0, 0), rough: true);
-            case "Smite":
-                return ShareOfDamage("5% of hits send two bolts for 250% of the hit, about a quarter more damage.", 0.05 * 2 * 2.5);
+            // An overcrit doubles the whole hit once more, so what counts is how much of the damage comes from crits.
+            case "Crit Inception":
+                return ShareOfDamage("10% of your crits hit twice as hard again.", 0.1 * model.CritShare) with { Stats = ["critchance", "critdamage"] };
+            // The first crit lights an enemy, and from then on every hit on it crits. Many enemies die before that pays.
+            case "Hot Take":
+                return Fixed("A burning enemy takes a crit from every hit, and your crits light it.", model.Of("critchance", 0.5 * Math.Max(0, 1 - model.CritChance)), rough: true, partly: true) with { Stats = ["critdamage"] };
+            case "Blessed RNG":
+                var once = Math.Clamp(model.CritChance, 0, 1);
+                return Fixed($"Rolls every crit twice, like +{100 * once * (1 - once):0}% crit chance, and chests and item effects too.", model.Of("critchance", once * (1 - once)), partly: true) with { Stats = ["critchance"] };
+            // The guide's base speed is 10 m/s. Hops and dashes add to that, which we count as 1.5 m/s on average.
+            case "Speeding Ticket":
+                var above = Math.Clamp(10 * (model.Now("movespeed") - 1) + 1.5, 0, 15);
+                return Fixed($"+4% damage per m/s above your base speed, about +{4 * above:0}% with your move speed.", model.Of("damage", 0.04 * above), rough: true) with { Stats = ["damage"] };
             // Shares of all damage per copy: the middle of the damage lists on the public leaderboard (tools/run_pace.py).
             case "Wombo Combo": return ShareOfDamage("One copy does about 1% of all damage in runs on the public leaderboard.", 0.008);
+            // The same, but for runs with one or two copies: runs with more of them show less for each.
+            case "Curse": return Measured("Curse", 0.035);
+            case "Pocket Black Hole": return Measured("Pocket Black Hole", 0.022);
+            case "Ten Thousand Bees": return Measured("Ten Thousand Bees", 0.02);
+            case "Ice Cube Tray": return Measured("Ice Cube Tray", 0.017);
+            case "Smite": return Measured("Smite", 0.016);
+            case "Necromancer's Punchcard": return Measured("Necromancer's Punchcard", 0.01);
+            case "Spike Protein": return Measured("Spike Protein", 0.006);
+            case "Ratio'd": return Measured("Ratio'd", 0.005);
+            case "Hex Shades": return Measured("Hex Shades", 0.003);
+            case "Holy Nova": return Measured("Holy Nova", 0.003);
+            case "Lava Lamp": return Measured("Lava Lamp", 0.001);
             case "Hot Skull": return ShareOfDamage(LittleDamage, 0.002);
-            case "Ice Cube Tray": return ShareOfDamage(LittleDamage, 0.005);
             case "Bowling Ball": return ShareOfDamage(LittleDamage, 0.0006);
             case "Porcupine Panic": return ShareOfDamage(LittleDamage, 0.0013);
             case "Banana Phone": return ShareOfDamage(LittleDamage, 0.0005);
             // The chance times the size of the effect, on a group of three.
             case "Ignition": return ShareOfDamage("3% of hits burn for a small part of the hit, about 1% more damage.", 0.013);
             case "Shockwave": return ShareOfDamage("3% of hits send a wave for 15% of the hit, about 1% more damage.", 0.0135);
-            case "Spike Protein": return ShareOfDamage("10% of hits poison for 1% of the hit per tick, about 1% more damage.", 0.01);
             case "Zombie Missile": return ShareOfDamage("15% of kills send a missile for 15% of a hit, about 2% more damage.", 0.02);
             default: return null;
         }

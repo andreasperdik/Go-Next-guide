@@ -13,6 +13,7 @@
 #   !x      works against x: against things that give, need or use it
 #   stat=n  plain bonus, for example damage=0.2 is +20% damage
 #   stat@x=n  bonus that only counts on hits or at times with x (averages are our estimates)
+#   times   its damage bonus multiplies everything else instead of adding to the damage stat, like "is doubled" or "take +15%"
 #   max=n   copies after this many do nothing
 
 [tags]
@@ -78,7 +79,7 @@ cursedchest -> chests
 
 [always]
 # Things any build can do a little, with the share of hits or time we assume without a source (a guess).
-unhurt=0.4 gethit=0.3 airtime=0.2 group=0.3 crowd=0.5 bosses=0.15 dash=0.2 wallrun=0.1
+unhurt=0.4 gethit=0.3 airtime=0.2 group=0.3 crowd=0.5 bosses=0.15 dash=0.2 wallrun=0.1 launched=0.15
 
 [items]
 BIC Pen Springs: dashdistance=0.2 +speed
@@ -101,7 +102,7 @@ Stinky Sock: +debuff ?unhurt ~hits
 Totem Fast Pass: +totems
 Banana Peel Halo: +slow
 Bouncer's Badge: +shield ?unhurt !gethit
-Brittle: <slow damage@slow=0.25
+Brittle: <slow damage@slow=0.25 times
 Caffeinated Cat: ?gold ?xp
 Curse: +curse +bleed
 Day-One DLC: The Dash: +dash ?unhurt max=2
@@ -112,13 +113,14 @@ Fresh Meat Detector: damage@crowd=0.1 ~crowd
 Ghost Pepper: +speed ~crowd ~group
 Ghosting Energy: evasion=0.13 +evasion ?unhurt
 Knockoff Sword: damage=0.2 +bighit
-Pigeon Trauma: <launched damage@launched=0.4
+# Every weapon knocks back a little: Bowling Ball, which needs that too, worked without a source of it in a finished run.
+Pigeon Trauma: ~launched damage@launched=0.4 times
 Pocket Lint: ~levelup
 Rage: damage@gethit=0.5 ~gethit !heal
 Refund Receipt: +gold
 Soul Sommelier: ?xp
 Squeaky Hammer: critdamage=0.15 +critdmg ~crit
-Sticky Note: +mark damage@mark=0.15
+Sticky Note: +mark damage@mark=0.15 times
 Vampire Floss: lifesteal=0.1 +heal ~hits
 Wizard's Discount Wand: <dot damage@dot=0.07
 Anvil Polish: +weaponlevel
@@ -156,9 +158,11 @@ Rented Wings: jumps=1 +airtime
 Schrodinger's Box: +elites
 Self-Reflection: ~gethit ~evasion ~bighit ~group
 Shockwave: +knockback ~hits ~bighit
-Skeleton Key: <cursedchest ~luck
+# Some chests on every map are cursed, by the game's guide.
+Skeleton Key: ~cursedchest ~luck
 Snowball: +maxhp +bighit ~kills
-Speeding Ticket: <speed
+# Hops and dashes go above the base speed too.
+Speeding Ticket: ~speed
 Spike Protein: +poison ~hits ~bighit
 Static Sweater: ~wallrun ~bighit
 Stockholm Syndrome: +bighit ~kills
@@ -184,7 +188,7 @@ Mood Ring:
 Notched Whetstone: +weaponlevel ~kills
 Overforge: +weaponlevel ~levelup
 Personal Space: <thorns ~gethit
-Refrigerator: +slow ~hits damage@slow=0.3
+Refrigerator: +slow ~hits damage@slow=0.3 times
 Scepter of Annihilation: <summon:2
 Sentient Calculator: critdamage=0.3 +critdmg ~crit
 Ten Thousand Bees: +kills ~group ~bighit
@@ -199,7 +203,7 @@ Phoenix: +death ?kills max=1
 Pity Timer: ~levelup
 Plot Armor: <armor +armor
 Pocket Black Hole: +group +kills ~kills
-Sick Combo: damage@airtime=0.9 ~airtime ~wallrun ~dash
+Sick Combo: times damage@airtime=0.9 ~airtime ~wallrun ~dash
 Slot Machine: ~luck
 Wombo Combo: +hits ~kills
 Answered Prayers: +weaponlevel
@@ -217,7 +221,7 @@ Ratio'd: ?kills ~bosses ~group
 Blood Moon: +xp
 Buy Now, Pay Later: ~levelup ~maxhp
 Skill Issue: +kills
-Terms and Conditions: damage=1 +bighit ~death !maxhp
+Terms and Conditions: times damage=1 +bighit ~death !maxhp
 Balance Patch: ?kills
 Haunted Backpack: +cursedchest +elites ~chests
 Hoarding: ~chests +chests

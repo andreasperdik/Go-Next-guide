@@ -58,6 +58,13 @@ public sealed class DamageModel
     // The game's own sum: a crit does twice the damage, plus the bonuses of the player and the weapon.
     public double CritChance => _crits.Sum(w => w.Share * w.Chance) + Stat("critchance", 0);
 
+    /// <summary>The part of all damage that comes from crits, 0 to 1.</summary>
+    public double CritShare => _crits.Sum(w =>
+    {
+        var chance = Math.Clamp(w.Chance + Stat("critchance", 0), 0, 1);
+        return w.Share * (1 - (1 - chance) / CritOf(w.Chance, w.Damage));
+    });
+
     // Weapon by weapon, because one can be above 100% while another still has room.
     private double CritGain(double chance, double damage) => _crits.Sum(w => w.Share * CritOf(w.Chance + chance, w.Damage + damage) / CritOf(w.Chance, w.Damage));
 
@@ -106,6 +113,9 @@ public sealed class DamageModel
     public double ExtraProjectiles => Stat("projectiles", 0);
     public double Now(string stat) => _stats.GetValueOrDefault(stat);
     public double MaxHealth => _health;
+
+    /// <summary>What a bonus of this thing is worth. "Your damage is doubled" is worth the same at 100% damage as at 900%.</summary>
+    public Gain Of(Thing thing, string stat, double amount) => thing.Multiplies && stat == "damage" ? new(Ln(1 + amount), 0, 0) : Of(stat, amount);
 
     public Gain Of(string stat, double amount)
     {

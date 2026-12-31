@@ -126,8 +126,8 @@ public sealed partial class Advisor(Knowledge knowledge, SynergyEngine engine)
         if (fit.DoesNothing)
             return new(item.Name, item.Description, item.Tier, -0.5, [$"Does nothing yet: it needs {string.Join(" and ", fit.MissingNeeds)}."], "Based on the item text, not tested");
 
-        var gain = item.Stats.Aggregate(new Gain(), (g, s) => g + model.Of(s.Key, s.Value));
-        foreach (var bonus in item.Conditional) gain += model.Of(bonus.Stat, bonus.Amount) * Share(bonus.Tag, item, build);
+        var gain = item.Stats.Aggregate(new Gain(), (g, s) => g + model.Of(item, s.Key, s.Value));
+        foreach (var bonus in item.Conditional) gain += model.Of(item, bonus.Stat, bonus.Amount) * Share(bonus.Tag, item, build);
         // Gluttony counts different items, so a new item beats a second copy.
         var feedsGluttony = held == 0 && build.Any(t => t.Key == Gluttony);
         if (feedsGluttony) gain += model.Of("damage", GluttonyPerItem * (run?.Items.FirstOrDefault(i => i.Name == Gluttony)?.Count ?? 1));

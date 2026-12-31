@@ -85,4 +85,27 @@ public class ReviewTests
         var setup = new RunSetupAdvisor(Known, Engine).Of(build, mine, Goal.Balanced);
         Assert.DoesNotContain(setup.Items, s => s.Why.Contains("needs crit chance") || s.Why.Contains("needs armor"));
     }
+
+    [Fact]
+    public void Doubled_damage_is_worth_the_same_however_strong_the_run_is()
+    {
+        var item = Known.Items["Terms and Conditions"];
+        double Worth(double damage, Thing thing) => new DamageModel(AdviceTests.Run([], new() { ["damage"] = damage })).Of(thing, "damage", 1).Attack;
+        Assert.Equal(Math.Log(2), Worth(1, item), 6);
+        Assert.Equal(Math.Log(2), Worth(20, item), 6);
+        Assert.True(Worth(20, Known.Items["Rusty Spoon"]) < 0.05);
+    }
+
+    [Theory]
+    [InlineData("Skeleton Key")]
+    [InlineData("Pigeon Trauma")]
+    [InlineData("Speeding Ticket")]
+    public void What_every_run_has_is_no_missing_need(string item) => Assert.Empty(Engine.MissingNeeds(Known.Items[item], []));
+
+    [Fact]
+    public void Smite_is_judged_by_what_it_does_in_real_runs()
+    {
+        var run = AdviceTests.Run([]);
+        Assert.InRange(Growth.Of("Smite", run, new DamageModel(run))!.Average.Attack, 0.005, 0.03);
+    }
 }

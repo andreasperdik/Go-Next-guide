@@ -37,6 +37,8 @@ public sealed class Thing
     public Dictionary<string, double> Stats { get; } = [];
     public List<ConditionalBonus> Conditional { get; } = [];
     public int? MaxUseful { get; internal set; }
+    /// <summary>Its damage bonus multiplies everything else, instead of adding to the player's damage stat.</summary>
+    public bool Multiplies { get; internal set; }
 
     public bool Wants(string tag) => Needs.ContainsKey(tag) || Uses.Contains(tag) || Spreads.Contains(tag) || MaybeUses.Contains(tag);
     /// <summary>The same thing, or a weapon and its variant. A player can only have one of the two.</summary>
@@ -267,6 +269,7 @@ public sealed class Knowledge
 
     private void AddMark(Thing thing, string mark)
     {
+        if (mark == "times") { thing.Multiplies = true; return; }
         var rest = mark[1..];
         switch (mark[0])
         {

@@ -299,7 +299,7 @@ public sealed partial class Advisor
             pick = pick with { Score = pick.Score + model.Worth(model.Of("maxhp", -0.5 * model.MaxHealth), Goal) };
             reasons.Insert(0, "It doubles your damage but halves your max HP.");
         }
-        var wanted = item.Stats.Concat(item.Conditional.Select(c => KeyValuePair.Create(c.Stat, c.Amount * Share(c.Tag, item, build)))).Select(a => (a.Key, Gain: model.Of(a.Key, a.Value))).Aggregate(new Gain(), (g, a) => g + a.Gain * (WantedStat * Weight(a.Key, a.Gain, model)));
+        var wanted = item.Stats.Concat(item.Conditional.Select(c => KeyValuePair.Create(c.Stat, c.Amount * Share(c.Tag, item, build)))).Select(a => (a.Key, Gain: model.Of(item, a.Key, a.Value))).Aggregate(new Gain(), (g, a) => g + a.Gain * (WantedStat * Weight(a.Key, a.Gain, model)));
         if (worth is { Stats.Count: > 0 }) wanted += worth.Average * (WantedStat * worth.Stats.Sum(s => Weight(s, worth.Average, model)) / worth.Stats.Count);
         var (place, bonus, why) = PlaceOf(item, [.. item.Stats.Where(a => a.Value > 0).Select(a => a.Key), .. item.Conditional.Where(c => c.Amount > 0).Select(c => c.Stat), .. worth?.Stats ?? []], run.Items.FirstOrDefault(i => i.Name == item.Name)?.Count ?? 0, model);
         // Being a part, or on the list to avoid, says more than the numbers. Feeding the build comes after them.
