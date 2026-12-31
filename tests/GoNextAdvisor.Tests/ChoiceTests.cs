@@ -311,10 +311,10 @@ public class ChoiceTests
     [Fact]
     public void A_missing_part_of_the_chosen_build_comes_first()
     {
-        var vault = Shop(ChoiceKind.Vault, Item("Stockholm Syndrome", 1, 0), Item("Hot Skull", 2, 0), Item("Wanderer's Boots", 3, 0));
+        var vault = Shop(ChoiceKind.Vault, Item("Stockholm Syndrome", 1, 0), Item("Snowball", 2, 0), Item("Wanderer's Boots", 3, 0));
         Assert.StartsWith("Take 3", _advisor.Advise(vault, Verdicta(5, 100, 0)).Headline);
         var advice = Following("Supreme Court").Advise(vault, Verdicta(5, 100, 0));
-        Assert.Equal("Take 2: Hot Skull", advice.Headline);
+        Assert.Equal("Take 2: Snowball", advice.Headline);
         Assert.Equal(BuildRole.Part, advice.Picks[0].InBuild);
         Assert.Contains("Supreme Court, the build you chose", advice.Picks[0].Reasons[0]);
         Assert.False(advice.IsGuess);
