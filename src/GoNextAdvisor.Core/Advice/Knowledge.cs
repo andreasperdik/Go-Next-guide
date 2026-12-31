@@ -92,7 +92,15 @@ public sealed record WrittenBuild(string Character, string Name, IReadOnlyList<s
     public IReadOnlyList<string>? Astronomy { get; init; }
     /// <summary>For a copy of a run: what it held at the end of map 1, map 2 and so on. Null or empty if that isn't known.</summary>
     public IReadOnlyList<RunMap>? Maps { get; init; }
+    /// <summary>Items that are worth many copies in this build, without being parts of it.</summary>
+    public IReadOnlyList<string>? Stack { get; init; }
+    /// <summary>What to do in each part of the run.</summary>
+    public PlayPlan? Plan { get; init; }
+    /// <summary>The pace to aim for by the end of each map: the middle of the top runs' levels and copies, not something this build has reached.</summary>
+    public IReadOnlyList<RunMap>? Goals { get; init; }
 }
+
+public sealed record PlayPlan(string Early, string Map1, string Map2, string Map3);
 
 /// <param name="StrongRuns">The character's strong runs on the leaderboard.</param>
 /// <param name="AllWeapons">How many of them held every weapon of the build, variants counted.</param>

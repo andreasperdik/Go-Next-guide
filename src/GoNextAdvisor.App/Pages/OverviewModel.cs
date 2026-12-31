@@ -33,7 +33,7 @@ public sealed record StageRow(string Title, string Weapons, IReadOnlyList<HeldRo
     public bool HasMore => More != "";
 
     /// <param name="current">The map that the run is on, or 0 before a run.</param>
-    public static IReadOnlyList<StageRow> Of(IReadOnlyList<RunMap>? maps, Func<string, string> describe, int current = 0, Snapshot? run = null) =>
+    public static IReadOnlyList<StageRow> Of(IReadOnlyList<RunMap>? maps, Func<string, string> describe, int current = 0, Snapshot? run = null, bool pace = false) =>
         maps?.Select((map, i) =>
         {
             var items = map.Items.OrderByDescending(x => x.Value).ThenBy(x => x.Key, StringComparer.Ordinal).ToList();
@@ -41,12 +41,21 @@ public sealed record StageRow(string Title, string Weapons, IReadOnlyList<HeldRo
                 .Concat(items.Take(Drawn).Select(x => (x.Key, Want: x.Value, Have: run.Items.FirstOrDefault(h => h.Name == x.Key)?.Count ?? 0)))
                 .Where(x => x.Have < x.Want).Select(x => $"{x.Key} {x.Have} of {x.Want}").ToList();
             return new StageRow(
-                $"End of map {i + 1}, minute {map.Minutes}{(i + 1 == current ? " (your map)" : "")}",
+                $"{(pace ? $"Map {i + 1}, by minute {map.Minutes}" : $"End of map {i + 1}, minute {map.Minutes}")}{(i + 1 == current ? " (your map)" : "")}",
                 string.Join(", ", map.Weapons.Select(w => $"{w.Key} level {w.Value}")),
                 items.Take(Drawn).Select(x => new HeldRow(x.Key, $"{x.Value}", $"{x.Key} x{x.Value}\n\n{describe(x.Key)}".TrimEnd(), x.Value > 1)).ToList(),
                 items.Count > Drawn ? $"And {items.Count - Drawn} more items with fewer copies." : "",
-                missing.Count > 0 ? $"Still short on this map: {string.Join(", ", missing)}." : "");
+                missing.Count > 0 ? $"{(pace ? "Behind the pace" : "Still short on this map")}: {string.Join(", ", missing)}." : "");
         }).ToList() ?? [];
+}
+
+/// <summary>What to do in one part of the run.</summary>
+public sealed record PlanRow(string Title, string Text)
+{
+    /// <param name="current">The map that the run is on, or 0 before a run.</param>
+    public static IReadOnlyList<PlanRow> Of(PlayPlan? plan, int current = 0) => plan is null ? [] :
+        new (int Map, string Title, string Text)[] { (0, "Early", plan.Early), (1, "Map 1", plan.Map1), (2, "Map 2", plan.Map2), (3, "Map 3", plan.Map3) }
+            .Where(p => p.Text != "").Select(p => new PlanRow(p.Map > 0 && p.Map == current ? $"{p.Title} (your map)" : p.Title, p.Text)).ToList();
 }
 
 /// <summary>Everything the build page says about one build. It is made new when the build or its stats change.</summary>
@@ -56,6 +65,9 @@ public sealed record OverviewModel(IReadOnlyList<NextRow> Next, IReadOnlyList<Ra
     /// <summary>The copied run map by map. Empty for any other build.</summary>
     public IReadOnlyList<StageRow> Stages { get; init; } = [];
     public bool HasStages => Stages.Count > 0;
+    public IReadOnlyList<PlanRow> Plan { get; init; } = [];
+    public IReadOnlyList<StageRow> Pace { get; init; } = [];
+    public bool HasPlan => Plan.Count > 0 || Pace.Count > 0;
     public static OverviewModel Empty { get; } = new([], [], "", [], [], "", "", "", []);
 
     public bool HasLeave => Leave != "";
@@ -100,6 +112,9 @@ public sealed record OverviewModel(IReadOnlyList<NextRow> Next, IReadOnlyList<Ra
             [.. review.Progress.Need.Where(t => InPlaceOf(t) is null && !NoRoom(t)).Select(t => Part(t, true)), .. review.Progress.Have.Select(t => Part(t, false))])
         {
             Stages = StageRow.Of(review.Target?.Maps, describe ?? (_ => ""), live ? run.MapNumber : 0, live ? run : null),
+            Plan = PlanRow.Of(review.Target?.Plan, live ? run.MapNumber : 0),
+            // A copied run has its own maps, which say more than a pace.
+            Pace = review.Target?.Maps is { Count: > 0 } ? [] : StageRow.Of(review.Target?.Goals, describe ?? (_ => ""), live ? run.MapNumber : 0, live ? run : null, pace: true),
         };
 
         string ProgressText()

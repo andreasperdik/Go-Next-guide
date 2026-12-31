@@ -121,18 +121,22 @@ public sealed class BuildPlanner(Knowledge knowledge, SynergyEngine engine)
         string Without(string text) => string.Join(" ", Regex.Split(Advisor.ForPick(text), @"(?<=[.!?])\s+(?=[A-Z+\d])").Where(s => !Talks(s)));
         // Texts about a locked key part are gone, and somebody may still choose the build.
         var keyless = LockedKeys(build).Count > 0;
+        RunMap Mine(RunMap m) => m with
+        {
+            Items = m.Items.Where(i => knowledge.Items.ContainsKey(i.Key) && Has(i.Key)).ToDictionary(),
+            Weapons = m.Weapons.Select(w => (Name: swaps.FirstOrDefault(s => s.Locked.Name == w.Key) is { } swap ? swap.Instead?.Name : w.Key, w.Value))
+                .Where(w => w.Name is not null).DistinctBy(w => w.Name).ToDictionary(w => w.Name!, w => w.Value),
+        };
         string Or(string text, string instead) => text == "" && keyless ? instead : text;
         return build with
         {
             Weapons = [.. parts.Where(p => p.Kind == ThingKind.Weapon).Select(p => p.Name)], Items = [.. parts.Where(p => p.Kind == ThingKind.Item).Select(p => p.Name)], Rare = rare,
             Also = build.Also is null ? null : [.. build.Also.Where(Has)],
             // The maps hold the same things as the build, so a locked item goes and a swapped weapon takes the old one's level.
-            Maps = build.Maps?.Select(m => m with
-            {
-                Items = m.Items.Where(i => knowledge.Items.ContainsKey(i.Key) && Has(i.Key)).ToDictionary(),
-                Weapons = m.Weapons.Select(w => (Name: swaps.FirstOrDefault(s => s.Locked.Name == w.Key) is { } swap ? swap.Instead?.Name : w.Key, w.Value))
-                    .Where(w => w.Name is not null).DistinctBy(w => w.Name).ToDictionary(w => w.Name!, w => w.Value),
-            }).ToList(),
+            Maps = build.Maps?.Select(Mine).ToList(),
+            Goals = build.Goals?.Select(Mine).ToList(),
+            Stack = build.Stack is null ? null : [.. build.Stack.Where(n => knowledge.Items.ContainsKey(n) && Has(n))],
+            Plan = build.Plan is { } plan ? new PlayPlan(Without(plan.Early), Without(plan.Map1), Without(plan.Map2), Without(plan.Map3)) : null,
             Avoid = [.. build.Avoid.Where(a => parts.All(p => p.Name != a))],
             Idea = Or(Without(build.Idea), "What is left of the build until you unlock its main part."), Steps = [.. build.Steps.Select(Without).Where(s => s != "")], Play = Or(Without(build.Play), keyless && Meanwhile(build) is { } other ? $"Play it like {other.Name} until you unlock its main part. {ForPlayer(other).Play}" : ""),
             Weak = Or(Without(build.Weak), "It misses the part that it is about."), Check = Without(build.Check),
