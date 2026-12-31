@@ -50,7 +50,9 @@ public sealed class RunSetupAdvisor(Knowledge knowledge, SynergyEngine engine)
         var rare = build.Rare.Select(n => knowledge.Items[n]).ToList();
         var abilities = knowledge.StartOf(character).Where(t => t.Kind == ThingKind.Character).ToList();
         List<Thing> parts = [.. abilities, .. weapons, .. items];
-        var run = BuildReviewer.AsRun(parts);
+        // Judged for the middle of a run, because cards bring crit chance, armor and speed to every run.
+        var run = BuildReviewer.MidRun(parts);
+        var brought = advisor.BuildOf(run).Where(t => t.Kind == ThingKind.Player).ToList();
         var right = 0;
 
         // Items: the parts, what keeps the player alive, and then the best for this build until the game's minimum is reached.
@@ -58,7 +60,7 @@ public sealed class RunSetupAdvisor(Knowledge knowledge, SynergyEngine engine)
         var ranked = Rank(unlocked.Where(i => !items.Contains(i)), CardKind.Item, run);
         // What a part only might bring is no reason to switch something off.
         Conflict? Against(Thing i, IEnumerable<Thing> with) => with.Select(p => engine.FindConflict(p, i)).FirstOrDefault(c => c is not null && (c.Tag is null || c.B.Wants(c.Tag.Id) || c.B.Gives.ContainsKey(c.Tag.Id)));
-        bool Harmful(Thing i) => build.Avoid.Contains(i.Name) || Against(i, parts) is not null || engine.MissingNeeds(i, parts.Concat(rare)).Count > 0;
+        bool Harmful(Thing i) => build.Avoid.Contains(i.Name) || Against(i, parts) is not null || engine.MissingNeeds(i, parts.Concat(rare).Concat(brought)).Count > 0;
         var safe = ranked.Select(r => r.Thing).Where(i => !Harmful(i)).ToList();
         var alive = safe.Where(i => Healing.Any(i.Gives.ContainsKey)).Take(HealingKept).Concat(safe.Where(i => Protection.Any(i.Gives.ContainsKey)).Take(ProtectionKept)).ToHashSet();
         // A copy of a run keeps everything on that the run held.
@@ -133,7 +135,7 @@ public sealed class RunSetupAdvisor(Knowledge knowledge, SynergyEngine engine)
         {
             if (build.Avoid.Contains(item.Name)) return build.Why?.GetValueOrDefault(item.Name) ?? "The build avoids it.";
             if (Against(item, parts) is { } conflict) return conflict.Explanation;
-            if (engine.MissingNeeds(item, parts.Concat(rare)) is { Count: > 0 } needs) return $"It does nothing in this build, because it needs {string.Join(" and ", needs)}.";
+            if (engine.MissingNeeds(item, parts.Concat(rare).Concat(brought)) is { Count: > 0 } needs) return $"It does nothing in this build, because it needs {string.Join(" and ", needs)}.";
             var pick = ranked.First(r => r.Thing == item).Pick;
             // A player who sees the build's own stat on an item wants to know why it goes.
             var raises = item.Stats.Where(s => s.Value > 0).Select(s => s.Key).Concat(Growth.Of(item.Name, run, new DamageModel(run))?.Stats ?? []).FirstOrDefault(build.Stats.Contains);

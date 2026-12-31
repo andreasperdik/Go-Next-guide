@@ -83,9 +83,14 @@ public sealed partial class Advisor(Knowledge knowledge, SynergyEngine engine)
         var player = new Thing { Key = "@stats", Name = "your current stats", Kind = ThingKind.Player };
         foreach (var (stat, from, tag) in StatSources)
             if (run.Stats.TryGetValue(stat, out var value) && value >= from) knowledge.AddGives(player.Gives, tag);
+        // Weapon upgrades bring crit chance too, which the player's own stat doesn't show.
+        if (run.Weapons.Count > 0 && new DamageModel(run).CritChance >= WeaponCrit) knowledge.AddGives(player.Gives, StatTags[CritChance]);
         if (player.Gives.Count > 0) things.Add(player);
         return things;
     }
+
+    // An ordinary weapon has a few percent after its first upgrades, and that is too little to call it a source.
+    private const double WeaponCrit = 0.15;
 
     private static readonly (string Stat, double From, string Tag)[] StatSources =
     [

@@ -22,6 +22,8 @@ public sealed partial class Advisor
     private const double Tie = 0.005;
     // Below any item that works at once and belongs to the build, and above most that don't.
     private const double SleepingPart = 0.3;
+    // A weapon can't be given back, so one that takes the slot of a missing part is worse than any other card and than no card.
+    private const double TakesSlot = -0.02;
     // The game rounds these down, so a part of one waits for the next.
     private static readonly string[] Whole = ["projectiles", "jumps"];
     private static readonly string[] Protects = ["heal", "shield", "unhurt", "maxhp", "evasion", "armor"];
@@ -237,7 +239,7 @@ public sealed partial class Advisor
                 var needed = target.Weapons.Where(n => !run.Weapons.Any(w => knowledge.HeldWeapon(w.Name, w.Type) is { } held && held.SameSlotAs(knowledge.Weapons.Values.First(t => t.Name == n)))).ToList();
                 if (needed.Count > 0 && needed.Count >= SlotsOf(run) - run.Weapons.Count)
                 {
-                    score = Math.Min(score, 0.01);
+                    score = Math.Min(score, TakesSlot);
                     reasons.Insert(0, $"It would take the slot you need for {needed[0]}.");
                 }
                 else score *= 0.5;

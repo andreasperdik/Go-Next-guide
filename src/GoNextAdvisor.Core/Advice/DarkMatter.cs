@@ -100,16 +100,7 @@ public sealed class DarkMatterAdvisor(Knowledge knowledge, UnlockAdvisor unlocks
         [("Totems", 3, 0.25, 0.05), ("Chests", 10, 0.14, ItemCopy), ("Shops", 6, 0.3, ItemCopy / 2), ("Boss skulls", 4, 0, 0), ("Anvils", 2, 0.4, 3.5 * Card / 2), ("Kill altars", 0, 0, 0), ("Shrines", 2, 0.3, ItemCopy / 2), ("Treasure pods", 2, 0.3, 2 * ItemCopy)];
 
     // The middle of an ordinary run, because a bonus is worth less next to what a run adds later.
-    // Measured: halfway between the middle run of 12 to 19 minutes and the middle run of 25 to 35 minutes.
-    private static readonly DamageModel Ordinary = new(BuildReviewer.AsRun([]) with
-    {
-        Level = 53, Health = 200, MaxHealth = 200,
-        Stats = new Dictionary<string, double>(BuildReviewer.AsRun([]).Stats)
-        {
-            ["damage"] = 2.4, ["attackspeed"] = 1.4, ["critchance"] = 0.7, ["critdamage"] = 2, ["xp"] = 1.65, ["luck"] = 1.8, ["gold"] = 1.6, ["elitedamage"] = 1.4, ["chestdrop"] = 0.24, ["pickup"] = 1.3,
-            ["regen"] = 3.3, ["lifesteal"] = 0.35, ["armor"] = 0.28, ["evasion"] = 0.3, ["projectiles"] = 1.9, ["movespeed"] = 1.25,
-        },
-    });
+    private static readonly DamageModel Ordinary = new(BuildReviewer.MidRun([]));
 
     /// <summary>What the plan has bought so far. It starts with what the player has.</summary>
     private sealed record State(IReadOnlySet<string> Owned, SingularityLevels? Hole, int Astronomy, IReadOnlyList<int> Bank);
