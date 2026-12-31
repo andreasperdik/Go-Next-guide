@@ -68,6 +68,10 @@ public sealed record OverviewModel(IReadOnlyList<NextRow> Next, IReadOnlyList<Ra
     public IReadOnlyList<PlanRow> Plan { get; init; } = [];
     public IReadOnlyList<StageRow> Pace { get; init; } = [];
     public bool HasPlan => Plan.Count > 0 || Pace.Count > 0;
+    /// <summary>The part of the plan for where the run is now, shown with the build. The rest is further down.</summary>
+    public string PlanNow => (Plan.FirstOrDefault(p => p.Title.EndsWith("(your map)", StringComparison.Ordinal)) ?? Plan.FirstOrDefault()) is { } row
+        ? $"{row.Title.Replace(" (your map)", "")}: {row.Text}" : "";
+    public bool HasPlanNow => PlanNow != "";
     public static OverviewModel Empty { get; } = new([], [], "", [], [], "", "", "", []);
 
     public bool HasLeave => Leave != "";
