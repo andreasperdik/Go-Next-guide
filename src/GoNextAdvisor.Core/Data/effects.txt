@@ -14,6 +14,7 @@
 #   stat=n  plain bonus, for example damage=0.2 is +20% damage
 #   stat@x=n  bonus that only counts on hits or at times with x (averages are our estimates)
 #   max=n   copies after this many do nothing
+#   once      further copies do not add its stats again
 
 [tags]
 slow | slow | Molasses | Trap
@@ -169,63 +170,63 @@ Turret: ~bighit
 Walking Bait: <summon +group ?unhurt
 Yeet Energy: damage@airtime=0.5 ~airtime
 Zombie Missile: ~kills ~bighit ?kills
-Big Red Button: +powerups
-Crit Inception: <crit ~critdmg
-Ctrl+Z: ~levelup
+Big Red Button: +powerups max=14
+Crit Inception: <crit ~critdmg max=10
+Ctrl+Z: ~levelup max=2
 Doomsday Yapper: ?unhurt
 Edge of the Mirror: ~dash ~wallrun ~bighit +knockback
 Existential Mirror: +hits ~bighit
 Exo Mech: ~maxhp +maxhp
 Full Metal Jacket: +hits ~group
-Glitched Cartridge: ?weaponlevel ~levelup
+Glitched Cartridge: ?weaponlevel ~levelup max=19
 Gluttony: +bighit
 Hot Skull: ~kills ~bighit ~group
 Lazy Bullets: damage=0.6 projspeed=-0.1 +bighit
-Magnetism: +xp +chests ~elites ~bosses
+Magnetism: +xp +chests ~elites ~bosses max=1
 Mood Ring:
 Notched Whetstone: +weaponlevel ~kills
-Overforge: +weaponlevel ~levelup
+Overforge: +weaponlevel ~levelup max=2
 Personal Space: <thorns ~gethit
-Refrigerator: +slow ~hits damage@slow=0.3
+Refrigerator: +slow ~hits damage@slow=0.3 once
 Scepter of Annihilation: <summon:2
 Sentient Calculator: critdamage=0.3 +critdmg ~crit
 Ten Thousand Bees: +kills ~group ~bighit
 Wanderer's Boots: ~speed +bighit
 Block Party: +crowd damage@crowd=0.2
-Boss Music: damage@bosses=0.5 ~bosses
+Boss Music: damage@bosses=0.5 attackspeed@bosses=0.5 ~bosses max=20
 Collector: ~kills
-Double It and Give It to the Next: *poison *burn ~kills ~group
+Double It and Give It to the Next: *poison *burn ~kills ~group max=5
 Holy Nova: +kills ~levelup ~range ~group
 Over-Tailored:
-Phoenix: +death ?kills max=1
-Pity Timer: ~levelup
+Phoenix: +death ?kills
+Pity Timer: ~levelup max=1
 Plot Armor: <armor +armor
 Pocket Black Hole: +group +kills ~kills
 Sick Combo: damage@airtime=0.9 ~airtime ~wallrun ~dash
-Slot Machine: ~luck
+Slot Machine: ~luck max=1
 Wombo Combo: +hits ~kills
-Answered Prayers: +weaponlevel
+Answered Prayers: +weaponlevel max=1
 # A crit starts the fire, and a burning enemy takes a crit from every hit, so either one is enough.
-Hot Take: *crit *burn +burn ~critdmg
+Hot Take: *crit *burn +burn ~critdmg max=1
 Lava Lamp: +slow ?kills
-Necromancer's Punchcard: +kills ~kills ~bighit
+Necromancer's Punchcard: +kills ~kills ~bighit max=1
 Overclocked GPU: attackspeed=0.75 +hits +burn
 Smite: ~hits ~bighit ~group ?kills
 Spicy Sneakers: ~dash +burn ~wallrun ~size ~bighit
-Angel Investor: +chests +gold
-Blessed RNG: ~crit ~luck ~chests ~hits
-Guardian Angel: +luck ~luck
+Angel Investor: +chests +gold max=1
+Blessed RNG: ~crit ~luck ~chests ~hits max=1
+Guardian Angel: +luck ~luck max=1
 Ratio'd: ?kills ~bosses ~group
-Blood Moon: +xp
-Buy Now, Pay Later: ~levelup ~maxhp
+Blood Moon: +xp max=1
+Buy Now, Pay Later: ~levelup ~maxhp max=1
 Skill Issue: +kills
 Terms and Conditions: damage=1 +bighit ~death !maxhp
 Balance Patch: ?kills
-Haunted Backpack: +cursedchest +elites ~chests
-Hoarding: ~chests +chests
+Haunted Backpack: +cursedchest +elites ~chests max=1
+Hoarding: ~chests +chests max=1
 Quicksave: ~kills ?unhurt !death
-Hyperdrive: ~dash ~speed ~airtime ~armor +kills
-Supreme Phoenix: +death +bighit
+Hyperdrive: ~dash ~speed ~airtime ~armor +kills max=1
+Supreme Phoenix: +death +bighit max=4
 
 [weapons]
 # "hits" as a gift means many separate hits, which on-hit items like. The game's texts don't say whether damage

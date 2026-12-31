@@ -442,7 +442,7 @@
  {
   "name": "Exo Mech",
   "tier": 3,
-  "description": ""
+  "description": "+100 max HP. +20% Damage per 100 max HP, multiplied by the number of copies you hold."
  },
  {
   "name": "Full Metal Jacket",

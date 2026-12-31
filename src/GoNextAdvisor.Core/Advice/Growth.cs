@@ -111,6 +111,16 @@ public static class Growth
             case "Last-Minute Essay":
                 double Essay(double minute) => pace.MapClockAt(minute) is var m ? 0.03 * (Math.Min(m, 10) + 2 * Math.Max(0, m - 10)) : 0;
                 return Grows("+3% damage per minute on the map, and it starts again on the next map", Essay, false, ("damage", 1));
+            // The code: each copy gives 100 max HP, and then 20% damage for every full 100 max HP, times the copies.
+            case "Exo Mech":
+                var held = run.Items.FirstOrDefault(i => i.Name == item)?.Count ?? 0;
+                var bonus = 0.2 * ((held + 1) * Math.Floor((model.MaxHealth + 100) / 100) - held * Math.Floor(model.MaxHealth / 100));
+                return Fixed($"+100 max HP, and +{100 * bonus:0}% damage from your max HP.", model.Of("maxhp", 100) + model.Of("damage", bonus)) with { Stats = ["maxhp", "damage"] };
+            // The code: each copy makes 10% of crits hit twice as hard, up to all of them.
+            case "Crit Inception":
+                var chance = Math.Clamp(model.CritChance, 0, 1);
+                var multiplier = StatSheet.BaseCrit + Math.Max(0, model.Now("critdamage") - 1);
+                return ShareOfDamage("10% of your crits hit twice as hard.", 0.1 * chance * multiplier / (1 + chance * (multiplier - 1)));
             case "Stockholm Syndrome":
                 return Grows("+0.1% damage per kill, up to +100%", t => Math.Min(1, 0.001 * pace.KillsUntil(t)), false, ("damage", 1));
             case "Snowball":

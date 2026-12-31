@@ -10,7 +10,6 @@ public sealed partial class Advisor
     // Links between texts are guesses, so for a live choice they only break near-ties.
     private double LiveLink => Creative ? 0.02 : 0.01;
     private const string Difficulty = "difficulty";
-    private const string HalvesHealth = "Terms and Conditions";
     // Below every real score: the game refuses to hand it over.
     private const double Refused = -2;
     // About the average worth of one stat on the Common armor cards of a live run.
@@ -292,7 +291,7 @@ public sealed partial class Advisor
             if (worth is null) pick = pick with { Basis = "Rarity, because its effect has no number to compare" };
         }
         if (reasons is [NothingYet]) reasons = [numberless ? "Its text has no number that the advisor can compare, so its rarity counts a little." : "Its bonus works part of the time, whatever else you hold."];
-        if (item.Key == HalvesHealth)
+        if (item.Key == Terms && run.Items.FirstOrDefault(i => i.Name == item.Name) is not { Count: >= TermsDoublings })
         {
             pick = pick with { Score = pick.Score + model.Worth(model.Of("maxhp", -0.5 * model.MaxHealth), Goal) };
             reasons.Insert(0, "It doubles your damage but halves your max HP.");
