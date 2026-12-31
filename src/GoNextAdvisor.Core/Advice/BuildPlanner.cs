@@ -34,7 +34,8 @@ public sealed record Progress(IReadOnlyList<Thing> Have, IReadOnlyList<Thing> Ne
 
 /// <summary>Invents whole builds, and compares builds with what the player holds.</summary>
 /// <param name="Instead">What takes its place, or null if nothing the player has fits.</param>
-public sealed record Swap(Thing Locked, Thing? Instead, string Why);
+/// <param name="Idle">It isn't locked, but it does nothing without a part that is.</param>
+public sealed record Swap(Thing Locked, Thing? Instead, string Why, bool Idle = false);
 public sealed record AdaptedBuild(IReadOnlyList<Thing> Parts, IReadOnlyList<Swap> Swaps);
 
 public sealed class BuildPlanner(Knowledge knowledge, SynergyEngine engine)
@@ -52,22 +53,30 @@ public sealed class BuildPlanner(Knowledge knowledge, SynergyEngine engine)
     /// <summary>
     /// The same build from what the player has: each locked part makes way for the unlocked one that does the most for the rest.
     /// </summary>
-    public AdaptedBuild Adapt(Character character, IReadOnlyList<Thing> parts)
+    /// <param name="avoid">Names that the build is better off without, so they take nobody's place.</param>
+    public AdaptedBuild Adapt(Character character, IReadOnlyList<Thing> parts, IReadOnlyCollection<string>? avoid = null)
     {
         if (Collection is not { } mine) return new AdaptedBuild(parts, []);
         var result = parts.ToList();
         var swaps = new List<Swap>();
-        foreach (var locked in parts.Where(p => !mine.Has(p, character)))
+        var abilities = knowledge.StartOf(character).Where(t => t.Kind == ThingKind.Character).ToList();
+        foreach (var locked in parts.Where(p => !mine.Has(p, character))) Replace(locked, false);
+        // A part that worked through a locked one may do nothing now.
+        var worked = parts.Where(p => engine.MissingNeeds(p, parts.Concat(abilities)).Count == 0).ToHashSet();
+        foreach (var part in parts.Where(p => p.Kind == ThingKind.Item && worked.Contains(p)))
+            if (result.Contains(part) && engine.MissingNeeds(part, result.Concat(abilities)).Count > 0) Replace(part, true);
+        return new AdaptedBuild(result, swaps);
+
+        void Replace(Thing locked, bool idle)
         {
-            var rest = result.Where(p => p != locked).Concat(knowledge.StartOf(character).Where(t => t.Kind == ThingKind.Character)).ToList();
+            var rest = result.Where(p => p != locked).Concat(abilities).ToList();
             var original = locked.VariantOf is { } key && mine.Has(knowledge.Weapons[key], character) && !rest.Any(locked.SameSlotAs) ? knowledge.Weapons[key] : null;
-            var instead = original ?? Closest(locked, rest, character, mine);
+            var instead = original ?? Closest(locked, rest, character, mine, avoid ?? []);
             var at = result.IndexOf(locked);
             if (instead is null) result.RemoveAt(at);
             else result[at] = instead;
-            swaps.Add(new Swap(locked, instead, instead is null ? "" : Links(instead, rest, true).OrderByDescending(engine.Strength).FirstOrDefault()?.Explanation ?? ""));
+            swaps.Add(new Swap(locked, instead, instead is null ? "" : Links(instead, rest, true).OrderByDescending(engine.Strength).FirstOrDefault()?.Explanation ?? "", idle));
         }
-        return new AdaptedBuild(result, swaps);
     }
 
     /// <summary>The most copied items of a run that make the core of its copy.</summary>
@@ -112,7 +121,7 @@ public sealed class BuildPlanner(Knowledge knowledge, SynergyEngine engine)
         // A copy of a run holds plenty of items, so a locked one is left out instead of replaced by something the run didn't have.
         bool Has(string item) => Collection?.Has(knowledge.Items[item]) != false;
         var (parts, swaps) = Adapt(character, [.. build.Weapons.Select(n => knowledge.Weapons.Values.First(w => w.Name == n)),
-            .. build.Items.Where(n => build.Copies is null || Has(n)).Select(n => knowledge.Items[n])]);
+            .. build.Items.Where(n => build.Copies is null || Has(n)).Select(n => knowledge.Items[n])], build.Avoid);
         var rare = build.Rare.Where(n => Collection?.Has(knowledge.Items[n]) != false).ToList();
         var gone = swaps.Select(s => s.Locked.Name).Concat(build.Rare.Except(rare)).Concat(build.Items.Where(n => build.Copies is not null && !Has(n))).ToList();
         // Whole names only, so that a locked Curse doesn't take "cursed" with it.
@@ -158,12 +167,13 @@ public sealed class BuildPlanner(Knowledge knowledge, SynergyEngine engine)
 
     private Thing PartNamed(string name) => knowledge.Items.GetValueOrDefault(name) ?? knowledge.Weapons.Values.First(w => w.Name == name);
 
-    private Thing? Closest(Thing locked, IReadOnlyList<Thing> rest, Character character, Collection mine) =>
+    private Thing? Closest(Thing locked, IReadOnlyList<Thing> rest, Character character, Collection mine, IReadOnlyCollection<string> avoid) =>
         (locked.Kind == ThingKind.Weapon ? knowledge.Weapons.Values : knowledge.Items.Values.Where(i => i.Tier <= Math.Max(locked.Tier, LastCommonTier)))
-            .Where(c => mine.Has(c, character) && !rest.Any(c.SameSlotAs) && Allowed(c, rest) && engine.MissingNeeds(c, rest).Count == 0)
+            .Where(c => c != locked && !avoid.Contains(c.Name) && mine.Has(c, character) && !rest.Any(c.SameSlotAs) && Allowed(c, rest) && engine.MissingNeeds(c, rest).Count == 0)
             .Select(c => (Thing: c, Links: Links(c, rest, true).ToList())).Where(c => c.Links.Count > 0)
             .Select(c => (c.Thing, Value: (c.Links.DistinctBy(l => (l.Tag.Id, l.From == c.Thing)).Sum(engine.Strength) + 0.5 * c.Thing.Gives.Keys.Intersect(locked.Gives.Keys).Count())))
-            .OrderByDescending(c => c.Value).ThenBy(c => c.Thing.Name, StringComparer.Ordinal).FirstOrDefault().Thing;
+            // What keeps the other parts working comes first.
+            .OrderBy(c => rest.Count(r => engine.MissingNeeds(r, rest.Append(c.Thing)).Count > 0)).ThenByDescending(c => c.Value).ThenBy(c => c.Thing.Name, StringComparer.Ordinal).FirstOrDefault().Thing;
 
     /// <summary>What a build has and still needs. A weapon and its variant are two different weapons here.</summary>
     public Progress ProgressOf(IEnumerable<Thing> parts, IReadOnlyCollection<Thing> held)

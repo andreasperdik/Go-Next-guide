@@ -13,8 +13,8 @@ public static class Passives
 {
     // Enemies close to the player, and the part of the damage that goes to bosses and elites.
     private const double Near = 3, OnBosses = 0.25;
-    // Metres per second of a projectile without bonuses, and of the player. Both are rough, since each weapon has its own.
-    private const double ProjectileSpeed = 15, RunSpeed = 7;
+    // Metres per second of a projectile without bonuses, which is rough since each weapon has its own, and of the player, from the game's guide.
+    private const double ProjectileSpeed = 15, RunSpeed = 10;
 
     /// <summary>Null for a passive that this version doesn't know.</summary>
     public static PassiveWorth? Of(string name, DamageModel model)
@@ -87,10 +87,5 @@ public static class Passives
     }
 
     /// <summary>How much of all damage comes from crits.</summary>
-    private static double CritShare(DamageModel model)
-    {
-        var chance = Math.Clamp(model.CritChance, 0, 1);
-        var all = model.CritOf(model.CritChance - model.Now("critchance"), 0);
-        return all <= 0 ? 0 : Math.Clamp((all - (1 - chance)) / all, 0, 1);
-    }
+    private static double CritShare(DamageModel model) => model.CritShare;
 }

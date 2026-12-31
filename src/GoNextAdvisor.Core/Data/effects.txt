@@ -79,7 +79,7 @@ cursedchest -> chests
 
 [always]
 # Things any build can do a little, with the share of hits or time we assume without a source (a guess).
-unhurt=0.4 gethit=0.3 airtime=0.2 group=0.3 crowd=0.5 bosses=0.15 dash=0.2 wallrun=0.1
+unhurt=0.4 gethit=0.3 airtime=0.2 group=0.3 crowd=0.5 bosses=0.15 dash=0.2 wallrun=0.1 launched=0.15
 
 [items]
 BIC Pen Springs: dashdistance=0.2 +speed
@@ -160,9 +160,11 @@ Rented Wings: jumps=1 +airtime
 Schrodinger's Box: +elites
 Self-Reflection: ~gethit ~evasion ~bighit ~group
 Shockwave: +knockback ~hits ~bighit
-Skeleton Key: <cursedchest ~luck
+# Some chests on every map are cursed, by the game's guide.
+Skeleton Key: ~cursedchest ~luck
 Snowball: +maxhp +bighit ~kills
-Speeding Ticket: <speed
+# Hops and dashes go above the base speed too.
+Speeding Ticket: ~speed
 Spike Protein: +poison ~hits ~bighit
 Static Sweater: ~wallrun ~bighit
 Stockholm Syndrome: +bighit ~kills

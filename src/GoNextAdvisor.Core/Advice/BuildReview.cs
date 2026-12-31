@@ -60,6 +60,24 @@ public sealed class BuildReviewer(Knowledge knowledge, SynergyEngine engine, Bui
         plan.Where(t => t.Kind == ThingKind.Weapon).Select((w, i) => new HeldWeapon(i + 1, w.Key, w.Name, 1, 50, 10, 0.05, 0, 1, 0)).ToList(),
         plan.Where(t => t.Kind == ThingKind.Item).Select(i => new HeldItem(i.Name, i.Tier, 1)).ToList(), null, null);
 
+    /// <summary>
+    /// A plan in the middle of an ordinary run, with what cards and totems have brought by then. Measured on public solo
+    /// runs: halfway between the middle run of 12 to 19 minutes and the middle run of 25 to 35 minutes.
+    /// </summary>
+    public static Snapshot MidRun(IReadOnlyCollection<Thing> plan)
+    {
+        var start = AsRun(plan);
+        return start with
+        {
+            Level = 53, Health = 200, MaxHealth = 200,
+            Stats = new Dictionary<string, double>(start.Stats)
+            {
+                ["damage"] = 2.4, ["attackspeed"] = 1.4, ["critchance"] = 0.7, ["critdamage"] = 2, ["xp"] = 1.65, ["luck"] = 1.8, ["gold"] = 1.6, ["elitedamage"] = 1.4, ["chestdrop"] = 0.24, ["pickup"] = 1.3,
+                ["regen"] = 3.3, ["lifesteal"] = 0.35, ["armor"] = 0.28, ["evasion"] = 0.3, ["projectiles"] = 1.9, ["movespeed"] = 1.25,
+            },
+        };
+    }
+
     /// <param name="firstStat">The stat that came first last time, or null.</param>
     /// <param name="live">False before a run, when switched off things can still be switched on.</param>
     public BuildReview Review(Snapshot run, string? firstStat = null, bool live = true)
@@ -73,18 +91,20 @@ public sealed class BuildReviewer(Knowledge knowledge, SynergyEngine engine, Bui
         var items = knowledge.Items.Values.Where(i => i.Tier <= LastCommonTier && Usable(i)).ToList();
         var ranked = advisor.Advise(new Offer(items.Select((item, n) => new OfferedCard(item.Name, item.Description, item.Tier, CardKind.Item, NoAmounts) { Position = n + 1 }).ToList(), 0, 0) { Kind = ChoiceKind.Vault }, run)
             .Picks.Where(p => p.Score > 0).ToList();
-        var parts = advisor.Target is { } target ? planner.Adapt(knowledge.Characters[target.Character], PartsOf(target)).Parts : [];
+        var parts = advisor.Target is { } target ? planner.Adapt(knowledge.Characters[target.Character], PartsOf(target), target.Avoid).Parts : [];
 
         var idle = build.Select(t => (Thing: t, Needs: engine.MissingNeeds(t, build))).Where(t => t.Needs.Count > 0).Select(t => new IdlePart(t.Thing, t.Needs,
-            items.Concat(knowledge.Weapons.Values.Where(w => run.Weapons.Count < Math.Min(EnoughWeapons, slots) && Usable(w))).Where(c => !build.Any(c.SameSlotAs))
-                .Where(c => engine.MissingNeeds(t.Thing, build.Append(c)).Count == 0).Select(c => engine.FitFor(c, build)).Where(f => !f.DoesNothing && f.Conflicts.Count == 0)
-                // An item is easier to find than a weapon is to level.
-                .OrderBy(f => f.Thing.Kind == ThingKind.Weapon).ThenByDescending(f => f.Value).FirstOrDefault()?.Thing)).ToList();
+            items.Concat(knowledge.Weapons.Values.Where(w => run.Weapons.Count < Math.Min(EnoughWeapons, slots) && Usable(w) && (parts.Count == 0 || parts.Any(w.SameSlotAs)))).Where(c => !build.Any(c.SameSlotAs))
+                .Where(c => engine.MissingNeeds(t.Thing, build.Append(c)).Count == 0).Select(c => engine.FitFor(c, build)).Where(f => !f.DoesNothing && f.Conflicts.Count == 0 && !Avoided(f.Thing))
+                // A part of the chosen build is wanted anyway. After that, an item is easier to find than a weapon is to level.
+                .OrderByDescending(f => parts.Any(f.Thing.SameSlotAs)).ThenBy(f => f.Thing.Kind == ThingKind.Weapon).ThenByDescending(f => f.Value).FirstOrDefault()?.Thing)).ToList();
 
-        return new BuildReview(stats.Take(StatTips).Select(s => TipFor(s, build)).ToList(), stats.Count > 12 ? stats.TakeLast(4).Select(s => s.Stat.Name).ToList() : [],
+        return new BuildReview(stats.Take(StatTips).Select(s => TipFor(s, build)).ToList(), stats.Count > 12 ? stats.Where(s => advisor.Target?.Stats.Contains(s.Stat.Key) != true).TakeLast(4).Select(s => s.Stat.Name).ToList() : [],
             ranked.Take(ItemTips).Select(Tidy).ToList(), WeaponFor(run, build, Usable), idle, engine.ConflictsWithin(build), live ? GapsOf(run, build, ranked) : [],
             advisor.Target, parts, planner.ProgressOf(parts, build)) { SlotsFull = live && run.Weapons.Count >= slots };
     }
+
+    private bool Avoided(Thing thing) => advisor.Target?.Avoid.Contains(thing.Name) == true;
 
     private static readonly IReadOnlyDictionary<string, double> NoAmounts = new Dictionary<string, double>();
 
@@ -129,16 +149,18 @@ public sealed class BuildReviewer(Knowledge knowledge, SynergyEngine engine, Bui
             var wanted = target.Weapons.Select(n => knowledge.Weapons.Values.First(w => w.Name == n)).ToList();
             if (run.Weapons.Count < advisor.SlotsOf(run) && wanted.FirstOrDefault(w => !build.Any(w.SameSlotAs)) is { } missing)
                 return new WeaponTip(missing.Name, true, target.Why?.GetValueOrDefault(missing.Name) is { Length: > 0 } why ? why : $"It is a weapon of {target.Name}, the build you chose.");
-            if (run.Weapons.FirstOrDefault(w => knowledge.HeldWeapon(w.Name, w.Type) is { } held && held.SameSlotAs(wanted[0])) is { } main)
-                return new WeaponTip(main.Name, false, $"It is the main weapon of {target.Name}, so its levels help most.");
+            // Without the main weapon, the next weapon of the build comes before one from outside it.
+            var best = wanted.Select((w, place) => (Held: run.Weapons.FirstOrDefault(h => knowledge.HeldWeapon(h.Name, h.Type) is { } held && held.SameSlotAs(w)), Place: place)).FirstOrDefault(w => w.Held is not null);
+            if (best.Held is { } main)
+                return new WeaponTip(main.Name, false, best.Place == 0 ? $"It is the main weapon of {target.Name}, so its levels help most." : $"It is a weapon of {target.Name}, the build you chose.");
         }
         // From two weapons on, levels come first.
         if (run.Weapons.Count >= 2)
         {
             var all = run.Weapons.Sum(w => w.Damage);
             if (all <= 0) return null;
-            var best = run.Weapons.MaxBy(w => w.Damage)!;
-            return new WeaponTip(best.Name, false, $"It did {best.Damage / all * 100:0}% of your weapon damage, so its upgrades help most.");
+            var most = run.Weapons.MaxBy(w => w.Damage)!;
+            return new WeaponTip(most.Name, false, $"It did {most.Damage / all * 100:0}% of your weapon damage, so its upgrades help most.");
         }
         var free = knowledge.Weapons.Values.Where(w => usable(w) && !build.Any(w.SameSlotAs)).ToList();
         var picks = advisor.Advise(new Offer(free.Select((w, i) => new OfferedCard(w.Name, w.Description, 0, CardKind.Weapon, NoAmounts) { Position = i + 1 }).ToList(), 0, 0), run).Picks;
@@ -149,7 +171,7 @@ public sealed class BuildReviewer(Knowledge knowledge, SynergyEngine engine, Bui
     {
         double Now(string stat) => run.Stats.GetValueOrDefault(stat);
         bool Gives(params string[] tags) => build.Any(t => t.Kind != ThingKind.Player && tags.Any(t.Gives.ContainsKey));
-        Thing? Best(params string[] tags) => ranked.Select(p => knowledge.Items[p.Name]).FirstOrDefault(i => !build.Contains(i) && tags.Any(i.Gives.ContainsKey));
+        Thing? Best(params string[] tags) => ranked.Select(p => knowledge.Items[p.Name]).Where(i => !build.Contains(i) && !Avoided(i) && tags.Any(i.Gives.ContainsKey)).OrderBy(i => engine.FitFor(i, build).Conflicts.Count > 0).FirstOrDefault();
         var gaps = new List<Gap>();
         if (Now("lifesteal") <= 0 && !Gives("heal")) gaps.Add(new("No healing", "Only your slow HP regen brings health back.", Best("heal")));
         if (Now("armor") < 0.15 && Now("evasion") < 0.15 && !Gives("shield", "armor", "evasion")) gaps.Add(new("Little defence", "You have almost no armor or evasion, and no shield.", Best("armor", "evasion", "shield")));

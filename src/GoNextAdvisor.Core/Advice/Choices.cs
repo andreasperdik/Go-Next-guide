@@ -21,6 +21,8 @@ public sealed partial class Advisor
     private const double Tie = 0.005;
     // Below any item that works at once and belongs to the build, and above most that don't.
     private const double SleepingPart = 0.3;
+    // A weapon can't be given back, so one that takes the slot of a missing part is worse than any other card and than no card.
+    private const double TakesSlot = -0.02;
     // The game rounds these down, so a part of one waits for the next.
     private static readonly string[] Whole = ["projectiles", "jumps"];
     private static readonly string[] Protects = ["heal", "shield", "unhurt", "maxhp", "evasion", "armor"];
@@ -249,7 +251,7 @@ public sealed partial class Advisor
                 var needed = target.Weapons.Where(n => !run.Weapons.Any(w => knowledge.HeldWeapon(w.Name, w.Type) is { } held && held.SameSlotAs(knowledge.Weapons.Values.First(t => t.Name == n)))).ToList();
                 if (needed.Count > 0 && needed.Count >= SlotsOf(run) - run.Weapons.Count)
                 {
-                    score = Math.Min(score, 0.01);
+                    score = Math.Min(score, TakesSlot);
                     reasons.Insert(0, $"It would take the slot you need for {needed[0]}.");
                 }
                 else score *= 0.5;
@@ -320,7 +322,10 @@ public sealed partial class Advisor
         if (place == BuildRole.Part && !holds) pick = pick with { Guess = false };
         // Gold also buys chests, so of two equal items the cheaper one is better.
         var cost = card.Price is > 0 and var price && run.Gold > 0 ? 0.03 * Math.Min(1, (double)price / run.Gold) : 0;
-        return pick with { Score = pick.Score + model.Worth(wanted, Goal) + bonus - cost, InBuild = place, Reasons = reasons.Take(3).ToList() };
+        var score = pick.Score + model.Worth(wanted, Goal) + bonus - cost;
+        // However strong it is by itself, the build was written to go without it.
+        if (Target?.Avoid.Contains(item.Name) == true) score = Math.Min(score, Avoided);
+        return pick with { Score = score, InBuild = place, Reasons = reasons.Take(3).ToList() };
     }
 
     // The game multiplies the stat that goes up by 1.15 and the one that goes down by 0.87. Lifesteal gets 8% instead.

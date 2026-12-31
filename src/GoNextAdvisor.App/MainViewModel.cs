@@ -711,8 +711,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     {
         var character = _knowledge.Characters[build.Character];
         var key = InventedBuild.KeyOf([build.Character, .. PartsOf(build).Select(p => p.Key)]);
-        var (parts, swaps) = _planner.Adapt(character, PartsOf(build));
-        var notes = swaps.Select(s => s.Instead is null ? $"{s.Locked.Name} is still locked for you, and nothing you have takes its place." : $"{s.Instead.Name} instead of {s.Locked.Name}, which is still locked for you. {s.Why}".Trim()).ToList();
+        var (parts, swaps) = _planner.Adapt(character, PartsOf(build), build.Avoid);
+        var notes = swaps.Select(s => s.Idle ? $"{(s.Instead is null ? "No" : $"{s.Instead.Name} instead of")} {s.Locked.Name}, which does nothing without a part that is still locked for you. {s.Why}".Trim() : s.Instead is null ? $"{s.Locked.Name} is still locked for you, and nothing you have takes its place." : $"{s.Instead.Name} instead of {s.Locked.Name}, which is still locked for you. {s.Why}".Trim()).ToList();
         if (Limit is { } mine && parts.Where(p => !mine.CanAppear(p, character)).Select(p => p.Name).ToList() is { Count: > 0 } off)
             notes.Add($"Switched off in your runs: {string.Join(", ", off)}. Turn {(off.Count == 1 ? "it" : "them")} on under Unlocks in the game.");
         // No text may still talk about a part that was swapped out.
