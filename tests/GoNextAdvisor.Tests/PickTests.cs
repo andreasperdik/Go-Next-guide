@@ -90,7 +90,7 @@ public class PickTests
         var advice = Advisor.Advise(new Offer([ring, breeches], 0, 0), Run(Weapon(1, "Shuriken")));
         Assert.Equal("Take 2: Torn Breeches", advice.Headline);
         Assert.True(advice.IsGuess);
-        Assert.Contains(advice.Picks[1].Reasons, r => r.Contains("6% harder"));
+        Assert.Contains(advice.Picks[1].Reasons, r => r.Contains("adds 6% difficulty"));
         Assert.Contains("2 random stats", advice.Picks[0].Reasons[0]);
     }
 
@@ -114,8 +114,49 @@ public class PickTests
         var run = Run(Weapon(1, "Shuriken")) with { MaxHealth = 90 };
         Assert.Equal("Take 1: Power", Advisor.Advise(offer, run with { Health = 90 }).Headline);
         Assert.Equal("Take 2: Mend", Advisor.Advise(offer, run with { Health = 8 }).Headline);
-        var healing = run with { Health = 8, Stats = new Dictionary<string, double>(run.Stats) { ["lifesteal"] = 0.1 } };
+        var healing = run with { Health = 8, Stats = new Dictionary<string, double>(run.Stats) { ["regen"] = 1 } };
         Assert.InRange(new DamageModel(healing).Urgency, 1.01, new DamageModel(run with { Health = 8 }).Urgency - 0.5);
+    }
+
+    [Fact]
+    public void Lifesteal_heals_by_hits_and_not_by_damage()
+    {
+        // The game gives 1 HP per hit with that chance, so it does little for one slow weapon and a lot for many fast ones.
+        var one = Run(Weapon(1, "Shuriken"));
+        var many = one with { Weapons = [Weapon(1, "Shuriken"), Weapon(2, "Aura"), Weapon(3, "Meteor")], Stats = new Dictionary<string, double> { ["attackspeed"] = 3, ["projectiles"] = 4 } };
+        double Worth(Snapshot run) => new DamageModel(run).Of("lifesteal", 0.1).Defence;
+        Assert.True(Worth(many) > 5 * Worth(one));
+        // The damage of a hit changes nothing.
+        Assert.Equal(Worth(many), Worth(many with { Stats = new Dictionary<string, double>(many.Stats) { ["damage"] = 9 } }), 9);
+        // One HP every few seconds doesn't save a player who is nearly dead.
+        var dying = one with { MaxHealth = 90, Health = 8 };
+        Assert.Equal(new DamageModel(dying).Urgency, new DamageModel(dying with { Stats = new Dictionary<string, double> { ["lifesteal"] = 0.1 } }).Urgency, 9);
+    }
+
+    [Fact]
+    public void Growth_stats_follow_the_games_own_curves()
+    {
+        var model = new DamageModel(Run(Weapon(1, "Shuriken")));
+        double Growth(string stat) => model.Of(stat, 0.1).Growth;
+        // Levels cost more and more XP, chests cost more and more gold, and luck only moves a few cards up a rarity.
+        Assert.True(Growth("xp") > Growth("gold") && Growth("gold") > Growth("luck") && Growth("luck") > 0);
+        // +100% Luck makes the average card and chest item about 3% and 13% better.
+        Assert.InRange(DamageModel.LuckOn(1) - DamageModel.LuckOn(0), 0.10, 0.25);
+        Assert.Equal(0.0025, DamageModel.EliteChest(0), 6);
+        Assert.InRange(DamageModel.EliteChest(1000), 0.0195, 0.02);
+        Assert.InRange(DamageModel.PowerupChance(1000), 5.9, 6);
+        Assert.InRange(DamageModel.PowerupPower(1000), 2.9, 3);
+    }
+
+    [Fact]
+    public void Difficulty_costs_what_the_monsters_gain_in_health()
+    {
+        var easy = new DamageModel(Run(Weapon(1, "Shuriken")) with { Difficulty = 0 }).Harder(0.1);
+        var hard = new DamageModel(Run(Weapon(1, "Shuriken")) with { Difficulty = 1 }).Harder(0.1);
+        // 0.5 ln 1.2 + 0.25 ln 1.6. The same step matters less in a run that is hard already.
+        Assert.Equal(-0.2087, easy.Attack, 3);
+        Assert.True(hard.Attack > easy.Attack && hard.Attack < 0 && easy.Defence < 0 && easy.Growth > 0);
+        Assert.Equal(default, new DamageModel(null).Harder(0));
     }
 
     [Fact]
