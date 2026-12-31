@@ -13,7 +13,7 @@ from leaderboard_builds import APP, BOARD, DATA, ITEM_NAMES, NAMES, get, pairs
 
 MIN_SECONDS = 600
 PART = 200
-KEEP = re.compile(r"^(w\d\.|s\.|d\.|perk\.|ilog|cred\.)|^(lv|hpMax|taken|hits|dealt|depth|tMap|map|endless|sandbox|team)$")
+KEEP = re.compile(r"^(w\d\.|s\.|d\.|perk\.|ilog|cred\.)|^arm\.\w+\.lv$|^(lv|hpMax|taken|hits|dealt|depth|tMap|map|endless|sandbox|team)$")
 
 
 def split(extra):

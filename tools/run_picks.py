@@ -3,8 +3,8 @@
     python tools/run_picks.py <folder of run logs> <output folder>
 
 Reads the file of tools/run_logs.py. A run counts as strong at 50 minutes and 100,000 kills. Every comparison is made
-inside one character and one third of "how much was held by then", so that a character's strength and a richer start
-don't count for an item. What is left is still not proof: skill, unlocks and luck are mixed in, and with some 200
+inside one character, one third of armor levels (how far the player is in the game, because unlocked items go with
+experience) and one third of "how much was held by then". What is left is still not proof: skill, unlocks and luck are mixed in, and with some 200
 things compared, a few stand out by chance. So only differences of 3 standard errors or more are listed.
 """
 import collections, json, math, pathlib, statistics, sys
@@ -49,11 +49,13 @@ def compare(runs, things, size):
     by = collections.defaultdict(list)
     for r in runs:
         by[r["character"]].append(r)
-    strata = []
-    for group in by.values():
-        group.sort(key=size)
+    def thirds(group, key):
+        group = sorted(group, key=key)
         third = max(1, len(group) // 3)
-        strata += [s for s in (group[:third], group[third:2 * third], group[2 * third:]) if s]
+        return [s for s in (group[:third], group[third:2 * third], group[2 * third:]) if s]
+
+    experience = lambda r: sum(float(v) for k, v in r["stats"].items() if k.startswith("arm."))
+    strata = [s for group in by.values() for level in thirds(group, experience) for s in thirds(level, size)]
     held = [[(things(r), r["strong"]) for r in s] for s in strata]
     count = collections.Counter(x for s in held for had, _ in s for x in had)
     result = []
@@ -127,7 +129,7 @@ def page(d):
     table = lambda entries: ["| Held | Runs | Strong more often (points) | z |", "|---|---|---|---|"] + [row(e) for e in entries]
     L = ["# What runs held early", "", f"{d['runs']} runs of 10 minutes or more, {d['finishedMap1']} finished map 1, {d['strong']} were strong "
          f"(50 minutes and 100,000 kills). Of those that finished map 1, {round(100 * d['strongShareAfterMap1'])}% became strong.", "",
-         "Each row compares runs that had the thing with runs that didn't, inside the same character and a similar amount held. "
+         "Each row compares runs that had the thing with runs that didn't, inside the same character, similar armor levels and a similar amount held. "
          "It is a difference between runs, not proof that the item caused it. Only rows with |z| of 3 or more are shown.", ""]
     for title, key in (("Items at the end of map 1", "itemsAtMap1"), ("Weapons at the end of map 1", "weaponsAtMap1"), ("Items picked in the first 10 minutes", "itemsInFirstTenMinutes")):
         clear = [e for e in d[key] if abs(e["z"]) >= 3]
