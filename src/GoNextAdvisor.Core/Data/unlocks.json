@@ -169,7 +169,7 @@
  "astronomy": [
   {
    "name": "Hubble Expansion",
-   "text": "XP, gold from kills and Luck count ×1.5, but the map clock runs ×1.3 faster and Difficulty counts ×1.5."
+   "text": "XP, gold from kills and Luck count ×1.5, but the map clock and the monster spawns run ×1.3 faster and Difficulty counts ×1.5."
   },
   {
    "name": "Equinox",
@@ -177,7 +177,7 @@
   },
   {
    "name": "Supernova",
-   "text": "Every enemy explodes on death for 11% of the last hit it took, and explosions chain. Blasts close to you hurt you too."
+   "text": "Every enemy explodes on death for 11% of the last hit it took, to monsters within 2.5 m, and explosions chain. A blast within 1.5 m of you costs 5% of your max HP."
   },
   {
    "name": "Pulsar",
@@ -197,11 +197,11 @@
   },
   {
    "name": "Planetary Alignment",
-   "text": "Every 5th level you take all 3 cards, one rarity higher. Other levels show only 2 cards."
+   "text": "Every 5th level you take all 3 cards, one rarity higher and never a new weapon, and one of them gains +1 max level. Other levels show only 2 cards."
   },
   {
    "name": "Cosmic Rays",
-   "text": "Every 90 s a random weapon gains a level. Every 4 min your lowest weapon turns into another one."
+   "text": "Every 90 s a random weapon gains a level, rolled Legendary or better. Every 4 min your lowest-level weapon turns into another one at the same level."
   }
  ]
 }
